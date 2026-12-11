@@ -4079,6 +4079,462 @@
     "x": 0.4475,
     "y": 0.2104
    }
+  },
+  "upperarm_f_starter_vest": {
+   "frame": {
+    "x": 512,
+    "y": 3232,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_f_cloth_vest": {
+   "frame": {
+    "x": 561,
+    "y": 3232,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_f_linen_vest": {
+   "frame": {
+    "x": 610,
+    "y": 3232,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_f_trail_vest": {
+   "frame": {
+    "x": 659,
+    "y": 3232,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_f_leather2_vest": {
+   "frame": {
+    "x": 708,
+    "y": 3232,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_f_hide2_vest": {
+   "frame": {
+    "x": 757,
+    "y": 3232,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_f_leather_vest": {
+   "frame": {
+    "x": 806,
+    "y": 3232,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_f_hide_vest": {
+   "frame": {
+    "x": 855,
+    "y": 3232,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_b_starter_vest": {
+   "frame": {
+    "x": 904,
+    "y": 3232,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_b_cloth_vest": {
+   "frame": {
+    "x": 953,
+    "y": 3232,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_b_linen_vest": {
+   "frame": {
+    "x": 512,
+    "y": 3312,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_b_trail_vest": {
+   "frame": {
+    "x": 561,
+    "y": 3312,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_b_leather2_vest": {
+   "frame": {
+    "x": 610,
+    "y": 3312,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_b_hide2_vest": {
+   "frame": {
+    "x": 659,
+    "y": 3312,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_b_leather_vest": {
+   "frame": {
+    "x": 708,
+    "y": 3312,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_b_hide_vest": {
+   "frame": {
+    "x": 757,
+    "y": 3312,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "vest_bare_v2": {
+   "frame": {
+    "x": 512,
+    "y": 3392,
+    "w": 101,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 101,
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 101,
+    "h": 124
+   },
+   "pivot": {
+    "x": 0.5149,
+    "y": 0.8871
+   }
+  },
+  "thigh_f_bare_v2": {
+   "frame": {
+    "x": 619,
+    "y": 3392,
+    "w": 55,
+    "h": 81
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 55,
+    "h": 81
+   },
+   "sourceSize": {
+    "w": 55,
+    "h": 81
+   },
+   "pivot": {
+    "x": 0.4887,
+    "y": 0.2109
+   }
+  },
+  "thigh_b_bare_v2": {
+   "frame": {
+    "x": 680,
+    "y": 3392,
+    "w": 55,
+    "h": 81
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 55,
+    "h": 81
+   },
+   "sourceSize": {
+    "w": 55,
+    "h": 81
+   },
+   "pivot": {
+    "x": 0.4887,
+    "y": 0.2109
+   }
   }
  },
  "meta": {

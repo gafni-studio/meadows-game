@@ -316,7 +316,8 @@
    "vest_hide2_vest_noscarf",
    "vest_bare",
    "vest_leather2_vest_noscarf",
-   "vest_bare_belted"
+   "vest_bare_belted",
+   "vest_bare_v2"
   ],
   "thigh_f": [
    "thigh_f_leather_pants",
@@ -326,7 +327,8 @@
    "thigh_f_trail_pants",
    "thigh_f_hide2_pants",
    "thigh_f_bare",
-   "thigh_f_leather2_pants"
+   "thigh_f_leather2_pants",
+   "thigh_f_bare_v2"
   ],
   "shin_f": [
    "shin_f_leather_pants",
@@ -386,7 +388,8 @@
    "thigh_b_trail_pants",
    "thigh_b_hide2_pants",
    "thigh_b_bare",
-   "thigh_b_leather2_pants"
+   "thigh_b_leather2_pants",
+   "thigh_b_bare_v2"
   ],
   "shin_b": [
    "shin_b_leather_pants",
@@ -447,10 +450,26 @@
    "scarf_tail_none"
   ],
   "upperarm_f": [
-   "upperarm_f_bare"
+   "upperarm_f_bare",
+   "upperarm_f_starter_vest",
+   "upperarm_f_cloth_vest",
+   "upperarm_f_linen_vest",
+   "upperarm_f_trail_vest",
+   "upperarm_f_leather2_vest",
+   "upperarm_f_hide2_vest",
+   "upperarm_f_leather_vest",
+   "upperarm_f_hide_vest"
   ],
   "upperarm_b": [
-   "upperarm_b_bare"
+   "upperarm_b_bare",
+   "upperarm_b_starter_vest",
+   "upperarm_b_cloth_vest",
+   "upperarm_b_linen_vest",
+   "upperarm_b_trail_vest",
+   "upperarm_b_leather2_vest",
+   "upperarm_b_hide2_vest",
+   "upperarm_b_leather_vest",
+   "upperarm_b_hide_vest"
   ]
  }
 }
