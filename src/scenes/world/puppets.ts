@@ -4,7 +4,7 @@ import { Game } from '../../systems/GameState';
 import { Puppet, hideHost, mirror } from '../../anim/Puppet';
 import { HERO_CLIPS, HERO_CLIMB, HERO_HEIGHT, HERO_MORE } from '../../anim/clipMap';
 import { rigReady } from '../../anim/assets';
-import { leatherWorn } from '../../anim/outfit';
+import { outfitWorn } from '../../anim/outfit';
 import type { WorldScene } from '../WorldScene';
 
 /** v0.4.3: what the Hero is doing for the animation choice (reset with every scene). */
@@ -137,7 +137,7 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     if (climbing) h.visible = false;
     // v0.4.7: read the worn gear every frame, so equip, unequip and load all show at once
     const eq = Game.player?.equipment, gi = Game.player?.gearItems;
-    h.worn = leatherWorn(eq ? Object.values(eq).map((u) => (u ? gi?.[u]?.itemId : undefined)) : []);
+    h.worn = outfitWorn(eq ? Object.values(eq).map((u) => (u ? gi?.[u]?.itemId : undefined)) : []);
     h.update(delta, scene.player.x, scene.player.y);
   }
   // NPCs: talk while their conversation is open (the nearest one, as for E), else idle.
