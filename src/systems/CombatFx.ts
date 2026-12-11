@@ -637,8 +637,8 @@ export function boltTick(scene: SC, kind: BoltKind, head: Phaser.GameObjects.Con
 /** A brief flash at the caster's hands when a bolt leaves. */
 export function castFlash(scene: SC, kind: BoltKind, x: number, y: number): void {
   const col = BOLT_COLORS[kind];
-  const c = scene.add.circle(x, y, 5, col.glow, 0.8).setDepth(15);
-  scene.tweens.add({ targets: c, radius: 16, alpha: 0, duration: 150, ease: 'Cubic.easeOut', onComplete: () => c.destroy() });
+  const c = scene.add.circle(x, y, 7, col.glow, 0.85).setDepth(15);
+  scene.tweens.add({ targets: c, radius: 22, alpha: 0, duration: 150, ease: 'Cubic.easeOut', onComplete: () => c.destroy() });
   const r = scene.add.circle(x, y, 3, col.core, 1).setDepth(16);
   scene.tweens.add({ targets: r, radius: 8, alpha: 0, duration: 110, onComplete: () => r.destroy() });
 }

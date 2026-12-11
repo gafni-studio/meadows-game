@@ -41,6 +41,7 @@ export class Puppet {
   private readonly springs: Springs;
   private readonly s: number;
   private tint: { color: number; fill: boolean } | null = null;
+  private drawnCbs: (() => void)[] = [];
   private drawn: { w: Record<string, { x: number; y: number; r: number }>; x: number; y: number; f: number } | null = null;
   alpha = 1;
   visible = true;
@@ -121,7 +122,7 @@ export class Puppet {
     const bones = new Map(this.rig.parts.map((p) => [p.name, p.bone]));
     const show = this.visible && this.alpha > 0;
     this.parts.forEach((img) => img.setVisible(false));
-    if (!show) return;
+    if (!show) { this.flushDrawn(); return; }
     order.forEach((name, i) => {
       const img = this.parts.get(name);
       if (!img) return;
@@ -137,7 +138,33 @@ export class Puppet {
         .setDepth(this.depth + i * 0.001)
         .setVisible(true);
     });
+    this.flushDrawn();
   }
+
+  /** v0.4.4 r2: run `cb` once, right after this frame's pose is drawn (so tipOf / pointAt match what is on screen). */
+  onceDrawn(cb: () => void): void { this.drawnCbs.push(cb); }
+  private flushDrawn(): void { const l = this.drawnCbs; if (l.length) { this.drawnCbs = []; l.forEach((cb) => cb()); } }
+  /** Play time (ms) of the running clip. */
+  get time(): number { return this.holdAt ?? this.t; }
+  /** True once a once-clip has run to its end. */
+  get finished(): boolean { return this.done; }
+
+  /**
+   * v0.4.4 r2: where a point on `bone` is at `ms` into `clip`, in world units from the feet (mirrored when flipped).
+   * `frac` runs along the bone from its joint (0) to its tip (1): 1 on the sword is the blade tip. Same maths as the
+   * draw, so a trail built from it sits exactly on the drawn blade, at any frame rate. Null if clip/bone is missing.
+   */
+  pointAt(clip: string, ms: number, bone: string, frac: number): { x: number; y: number } | null {
+    const c = this.clips[clip], b = this.rig.bones[bone];
+    if (!c || !b?.tip) return null;
+    const w = solve(this.rig, sample(c, ms));
+    const p: [number, number] = [b.at[0] + (b.tip[0] - b.at[0]) * frac, b.at[1] + (b.tip[1] - b.at[1]) * frac];
+    const [cx, cy] = carry(this.rig, w, bone, p);
+    const f = this.flip ? -1 : 1;
+    return { x: f * cx * this.s * this.mulX, y: cy * this.s * this.mulY };
+  }
+  /** Where the feet were drawn last frame (the origin pointAt is relative to). */
+  get feet(): { x: number; y: number } | null { return this.drawn ? { x: this.drawn.x, y: this.drawn.y } : null; }
 
   /** v0.4.4: world position of a bone's tip (e.g. the sword's) as last drawn, or null before the first draw. */
   tipOf(bone: string): { x: number; y: number } | null {

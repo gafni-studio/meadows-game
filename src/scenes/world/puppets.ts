@@ -47,10 +47,6 @@ export function heroAttack(scene: WorldScene, intervalMs: number): string {
   scene.heroPuppet?.play(clip, { restart: true, once: true });
   return clip; // v0.4.4: so the matching painted arc (slash_arc / smash_arc) can be chosen
 }
-/** ms into the clip at which the `hit` event fires (the arc is timed to it), or -1 without a rig. */
-export function heroClipHitMs(scene: WorldScene, clip: string): number {
-  return scene.heroPuppet?.eventAt(clip, 'hit') ?? -1;
-}
 /** v0.4.4: where the raised sword's tip is right now (world units), or null without a rig. Bolts leave from here. */
 export function heroSwordTip(scene: WorldScene): { x: number; y: number } | null {
   return scene.heroPuppet?.tipOf('sword') ?? null;
@@ -67,7 +63,8 @@ export function heroCast(scene: WorldScene, onCast: () => void): boolean {
   scene.heroState.sitting = false;
   let fired = false;
   const fire = () => { if (!fired) { fired = true; onCast(); } };
-  h.play(HERO_MORE.cast, { restart: true, once: true, onEvent: (e) => { if (e === HERO_MORE.castEvent) fire(); } });
+  // r2: release right after the frame with the cast event is drawn, so the sword tip read then is the one on screen
+  h.play(HERO_MORE.cast, { restart: true, once: true, onEvent: (e) => { if (e === HERO_MORE.castEvent) h.onceDrawn(fire); } });
   scene.time.delayedCall(at + 150, fire); // safety net: an interrupted clip must not eat the spell (and its MP)
   return true;
 }

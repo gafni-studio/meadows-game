@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { VIEW_H, ZOOM, restScrollY } from '../view';
 import type { Puppet } from '../anim/Puppet';
 import type { ClipSet } from '../anim/clipMap';
-import { buildHero, updatePuppets, heroAttack, heroClipHitMs, heroCast, heroSwordTip, heroHurt, newHeroState, type HeroState } from './world/puppets';
+import { buildHero, updatePuppets, heroAttack, heroCast, heroSwordTip, heroHurt, newHeroState, type HeroState } from './world/puppets';
 import { queueRigs, ensureRigs } from '../anim/assets';
 import { rigsForArea, rigsForMob, backgroundRigs } from '../anim/areaRigs';
 import { DB, f, consumableEffect } from '../data/db';
@@ -24,7 +24,8 @@ import { playSfx } from '../systems/Sfx';
 import { rollDrops } from '../systems/Loot';
 import { GearInstance, displayName } from '../systems/Gear';
 import * as Q from '../systems/Quests';
-import { playSheet, SHEETS, LAND_FRAME } from '../systems/fxChibi';
+import { playSheet } from '../systems/fxChibi';
+import { bladeTrail } from './world/bladeFx';
 import * as Fx from '../systems/CombatFx';
 
 /** v0.4.4: where a cast spell appears, relative to the Hero's feet (world units): the sword tip while the cast clip's staff-raise is held. */
@@ -386,19 +387,9 @@ export class WorldScene extends Phaser.Scene {
     if (kind === 'basic') {
       // v0.2.9: the normal attack is a wide gray crescent swept in front of the Hero, reaching the real melee range (70 px).
       s.setVisible(false);
-      // v0.4.4: the painted arc matching the clip (slash_arc / smash_arc) replaces the drawn crescent. It starts so that
-      // its fullest frame lands on the clip's hit event; damage keeps its own timing (FX.basicImpactMs), unchanged.
-      const arc = clip === 'smash' ? 'smash_arc' : 'slash_arc';
-      const hitMs = heroClipHitMs(this, clip);
-      const lead = (LAND_FRAME[arc] ?? 0) * SHEETS[arc].frameMs;
-      const delayMs = Math.max(0, hitMs - lead);
-      // fix round 1: damage, number and spark wait for the arc's fullest frame (the clip's hit event), not the wind-up
-      const landMs = delayMs + lead;
-      let impacted = false;
-      const tick = (ms: number) => { if (!impacted && ms >= landMs) { impacted = true; onImpact?.(); } };
-      // the smash's dust sits ~13 units ahead of the Hero's feet in its frame; nudge it onto where the blade lands
-      const ax = ox + (arc === 'smash_arc' ? this.facing * 6 : 0);
-      if (hitMs < 0 || !playSheet(this, arc, ax, this.player.y, this.facing, { delayMs, onTick: tick })) {
+      // v0.4.4 r2: the arc is a trail built from the drawn blade (bladeFx), and the impact fires on the clip's hit event as drawn
+      const pup = this.heroPuppet;
+      if (!pup || (clip !== 'slash' && clip !== 'smash') || !bladeTrail(this, pup, clip, onImpact)) {
         Fx.sideSlash(this, ox, oy, this.facing, { reach, duration: Fx.FX.basicMs, onImpact });
       }
       this.tweens.add({
