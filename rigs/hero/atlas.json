@@ -359,13 +359,61 @@
     "x": 0.416,
     "y": 0.2104
    }
+  },
+  "sword_smear_a": {
+   "frame": {
+    "x": 0,
+    "y": 520,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "pivot": {
+    "x": 0.8583,
+    "y": 0.825
+   }
+  },
+  "sword_smear_b": {
+   "frame": {
+    "x": 256,
+    "y": 520,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "pivot": {
+    "x": 0.8583,
+    "y": 0.825
+   }
   }
  },
  "meta": {
   "image": "atlas.png",
   "size": {
    "w": 512,
-   "h": 512
+   "h": 768
   },
   "scale": 1
  }

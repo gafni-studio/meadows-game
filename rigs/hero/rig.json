@@ -272,6 +272,10 @@
   "head": [
    "head_blink",
    "head_hurt"
+  ],
+  "sword": [
+   "sword_smear_a",
+   "sword_smear_b"
   ]
  }
 }
