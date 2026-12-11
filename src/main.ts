@@ -11,6 +11,7 @@ import { SCREEN_W, SCREEN_H, ZOOM } from './view';
 /** In-world text (names, damage numbers) is drawn at this share of its 960x540-era size: the zoomed world made it too big. */
 const TEXT_K = 0.65;
 import { fitUi } from './ui/fit';
+import { DebugMenu } from './ui/debugMenu';
 
 installCtrlGuard();
 
@@ -34,6 +35,7 @@ const game = new Phaser.Game({
 });
 
 new Hud();
+new DebugMenu();
 fitUi();
 window.addEventListener('beforeunload', () => { if (Game.player && !isWiping()) Game.save(); });
 (window as unknown as { __game: Phaser.Game; __state: typeof Game }).__game = game;

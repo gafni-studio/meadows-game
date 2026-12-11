@@ -10,6 +10,8 @@ export interface PlayOpts {
   restart?: boolean;
   /** play once and hold the last pose (default: the clip's own loop flag) */
   once?: boolean;
+  /** v0.4.1: loop even if the clip's own flag says no (the debug clip viewer) */
+  loop?: boolean;
   onEvent?: (name: string) => void;
   onDone?: () => void;
   /** freeze at this time (ms) */
@@ -65,7 +67,7 @@ export class Puppet {
     this.clip = this.clips[name];
     this.t = o.holdAt ?? 0;
     this.speed = o.speed ?? 1;
-    this.loop = o.once ? false : this.clip.loop;
+    this.loop = o.once ? false : o.loop ?? this.clip.loop;
     this.done = false;
     this.holdAt = o.holdAt ?? null;
     this.onEvent = o.onEvent;

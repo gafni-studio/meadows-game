@@ -26,6 +26,8 @@ export const Game = {
   /** v0.4.0: a conversation window is open (the NPC next to the Hero plays its talk clip). */
   talking: false,
   consoleOpen: false,
+  /** v0.4.1: the F2 debug menu is open: gameplay keys are ignored. */
+  debugOpen: false,
   regenActive: false,
   /** Remaining Soul Guard HP (0 = none). */
   shield: 0,

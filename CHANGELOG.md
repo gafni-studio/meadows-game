@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.4.1 (debug menu)
+
+**F2** opens a plain in-game debug menu (Esc or F2 closes; closed by default, no hint on screen). Tabs: **Areas** (teleport), **Mobs** (spawn any mob next to the Hero, "clear spawned"), **Quests** (any line, any step; earlier steps and dependency quests done), **Clips** (any character, any clip on loop at in-game size, prev/next). Gameplay is unchanged; the backtick console still works. Write-up in `docs/v0.4.1.md`.
+
 ## v0.4.0 (the new look, at full size)
 
 The game now draws at **1920x1080** with a **160 px Hero**. The camera zooms the world 3.2x, so every gameplay number is unchanged and the world grows with the Hero (about 6.75 Hero heights top to bottom). The **Meadow East kit is native size** (a kit pixel is a screen pixel). The Hero, the five town NPCs and the six Meadow mobs are drawn by their **rigs and play their Studio clips** (the map of which clip plays when is `src/anim/clipMap.ts`). The UI is laid out on a 1920x1080 stage and the objectives panel moved to the top-right corner, off the field. Gaps: no jump or climb clips yet. Write-up in `docs/v0.4.0.md`.
