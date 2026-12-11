@@ -3,7 +3,7 @@ import { carry, drawOrder, solve, Springs, type RigDef } from './rig';
 import { clipLength, eventsBetween, sample, type Clip } from './clip';
 import { clipsOf, pivotOf, rigDef, rigKey } from './assets';
 import { ZOOM } from '../view';
-import { outfitFrame } from './outfit';
+import { outfitFrame, type Worn } from './outfit';
 
 export interface PlayOpts {
   speed?: number;
@@ -50,8 +50,8 @@ export class Puppet {
   /** extra squash/stretch from the host sprite */
   mulX = 1;
   mulY = 1;
-  /** v0.4.7: worn Leather items (`cap`, `vest`, ...); set before update() so the first frame already shows them */
-  worn: Set<string> = new Set();
+  /** v0.4.7: worn Leather/Hide items (item -> set); set before update() so the first frame already shows them */
+  worn: Worn = new Map();
 
   constructor(private scene: Phaser.Scene, readonly id: string, screenHeight: number, private depth: number) {
     this.rig = rigDef(id);

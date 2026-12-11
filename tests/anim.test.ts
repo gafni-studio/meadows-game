@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { solve, solveIk, chainEnd, bendOf, drawOrder, type RigDef } from '../src/anim/rig';
 import { sample, clipLength, type Clip } from '../src/anim/clip';
-import { leatherWorn, outfitFrame } from '../src/anim/outfit';
+import { outfitWorn, outfitFrame } from '../src/anim/outfit';
 
 const rig = JSON.parse(readFileSync('rigs/hero/rig.json', 'utf8')) as RigDef;
 
@@ -92,7 +92,7 @@ describe('animation clips', () => {
 describe('v0.4.7 leather outfit', () => {
   const frames = JSON.parse(readFileSync('rigs/hero/atlas.json', 'utf8')).frames as Record<string, unknown>;
   const has = (f: string) => !!frames[f];
-  const worn = (...ids: string[]) => leatherWorn(ids);
+  const worn = (...ids: string[]) => outfitWorn(ids);
   it('picks the item swap, the cap keeps blink/hurt, base returns when unworn', () => {
     expect(outfitFrame('vest', undefined, worn('leather_vest'), has)).toBe('vest_leather_vest');
     expect(outfitFrame('head', 'head_blink', worn('leather_cap'), has)).toBe('head_leather_cap_blink');
@@ -104,5 +104,13 @@ describe('v0.4.7 leather outfit', () => {
     expect(outfitFrame('shin_f', undefined, worn('leather_pants', 'leather_boots'), has)).toBe('shin_f_leather_pants_boots');
     expect(outfitFrame('shin_b', undefined, worn('leather_boots'), has)).toBe('shin_b_leather_boots');
     expect(outfitFrame('thigh_f', undefined, worn('leather_boots'), has)).toBeUndefined();
+  });
+  it('v0.4.8 hide: own swaps, mixed sets, lower leg follows the boots', () => {
+    expect(outfitFrame('head', 'head_blink', worn('hide_cap'), has)).toBe('head_hide_cap_blink');
+    expect(outfitFrame('vest', undefined, worn('hide_vest', 'leather_cap'), has)).toBe('vest_hide_vest');
+    expect(outfitFrame('head', undefined, worn('hide_vest', 'leather_cap'), has)).toBe('head_leather_cap');
+    expect(outfitFrame('shin_f', undefined, worn('hide_pants', 'hide_boots'), has)).toBe('shin_f_hide_pants_boots');
+    expect(outfitFrame('shin_f', undefined, worn('leather_pants', 'hide_boots'), has)).toBe('shin_f_hide_boots');
+    expect(outfitFrame('thigh_b', undefined, worn('leather_pants', 'hide_boots'), has)).toBe('thigh_b_leather_pants');
   });
 });

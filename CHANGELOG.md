@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.4.8 (Hide gear shows on the hero)
+
+Equipped Hide cap, vest, pants, boots and gloves show their `*_hide_*` swaps, same rules as Leather. Mixed sets show each slot's own set; pants and boots from different sets show the boots' set on the lower leg. Write-up in `docs/v0.4.8.md`.
+
 ## v0.4.7 (Leather gear shows on the hero)
 
 Equipped Leather cap, vest, pants, boots and gloves now show on the Hero in every animation (pants + boots use the combined shin frames; the cap keeps blink and hurt). Unequip restores the base part; the outfit is read from the save every frame, so it shows from the first frame after load. Write-up in `docs/v0.4.7.md`.
