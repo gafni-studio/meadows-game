@@ -204,12 +204,12 @@
    "bone": "shoulder_f"
   },
   {
-   "name": "head",
-   "bone": "head"
-  },
-  {
    "name": "scarf",
    "bone": "torso"
+  },
+  {
+   "name": "head",
+   "bone": "head"
   }
  ],
  "ik": [
@@ -257,7 +257,7 @@
  "layers": {
   "sword": {
    "back": "vest",
-   "front": "scarf"
+   "front": "head"
   }
  },
  "springs": {
