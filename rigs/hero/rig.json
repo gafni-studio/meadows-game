@@ -271,11 +271,39 @@
  "swaps": {
   "head": [
    "head_blink",
-   "head_hurt"
+   "head_hurt",
+   "head_leather_cap",
+   "head_leather_cap_blink",
+   "head_leather_cap_hurt"
   ],
   "sword": [
    "sword_smear_a",
    "sword_smear_b"
+  ],
+  "vest": [
+   "vest_leather_vest"
+  ],
+  "thigh_f": [
+   "thigh_f_leather_pants"
+  ],
+  "shin_f": [
+   "shin_f_leather_pants",
+   "shin_f_leather_boots",
+   "shin_f_leather_pants_boots"
+  ],
+  "forearm_f": [
+   "forearm_f_leather_gloves"
+  ],
+  "thigh_b": [
+   "thigh_b_leather_pants"
+  ],
+  "shin_b": [
+   "shin_b_leather_pants",
+   "shin_b_leather_boots",
+   "shin_b_leather_pants_boots"
+  ],
+  "forearm_b": [
+   "forearm_b_leather_gloves"
   ]
  }
 }
