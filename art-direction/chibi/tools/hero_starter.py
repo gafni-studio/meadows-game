@@ -187,25 +187,37 @@ def inject(r, F):
 # ================================================================= pack + rig + preview
 BLANKS = ('scarf_none', 'scarf_tail_none')
 
-def pack(F, owned, blanks=()):
-    """Append F (name -> (Cv, source frame)) to the hero atlas below every other frame. Frames named in 'owned'
-    are removed first (idempotent re-runs); nothing else is touched."""
+def pack(F, owned, blanks=(), side=False):
+    """Append F (name -> (Cv, source frame)) to the hero atlas. Frames named in 'owned' are removed first (idempotent
+    re-runs); nothing else is touched.  Default: below every other frame.
+    side=True: into a SECOND COLUMN to the right of the original 512 px wide atlas (x >= 512, the atlas becomes 1024 px wide), so the
+    atlas stays under 4096 px tall (the old way grew it to 5056 px, over the WebGL max texture size of many phones)."""
     atlas, af = load()
     for n in owned:
         if n in af['frames']:
             f = af['frames'][n]['frame']
             atlas.paste(Image.new('RGBA', (f['w'], f['h'])), (f['x'], f['y']))
     keep = {n: v for n, v in af['frames'].items() if n not in owned}
-    bottom = max(v['frame']['y'] + v['frame']['h'] for v in keep.values())
     items = [(n, cv.W, cv.H, cv.image(), cv.pivot_same(af['frames'][b]) if hasattr(cv, 'pivot_same') else af['frames'][b]['pivot'], None) for n, (cv, b) in F.items()]
     items += [(n, 2, 2, Image.new('RGBA', (2, 2)), {'x': 0, 'y': 0}, None) for n in blanks]
-    x, y, rowh = 0, bottom + 6, 0
+    COL = 512
+    if side:
+        left = [v for v in keep.values() if v['frame']['x'] < COL]
+        right = [v for v in keep.values() if v['frame']['x'] >= COL]
+        x_lo, x_hi = COL, COL * 2
+        y0 = max([v['frame']['y'] + v['frame']['h'] for v in right] + [0]) + (6 if right else 0)
+    else:
+        x_lo, x_hi = 0, atlas.width
+        y0 = max(v['frame']['y'] + v['frame']['h'] for v in keep.values()) + 6
+    x, y, rowh = x_lo, y0, 0
     pos = {}
     for n, w_, h_, im, pv, _ in items:
-        if x + w_ > atlas.width: x, y, rowh = 0, y + rowh + 6, 0
+        if x + w_ > x_hi: x, y, rowh = x_lo, y + rowh + 6, 0
         pos[n] = (x, y); x += w_ + 6; rowh = max(rowh, h_)
-    need = y + rowh + 4
-    big = Image.new('RGBA', (atlas.width, max(need, 1)))
+    keep_bottom = max(v['frame']['y'] + v['frame']['h'] for v in keep.values())
+    need = max(y + rowh + 4, keep_bottom + 4)
+    W_ = max(atlas.width, x_hi)
+    big = Image.new('RGBA', (W_, need))
     big.paste(atlas.crop((0, 0, atlas.width, min(atlas.height, need))), (0, 0)); atlas = big
     frames = dict(keep)
     for n, w_, h_, im, pv, _ in items:

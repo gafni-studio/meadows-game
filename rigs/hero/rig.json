@@ -289,7 +289,13 @@
    "head_trail_cap_hurt",
    "head_hide2_cap",
    "head_hide2_cap_blink",
-   "head_hide2_cap_hurt"
+   "head_hide2_cap_hurt",
+   "head_bare",
+   "head_bare_blink",
+   "head_bare_hurt",
+   "head_leather2_cap",
+   "head_leather2_cap_blink",
+   "head_leather2_cap_hurt"
   ],
   "sword": [
    "sword_smear_a",
@@ -307,7 +313,10 @@
    "vest_cloth_tunic_noscarf",
    "vest_linen_vest_noscarf",
    "vest_trail_vest_noscarf",
-   "vest_hide2_vest_noscarf"
+   "vest_hide2_vest_noscarf",
+   "vest_bare",
+   "vest_leather2_vest_noscarf",
+   "vest_bare_belted"
   ],
   "thigh_f": [
    "thigh_f_leather_pants",
@@ -315,7 +324,9 @@
    "thigh_f_cloth_pants",
    "thigh_f_linen_pants",
    "thigh_f_trail_pants",
-   "thigh_f_hide2_pants"
+   "thigh_f_hide2_pants",
+   "thigh_f_bare",
+   "thigh_f_leather2_pants"
   ],
   "shin_f": [
    "shin_f_leather_pants",
@@ -335,7 +346,27 @@
    "shin_f_trail_pants_boots",
    "shin_f_hide2_pants",
    "shin_f_hide2_boots",
-   "shin_f_hide2_pants_boots"
+   "shin_f_hide2_pants_boots",
+   "shin_f_bare",
+   "shin_f_leather2_pants",
+   "shin_f_leather2_boots",
+   "shin_f_leather2_pants_boots",
+   "shin_f_starter_boots_barelegs",
+   "shin_f_starter_pants_barefoot",
+   "shin_f_leather_boots_barelegs",
+   "shin_f_leather_pants_barefoot",
+   "shin_f_hide_boots_barelegs",
+   "shin_f_hide_pants_barefoot",
+   "shin_f_hide2_boots_barelegs",
+   "shin_f_hide2_pants_barefoot",
+   "shin_f_cloth_shoes_barelegs",
+   "shin_f_cloth_pants_barefoot",
+   "shin_f_linen_boots_barelegs",
+   "shin_f_linen_pants_barefoot",
+   "shin_f_trail_boots_barelegs",
+   "shin_f_trail_pants_barefoot",
+   "shin_f_leather2_boots_barelegs",
+   "shin_f_leather2_pants_barefoot"
   ],
   "forearm_f": [
    "forearm_f_leather_gloves",
@@ -343,7 +374,9 @@
    "forearm_f_cloth_gloves",
    "forearm_f_linen_gloves",
    "forearm_f_trail_gloves",
-   "forearm_f_hide2_gloves"
+   "forearm_f_hide2_gloves",
+   "forearm_f_bare",
+   "forearm_f_leather2_gloves"
   ],
   "thigh_b": [
    "thigh_b_leather_pants",
@@ -351,7 +384,9 @@
    "thigh_b_cloth_pants",
    "thigh_b_linen_pants",
    "thigh_b_trail_pants",
-   "thigh_b_hide2_pants"
+   "thigh_b_hide2_pants",
+   "thigh_b_bare",
+   "thigh_b_leather2_pants"
   ],
   "shin_b": [
    "shin_b_leather_pants",
@@ -371,7 +406,27 @@
    "shin_b_trail_pants_boots",
    "shin_b_hide2_pants",
    "shin_b_hide2_boots",
-   "shin_b_hide2_pants_boots"
+   "shin_b_hide2_pants_boots",
+   "shin_b_bare",
+   "shin_b_leather2_pants",
+   "shin_b_leather2_boots",
+   "shin_b_leather2_pants_boots",
+   "shin_b_starter_boots_barelegs",
+   "shin_b_starter_pants_barefoot",
+   "shin_b_leather_boots_barelegs",
+   "shin_b_leather_pants_barefoot",
+   "shin_b_hide_boots_barelegs",
+   "shin_b_hide_pants_barefoot",
+   "shin_b_hide2_boots_barelegs",
+   "shin_b_hide2_pants_barefoot",
+   "shin_b_cloth_shoes_barelegs",
+   "shin_b_cloth_pants_barefoot",
+   "shin_b_linen_boots_barelegs",
+   "shin_b_linen_pants_barefoot",
+   "shin_b_trail_boots_barelegs",
+   "shin_b_trail_pants_barefoot",
+   "shin_b_leather2_boots_barelegs",
+   "shin_b_leather2_pants_barefoot"
   ],
   "forearm_b": [
    "forearm_b_leather_gloves",
@@ -379,14 +434,23 @@
    "forearm_b_cloth_gloves",
    "forearm_b_linen_gloves",
    "forearm_b_trail_gloves",
-   "forearm_b_hide2_gloves"
+   "forearm_b_hide2_gloves",
+   "forearm_b_bare",
+   "forearm_b_leather2_gloves"
   ],
   "scarf": [
    "scarf_none",
-   "scarf_hide2_cap"
+   "scarf_hide2_cap",
+   "scarf_leather2_cap"
   ],
   "scarf_tail": [
    "scarf_tail_none"
+  ],
+  "upperarm_f": [
+   "upperarm_f_bare"
+  ],
+  "upperarm_b": [
+   "upperarm_b_bare"
   ]
  }
 }
