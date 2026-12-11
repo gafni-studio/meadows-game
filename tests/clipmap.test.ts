@@ -1,0 +1,43 @@
+/** v0.4.0: the clip map only names clips that exist, and the screen/zoom maths stays consistent. */
+import { describe, it, expect } from 'vitest';
+import { readFileSync, existsSync } from 'node:fs';
+import { HERO_CLIPS, HERO_HOLD, NPC_RIGS, MOB_RIGS, type ClipSet } from '../src/anim/clipMap';
+import { DB } from '../src/data/db';
+import { SCREEN_W, SCREEN_H, ZOOM, VIEW_W, VIEW_H, ART } from '../src/view';
+
+const clipsOf = (rig: string): string[] => Object.keys(JSON.parse(readFileSync(`animations/${rig}.json`, 'utf8')).clips);
+const named = (c: ClipSet) => Object.values(c).filter((v): v is string => !!v);
+
+describe('clip map', () => {
+  it('hero clips exist', () => {
+    const have = clipsOf('hero');
+    for (const n of [...named(HERO_CLIPS), HERO_HOLD.air.clip, HERO_HOLD.climb.clip]) expect(have, n).toContain(n);
+  });
+  it('every NPC and mob rig has its rig files and the clips the map names', () => {
+    const rigs = [...Object.entries(NPC_RIGS).map(([id, r]) => [id, r.clips] as const), ...Object.values(MOB_RIGS).map((r) => [r.rig, r.clips] as const)];
+    for (const [id, clips] of rigs) {
+      expect(existsSync(`rigs/${id}/rig.json`), id).toBe(true);
+      const have = clipsOf(id);
+      for (const n of named(clips)) expect(have, `${id}:${n}`).toContain(n);
+    }
+  });
+  it('mob rigs belong to real monsters', () => {
+    for (const id of Object.keys(MOB_RIGS)) expect(DB.monsters[id], id).toBeTruthy();
+  });
+  it('mob attack clips have a hit event (it is stretched onto the AI strike)', () => {
+    for (const r of Object.values(MOB_RIGS)) {
+      const c = JSON.parse(readFileSync(`animations/${r.rig}.json`, 'utf8')).clips[r.clips.attack!];
+      expect(c.keys.some((k: { event?: string }) => k.event === 'hit'), r.rig).toBe(true);
+    }
+  });
+});
+
+describe('screen and scale', () => {
+  it('1920x1080 at zoom 3.2: a 160 px hero is 50 world units, one art pixel is one screen pixel', () => {
+    expect([SCREEN_W, SCREEN_H]).toEqual([1920, 1080]);
+    expect(160 / ZOOM).toBe(50);
+    expect(ART * ZOOM).toBeCloseTo(1, 10);
+    expect(VIEW_H / 50).toBeCloseTo(6.75, 2); // ~6-7 hero heights top to bottom
+    expect(VIEW_W * ZOOM).toBe(SCREEN_W);
+  });
+});

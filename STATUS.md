@@ -3,13 +3,14 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
-- **v0.3.2** on `main`: Meadow East redrawn from the tile kit (look test, visuals only). Before that v0.3.1: playtest fixes, west of town. Check the live build at https://meadows-gafni.netlify.app/version.json (it should show `0.3.1`). The sandbox cannot reach the site, so a human confirms deploys.
+- **v0.4.0** (PR from `claude/issue-1-20261211-1536`; live once merged to `main`): 1920x1080, 160 px Hero via a 3.2x camera zoom, native-size Meadow East kit, rigs for the Hero, five NPCs and six Meadow mobs. Before that v0.3.2 (kit look test) and v0.3.1. Check the live build at https://meadows-gafni.netlify.app/version.json (it should show `0.4.0`). The sandbox cannot reach the site, so a human confirms deploys.
 - Health: `npm run verify` passes (51 logic tests ~1 s, boot smoke ~18 s; it visits every area incl. Sunny Pasture and climbs a ladder).
 
 ## What the game is now
 Hero (internal id `warrior`) walks two Paths: Warrior (Power Strike → Earthbreaker → Root Lash / Flame Cleave; Dig In; Rage) and Magician (Magic Bolt → Mana Shield → Fire Bolt / Thorn Volley → Chain Spark). Trees are hidden until their Path quest is done; finishing one opens its tree once with the first skill pulsing. Areas, left to right: **Sunny Pasture (3–5) → Meadow West (1–3, mirrored, mice by the gate) → Meadow Town (west + east gates; Pell at the west gate) → Meadow East (hills: crows/sheep, Boars on terraces, one Angry Bull in the grove) → Dirt Banks West → Dirt Banks East**; Whisperwood (5–10) north of Meadow East's grove. New Heroes go west first. Welcome to Meadow Town is ten steps (Mara's 18 HP slap, no chest steps). Objectives show count lines; a green farm list; affordable skill nodes glow. Spirit skills, Soul Guard, the Meadow Shrine, the Old Stump (no spawn), Night Stump and Frost Moth stay parked.
 
 ## In flight
+- **v0.4.0 review:** Oded to playtest at full size: mob sizes (`MOB_RIGS.size`, NPC heights in `src/anim/clipMap.ts`), the objectives panel position, text size in the world, the Hero's air/climb poses (gap: no jump/climb clips yet; he holds `walk`). The next art release (v0.4.1) ports town, west maps and decor to kit art; their scenery is still old pixel placeholders at 3.2x.
 - **v0.3.2 kit look test:** Meadow East only (`src/scenes/world/eastKit.ts`, assets `public/art/east/` from `scripts/build-east-kit.py`). Waiting for Oded's verdict; if kept, port the other maps and the decor (trees, signs) to kit art.
 - **Meadow rigs and rough base clips** (all on `main`, for Oded to fine-tune in the Studio):
   - **New rigs:** Ila and Tamsin (`rigs/npc_cut.py`); Field Mouse, Wool Sheep, Crow, Boar, Angry Bull and Wool-Shoulder (`rigs/mob_cut.py`, whole-frame hurt/dead/strike pictures).
@@ -27,6 +28,7 @@ Hero (internal id `warrior`) walks two Paths: Warrior (Power Strike → Earthbre
 - v0.3.1 is released; waiting for Oded's playtest notes.
 
 ## Next
+- Studio: Oded to add Hero `jump` and `climb` clips; then point `HERO_HOLD` in `src/anim/clipMap.ts` at them.
 - Playtest v0.3.1: Boar and Angry Bull timings (`MONSTER_FEEL` / `MOB_KIND` in `assumptions.ts`), Sunny Pasture pacing 3–5, the slap, farm list and tracker readability.
 - The plan's next release: more Whisperwood maps (deeper, harder), where the Old Stump returns as a boss.
 - Split big files piecemeal when a release touches them (see CLAUDE.md "Keep files small"): `Hud.ts` ~1.15k lines (Paths window and journal moved out in v0.3.1), `WorldScene.ts` 950, `Quests.ts` 750, `CombatFx.ts` 750.

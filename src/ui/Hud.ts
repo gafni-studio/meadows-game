@@ -574,6 +574,7 @@ export class Hud {
     const p = Game.player;
     if (!p) return;
     Game.menuOpen = this.stack.length > 0;
+    Game.talking = this.stack.includes('dialog');
     Game.storageOpen = this.stack.includes('storage');
     const top = this.stack[this.stack.length - 1];
     for (const name of PANELS) {

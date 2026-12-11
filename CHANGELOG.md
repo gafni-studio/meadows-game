@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.4.0 (the new look, at full size)
+
+The game now draws at **1920x1080** with a **160 px Hero**. The camera zooms the world 3.2x, so every gameplay number is unchanged and the world grows with the Hero (about 6.75 Hero heights top to bottom). The **Meadow East kit is native size** (a kit pixel is a screen pixel). The Hero, the five town NPCs and the six Meadow mobs are drawn by their **rigs and play their Studio clips** (the map of which clip plays when is `src/anim/clipMap.ts`). The UI is laid out on a 1920x1080 stage and the objectives panel moved to the top-right corner, off the field. Gaps: no jump or climb clips yet. Write-up in `docs/v0.4.0.md`.
+
 ## v0.3.2 (Meadow East from the tile kit: look test)
 
 Meadow East is now drawn entirely from the painted tile kit (`art-direction/chibi/env/meadow-east/`) with the painted sky and two hill layers behind. Hills, terraces, ladders, ropes and portals are kit pieces; the front grass strip is drawn over characters and mobs. Gameplay, collision and spawns are unchanged, and every other map looks as before. Write-up in `docs/v0.3.2.md`.

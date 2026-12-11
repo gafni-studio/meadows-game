@@ -6,15 +6,27 @@ import { Hud } from './ui/Hud';
 import { installCtrlGuard } from './systems/Controls';
 import { Game } from './systems/GameState';
 import { isWiping } from './systems/Save';
+import { SCREEN_W, SCREEN_H, ZOOM } from './view';
+
+/** In-world text (names, damage numbers) is drawn at this share of its 960x540-era size: the zoomed world made it too big. */
+const TEXT_K = 0.65;
+import { fitUi } from './ui/fit';
 
 installCtrlGuard();
+
+// v0.4.0: the camera zooms the world, so in-world text is rendered at zoom resolution (and drawn at 1/ZOOM) to stay sharp.
+const G = Phaser.GameObjects.GameObjectFactory.prototype as unknown as { text: (...a: unknown[]) => Phaser.GameObjects.Text };
+const makeText = G.text;
+G.text = function (this: unknown, ...a: unknown[]) { return makeText.apply(this, a).setResolution(ZOOM).setScale(TEXT_K / ZOOM); };
 
 const game = new Phaser.Game({
   type: new URLSearchParams(location.search).has('canvas') ? Phaser.CANVAS : Phaser.AUTO,
   parent: 'game',
-  width: 960,
-  height: 540,
-  pixelArt: true,
+  width: SCREEN_W,
+  height: SCREEN_H,
+  // v0.4.0: painted art is smoothed; the old pixel sprites are set to NEAREST per texture (BootScene).
+  pixelArt: false,
+  antialias: true,
   backgroundColor: '#9fd4f5',
   physics: { default: 'arcade', arcade: { debug: false } },
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
@@ -22,6 +34,7 @@ const game = new Phaser.Game({
 });
 
 new Hud();
+fitUi();
 window.addEventListener('beforeunload', () => { if (Game.player && !isWiping()) Game.save(); });
 (window as unknown as { __game: Phaser.Game; __state: typeof Game }).__game = game;
 (window as unknown as { __state: typeof Game }).__state = Game;
