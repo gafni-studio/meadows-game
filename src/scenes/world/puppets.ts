@@ -51,6 +51,10 @@ export function heroAttack(scene: WorldScene, intervalMs: number): string {
 export function heroClipHitMs(scene: WorldScene, clip: string): number {
   return scene.heroPuppet?.eventAt(clip, 'hit') ?? -1;
 }
+/** v0.4.4: where the raised sword's tip is right now (world units), or null without a rig. Bolts leave from here. */
+export function heroSwordTip(scene: WorldScene): { x: number; y: number } | null {
+  return scene.heroPuppet?.tipOf('sword') ?? null;
+}
 /**
  * v0.4.4: play the Hero's cast clip; `onCast` runs once, on the clip's `cast` event (or shortly after the time it is due,
  * if the clip is cut short). Returns false (and does nothing) without a rig or clip, so the caller can fire at once.

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { drawOrder, solve, Springs, type RigDef } from './rig';
+import { carry, drawOrder, solve, Springs, type RigDef } from './rig';
 import { clipLength, eventsBetween, sample, type Clip } from './clip';
 import { clipsOf, pivotOf, rigDef, rigKey } from './assets';
 import { ZOOM } from '../view';
@@ -41,6 +41,7 @@ export class Puppet {
   private readonly springs: Springs;
   private readonly s: number;
   private tint: { color: number; fill: boolean } | null = null;
+  private drawn: { w: Record<string, { x: number; y: number; r: number }>; x: number; y: number; f: number } | null = null;
   alpha = 1;
   visible = true;
   flip = false;
@@ -116,6 +117,7 @@ export class Puppet {
     const order = drawOrder(this.rig, pose);
     const f = this.flip ? -1 : 1;
     const sx = this.s * this.mulX, sy = this.s * this.mulY;
+    this.drawn = { w, x, y, f };
     const bones = new Map(this.rig.parts.map((p) => [p.name, p.bone]));
     const show = this.visible && this.alpha > 0;
     this.parts.forEach((img) => img.setVisible(false));
@@ -135,6 +137,14 @@ export class Puppet {
         .setDepth(this.depth + i * 0.001)
         .setVisible(true);
     });
+  }
+
+  /** v0.4.4: world position of a bone's tip (e.g. the sword's) as last drawn, or null before the first draw. */
+  tipOf(bone: string): { x: number; y: number } | null {
+    const d = this.drawn, tip = this.rig.bones[bone]?.tip;
+    if (!d || !tip) return null;
+    const [cx, cy] = carry(this.rig, d.w, bone, tip);
+    return { x: d.x + d.f * cx * this.s * this.mulX, y: d.y + cy * this.s * this.mulY };
   }
 
   setDepth(d: number): void { this.depth = d; }

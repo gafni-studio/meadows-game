@@ -59,8 +59,8 @@ export function shake(scene: SC, duration = 70, intensity = 0.004): void {
 
 /** Sparks bursting from a hit. Gold-tinted on a crit. */
 export function hitSparks(scene: SC, x: number, y: number, crit = false, color = 0xfff2c0): void {
-  // v0.4.4: the painted hit_spark pops on every hit (bigger on a crit); the drawn sparks stay only as the fallback without art
-  if (playSheet(scene, 'hit_spark', x, y, 1, { scale: crit ? 1.5 : 1, angle: Math.random() * 360 })) {
+  // v0.4.4: the painted hit_spark pops on every hit (2x at game size so it reads; bigger on a crit); the drawn sparks stay only as the fallback without art
+  if (playSheet(scene, 'hit_spark', x, y, 1, { scale: crit ? 3 : 2, angle: Math.random() * 360 })) {
     if (crit) {
       const flash = scene.add.circle(x, y, 8, 0xffe066, 0.7).setDepth(15);
       scene.tweens.add({ targets: flash, radius: 28, alpha: 0, duration: 160, ease: 'Cubic.easeOut', onComplete: () => flash.destroy() });

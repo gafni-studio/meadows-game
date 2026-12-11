@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { VIEW_H, ZOOM, restScrollY } from '../view';
 import type { Puppet } from '../anim/Puppet';
 import type { ClipSet } from '../anim/clipMap';
-import { buildHero, updatePuppets, heroAttack, heroClipHitMs, heroCast, heroHurt, newHeroState, type HeroState } from './world/puppets';
+import { buildHero, updatePuppets, heroAttack, heroClipHitMs, heroCast, heroSwordTip, heroHurt, newHeroState, type HeroState } from './world/puppets';
 import { queueRigs, ensureRigs } from '../anim/assets';
 import { rigsForArea, rigsForMob, backgroundRigs } from '../anim/areaRigs';
 import { DB, f, consumableEffect } from '../data/db';
@@ -28,7 +28,7 @@ import { playSheet, SHEETS, LAND_FRAME } from '../systems/fxChibi';
 import * as Fx from '../systems/CombatFx';
 
 /** v0.4.4: where a cast spell appears, relative to the Hero's feet (world units): the sword tip while the cast clip's staff-raise is held. */
-const BOLT_TIP = { dx: 24, dy: -34 };
+const BOLT_TIP = { dx: 29, dy: -32 }; // fallback only (no rig): the tip at the cast event; the live tip comes from heroSwordTip
 import { buildTerrain, GROUND_H } from './world/terrain';
 import { playerInput, regen, die } from './world/player';
 import { fireShot, updateShots } from './world/projectiles';
@@ -391,9 +391,14 @@ export class WorldScene extends Phaser.Scene {
       const arc = clip === 'smash' ? 'smash_arc' : 'slash_arc';
       const hitMs = heroClipHitMs(this, clip);
       const lead = (LAND_FRAME[arc] ?? 0) * SHEETS[arc].frameMs;
+      const delayMs = Math.max(0, hitMs - lead);
+      // fix round 1: damage, number and spark wait for the arc's fullest frame (the clip's hit event), not the wind-up
+      const landMs = delayMs + lead;
       let impacted = false;
-      const tick = (ms: number) => { if (!impacted && ms >= Fx.FX.basicImpactMs) { impacted = true; onImpact?.(); } };
-      if (hitMs < 0 || !playSheet(this, arc, ox, this.player.y, this.facing, { delayMs: Math.max(0, hitMs - lead), onTick: tick })) {
+      const tick = (ms: number) => { if (!impacted && ms >= landMs) { impacted = true; onImpact?.(); } };
+      // the smash's dust sits ~13 units ahead of the Hero's feet in its frame; nudge it onto where the blade lands
+      const ax = ox + (arc === 'smash_arc' ? this.facing * 6 : 0);
+      if (hitMs < 0 || !playSheet(this, arc, ax, this.player.y, this.facing, { delayMs, onTick: tick })) {
         Fx.sideSlash(this, ox, oy, this.facing, { reach, duration: Fx.FX.basicMs, onImpact });
       }
       this.tweens.add({
@@ -519,9 +524,11 @@ export class WorldScene extends Phaser.Scene {
     // v0.4.4: the Hero plays his cast clip; the spell appears at the sword tip on the clip's `cast` event
     const release = () => {
       if (Game.dead || !this.player) return;
-      Fx.castFlash(this, kind, this.player.x + facing * BOLT_TIP.dx, this.player.y + BOLT_TIP.dy);
+      // fix round 1: leave from the sword tip as drawn this frame, so there is no gap between blade and bolt
+      const tip = heroSwordTip(this) ?? { x: this.player.x + facing * BOLT_TIP.dx, y: this.player.y + BOLT_TIP.dy };
+      Fx.castFlash(this, kind, tip.x, tip.y);
       angles.forEach((deg, i) => {
-        const launch = () => this.launchBolt(kind, mul, facing, deg, burnS);
+        const launch = () => this.launchBolt(kind, mul, facing, deg, burnS, tip.x, tip.y);
         if (i === 0) launch(); else this.time.delayedCall(i * BOLT.thornStaggerMs, launch);
       });
     };
@@ -529,12 +536,12 @@ export class WorldScene extends Phaser.Scene {
     return true;
   }
 
-  private launchBolt(kind: Fx.BoltKind, mul: number, facing: number, angleDeg: number, burnS: number): void {
+  private launchBolt(kind: Fx.BoltKind, mul: number, facing: number, angleDeg: number, burnS: number, x: number, y: number): void {
     if (Game.dead || !this.player) return;
     const a = Phaser.Math.DegToRad(angleDeg);
     const sp = BOLT.speed[kind];
     const vx = facing * Math.cos(a) * sp, vy = Math.sin(a) * sp;
-    const head = Fx.boltHead(this, kind, this.player.x + facing * BOLT_TIP.dx, this.player.y + BOLT_TIP.dy, Math.atan2(vy, vx));
+    const head = Fx.boltHead(this, kind, x, y, Math.atan2(vy, vx));
     (head as Phaser.GameObjects.Container & { burnS?: number }).burnS = burnS;
     this.bolts.push({ kind, head, vx, vy, dir: facing, mul, travelled: 0 });
   }
