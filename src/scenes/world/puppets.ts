@@ -45,7 +45,7 @@ export function heroAttack(scene: WorldScene, intervalMs: number): string {
   const clip = HERO_MORE.attacks[st.atk % HERO_MORE.attacks.length];
   st.atk++; st.lastAtkAt = now; st.sitting = false;
   scene.heroPuppet?.play(clip, { restart: true, once: true });
-  return clip; // v0.4.4: so the matching painted arc (slash_arc / smash_arc) can be chosen
+  return clip; // v0.4.4: so the matching painted arc (slash trail / smash_v2) can be chosen
 }
 /** v0.4.4: where the raised sword's tip is right now (world units), or null without a rig. Bolts leave from here. */
 export function heroSwordTip(scene: WorldScene): { x: number; y: number } | null {

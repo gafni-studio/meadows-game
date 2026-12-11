@@ -25,7 +25,7 @@ import { rollDrops } from '../systems/Loot';
 import { GearInstance, displayName } from '../systems/Gear';
 import * as Q from '../systems/Quests';
 import { playSheet } from '../systems/fxChibi';
-import { bladeTrail } from './world/bladeFx';
+import { bladeTrail, smashImpact } from './world/bladeFx';
 import * as Fx from '../systems/CombatFx';
 
 /** v0.4.4: where a cast spell appears, relative to the Hero's feet (world units): the sword tip while the cast clip's staff-raise is held. */
@@ -389,7 +389,9 @@ export class WorldScene extends Phaser.Scene {
       s.setVisible(false);
       // v0.4.4 r2: the arc is a trail built from the drawn blade (bladeFx), and the impact fires on the clip's hit event as drawn
       const pup = this.heroPuppet;
-      if (!pup || (clip !== 'slash' && clip !== 'smash') || !bladeTrail(this, pup, clip, onImpact)) {
+      // v0.4.5: smash_v2 has its smear painted in; only the impact (spark, dust, damage) is timed on its hit event
+      const started = pup && (clip === 'slash' ? bladeTrail(this, pup, clip, onImpact) : clip === 'smash_v2' && smashImpact(this, pup, clip, onImpact));
+      if (!started) {
         Fx.sideSlash(this, ox, oy, this.facing, { reach, duration: Fx.FX.basicMs, onImpact });
       }
       this.tweens.add({
