@@ -4,11 +4,10 @@ import { preloadProps } from './world/kitProps';
 import { preloadSprites, buildPlaceholderTextures } from '../art/SpriteFactory';
 import { Game } from '../systems/GameState';
 import { SPRITES } from '../art/sprites';
-import { preloadRigs } from '../anim/assets';
 
 export class BootScene extends Phaser.Scene {
   constructor() { super('Boot'); }
-  preload() { preloadSprites(this); preloadKits(this); preloadProps(this); preloadRigs(this); }
+  preload() { preloadSprites(this); preloadKits(this); preloadProps(this); } // v0.4.3: rigs load per area (WorldScene.preload), not here
   create() {
     buildPlaceholderTextures(this);
     // v0.4.0: the world is zoomed 3.2x; the old pixel sprites stay crisp (the painted kit and rigs are smoothed).

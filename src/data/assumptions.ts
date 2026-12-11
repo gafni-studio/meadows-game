@@ -105,9 +105,14 @@ export const RANGED = {
 };
 /** v0.3.0 per-mob projectiles: Wisp motes are slow glowing orbs, Thornling thorns are quick green barbs. */
 export const SHOT_KIND: Record<string, { speed: number; tex: string; spin: number }> = {
-  crow: { speed: 120, tex: 'fx.pebble', spin: 0.6 },
-  wisp: { speed: 92, tex: 'fx.mote', spin: 0 },
-  thornling: { speed: 150, tex: 'fx.thorn', spin: 0 },
+  // v0.4.3: chibi shots face the way they fly (no spin); speeds are unchanged, new shooters fly like the Wisp's
+  crow: { speed: 120, tex: 'fx.crow_shot', spin: 0 },
+  wisp: { speed: 92, tex: 'fx.wisp_shot', spin: 0 },
+  thornling: { speed: 150, tex: 'fx.thornling_shot', spin: 0 },
+  shrine_wisp: { speed: 92, tex: 'fx.shrine_wisp_shot', spin: 0 },
+  dusk_wisp: { speed: 92, tex: 'fx.dusk_wisp_shot', spin: 0 },
+  frost_moth: { speed: 92, tex: 'fx.frost_moth_shot', spin: 0 },
+  mire_toad: { speed: 92, tex: 'fx.mire_toad_shot', spin: 0 },
 };
 
 /**

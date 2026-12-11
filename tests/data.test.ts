@@ -5,6 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { DB, tab } from '../src/data/db';
+import { SHOT_KIND } from '../src/data/assumptions';
 
 const drops = DB.drops;
 const skillCosts = tab<{ skill_id: string; rank: number; material_id: string; quantity: number }>('skill_costs');
@@ -128,6 +129,10 @@ describe('art exists for what the data references', () => {
   it('every item has an icon', () => {
     const missing = Object.keys(DB.items).filter((id) => !existsSync(`public/art/icons/${id}.png`));
     expect(missing).toEqual([]);
+  });
+  it('v0.4.3: every item has a chibi icon, every mob shot its picture', () => {
+    expect(Object.keys(DB.items).filter((id) => !existsSync(`public/art/icons-chibi/${id}.png`))).toEqual([]);
+    for (const m of Object.keys(SHOT_KIND)) expect(existsSync(`public/art/fx-chibi/${m}_shot.png`), m).toBe(true);
   });
   it('every path skill has an icon, every NPC a sprite', () => {
     for (const id of LIVE_SKILLS) expect(existsSync(`public/art/icons/skill_${id}.png`), id).toBe(true);

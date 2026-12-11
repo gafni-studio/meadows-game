@@ -16,12 +16,26 @@ export interface ClipSet {
   talk?: string;
 }
 
-export const HERO_CLIPS: ClipSet = { stand: 'idle_1', move: 'walk', attack: 'combo', hurt: 'hit' };
+export const HERO_CLIPS: ClipSet = { stand: 'idle_1', move: 'walk', attack: 'slash', hurt: 'hit', death: 'death' };
 /**
- * Gap: the Hero has no jump or climb clips yet. In the air he holds the walk clip at the stride pose
- * `airHoldMs`; on a ladder or rope he plays walk while climbing and holds it when still.
+ * v0.4.3: the Hero's other clips. `attacks` alternate (slash, smash, slash...) and restart at the first after
+ * `comboResetMs` without attacking. `air` is jump (rising), fall (looping) and land (a short squash). On a ladder
+ * or rope the back-view rig `hero_climb` plays instead, `still` while he holds on without moving.
  */
-export const HERO_HOLD = { air: { clip: 'walk', atMs: 0 }, climb: { clip: 'walk' } };
+export const HERO_MORE = {
+  attacks: ['slash', 'smash'],
+  comboResetMs: 700,
+  air: { jump: 'jump', fall: 'fall', land: 'land' },
+  /** a fall shorter than this (ms in the air) skips the land squash */
+  landMinAirMs: 220,
+  sit: 'sit',
+  cheer: 'cheer',
+};
+export const HERO_CLIMB = {
+  rig: 'hero_climb',
+  ladder: { move: 'climb_ladder', still: 'climb_ladder_still' },
+  rope: { move: 'climb_rope', still: 'climb_rope_still' },
+};
 /** Hero display height (screen px). */
 export const HERO_HEIGHT = 160;
 
@@ -32,14 +46,13 @@ const MOB: ClipSet = { stand: 'idle', move: 'move', attack: 'attack', hurt: 'hit
 export const NPC_RIGS: Record<string, { clips: ClipSet; height: number }> = {
   pell: { clips: NPC, height: 150 }, mara: { clips: NPC, height: 150 }, calden: { clips: NPC, height: 150 },
   ila: { clips: NPC, height: 150 }, tamsin: { clips: NPC, height: 150 },
+  wren: { clips: NPC, height: 150 }, // v0.4.3: idle, and talk while his dialogue is open
 };
 
 /** Mobs: monster id -> rig id. Display height (screen px) follows the old slot height; see Monster. */
-export const MOB_RIGS: Record<string, { rig: string; clips: ClipSet; size: number }> = {
-  field_mouse: { rig: 'field_mouse', clips: MOB, size: 0.85 },
-  wool_sheep: { rig: 'wool_sheep', clips: MOB, size: 0.85 },
-  crow: { rig: 'crow', clips: MOB, size: 0.85 },
-  boar: { rig: 'boar', clips: MOB, size: 0.85 },
-  angry_bull: { rig: 'angry_bull', clips: MOB, size: 0.85 },
-  wool_shoulder: { rig: 'wool_shoulder', clips: MOB, size: 0.85 },
-};
+export const MOB_RIGS: Record<string, { rig: string; clips: ClipSet; size: number }> = Object.fromEntries([
+  'field_mouse', 'wool_sheep', 'crow', 'boar', 'angry_bull', 'wool_shoulder',
+  // v0.4.3: the other sixteen. Same sizing rule (old slot x 0.85), so relative sizes stay: the Stag is big, mice and wisps small.
+  'burrow_mole', 'bank_cracker', 'earth_sprite', 'ember_beetle', 'cinderback', 'frost_moth', 'spark_bug', 'shrine_wisp',
+  'dusk_wisp', 'wisp', 'old_stump', 'night_stump', 'thornling', 'moss_lurker', 'mire_toad', 'hollow_stag',
+].map((id) => [id, { rig: id, clips: MOB, size: 0.85 }]));

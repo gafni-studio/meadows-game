@@ -1,7 +1,8 @@
 /** v0.4.0: the clip map only names clips that exist, and the screen/zoom maths stays consistent. */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
-import { HERO_CLIPS, HERO_HOLD, NPC_RIGS, MOB_RIGS, type ClipSet } from '../src/anim/clipMap';
+import { HERO_CLIPS, HERO_MORE, HERO_CLIMB, NPC_RIGS, MOB_RIGS, type ClipSet } from '../src/anim/clipMap';
+import { rigsForArea } from '../src/anim/areaRigs';
 import { DB } from '../src/data/db';
 import { SCREEN_W, SCREEN_H, ZOOM, VIEW_W, VIEW_H, ART } from '../src/view';
 
@@ -11,7 +12,20 @@ const named = (c: ClipSet) => Object.values(c).filter((v): v is string => !!v);
 describe('clip map', () => {
   it('hero clips exist', () => {
     const have = clipsOf('hero');
-    for (const n of [...named(HERO_CLIPS), HERO_HOLD.air.clip, HERO_HOLD.climb.clip]) expect(have, n).toContain(n);
+    for (const n of [...named(HERO_CLIPS), ...HERO_MORE.attacks, ...Object.values(HERO_MORE.air), HERO_MORE.sit, HERO_MORE.cheer]) expect(have, n).toContain(n);
+  });
+  it('v0.4.3: the climb rig has the four climb clips; every monster has a rig; attacks have one hit event', () => {
+    const have = clipsOf(HERO_CLIMB.rig);
+    for (const n of [...Object.values(HERO_CLIMB.ladder), ...Object.values(HERO_CLIMB.rope)]) expect(have, n).toContain(n);
+    for (const id of Object.keys(DB.monsters)) expect(MOB_RIGS[id], id).toBeTruthy();
+    const hero = JSON.parse(readFileSync('animations/hero.json', 'utf8')).clips;
+    for (const n of HERO_MORE.attacks) expect(hero[n].keys.filter((k: { event?: string }) => k.event === 'hit').length, n).toBe(1);
+  });
+  it('v0.4.3: an area loads only its own rigs', () => {
+    const east = rigsForArea('meadow_east');
+    expect(east).toEqual(expect.arrayContaining(['hero', 'hero_climb', 'crow', 'boar', 'angry_bull']));
+    expect(east).not.toContain('hollow_stag');
+    expect(rigsForArea('whisperwood')).toContain('wren');
   });
   it('every NPC and mob rig has its rig files and the clips the map names', () => {
     const rigs = [...Object.entries(NPC_RIGS).map(([id, r]) => [id, r.clips] as const), ...Object.values(MOB_RIGS).map((r) => [r.rig, r.clips] as const)];

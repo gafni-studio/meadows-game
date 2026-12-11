@@ -99,6 +99,14 @@ export const SPRITES: Record<string, SpriteSlot> = {
   'fx.pebble': { w: 22, h: 22, color: 0x777777, shape: 'circle', file: `${A}fx/pebble.png` },
   'fx.mote': { w: 16, h: 16, color: 0xbfefff, shape: 'circle', file: `${A}fx/mote.png` },
   'fx.thorn': { w: 24, h: 12, color: 0x8ac050, file: `${A}fx/thorn.png` },
+  // v0.4.3: chibi mob shots (art faces right; sized to the old shot slots)
+  'fx.crow_shot': { w: 22, h: 19, color: 0x777777, shape: 'circle', file: `${A}fx-chibi/crow_shot.png` },
+  'fx.thornling_shot': { w: 28, h: 21, color: 0x8ac050, file: `${A}fx-chibi/thornling_shot.png` },
+  'fx.wisp_shot': { w: 28, h: 17, color: 0xbfefff, shape: 'circle', file: `${A}fx-chibi/wisp_shot.png` },
+  'fx.shrine_wisp_shot': { w: 30, h: 19, color: 0xbfefff, shape: 'circle', file: `${A}fx-chibi/shrine_wisp_shot.png` },
+  'fx.dusk_wisp_shot': { w: 26, h: 29, color: 0x9a7acc, shape: 'circle', file: `${A}fx-chibi/dusk_wisp_shot.png` },
+  'fx.frost_moth_shot': { w: 24, h: 24, color: 0xbfefff, shape: 'circle', file: `${A}fx-chibi/frost_moth_shot.png` },
+  'fx.mire_toad_shot': { w: 30, h: 14, color: 0x6a8a3a, shape: 'circle', file: `${A}fx-chibi/mire_toad_shot.png` },
   'fx.glow': { w: 16, h: 16, color: 0x7dff9b, shape: 'circle' },
 };
 
@@ -106,7 +114,7 @@ export const SPRITES: Record<string, SpriteSlot> = {
 export const ICON_SIZE = 36;
 export const DROP_SIZE = 26;
 for (const id of Object.keys(DB.items)) {
-  SPRITES[`icon.${id}`] = { w: DROP_SIZE, h: DROP_SIZE, color: 0xbdbdbd, file: `${A}icons/${id}.png` };
+  SPRITES[`icon.${id}`] = { w: DROP_SIZE, h: DROP_SIZE, color: 0xbdbdbd, file: `${A}icons-chibi/${id}.png` }; // v0.4.3: chibi icons
 }
 
 export function iconKey(itemId: string): string {

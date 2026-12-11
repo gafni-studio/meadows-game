@@ -40,7 +40,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/scenes/WorldScene.ts` | scene shell, combat resolution, drops |
 | `src/scenes/world/` | `terrain.ts`, `kit.ts` (the painted tile kit: Meadow West, Town, East; `kitProps.ts` places the chibi props), `puppets.ts` (Hero/NPC clip choice), `npcs.ts`, `player.ts` (input, climbing), `ambient.ts`, `projectiles.ts` |
 | `src/view.ts` | screen 1920x1080, camera `ZOOM` 3.2 (world units unchanged; 160 px Hero = 50 units) |
-| `src/anim/` | `Puppet.ts` (draws a rig from a clip), `assets.ts` (bundles `rigs/` + `animations/`), `clipMap.ts` (clip mapping), `rig.ts` + `clip.ts` (shared with the Studio) |
+| `src/anim/` | `Puppet.ts` (draws a rig from a clip), `assets.ts` (bundles `rigs/` + `animations/`, loads atlases on demand), `areaRigs.ts` (which rigs an area needs), `clipMap.ts` (clip mapping), `rig.ts` + `clip.ts` (shared with the Studio) |
 | `src/world/areas.ts`, `surface.ts` | area geometry (blocks, platforms, climbs, portals, spawns); ground/ledge queries |
 | `src/entities/Monster.ts`, `mobs/` | mob AI, movement kinds, looks, Hollow Stag |
 | `src/ui/Hud.ts`, `ui/panels/` | DOM HUD, windows, keys, the backtick test console (`src/systems/Cheats.ts`); `ui/fit.ts` scales the UI stage |

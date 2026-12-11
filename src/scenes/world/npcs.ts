@@ -1,7 +1,7 @@
 import { fitSlot } from '../../art/SpriteFactory';
 import { Puppet } from '../../anim/Puppet';
 import { NPC_RIGS } from '../../anim/clipMap';
-import { hasRig } from '../../anim/assets';
+import { rigReady } from '../../anim/assets';
 import { TILE } from '../../data/assumptions';
 import { Game } from '../../systems/GameState';
 import * as Q from '../../systems/Quests';
@@ -17,7 +17,7 @@ export function buildNpcs(scene: WorldScene, groundY: number): void {
     const spec = NPC_RIGS[n.id];
     const flip = n.x * TILE > W / 2;
     let puppet: Puppet | undefined, h: number;
-    if (spec && hasRig(n.id)) {
+    if (spec && rigReady(scene, n.id)) {
       puppet = new Puppet(scene, n.id, spec.height, 4);
       puppet.flip = flip;
       puppet.play(spec.clips.stand);

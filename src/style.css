@@ -297,3 +297,6 @@ table.equip td:first-child { color: #c9b48a; white-space: nowrap; padding-right:
 #dbg .sub { margin-left: 22px; font-size: 13px; color: #bbb; }
 #dbg i { color: #7dff9b; font-style: normal; float: right; }
 #dbg .dbg-foot { padding: 6px 8px; border-top: 1px solid #444; color: #8a8a8a; }
+
+/* v0.4.3: the chibi item icons are painted 64 px art, smoothed when scaled down (the old pixel art stays crisp) */
+img[src*="icons-chibi/"] { image-rendering: auto !important; }

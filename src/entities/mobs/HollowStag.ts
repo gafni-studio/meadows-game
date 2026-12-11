@@ -14,6 +14,7 @@ import { TILE } from '../../data/assumptions';
 import { Monster, Target, Attack } from '../Monster';
 import { burst } from './looks';
 import { Game } from '../../systems/GameState';
+import { MOB_RIGS } from '../../anim/clipMap';
 
 type Move = 'walk' | 'charge_wind' | 'charge' | 'sweep_wind' | 'sweep' | 'stomp_wind' | 'stomp' | 'rest';
 
@@ -56,6 +57,10 @@ export class HollowStag extends Monster {
     this.restoreTint();
     const frame = { walk: 0, charge_wind: 2, charge: 2, sweep_wind: 4, sweep: 0, stomp_wind: 3, stomp: 0, rest: 0 }[move];
     if (this.texture.frameTotal > 5) this.setFrame(frame);
+    if (this.puppet && move.endsWith('_wind')) { // v0.4.3: its rig's attack clip, its `hit` key on the strike
+      const clip = MOB_RIGS.hollow_stag.clips.attack, at = clip ? this.puppet.eventAt(clip, 'hit') : -1;
+      this.puppet.play(clip, { restart: true, once: true, speed: at > 0 ? at / Math.max(80, ms) : 1 });
+    }
     this.alert.setVisible(move.endsWith('_wind'));
   }
 
