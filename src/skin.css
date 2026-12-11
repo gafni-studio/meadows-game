@@ -49,7 +49,9 @@
 .panel button[data-key="back"]:hover, .panel button[data-key="no"]:hover, .panel button[data-key="resume"]:hover, .pv-btns button:hover, .obj-btn:hover, .pv-farm button:hover { border-image-source: url('/art/ui-chibi/btn_wood_hover.png'); }
 .panel button[data-key="back"]:active, .panel button[data-key="no"]:active, .panel button[data-key="resume"]:active, .pv-btns button:active, .obj-btn:active, .pv-farm button:active { border-image-source: url('/art/ui-chibi/btn_wood_pressed.png'); }
 .pv-btns button, .obj-btn, .pv-farm button { height: 40px; min-width: 64px; font-size: 12px; }
-.panel .obj-btn { float: right; margin: 0 0 6px 8px; }
+/* v0.4.6 fix 3: bottom-right of the journal, in the bottom padding, clear of title and text */
+#p-journal { padding-bottom: 54px; }
+.panel .obj-btn { position: absolute; right: 26px; bottom: 12px; margin: 0; }
 .pv-farm button.on { color: var(--good); }
 .panel button:disabled, .panel button[aria-disabled="true"]:not(.statrow) { opacity: .5; cursor: default; border-image-source: url('/art/ui-chibi/btn_wood_normal.png'); }
 .panel .sel, .panel button.sel { outline: 0; box-shadow: none; filter: brightness(1.12) drop-shadow(0 0 3px #ffd84d); }
@@ -174,3 +176,9 @@
 /* the old dark strips: controls hint (DOM) now uses the tooltip panel */
 #help { background: none; border: 0 solid transparent; border-image: url('/art/ui-chibi/tooltip_panel.png') 16 fill / 12px stretch; padding: 12px 16px; color: var(--ink2); font-size: 10px; max-width: 380px;
   filter: drop-shadow(2px 3px 3px #3a1c0a55); }
+
+/* v0.4.6 fix round 2: locked passives keep full-strength text; only the icon (grey, darker) and the frame (muted, drawn on a layer behind) change */
+.grid.sk .tile.dim { opacity: 1; position: relative; isolation: isolate; border-image: none !important; }
+.grid.sk .tile.dim::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 14px solid transparent; pointer-events: none;
+  border-image: url('/art/ui-chibi/slot_normal.png') 14 fill / 14px stretch; filter: grayscale(.8) brightness(.78); }
+.grid.sk .tile.dim img { filter: grayscale(.9) brightness(.6); }
