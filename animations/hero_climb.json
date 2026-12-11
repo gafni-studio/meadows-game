@@ -1,0 +1,97 @@
+{
+ "asset": "hero_climb",
+ "version": 1,
+ "clips": {
+  "climb_ladder": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 170,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "swap": {
+       "body": "body_ladder_1"
+      }
+     }
+    },
+    {
+     "ms": 170,
+     "ease": "hold",
+     "pose": {
+      "a": {}
+     }
+    },
+    {
+     "ms": 170,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "swap": {
+       "body": "body_ladder_3"
+      }
+     }
+    },
+    {
+     "ms": 170,
+     "ease": "hold",
+     "pose": {
+      "a": {}
+     }
+    }
+   ]
+  },
+  "climb_ladder_still": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 400,
+     "ease": "hold",
+     "pose": {
+      "a": {}
+     }
+    }
+   ]
+  },
+  "climb_rope": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 230,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "swap": {
+       "body": "body_rope_1"
+      }
+     }
+    },
+    {
+     "ms": 230,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "swap": {
+       "body": "body_rope_2"
+      }
+     }
+    }
+   ]
+  },
+  "climb_rope_still": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 400,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "swap": {
+       "body": "body_rope_2"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

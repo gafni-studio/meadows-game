@@ -1,0 +1,49 @@
+{
+ "id": "night_stump",
+ "name": "Night Stump",
+ "atlas": "atlas.png",
+ "frames": "atlas.json",
+ "height": 180,
+ "bones": {
+  "root": {
+   "at": [
+    98.15,
+    181.0
+   ]
+  },
+  "body": {
+   "parent": "root",
+   "at": [
+    98.15,
+    100.0
+   ],
+   "tip": [
+    98.15,
+    9.0
+   ],
+   "kind": "move"
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "bone": "body"
+  }
+ ],
+ "swaps": {
+  "body": [
+   "body_idle_2",
+   "body_idle_3",
+   "body_move_1",
+   "body_move_2",
+   "body_move_3",
+   "body_move_4",
+   "body_windup",
+   "body_strike",
+   "body_recover",
+   "body_hurt",
+   "body_knock",
+   "body_dead"
+  ]
+ }
+}

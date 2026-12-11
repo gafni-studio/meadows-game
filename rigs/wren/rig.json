@@ -1,0 +1,43 @@
+{
+ "id": "wren",
+ "name": "Wren (NPC)",
+ "atlas": "atlas.png",
+ "frames": "atlas.json",
+ "height": 232,
+ "bones": {
+  "root": {
+   "at": [
+    76.77,
+    232.0
+   ]
+  },
+  "body": {
+   "parent": "root",
+   "at": [
+    76.77,
+    127.6
+   ],
+   "tip": [
+    76.77,
+    8.0
+   ],
+   "kind": "move"
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "bone": "body"
+  }
+ ],
+ "swaps": {
+  "body": [
+   "body_arms_crossed",
+   "body_look",
+   "body_point",
+   "body_look_down",
+   "body_wave",
+   "body_think"
+  ]
+ }
+}

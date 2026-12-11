@@ -1,0 +1,161 @@
+{
+ "asset": "wren",
+ "version": 1,
+ "clips": {
+  "idle": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 1800,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 1400,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_arms_crossed"
+      }
+     }
+    },
+    {
+     "ms": 1600,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 1000,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_look"
+      }
+     }
+    }
+   ]
+  },
+  "talk": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 700,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_point"
+      }
+     }
+    },
+    {
+     "ms": 350,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 650,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_wave"
+      }
+     }
+    },
+    {
+     "ms": 500,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 800,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_think"
+      }
+     }
+    },
+    {
+     "ms": 400,
+     "ease": "hold",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  }
+ }
+}

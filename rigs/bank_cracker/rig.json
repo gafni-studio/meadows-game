@@ -1,0 +1,49 @@
+{
+ "id": "bank_cracker",
+ "name": "Bank Cracker",
+ "atlas": "atlas.png",
+ "frames": "atlas.json",
+ "height": 170,
+ "bones": {
+  "root": {
+   "at": [
+    98.34,
+    171.0
+   ]
+  },
+  "body": {
+   "parent": "root",
+   "at": [
+    98.34,
+    94.5
+   ],
+   "tip": [
+    98.34,
+    9.0
+   ],
+   "kind": "move"
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "bone": "body"
+  }
+ ],
+ "swaps": {
+  "body": [
+   "body_idle_2",
+   "body_idle_3",
+   "body_move_1",
+   "body_move_2",
+   "body_move_3",
+   "body_move_4",
+   "body_windup",
+   "body_strike",
+   "body_recover",
+   "body_hurt",
+   "body_knock",
+   "body_dead"
+  ]
+ }
+}

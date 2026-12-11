@@ -1,0 +1,41 @@
+{
+ "id": "hero_climb",
+ "name": "Hero (climbing, back view)",
+ "atlas": "atlas.png",
+ "frames": "atlas.json",
+ "height": 320.0,
+ "bones": {
+  "root": {
+   "at": [
+    120.08,
+    323.0
+   ]
+  },
+  "body": {
+   "parent": "root",
+   "at": [
+    120.08,
+    213.0
+   ],
+   "tip": [
+    120.08,
+    13.0
+   ],
+   "kind": "move"
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "bone": "body"
+  }
+ ],
+ "swaps": {
+  "body": [
+   "body_ladder_1",
+   "body_ladder_3",
+   "body_rope_1",
+   "body_rope_2"
+  ]
+ }
+}

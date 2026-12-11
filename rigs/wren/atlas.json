@@ -1,0 +1,180 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 447,
+    "y": 0,
+    "w": 145,
+    "h": 233
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 145,
+    "h": 233
+   },
+   "sourceSize": {
+    "w": 145,
+    "h": 233
+   },
+   "pivot": {
+    "x": 0.5294,
+    "y": 0.5476
+   }
+  },
+  "body_arms_crossed": {
+   "frame": {
+    "x": 167,
+    "y": 0,
+    "w": 146,
+    "h": 235
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 146,
+    "h": 235
+   },
+   "sourceSize": {
+    "w": 146,
+    "h": 235
+   },
+   "pivot": {
+    "x": 0.56,
+    "y": 0.5515
+   }
+  },
+  "body_look": {
+   "frame": {
+    "x": 315,
+    "y": 0,
+    "w": 130,
+    "h": 235
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 235
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 235
+   },
+   "pivot": {
+    "x": 0.5979,
+    "y": 0.5515
+   }
+  },
+  "body_point": {
+   "frame": {
+    "x": 737,
+    "y": 0,
+    "w": 185,
+    "h": 225
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 185,
+    "h": 225
+   },
+   "sourceSize": {
+    "w": 185,
+    "h": 225
+   },
+   "pivot": {
+    "x": 0.394,
+    "y": 0.5316
+   }
+  },
+  "body_look_down": {
+   "frame": {
+    "x": 0,
+    "y": 238,
+    "w": 156,
+    "h": 214
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 156,
+    "h": 214
+   },
+   "sourceSize": {
+    "w": 156,
+    "h": 214
+   },
+   "pivot": {
+    "x": 0.3874,
+    "y": 0.5075
+   }
+  },
+  "body_wave": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 165,
+    "h": 236
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 165,
+    "h": 236
+   },
+   "sourceSize": {
+    "w": 165,
+    "h": 236
+   },
+   "pivot": {
+    "x": 0.4676,
+    "y": 0.5534
+   }
+  },
+  "body_think": {
+   "frame": {
+    "x": 594,
+    "y": 0,
+    "w": 141,
+    "h": 233
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 141,
+    "h": 233
+   },
+   "sourceSize": {
+    "w": 141,
+    "h": 233
+   },
+   "pivot": {
+    "x": 0.5358,
+    "y": 0.5476
+   }
+  }
+ },
+ "meta": {
+  "image": "atlas.png",
+  "size": {
+   "w": 1024,
+   "h": 1024
+  },
+  "scale": 1
+ }
+}
