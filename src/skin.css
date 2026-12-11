@@ -1,0 +1,184 @@
+/* v0.4.6: chibi UI skin (parchment + honey wood). Layered over style.css so the layout stays put; art in public/art/ui-chibi/ (see UI.md).
+   Not skinned on purpose: Paths tree nodes, level-up/quest banners, F2 menu, console. */
+:root {
+  --ink: #543218; --ink2: #845C34; --gold: #A8681C; --good: #3A782C; --bad: #B8402E; --cream: #FFF4D6; --edge: #603818;
+}
+.panel, #hud, .hb-group, .toast, .preview, #quest-track { image-rendering: auto; }
+.cream-edge, .bar span, .panel button:not(.tile):not(.statrow):not(.x):not(.pnode), .tabs button { text-shadow: 1px 0 var(--edge), -1px 0 var(--edge), 0 1px var(--edge), 0 -1px var(--edge); }
+
+/* ───── Windows ───── */
+.panel { background: none; border: 0 solid transparent; outline: 0; border-radius: 0; box-shadow: none; color: var(--ink);
+  border-image: url('/art/ui-chibi/window_panel.png') 32 fill / 32px stretch; padding: 36px 28px 26px; min-width: 300px;
+  filter: drop-shadow(3px 6px 4px #3a1c0a66); }
+.panel.top { border-color: transparent; z-index: 5; }
+.panel h3 { color: var(--ink); }
+.frame-title, #p-pause h3, #p-confirm h3, #p-drop h3, #p-rewards h3 { position: relative; display: block; text-align: center; font-size: 15px; font-weight: bold; color: var(--ink);
+  height: 33px; line-height: 31px; margin: -26px auto 12px; padding: 0 44px; max-width: 80%; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  border: 0 solid transparent; border-image: url('/art/ui-chibi/title_bar.png') 0 36 0 36 fill / 0 36px 0 36px stretch; border-bottom: 0; }
+.frame-title { border-width: 0 36px; border-image-width: 0 36px; margin-left: auto; margin-right: auto; }
+#p-pause h3, #p-confirm h3, #p-drop h3, #p-rewards h3 { border-width: 0 36px; margin: -26px auto 12px; padding: 0; }
+.frame-title small { color: var(--ink2); font-weight: normal; }
+.panel .muted, .muted { color: var(--ink2); } .warn, .panel .warn { color: var(--bad); } .quest { color: var(--gold); }
+.hint { border: 0; color: var(--ink2); font-size: 10px; padding-top: 0; margin-top: 10px; }
+.hint::before, .grid.eq::after { content: ''; display: block; height: 10px; margin-bottom: 4px; border: solid transparent; border-width: 0 8px;
+  border-image: url('/art/ui-chibi/divider.png') 0 8 0 8 fill / 0 8px 0 8px stretch; }
+.grid.eq { border-bottom: 0; padding-bottom: 0; } .grid.eq::after { grid-column: 1 / -1; margin: 4px 0 0; }
+
+/* Close button: round red enamel on the window's top-right corner. v0.4.6 fix 1: absolute against the window (the title bar clips its own children, the window clips
+   anything above its top edge), so it sits inside the box, overlapping the frame corner. */
+.frame-title { position: static; overflow: visible; }
+.frame-title > * { position: relative; }
+.panel button.x { position: absolute; top: 2px; right: 2px; z-index: 3; width: 36px; height: 36px; margin: 0; padding: 0; font-size: 0; color: transparent; text-shadow: none;
+  border: 0; border-image: none; background: url('/art/ui-chibi/close_normal.png') center / 36px 36px no-repeat; }
+.panel button.x:hover { background-image: url('/art/ui-chibi/close_hover.png'); }
+.panel button.x:active { background-image: url('/art/ui-chibi/close_pressed.png'); }
+
+/* ───── Buttons: green primary, wood neutral, red destructive; wood at half opacity when disabled ───── */
+.panel button:not(.tile):not(.statrow):not(.x):not(.pnode):not(.qt-x), .pv-btns button, .tabs button { all: unset; box-sizing: border-box; }
+.panel button:not(.tile):not(.statrow):not(.x):not(.pnode):not(.qt-x), .pv-btns button { display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  min-width: 72px; height: 44px; padding: 0 8px 6px; border: 0 solid transparent; cursor: pointer; font: bold 13px system-ui, sans-serif; color: var(--cream);
+  border-image: url('/art/ui-chibi/btn_green_normal.png') 14 16 14 16 fill / 14px 16px 14px 16px stretch; text-shadow: 1px 0 var(--edge), -1px 0 var(--edge), 0 1px var(--edge), 0 -1px var(--edge); }
+.panel button:not(.tile):not(.statrow):not(.x):not(.pnode):not(.qt-x):hover { border-image-source: url('/art/ui-chibi/btn_green_hover.png'); }
+.panel button:not(.tile):not(.statrow):not(.x):not(.pnode):not(.qt-x):active, .panel button.sel:active { border-image-source: url('/art/ui-chibi/btn_green_pressed.png'); padding-bottom: 0; }
+.panel button.danger { border-image-source: url('/art/ui-chibi/btn_red_normal.png'); }
+.panel button.danger:hover { border-image-source: url('/art/ui-chibi/btn_red_hover.png'); }
+.panel button.danger:active { border-image-source: url('/art/ui-chibi/btn_red_pressed.png'); }
+/* neutral actions are wood: Back/Cancel/No-style buttons, item actions, sort, obj button, farm toggle */
+.panel button[data-key="back"], .panel button[data-key="no"], .panel button[data-key="resume"], .pv-btns button, .obj-btn, .pv-farm button, .panel button[data-act="sort"] {
+  color: var(--ink); text-shadow: none; border-image-source: url('/art/ui-chibi/btn_wood_normal.png'); }
+.panel button[data-key="back"]:hover, .panel button[data-key="no"]:hover, .panel button[data-key="resume"]:hover, .pv-btns button:hover, .obj-btn:hover, .pv-farm button:hover { border-image-source: url('/art/ui-chibi/btn_wood_hover.png'); }
+.panel button[data-key="back"]:active, .panel button[data-key="no"]:active, .panel button[data-key="resume"]:active, .pv-btns button:active, .obj-btn:active, .pv-farm button:active { border-image-source: url('/art/ui-chibi/btn_wood_pressed.png'); }
+.pv-btns button, .obj-btn, .pv-farm button { height: 40px; min-width: 64px; font-size: 12px; }
+/* v0.4.6 fix 3: bottom-right of the journal, in the bottom padding, clear of title and text */
+#p-journal { padding-bottom: 54px; }
+.panel .obj-btn { position: absolute; right: 26px; bottom: 12px; margin: 0; }
+.pv-farm button.on { color: var(--good); }
+.panel button:disabled, .panel button[aria-disabled="true"]:not(.statrow) { opacity: .5; cursor: default; border-image-source: url('/art/ui-chibi/btn_wood_normal.png'); }
+.panel .sel, .panel button.sel { outline: 0; box-shadow: none; filter: brightness(1.12) drop-shadow(0 0 3px #ffd84d); }
+.btns { gap: 6px; margin-top: 8px; } .btns.col { align-items: center; }
+
+/* ───── Tabs ───── */
+.tabs { gap: 4px; align-items: flex-end; margin-bottom: 6px; }
+.tabs button { display: inline-flex; align-items: center; justify-content: center; height: 36px; min-width: 64px; padding: 0 10px 4px; border: 0 solid transparent; cursor: pointer; font: bold 12px system-ui, sans-serif; color: var(--cream);
+  border-image: url('/art/ui-chibi/tab_normal.png') 12 14 6 14 fill / 12px 14px 6px 14px stretch; }
+.tabs button.on { color: var(--ink); text-shadow: none; border-image-source: url('/art/ui-chibi/tab_selected.png'); }
+.tabs button:hover:not(.on) { filter: brightness(1.15); }
+.tabs .label, .eq-label, .hb-label { color: var(--ink2); text-shadow: none; }
+.tabs .coins, .coins, #coins { color: var(--gold); font-weight: bold; }
+.bagtabs button { height: 32px; min-width: 52px; font-size: 11px; }
+
+/* ───── Slots ───── */
+.tile, .slot { background: none !important; border: 0 solid transparent !important; border-radius: 0 !important; outline: 0;
+  border-image: url('/art/ui-chibi/slot_normal.png') 14 fill / 14px stretch !important; color: var(--ink); font-family: inherit; text-shadow: none; }
+.tile:hover { border-image-source: url('/art/ui-chibi/slot_hover.png') !important; }
+.tile.sel, .tile:focus-visible { border-image-source: url('/art/ui-chibi/slot_selected.png') !important; filter: none; }
+.tile.held { border-image-source: url('/art/ui-chibi/slot_selected.png') !important; outline: 0 !important; opacity: .65; }
+.tile .qty { color: var(--ink); text-shadow: none; font-weight: bold; top: auto !important; bottom: 5px; right: 8px; }
+.tile .price { color: var(--gold); text-shadow: none; margin-top: 2px; }
+.tile .spark { color: #3a6ac8; text-shadow: none; left: 8px; top: 6px; }
+.tile .empty { border-color: #84543a55; }
+.tile img { margin-top: 2px; }
+.tile.magic { box-shadow: none; filter: drop-shadow(0 0 3px #5a9cff); } .tile.t-upgrading { box-shadow: none; filter: drop-shadow(0 0 3px #ffb030); }
+/* type marks: a small coloured corner dot replaces the old coloured borders */
+.tile.t-consumable::after, .tile.t-gear::after, .tile.t-currency::after, .tile.t-material::after { content: ''; position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%; border: 1px solid #54321888; }
+.tile.t-consumable::after { background: #d8584a; } .tile.t-gear::after { background: #4a90c8; } .tile.t-currency::after { background: #9a68d0; } .tile.t-material::after { background: #c8a050; }
+.grid.bag .tile .price, .grid.st .tile .price { display: none; }
+.grid.bag .tile, .grid.st .tile { padding-top: 6px !important; justify-content: center; }
+.grid.bag .tile img, .grid.st .tile img { margin: 0; }
+
+/* Hotbar: each group sits in a small panel; slots are slot frames with dark ink */
+.hb-group, #hud { border: 0 solid transparent; border-radius: 0; background: none; border-image: url('/art/ui-chibi/window_panel.png') 32 fill / 22px stretch; filter: drop-shadow(2px 4px 3px #3a1c0a66); color: var(--ink); }
+.hb-group { padding: 14px 16px 14px; gap: 0; }
+.hb-label { font-size: 9px; margin-bottom: 2px; }
+.slot { width: 76px; height: 70px; padding: 6px 4px 4px; overflow: hidden; }
+.slot kbd { color: var(--gold); text-shadow: none; left: 8px; top: 5px; z-index: 1; }
+.slot small, .slot .s-sub { color: var(--ink2); } .slot .s-name { color: var(--ink); }
+.slot.empty { opacity: .6; border-style: solid; }
+.slot em { left: 7px; right: 7px; bottom: 7px; background: #543218aa; border-radius: 0 0 4px 4px; }
+
+/* ───── HUD ───── */
+#hud { width: 270px; padding: 16px 18px 14px; }
+#hud .row b, #lvl { color: var(--gold); } #area { color: var(--ink2); } #buffs { color: var(--good); } #prod-line { color: var(--good); }
+.bar { height: 26px; margin: 5px 0 5px 12px; padding: 0; background: none; border: 5px solid transparent; border-radius: 0; overflow: visible;
+  border-image: url('/art/ui-chibi/bar_frame.png') 0 14 0 14 fill / 0 14px 0 14px stretch; }
+.bar i { inset: 0 auto auto 0; height: 16px; min-width: 16px; border: 0 solid transparent; background: none; border-image: url('/art/ui-chibi/bar_fill_hp.png') 0 8 0 8 fill / 0 8px 0 8px stretch; transition: width .15s; }
+.bar.mp i { border-image-source: url('/art/ui-chibi/bar_fill_mp.png'); } .bar.xp i { border-image-source: url('/art/ui-chibi/bar_fill_xp.png'); }
+.bar::before { content: ''; position: absolute; left: -22px; top: -7px; width: 28px; height: 28px; z-index: 2; background: url('/art/ui-chibi/bar_icon_hp.png') center / 28px no-repeat; }
+.bar.mp::before { background-image: url('/art/ui-chibi/bar_icon_mp.png'); } .bar.xp::before { background-image: url('/art/ui-chibi/bar_icon_xp.png'); }
+.bar span { position: relative; z-index: 1; display: block; line-height: 16px; padding-left: 12px; color: var(--cream); font-size: 11px; font-weight: bold; }
+/* regen: a soft green tint on the fill instead of an outer glow */
+.hp.regen { box-shadow: none; animation: none; }
+.hp.regen i::after { content: ''; position: absolute; inset: 0; border-radius: 8px; background: #6cff8a; mix-blend-mode: soft-light; animation: regenTint 1.2s ease-in-out infinite; }
+@keyframes regenTint { 0%, 100% { opacity: .35; } 50% { opacity: .85; } }
+#coins img { width: 18px; }
+
+/* ───── Toasts, preview cards, objectives: the tooltip panel ───── */
+.toast, .preview, #quest-track { border: 0 solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--ink);
+  border-image: url('/art/ui-chibi/tooltip_panel.png') 16 fill / 16px stretch; filter: drop-shadow(2px 4px 3px #3a1c0a55); }
+.toast { padding: 10px 18px 10px 12px; } .toast .dot { background: var(--gold); } .toast img { filter: none; }
+.toast.loot { color: var(--good); } .toast.rare { color: var(--gold); box-shadow: none; } .toast.warn { color: var(--bad); } .toast.level { color: var(--gold); }
+.preview { padding: 18px 16px 14px; opacity: 1; }
+.pv-head img { background: none; } .pv-name { color: var(--ink); } .pv-type { color: var(--ink2); }
+.pv-eff { color: var(--good); } .pv-stats td:last-child { color: var(--gold); } .pv-stats .warn td { color: var(--bad); } .pv-act { color: var(--gold); }
+.preview .pv-stats th, .range, .pv-chain, .equip-title, table.equip td:first-child { color: var(--ink2); }
+.t-consumable { color: var(--bad); } .t-gear { color: #2f6f9a; } .t-currency { color: #7a4aa8; } .t-material, .t-misc { color: var(--ink2); }
+.q-low, .pv-name.q-low { color: #8a7a64; } .q-avg { color: var(--ink); } .q-high, .pv-name.q-high { color: var(--good); }
+.pv-name.magic, .magic-tag { color: #2f5fa8; text-shadow: none; }
+.delta-up { color: var(--good); } .delta-down { color: var(--bad); } .delta-same { color: var(--ink2); }
+.j-steps li { color: var(--ink2); } .j-steps li.done { color: var(--good); } .j-steps li.current { color: var(--gold); } .j-counts li.ok { color: var(--good); } .j-prog { color: var(--gold); }
+#quest-track { padding: 16px 20px 16px; opacity: 1; color: var(--ink); max-width: 320px; }
+#quest-track .qt-title, #quest-track .qt-key { color: var(--ink2); } #quest-track .qt-name { color: var(--ink); } #quest-track .qt-obj { color: var(--ink); }
+#quest-track .qt-counts { color: var(--ink2); } #quest-track .qt-counts li.ok { color: var(--good); }
+#quest-track .qt-quest.ready .qt-name { color: var(--gold); } #quest-track .qt-quest.ready .qt-counts li { color: var(--good); }
+#quest-track .qt-quest.farm .qt-name, #quest-track .qt-quest.farm .qt-counts li, #quest-track .qt-quest.farm .qt-counts li.ok { color: var(--good); }
+#quest-track .qt-x { all: unset; cursor: pointer; margin-left: 6px; color: var(--ink2); font-size: 11px; } #quest-track .qt-x:hover { color: var(--bad); }
+/* v0.4.6 fix 2: the inventory owns the right edge; the tracker steps left of it while it is open */
+#quest-track.beside-inv { right: 606px; }
+#quest-track.pulse { animation: none; filter: drop-shadow(0 0 6px #ffe066) drop-shadow(2px 4px 3px #3a1c0a55); }
+
+/* ───── Stats, equipment bar, lists ───── */
+.statrow { all: unset; box-sizing: border-box; display: grid !important; grid-template-columns: 40px max-content 20px 1fr; column-gap: 8px; align-items: center; padding: 5px 10px; cursor: pointer; color: var(--ink);
+  background: #8454201f !important; border: 2px solid #84543455 !important; border-radius: 6px; }
+.statrow:hover { background: #84542033 !important; } .statrow[aria-disabled="true"] { cursor: default; }
+.statrow .plus { color: var(--good); } .statrow small { color: var(--ink2); } .statrow .v em.gear { color: #2f6f9a; }
+.derived td { border-bottom: 1px solid #84543433; }
+.barbinds { color: var(--ink2); } .barbinds .barbind { background: #8454201f; }
+.eq-slot { color: var(--ink); background: #84542022; border: 2px dashed #84543466; } .eq-slot.full { border-style: solid; } .eq-slot kbd { color: var(--gold); } .eq-slot .eq-name.empty { color: var(--ink2); }
+#p-storage .label { color: var(--ink2); }
+.treewrap { background: #8454201f; } .path-soon, .path-none { color: var(--ink2); }
+#p-rewards .rw-flavor { color: var(--ink2); } #p-rewards .rw-title { color: var(--ink2); } #p-rewards .rw-list li { background: #8454201f; border-left-color: var(--gold); color: var(--ink); }
+#prod-line, #prod-track { color: var(--good); }
+
+/* ───── NPC dialog ───── */
+#p-dialog { overflow: visible; border-image: url('/art/ui-chibi/dialog_box.png') 30 fill / 30px stretch; padding: 34px 34px 28px; filter: drop-shadow(3px 6px 4px #3a1c0a66); margin-bottom: 40px; }
+#p-dialog h3 { position: absolute; left: 14px; top: -12px; margin: 0; min-width: 96px; height: 34px; line-height: 30px; padding: 0; text-align: center; font-size: 14px; color: var(--ink);
+  border: 0 solid transparent; border-width: 0 16px; border-image: url('/art/ui-chibi/dialog_name.png') 16 fill / 16px stretch; white-space: nowrap; }
+#p-dialog::after { content: ''; position: absolute; left: 50%; bottom: -30px; width: 34px; height: 40px; margin-left: -17px; background: url('/art/ui-chibi/dialog_tail.png') center / 34px 40px no-repeat; pointer-events: none; }
+#p-dialog .dlg-line { color: var(--ink); } #p-dialog .dlg-pager { position: absolute; right: 30px; top: 14px; margin: 0; color: var(--ink2); font-size: 10px; display: flex; align-items: center; gap: 6px; }
+#p-dialog .dlg-pager:not(.last)::after { content: ''; width: 16px; height: 14px; background: url('/art/ui-chibi/dialog_next.png') no-repeat; animation: dlgBob .8s ease-in-out infinite; }
+@keyframes dlgBob { 50% { transform: translateY(2px); } }
+#p-dialog .hint { margin-top: 6px; }
+
+/* ───── Scrollbars: wooden groove and honey handle ───── */
+::-webkit-scrollbar { width: 14px; height: 14px; }
+::-webkit-scrollbar-track { border: solid transparent; border-width: 7px 0; border-image: url('/art/ui-chibi/scroll_track.png') 7 0 fill / 7px 0 stretch; }
+::-webkit-scrollbar-thumb { min-height: 20px; border: solid transparent; border-width: 7px 0; border-image: url('/art/ui-chibi/scroll_thumb.png') 7 0 fill / 7px 0 stretch; }
+::-webkit-scrollbar-thumb:hover { border-image-source: url('/art/ui-chibi/scroll_thumb_hover.png'); }
+::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-color: #F0AC58 #7C3E1A; } }
+
+/* ───── v0.4.6 fix round 1: legibility on parchment ───── */
+.statrow b, .statrow .v { color: var(--ink); text-shadow: none; }
+.statrow .v { font-weight: bold; }
+.eq-label, .grid.eq .tile .price, .grid.eq .tile .empty, .eq-slot .eq-name.empty { color: var(--ink2); text-shadow: none; }
+.grid.sk .tile .price, .grid.sk .tile .qty, .grid.sk .tile .name { color: var(--ink); text-shadow: none; }
+.grid.sk .tile .qty { font-weight: bold; }
+/* the old dark strips: controls hint (DOM) now uses the tooltip panel */
+#help { background: none; border: 0 solid transparent; border-image: url('/art/ui-chibi/tooltip_panel.png') 16 fill / 12px stretch; padding: 12px 16px; color: var(--ink2); font-size: 10px; max-width: 380px;
+  filter: drop-shadow(2px 3px 3px #3a1c0a55); }
+
+/* v0.4.6 fix round 2: locked passives keep full-strength text; only the icon (grey, darker) and the frame (muted, drawn on a layer behind) change */
+.grid.sk .tile.dim { opacity: 1; position: relative; isolation: isolate; border-image: none !important; }
+.grid.sk .tile.dim::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 14px solid transparent; pointer-events: none;
+  border-image: url('/art/ui-chibi/slot_normal.png') 14 fill / 14px stretch; filter: grayscale(.8) brightness(.78); }
+.grid.sk .tile.dim img { filter: grayscale(.9) brightness(.6); }

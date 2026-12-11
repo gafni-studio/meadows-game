@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import './style.css';
+import './skin.css'; // v0.4.6: chibi UI skin, layered over style.css
 import { BootScene } from './scenes/BootScene';
 import { WorldScene } from './scenes/WorldScene';
 import { Hud } from './ui/Hud';

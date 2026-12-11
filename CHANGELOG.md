@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.4.6 (Chibi UI skin)
+
+Every window, button, slot, bar, tab, scrollbar, dialog, toast and tooltip card now wears the parchment-and-honey-wood skin (`src/skin.css`, art in `public/art/ui-chibi/`). Paths nodes, banners, F2 menu and console unchanged. Write-up in `docs/v0.4.6.md`.
+
 ## v0.4.5 (Smash with a drawn smear)
 
 The Hero's smash plays `smash_v2` (smear painted into the clip); the separate smash arc is gone. Damage, number, spark and dust land together on the clip's `hit` event. Slash unchanged. Write-up in `docs/v0.4.5.md`.

@@ -15,10 +15,11 @@ export function renderJournal() {
       ${e.skill ? `<img src="${skillIconUrl(e.skill)}" alt="">` : '<span class="empty"></span>'}
       <span class="qty">${tag}</span><span class="price">${esc(e.name)}</span></button>`;
   }).join('') || '<p class="muted">No quests yet. Reach level 2 to begin The Weight of a Swing.</p>';
-  $('#p-journal').innerHTML = `<div class="frame-title">Journal <small>(J)</small><button class="x" data-close="journal">×</button><button class="obj-btn" data-nav data-key="objectives" data-act="objectives">Objectives (L)</button></div>
+  $('#p-journal').innerHTML = `<div class="frame-title">Journal <small>(J)</small><button class="x" data-close="journal">×</button></div>
     <p class="muted">Skill questlines. Calden finishes a step when you talk to him. Named foes appear only on their hunt step.</p>
     <div class="split"><div class="grid sk">${tiles}</div><div class="preview" id="journal-preview"></div></div>
-    ${hint('↑↓ select · Esc close · J toggle')}`;
+    ${hint('↑↓ select · Esc close · J toggle')}
+    <button class="obj-btn" data-nav data-key="objectives" data-act="objectives">Objectives (L)</button>`;
 }
 
 export function renderJournalPreview(box: HTMLElement, el: HTMLElement) {

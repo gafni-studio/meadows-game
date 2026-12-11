@@ -188,7 +188,8 @@ export class WorldScene extends Phaser.Scene {
     this.physics.add.collider(this.drops, this.blockGroup);
     buildAmbient(this);
 
-    this.prompt = this.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: '12px', color: '#fff', backgroundColor: '#000a', padding: { x: 4, y: 2 } })
+    // v0.4.6: parchment strip with dark ink (Phaser text cannot 9-slice the tooltip panel)
+    this.prompt = this.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: '12px', color: '#543218', backgroundColor: '#f6e4b8', padding: { x: 8, y: 4 } })
       .setOrigin(0.5, 1).setDepth(30).setVisible(false);
 
     this.controls = new Controls(this);
