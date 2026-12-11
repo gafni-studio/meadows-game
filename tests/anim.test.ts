@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { solve, solveIk, chainEnd, bendOf, drawOrder, type RigDef } from '../src/anim/rig';
 import { sample, clipLength, type Clip } from '../src/anim/clip';
+import { leatherWorn, outfitFrame } from '../src/anim/outfit';
 
 const rig = JSON.parse(readFileSync('rigs/hero/rig.json', 'utf8')) as RigDef;
 
@@ -85,5 +86,23 @@ describe('animation clips', () => {
         for (const k of c.keys) for (const b of Object.keys(k.pose.a)) expect(r.bones[b], b).toBeTruthy();
       }
     }
+  });
+});
+
+describe('v0.4.7 leather outfit', () => {
+  const frames = JSON.parse(readFileSync('rigs/hero/atlas.json', 'utf8')).frames as Record<string, unknown>;
+  const has = (f: string) => !!frames[f];
+  const worn = (...ids: string[]) => leatherWorn(ids);
+  it('picks the item swap, the cap keeps blink/hurt, base returns when unworn', () => {
+    expect(outfitFrame('vest', undefined, worn('leather_vest'), has)).toBe('vest_leather_vest');
+    expect(outfitFrame('head', 'head_blink', worn('leather_cap'), has)).toBe('head_leather_cap_blink');
+    expect(outfitFrame('head', 'head_hurt', worn('leather_cap'), has)).toBe('head_leather_cap_hurt');
+    expect(outfitFrame('head', undefined, worn('cloth_cap'), has)).toBeUndefined();
+    expect(outfitFrame('forearm_b', undefined, worn('leather_gloves'), has)).toBe('forearm_b_leather_gloves');
+  });
+  it('pants + boots share the lower-leg frame; one alone leaves the other base', () => {
+    expect(outfitFrame('shin_f', undefined, worn('leather_pants', 'leather_boots'), has)).toBe('shin_f_leather_pants_boots');
+    expect(outfitFrame('shin_b', undefined, worn('leather_boots'), has)).toBe('shin_b_leather_boots');
+    expect(outfitFrame('thigh_f', undefined, worn('leather_boots'), has)).toBeUndefined();
   });
 });

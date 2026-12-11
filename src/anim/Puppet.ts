@@ -3,6 +3,7 @@ import { carry, drawOrder, solve, Springs, type RigDef } from './rig';
 import { clipLength, eventsBetween, sample, type Clip } from './clip';
 import { clipsOf, pivotOf, rigDef, rigKey } from './assets';
 import { ZOOM } from '../view';
+import { outfitFrame } from './outfit';
 
 export interface PlayOpts {
   speed?: number;
@@ -49,6 +50,8 @@ export class Puppet {
   /** extra squash/stretch from the host sprite */
   mulX = 1;
   mulY = 1;
+  /** v0.4.7: worn Leather items (`cap`, `vest`, ...); set before update() so the first frame already shows them */
+  worn: Set<string> = new Set();
 
   constructor(private scene: Phaser.Scene, readonly id: string, screenHeight: number, private depth: number) {
     this.rig = rigDef(id);
@@ -127,7 +130,9 @@ export class Puppet {
       const img = this.parts.get(name);
       if (!img) return;
       const t = w[bones.get(name)!];
-      const frame = pose.swap?.[name] && this.scene.textures.get(rigKey(this.id)).has(pose.swap[name]) ? pose.swap[name] : name;
+      const tex = this.scene.textures.get(rigKey(this.id));
+      const want = outfitFrame(name, pose.swap?.[name], this.worn, (f) => tex.has(f));
+      const frame = want && tex.has(want) ? want : name;
       if (img.frame.name !== frame) img.setFrame(frame);
       const pv = pivotOf(this.id, frame);
       img.setOrigin(pv.x, pv.y)

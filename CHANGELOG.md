@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.4.7 (Leather gear shows on the hero)
+
+Equipped Leather cap, vest, pants, boots and gloves now show on the Hero in every animation (pants + boots use the combined shin frames; the cap keeps blink and hurt). Unequip restores the base part; the outfit is read from the save every frame, so it shows from the first frame after load. Write-up in `docs/v0.4.7.md`.
+
 ## v0.4.6 (Chibi UI skin)
 
 Every window, button, slot, bar, tab, scrollbar, dialog, toast and tooltip card now wears the parchment-and-honey-wood skin (`src/skin.css`, art in `public/art/ui-chibi/`). Paths nodes, banners, F2 menu and console unchanged. Write-up in `docs/v0.4.6.md`.
