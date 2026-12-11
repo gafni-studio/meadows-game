@@ -353,7 +353,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private swingFx(kind: string, onImpact?: () => void) {
-    heroAttack(this);
+    heroAttack(this, Math.max(0, this.swingReadyAt - Game.now)); // trySwing has just set the ready time = this attack's interval
     const s = this.sword;
     this.tweens.killTweensOf(s);
     this.tweens.killTweensOf(this.player);

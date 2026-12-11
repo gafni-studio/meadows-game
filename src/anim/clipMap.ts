@@ -18,13 +18,14 @@ export interface ClipSet {
 
 export const HERO_CLIPS: ClipSet = { stand: 'idle_1', move: 'walk', attack: 'slash', hurt: 'hit', death: 'death' };
 /**
- * v0.4.3: the Hero's other clips. `attacks` alternate (slash, smash, slash...) and restart at the first after
- * `comboResetMs` without attacking. `air` is jump (rising), fall (looping) and land (a short squash). On a ladder
+ * v0.4.3: the Hero's other clips. `attacks` alternate (slash, smash, slash...) and restart at the first only after
+ * a real pause: `comboResetMul` x the current attack interval with no attack (so attacking again as soon as
+ * the attack is ready keeps alternating at any AGI). `air` is jump (rising), fall (looping) and land (a short squash). On a ladder
  * or rope the back-view rig `hero_climb` plays instead, `still` while he holds on without moving.
  */
 export const HERO_MORE = {
   attacks: ['slash', 'smash'],
-  comboResetMs: 700,
+  comboResetMul: 1.5,
   air: { jump: 'jump', fall: 'fall', land: 'land' },
   /** a fall shorter than this (ms in the air) skips the land squash */
   landMinAirMs: 220,

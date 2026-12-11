@@ -35,10 +35,13 @@ export function buildHero(scene: WorldScene): void {
   scene.events.once('shutdown', () => Game.events.off('quest-complete', cheer));
 }
 
-/** v0.4.3: basic attacks alternate slash, smash, slash...; a short pause starts over with slash. */
-export function heroAttack(scene: WorldScene): void {
+/** The combo restarts after ~1.5x the current attack interval with no attack (a fixed 700 ms was shorter than the 830 ms base interval). */
+export const shouldResetCombo = (sinceLastMs: number, intervalMs: number): boolean => sinceLastMs > intervalMs * HERO_MORE.comboResetMul;
+
+/** v0.4.3: basic attacks alternate slash, smash, slash...; only a real pause starts over with slash. */
+export function heroAttack(scene: WorldScene, intervalMs: number): void {
   const st = scene.heroState, now = Date.now();
-  if (now - st.lastAtkAt > HERO_MORE.comboResetMs) st.atk = 0;
+  if (shouldResetCombo(now - st.lastAtkAt, intervalMs)) st.atk = 0;
   const clip = HERO_MORE.attacks[st.atk % HERO_MORE.attacks.length];
   st.atk++; st.lastAtkAt = now; st.sitting = false;
   scene.heroPuppet?.play(clip, { restart: true, once: true });

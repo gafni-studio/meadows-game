@@ -55,3 +55,13 @@ describe('screen and scale', () => {
     expect(VIEW_W * ZOOM).toBe(SCREEN_W);
   });
 });
+
+describe('v0.4.3 combo reset', () => {
+  it('keeps alternating when attacking as soon as ready, resets only after ~1.5x the interval', async () => {
+    const { shouldResetCombo } = await import('../src/scenes/world/puppets');
+    for (const interval of [830, 500, 300]) {
+      expect(shouldResetCombo(interval + 20, interval)).toBe(false);
+      expect(shouldResetCombo(interval * 1.5 + 50, interval)).toBe(true);
+    }
+  });
+});
