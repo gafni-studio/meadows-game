@@ -7,7 +7,7 @@ import type { WorldScene } from '../WorldScene';
 
 /** v0.4.1: in-game display height (screen px) of a rig, so the viewer shows it at the size it has in play. */
 export function viewHeight(rig: string): number {
-  if (rig === 'hero') return HERO_HEIGHT;
+  if (rig === 'hero' || rig === 'hero_climb') return HERO_HEIGHT;
   if (NPC_RIGS[rig]) return NPC_RIGS[rig].height;
   const mob = Object.entries(MOB_RIGS).find(([, m]) => m.rig === rig);
   if (mob) return (SPRITES[monsterSlot(mob[0])]?.h ?? 40) * ZOOM * mob[1].size;

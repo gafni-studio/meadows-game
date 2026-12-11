@@ -19,7 +19,8 @@ describe('v0.4.1 debug menu', () => {
     expect(Q.isDone(p, 'ql_intro')).toBe(true);
   });
   it('the clip viewer lists every character with clips', () => {
-    expect(viewerCharacters().length).toBe(12);
+    expect(viewerCharacters().length).toBe(1 + 1 + 6 + 22); // Hero, climb rig, six NPCs (with Wren), every mob
+    expect(clipNames('hero')).toEqual(expect.arrayContaining(['jump', 'fall', 'land', 'slash', 'smash', 'death', 'sit', 'cheer']));
     for (const c of viewerCharacters()) expect(clipNames(c.id).length).toBeGreaterThan(1);
     expect(clipNames('hero')).toContain('run_1');
   });

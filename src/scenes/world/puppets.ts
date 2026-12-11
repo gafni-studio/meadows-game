@@ -2,42 +2,116 @@ import Phaser from 'phaser';
 import { ASSUME } from '../../data/assumptions';
 import { Game } from '../../systems/GameState';
 import { Puppet, hideHost, mirror } from '../../anim/Puppet';
-import { HERO_CLIPS, HERO_HEIGHT, HERO_HOLD } from '../../anim/clipMap';
-import { hasRig } from '../../anim/assets';
+import { HERO_CLIPS, HERO_CLIMB, HERO_HEIGHT, HERO_MORE } from '../../anim/clipMap';
+import { rigReady } from '../../anim/assets';
 import type { WorldScene } from '../WorldScene';
+
+/** v0.4.3: what the Hero is doing for the animation choice (reset with every scene). */
+export interface HeroState {
+  sitting: boolean;
+  /** index of the next basic attack clip (slash, smash, ...) and when the last one started (Date.now) */
+  atk: number;
+  lastAtkAt: number;
+  /** in the air since (Date.now), or 0 on the ground */
+  airSince: number;
+}
+export const newHeroState = (): HeroState => ({ sitting: false, atk: 0, lastAtkAt: 0, airSince: 0 });
 
 /** v0.4.0: the Hero is drawn by his rig; the physics sprite stays as the invisible truth. */
 export function buildHero(scene: WorldScene): void {
-  if (!hasRig('hero')) return;
+  scene.heroState = newHeroState();
+  scene.heroClimb = undefined;
+  if (!rigReady(scene, 'hero')) return;
   hideHost(scene.player);
   scene.heroPuppet = new Puppet(scene, 'hero', HERO_HEIGHT, 10);
   scene.heroPuppet.play(HERO_CLIPS.stand);
+  // v0.4.3: the back-view rig for ladders and ropes, same height, shown only while climbing
+  if (rigReady(scene, HERO_CLIMB.rig)) {
+    scene.heroClimb = new Puppet(scene, HERO_CLIMB.rig, HERO_HEIGHT, 10);
+    scene.heroClimb.visible = false;
+  }
+  const cheer = () => heroCheer(scene);
+  Game.events.on('quest-complete', cheer);
+  scene.events.once('shutdown', () => Game.events.off('quest-complete', cheer));
 }
 
-export function heroAttack(scene: WorldScene): void {
-  scene.heroPuppet?.play(HERO_CLIPS.attack, { restart: true, once: true });
+/** The combo restarts after ~1.5x the current attack interval with no attack (a fixed 700 ms was shorter than the 830 ms base interval). */
+export const shouldResetCombo = (sinceLastMs: number, intervalMs: number): boolean => sinceLastMs > intervalMs * HERO_MORE.comboResetMul;
+
+/** v0.4.3: basic attacks alternate slash, smash, slash...; only a real pause starts over with slash. */
+export function heroAttack(scene: WorldScene, intervalMs: number): void {
+  const st = scene.heroState, now = Date.now();
+  if (shouldResetCombo(now - st.lastAtkAt, intervalMs)) st.atk = 0;
+  const clip = HERO_MORE.attacks[st.atk % HERO_MORE.attacks.length];
+  st.atk++; st.lastAtkAt = now; st.sitting = false;
+  scene.heroPuppet?.play(clip, { restart: true, once: true });
 }
 export function heroHurt(scene: WorldScene): void {
+  scene.heroState.sitting = false;
   scene.heroPuppet?.play(HERO_CLIPS.hurt, { restart: true, once: true });
 }
+/** v0.4.3: the X key. Sitting is only for a Hero standing on the ground. */
+export function toggleSit(scene: WorldScene): void {
+  const body = scene.player.body as Phaser.Physics.Arcade.Body;
+  const st = scene.heroState;
+  st.sitting = !st.sitting && !Game.dead && !scene.climbing && body.blocked.down && Math.abs(body.velocity.x) < 8;
+}
+/** v0.4.3: a quest was completed: cheer once if he stands safely on the ground (moving or attacking cuts it short). */
+function heroCheer(scene: WorldScene): void {
+  const body = scene.player?.body as Phaser.Physics.Arcade.Body | undefined;
+  if (!body || Game.dead || scene.climbing || !body.blocked.down || Game.now - scene.lastCombatAt < 1500) return;
+  scene.heroState.sitting = false;
+  scene.heroPuppet?.play(HERO_MORE.cheer, { restart: true, once: true });
+}
+
+const HARD = new Set<string>([...HERO_MORE.attacks, HERO_CLIPS.hurt!]);
+/** Clips that stop as soon as he moves or leaves the ground. */
+const SOFT = new Set<string>([HERO_MORE.air.land, HERO_MORE.cheer]);
 
 /** Per frame: pick the Hero's clip from what he is doing, then draw him and the NPCs. */
 export function updatePuppets(scene: WorldScene, delta: number): void {
   const h = scene.heroPuppet;
   if (h) {
     const body = scene.player.body as Phaser.Physics.Arcade.Body;
+    const st = scene.heroState;
     mirror(h, scene.player, scene.playerBaseScale);
-    const busy = h.busy && (h.name === HERO_CLIPS.attack || h.name === HERO_CLIPS.hurt);
-    if (Game.dead) h.play(HERO_CLIPS.hurt);
-    else if (!busy) {
-      const vx = Math.abs(body.velocity.x);
-      if (scene.climbing) {
-        // Gap: no climb clip yet. Walk while moving on the ladder, hold a stride when still.
-        if (Math.abs(body.velocity.y) > 1) h.play(HERO_HOLD.climb.clip); else h.play(HERO_HOLD.climb.clip, { holdAt: 0 });
-      } else if (!body.blocked.down) h.play(HERO_HOLD.air.clip, { holdAt: HERO_HOLD.air.atMs });
-      else if (vx > 8 && HERO_CLIPS.move) h.play(HERO_CLIPS.move, { speed: Math.min(1.5, Math.max(0.6, vx / ASSUME.playerSpeed)) });
-      else h.play(HERO_CLIPS.stand);
+    const grounded = body.blocked.down, vx = Math.abs(body.velocity.x), vy = body.velocity.y;
+    const climbing = !!scene.climbing && !!scene.heroClimb;
+    if (Game.dead) { st.sitting = false; h.play(HERO_CLIPS.death); }
+    else if (climbing) {
+      st.airSince = 0; st.sitting = false;
+    } else {
+      const busy = h.busy && (HARD.has(h.name) || (SOFT.has(h.name) && grounded && vx <= 8));
+      if (!grounded) {
+        st.sitting = false;
+        if (!st.airSince) { // just left the ground: a jump if rising, else (walked off a ledge) fall
+          st.airSince = Date.now();
+          if (!busy) h.play(vy < -20 ? HERO_MORE.air.jump : HERO_MORE.air.fall, { restart: true });
+        }
+        if (!busy) h.play(vy < -10 ? HERO_MORE.air.jump : HERO_MORE.air.fall);
+      } else {
+        const landed = st.airSince && Date.now() - st.airSince >= HERO_MORE.landMinAirMs;
+        st.airSince = 0;
+        if (landed && !(h.busy && HARD.has(h.name)) && !Game.dead) h.play(HERO_MORE.air.land, { restart: true, once: true });
+        else if (!busy && !(h.busy && h.name === HERO_MORE.air.land && vx <= 8)) {
+          if (st.sitting && vx < 8) h.play(HERO_MORE.sit);
+          else if (vx > 8 && HERO_CLIPS.move) h.play(HERO_CLIPS.move, { speed: Math.min(1.5, Math.max(0.6, vx / ASSUME.playerSpeed)) });
+          else h.play(HERO_CLIPS.stand);
+        }
+      }
     }
+    // back view on ladders and ropes, side view otherwise
+    const c = scene.heroClimb;
+    if (c && (climbing || c.visible)) {
+      if (climbing) {
+        const set = scene.climbing!.kind === 'ladder' ? HERO_CLIMB.ladder : HERO_CLIMB.rope;
+        c.play(Math.abs(body.velocity.y) > 1 ? set.move : set.still);
+      }
+      c.alpha = h.alpha;
+      c.visible = climbing && h.visible;
+      c.update(delta, scene.player.x, scene.player.y);
+    }
+    if (climbing) h.visible = false;
     h.update(delta, scene.player.x, scene.player.y);
   }
   // NPCs: talk while their conversation is open (the nearest one, as for E), else idle.

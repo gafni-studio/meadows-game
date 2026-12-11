@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.4.3 (Hero moves, chibi mobs, Wren and icons)
+
+The Hero now **jumps, falls and lands** with his own clips, climbs ladders and ropes **seen from behind** (`hero_climb`, moving and still), **alternates slash and smash** on basic attacks, **dies** with the death clip, **sits** (key **X**) and **cheers** when a quest completes. All 22 mobs and **Wren** are on chibi rigs; item icons and mob shots are the chibi art. **Rigs load per area** (plus quietly in the background), so startup carries less than before. The F2 clip viewer lists every character. Gameplay is unchanged. Write-up in `docs/v0.4.3.md`.
+
 ## v0.4.2: Town and West, new look
 - Meadow West and Town drawn from their painted kits at native size; one kit renderer for all three Meadow areas.
 - Fixed ground (no flat strip between grass and dirt) in West, Town and East; West and Town hills tile straight.

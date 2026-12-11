@@ -16,11 +16,43 @@ const RIG = byId(rigs), ATLAS = byId(atlasUrls), FRAMES = byId(frameUrls), PIVOT
 const CLIPS = Object.fromEntries(Object.entries(anims).map(([p, f]) => [p.split('/').pop()!.replace('.json', ''), f.clips]));
 
 export const rigKey = (id: string) => `rig.${id}`;
+/** The rig exists in the bundle (its picture may not be loaded yet: see `rigReady`). */
 export const hasRig = (id: string) => !!RIG[id];
+/** v0.4.3: the rig's atlas picture is in the texture cache, so a Puppet can be built from it. */
+export const rigReady = (scene: Phaser.Scene, id: string) => !!RIG[id] && scene.textures.exists(rigKey(id));
 export const rigDef = (id: string): RigDef => RIG[id];
 export const clipsOf = (id: string): Record<string, Clip> => CLIPS[id] ?? {};
 export const pivotOf = (id: string, frame: string): { x: number; y: number } => PIVOTS[id]?.frames[frame]?.pivot ?? { x: 0.5, y: 0.5 };
 
-export function preloadRigs(scene: Phaser.Scene): void {
-  for (const id of Object.keys(RIG)) scene.load.atlas(rigKey(id), ATLAS[id], FRAMES[id]);
+/**
+ * v0.4.3: rigs are heavy (~9 MB of atlases), so they load on demand. The World scene queues what its area
+ * needs in `preload`; `ensureRigs` loads more later (neighbouring areas, the F2 spawner and clip viewer).
+ */
+/** Queue rigs on the scene's loader (call from `preload`, or before `load.start()`). Returns how many were queued. */
+export function queueRigs(scene: Phaser.Scene, ids: Iterable<string>): number {
+  let n = 0;
+  for (const id of ids) {
+    if (!RIG[id] || scene.textures.exists(rigKey(id))) continue;
+    scene.load.atlas(rigKey(id), ATLAS[id], FRAMES[id]);
+    n++;
+  }
+  return n;
+}
+
+let chain: Promise<void> = Promise.resolve();
+/** Load rigs while the scene runs; resolves when their textures exist. Loads are serialised (one loader). */
+export function ensureRigs(scene: Phaser.Scene, ids: Iterable<string>): Promise<void> {
+  const want = [...new Set(ids)].filter((id) => RIG[id] && !scene.textures.exists(rigKey(id)));
+  if (!want.length) return Promise.resolve();
+  chain = chain.then(() => new Promise<void>((done) => {
+    const todo = want.filter((id) => !scene.textures.exists(rigKey(id)));
+    if (!scene.sys?.isActive() || !todo.length) { done(); return; }
+    for (const id of todo) scene.load.atlas(rigKey(id), ATLAS[id], FRAMES[id]);
+    // a scene restart mid-load must not leave the chain waiting for ever
+    const fin = () => { scene.load.off('complete', fin); scene.events.off('shutdown', fin); done(); };
+    scene.load.once('complete', fin);
+    scene.events.once('shutdown', fin);
+    scene.load.start();
+  }));
+  return chain;
 }

@@ -13,8 +13,7 @@ export function fireShot(scene: WorldScene, m: Monster): void {
   // v0.3.0: each ranged mob has its own projectile (Crow pebble, Wisp mote, Thornling thorn).
   const k = SHOT_KIND[m.def.id] ?? SHOT_KIND.crow;
   const img = fitSlot(scene, scene.add.image(m.x + dir * m.halfW, y, k.tex).setDepth(11), k.tex);
-  if (k.tex === 'fx.thorn') img.setFlipX(dir < 0);
-  if (k.tex === 'fx.mote') { img.setBlendMode(Phaser.BlendModes.ADD); scene.tweens.add({ targets: img, scale: img.scale * 1.25, yoyo: true, repeat: -1, duration: 220 }); }
+  img.setFlipX(dir < 0); // v0.4.3: the chibi shots face right and turn to the way they fly
   const ty = scene.player.y - 24; // chest height at release time
   const dist = Math.max(40, Math.abs(scene.player.x - m.x));
   const vy = Phaser.Math.Clamp(((ty - y) / dist) * k.speed, -110, 110); // v0.3.0: reaches a climber one tier up

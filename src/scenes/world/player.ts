@@ -7,6 +7,7 @@ import { TILE } from '../../data/assumptions';
 import { Game } from '../../systems/GameState';
 import * as P from '../../systems/Player';
 import * as Fx from '../../systems/CombatFx';
+import { toggleSit } from './puppets';
 import type { WorldScene } from '../WorldScene';
 
 /** Walk, jump, attack and hotbar keys for one frame (moved out of WorldScene.update). */
@@ -20,6 +21,9 @@ export function playerInput(scene: WorldScene, time: number, delta: number, menu
     // let a hit's knockback play out briefly before input takes over again
     // v0.3.0: ladders and ropes. While climbing, nothing else moves the Hero.
     if (climb(scene, time, delta, vx)) return;
+    // v0.4.3: X toggles sitting; moving, jumping or attacking (or a hit, see heroHurt) ends it
+    if (scene.controls.pressed('sit')) toggleSit(scene);
+    else if (scene.heroState.sitting && (vx !== 0 || scene.controls.pressed('jump') || scene.controls.down('up') || scene.controls.down('attack'))) scene.heroState.sitting = false;
     if (time >= scene.knockUntil) body.setVelocityX(vx * ASSUME.playerSpeed * speedMul);
     if (vx !== 0) { scene.facing = vx; scene.player.setFlipX(vx < 0); }
     const jump = scene.controls.pressed('jump') || (scene.controls.pressed('up') && !climbAt(scene, 'up'));

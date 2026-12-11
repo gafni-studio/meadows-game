@@ -8,8 +8,8 @@ import { AREAS } from '../world/areas';
 import { Game } from '../systems/GameState';
 import * as Q from '../systems/Quests';
 import { jumpToStep } from '../systems/quests/debug';
-import { clipsOf } from '../anim/assets';
-import { HERO_CLIPS, MOB_RIGS, NPC_RIGS } from '../anim/clipMap';
+import { clipsOf, ensureRigs } from '../anim/assets';
+import { HERO_CLIPS, HERO_CLIMB, MOB_RIGS, NPC_RIGS } from '../anim/clipMap';
 import { ClipViewer } from '../scenes/world/clipViewer';
 import type { Monster } from '../entities/Monster';
 import { clampVitals } from '../systems/Player';
@@ -23,6 +23,7 @@ export function viewerCharacters(): { id: string; name: string }[] {
   const names = (id: string) => DB.npcs[id]?.name ?? DB.monsters[id]?.name ?? id;
   return [
     { id: 'hero', name: 'Hero' },
+    { id: HERO_CLIMB.rig, name: 'Hero (climbing, back view)' },
     ...Object.keys(NPC_RIGS).map((id) => ({ id, name: names(id) })),
     ...Object.values(MOB_RIGS).map((m) => ({ id: m.rig, name: names(m.rig) })),
   ];
@@ -91,8 +92,12 @@ export class DebugMenu {
     if (act === 'tab') { this.tab = id as Tab; if (this.tab !== 'clips') { this.viewer?.stop(); this.viewer = null; } else this.playClip(); }
     else if (act === 'area' && s && id) { this.mark(); this.status = `→ ${DB.areas[id]?.name ?? id}`; s.travel(id); }
     else if (act === 'spawn' && s && id) {
-      const m = s.spawnMonster(id, s.player.x + 100 + (this.spawned.length % 5) * 30);
-      if (m) { this.spawned.push(m); this.mark(); this.status = `Spawned ${DB.monsters[id].name}`; }
+      const x = s.player.x + 100 + (this.spawned.length % 5) * 30;
+      this.status = `Loading ${DB.monsters[id].name}…`;
+      void s.spawnReady(id, x).then((m) => {
+        if (!m || Game.scene !== s) return;
+        this.spawned.push(m); this.mark(); this.status = `Spawned ${DB.monsters[id].name}`; this.render();
+      });
     } else if (act === 'clear' && s) {
       const k = this.spawned.length;
       for (const m of this.spawned) { s.monsters = s.monsters.filter((x) => x !== m); m.destroy(); }
@@ -119,8 +124,12 @@ export class DebugMenu {
     if (!s) return;
     if (!this.clip || !clipNames(this.rig).includes(this.clip)) this.clip = clipNames(this.rig).includes(HERO_CLIPS.stand) && this.rig === 'hero' ? HERO_CLIPS.stand : clipNames(this.rig)[0] ?? '';
     if (!this.clip) return;
-    this.viewer ??= new ClipViewer(s);
-    this.viewer.show(this.rig, this.clip);
+    const rig = this.rig, clip = this.clip;
+    void ensureRigs(s, [rig]).then(() => {
+      if (this.rig !== rig || this.clip !== clip || this.tab !== 'clips' || !Game.debugOpen || Game.scene !== s) return;
+      this.viewer ??= new ClipViewer(s);
+      this.viewer.show(rig, clip);
+    });
   }
 
   private render(): void {

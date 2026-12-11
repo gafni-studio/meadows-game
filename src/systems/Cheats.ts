@@ -162,7 +162,7 @@ export const COMMANDS: Record<string, Cmd> = {
       if (!id || !DB.monsters[id]) throw new Error(`Unknown monster. Try: ${Object.keys(DB.monsters).join(', ')}`);
       const s = scene();
       const count = n ? Math.min(30, Math.max(1, Math.floor(num(n, 'n')))) : 1;
-      for (let i = 0; i < count; i++) s.spawnMonster(id, s.player.x + 120 + i * 40);
+      for (let i = 0; i < count; i++) void s.spawnReady(id, s.player.x + 120 + i * 40);
       return `Spawned ${count} ${DB.monsters[id].name}`;
     },
   },

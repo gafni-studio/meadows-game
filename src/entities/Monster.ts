@@ -8,7 +8,7 @@ import { monsterSlot, SPRITES } from '../art/sprites';
 import { fitSlot, applyBody } from '../art/SpriteFactory';
 import { Puppet, hideHost, mirror } from '../anim/Puppet';
 import { MOB_RIGS } from '../anim/clipMap';
-import { hasRig } from '../anim/assets';
+import { rigReady } from '../anim/assets';
 import { ZOOM } from '../view';
 
 /**
@@ -122,7 +122,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (this.kind.fly) (this.body as Phaser.Physics.Arcade.Body).setAllowGravity(false);
     Looks.init(this);
     const rig = MOB_RIGS[def.id];
-    if (rig && hasRig(rig.rig)) {
+    if (rig && rigReady(scene, rig.rig)) {
       // sized to the old slot (so hit boxes still match what you see); art faces right like the sprites did
       this.puppet = new Puppet(scene, rig.rig, this.displayHeight * ZOOM * rig.size, 8);
       hideHost(this);
@@ -406,6 +406,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     mirror(p, this);
     if (this.alive) {
       if (this.state === 'hitstun') p.play(c.hurt, { once: true });
+      else if (p.busy && p.name === c.attack) { /* v0.4.3: let a started attack clip play out (the Stag winds up outside the windup state) */ }
       else if (this.state !== 'windup' && this.state !== 'recover') {
         const vx = Math.abs(this.body2.velocity.x);
         if (vx > 5 && c.move) p.play(c.move, { speed: Math.min(1.6, Math.max(0.5, vx / (ASSUME.monsterSpeed[this.def.id] ?? ASSUME.monsterSpeed.default))) });

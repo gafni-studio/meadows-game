@@ -14,6 +14,7 @@ export const BINDINGS = {
   down: ['S', 'DOWN'],
   attack: ['F'],
   interact: ['E'],
+  sit: ['X'], // v0.4.3: toggles the sit pose
   skill1: ['ONE'],
   skill2: ['TWO'],
   skill3: ['THREE'],
@@ -64,7 +65,7 @@ export class Controls {
  * are already defaultPrevented.
  */
 export function installCtrlGuard(): void {
-  const phaserKeys = new Set(['a', 'd', 'e', 'f', 'g', 'i', 'c', 'k', 'j', 't', ' ', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'escape', '1', '2', '3', '4', '5', '6']);
+  const phaserKeys = new Set(['a', 'd', 'e', 'f', 'g', 'x', 'i', 'c', 'k', 'j', 't', ' ', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'escape', '1', '2', '3', '4', '5', '6']);
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey && !phaserKeys.has(e.key.toLowerCase())) e.preventDefault();
   });

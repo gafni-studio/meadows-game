@@ -2,7 +2,9 @@ import Phaser from 'phaser';
 import { VIEW_H, ZOOM, restScrollY } from '../view';
 import type { Puppet } from '../anim/Puppet';
 import type { ClipSet } from '../anim/clipMap';
-import { buildHero, updatePuppets, heroAttack, heroHurt } from './world/puppets';
+import { buildHero, updatePuppets, heroAttack, heroHurt, newHeroState, type HeroState } from './world/puppets';
+import { queueRigs, ensureRigs } from '../anim/assets';
+import { rigsForArea, rigsForMob, backgroundRigs } from '../anim/areaRigs';
 import { DB, f, consumableEffect } from '../data/db';
 import { ASSUME, TILE, ATTACK_FEEL, PLAYER_HIT_KB, HIT_MONSTER, CONTACT, SKILL_SCHOOL, BOLT } from '../data/assumptions';
 import { AREAS, AREA_ALIAS, AreaGeometry } from '../world/areas';
@@ -34,6 +36,9 @@ interface Shot { img: Phaser.GameObjects.Image; vx: number; vy: number; dieAt: n
 /** A Magician Path projectile in flight (v0.2.8). */
 interface Bolt { kind: Fx.BoltKind; head: Phaser.GameObjects.Container; vx: number; vy: number; dir: number; mul: number; travelled: number }
 
+/** Areas left to right: the order background loading follows. */
+const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood'];
+
 export class WorldScene extends Phaser.Scene {
   areaId = 'meadow_town';
   geo!: AreaGeometry;
@@ -48,6 +53,9 @@ export class WorldScene extends Phaser.Scene {
   npcs: { x: number; id: string; role: string; name: string; marker?: Phaser.GameObjects.Text; puppet?: Puppet; clips: ClipSet }[] = [];
   /** v0.4.0: the Hero's rig (the physics sprite is hidden; this draws him). */
   heroPuppet?: Puppet;
+  /** v0.4.3: the back-view climbing rig, and what the Hero is doing (sit, attack alternation, air time) */
+  heroClimb?: Puppet;
+  heroState: HeroState = newHeroState();
   lastMarkerAt = 0;
   wasMenu = false;
   portals: { x: number; y: number; dir: string; arriveX: number; arriveY?: number; target?: string }[] = [];
@@ -104,6 +112,9 @@ export class WorldScene extends Phaser.Scene {
     this.chestImg = undefined;
     this.postX = null;
   }
+
+  /** v0.4.3: only this area's rigs load before play; the other areas' load in the background (see `create`). */
+  preload() { queueRigs(this, rigsForArea(this.areaId)); }
 
   create() {
     const W = this.geo.widthTiles * TILE;
@@ -196,6 +207,9 @@ export class WorldScene extends Phaser.Scene {
     });
     if (Game.consoleOpen) onKb(false);
 
+    // v0.4.3: warm the other areas' rigs one area at a time, nearest first, so a trip or the F2 spawner never waits.
+    backgroundRigs(this.areaId, AREA_ORDER).forEach((ids, i) => this.time.delayedCall(1500 + i * 900, () => { void ensureRigs(this, ids); }));
+
     Game.events.emit('area', DB.areas[this.areaId]?.name ?? this.areaId);
     Game.changed();
     Game.save();
@@ -220,6 +234,11 @@ export class WorldScene extends Phaser.Scene {
     });
     this.monsters.push(m);
     return m;
+  }
+
+  /** v0.4.3: spawn once the mob's rig is loaded (F2 and the console), so it never shows up as an old sprite. */
+  spawnReady(id: string, x: number): Promise<Monster | null> {
+    return ensureRigs(this, rigsForMob(id)).then(() => (this.sys.isActive() ? this.spawnMonster(id, x) : null));
   }
 
   // ───────────────────────────── loop ─────────────────────────────
@@ -334,7 +353,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private swingFx(kind: string, onImpact?: () => void) {
-    heroAttack(this);
+    heroAttack(this, Math.max(0, this.swingReadyAt - Game.now)); // trySwing has just set the ready time = this attack's interval
     const s = this.sword;
     this.tweens.killTweensOf(s);
     this.tweens.killTweensOf(this.player);
