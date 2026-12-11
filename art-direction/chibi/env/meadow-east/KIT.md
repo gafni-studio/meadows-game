@@ -20,9 +20,10 @@ Grid: **1 world TILE = 32 px**. Hero is 160 px tall (5 tiles) at 1920×1080. All
 - No uniform dark outlines, no haloes, no gray drop shadows.
 - Mid tiles are long (512 or 256 px) so stones do not repeat every two tiles. `_256` variants are the same art, shorter run.
 - `grass_front` is only the tuft tips (~8–12 px, with gaps). It is a separate layer, not the ground’s baked grass. Place it at the **same world X** as `ground_top` / `platform_mid` so the pattern stays in phase, and at the **same Y as the walking line**, in front of feet and prop bases. It should overlap the bottom ~8–12 px of feet/hooves, not bury them.
+- The grass edge is one painted band of overlapping tufts over the dirt, with a soft rounded lip. There is no separate flat strip between grass and dirt.
 - Walking line = top row of `ground_top` or `platform_*`. The baked grass band is a lush ~28–34 px painted strip with a soft rounded lip/overhang and varied tuft heights (tips are not clipped at the canvas top). Stand characters so their feet sit ~16–20 px below that line — in the notches, with only the front lip covering the bottom of the boots.
-- `platform_mid` / `platform_left` / `platform_right` are the same pieces as the ground top and caps (shared art).
-- Underside tiles use the same dirt/stone language as the platform body. Tuck them **16 px** under the body’s bottom; the underside’s top 16 rows are identical to the body’s last 16 rows so the join disappears. Ends are rounded/tapered; the bottom edge is irregular and rooty, not a flat slab.
+- `platform_mid` / `platform_left` / `platform_right` share the ground's grass and dirt, but repeat every 256 px (`platform_mid` is two 256 px repeats) so the caps join cleanly. **Platform width = 128 + 256·n px** (e.g. 384, 640, 896): left cap, mid run, right cap.
+- Underside tiles use the same dirt/stone language as the platform body. Tuck them **16 px** under the body’s bottom; the body’s last rows fade into the underside’s plain dirt so the join disappears. Underside = `under_left` (192) + `under_mid` repeated + `under_right` (192), spanning the same width as the top. Ends are rounded/tapered; the bottom edge is irregular and rooty, not a flat slab.
 
 ## Files
 
@@ -36,13 +37,13 @@ Grid: **1 world TILE = 32 px**. Hero is 160 px tall (5 tiles) at 1920×1080. All
 | `ground_cap_right.png` | 64×96 | Top-left = walking line | — | Mirror of the left cap (rounded/tapered face). |
 | `ground_fill_cap_left.png` | 64×64 | Top-left | — | Dirt-only end for a fill run. |
 | `ground_fill_cap_right.png` | 64×64 | Top-left | — | Dirt-only end for a fill run. |
-| `platform_mid.png` | 512×96 | Top-left = walking line | X | Same art as `ground_top`. |
-| `platform_mid_256.png` | 256×96 | same | X | Same art as `ground_top_256`. |
-| `platform_left.png` | 64×96 | Top-left = walking line | — | Same art as `ground_cap_left`. |
-| `platform_right.png` | 64×96 | Top-left = walking line | — | Same art as `ground_cap_right`. |
+| `platform_mid.png` | 512×96 | Top-left = walking line | X | Two repeats of `platform_mid_256`. |
+| `platform_mid_256.png` | 256×96 | same | X | One 256 px repeat; joins the platform caps. |
+| `platform_left.png` | 64×96 | Top-left = walking line | — | Left end of the platform run. |
+| `platform_right.png` | 64×96 | Top-left = walking line | — | Right end of the platform run. |
 | `platform_under_mid.png` | 256×96 | Top-left | X | Same dirt as the body. Tuck 16 px (top 16 rows match the body). |
-| `platform_under_left.png` | 128×96 | Top-left | — | Tapered left end + rooty bottom. |
-| `platform_under_right.png` | 128×96 | Top-left | — | Tapered right end + rooty bottom. |
+| `platform_under_left.png` | 192×96 | Top-left | — | Tapered left end + rooty bottom. |
+| `platform_under_right.png` | 192×96 | Top-left | — | Tapered right end + rooty bottom. |
 | `oneway_mid.png` | 256×64 | Top-left = walking line | X | Short one-way ledge; grass matched to East greens. |
 | `oneway_left.png` | 64×64 | Top-left = walking line | — | Rounded left end. |
 | `oneway_right.png` | 64×64 | Top-left = walking line | — | Rounded right end. |

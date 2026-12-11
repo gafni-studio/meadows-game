@@ -27,8 +27,8 @@ Anchor: **bottom-center**. Sit the base ~14–18 px below the walking line so it
 | `bush_berries.png` | 117×92 | Behind characters |
 | `crate.png` | 67×64 | Behind characters |
 | `barrel.png` | 58×72 | Behind characters |
-| `rock_large.png` | 95×76 | Behind characters |
-| `rocks_small.png` | 61×46 | Behind characters |
+| `rock_large.png` | 115×76 | Behind characters. Warm stone with grass tufts at its base; canvas bottom sits on the ground. |
+| `rocks_small.png` | 81×46 | Behind characters. Same treatment. |
 | `flowers_white.png` | 54×46 | In front of characters (optional foreground tuft) or behind; either works |
 | `flowers_pink.png` | 61×52 | In front of characters (optional foreground tuft) or behind; either works |
 
