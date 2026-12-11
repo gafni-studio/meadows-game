@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.4.7** (PR from `claude/issue-15-20261211-2125`): Leather gear shows on the Hero (`src/anim/outfit.ts`). Not checked by eye, only `npm run verify`. See `docs/v0.4.7.md`.
 - **v0.4.6** (PR from `claude/issue-13-20261211-2017`): chibi UI skin (`src/skin.css`). Not checked by eye, only `npm run verify`; needs a visual pass. See `docs/v0.4.6.md`.
 - **v0.4.5** (PR from `claude/issue-11-20261211-1949`): smash plays `smash_v2`, no separate smash arc, impact on the clip's `hit` event. See `docs/v0.4.5.md`.
 - **v0.4.4** (PR from `claude/issue-9-20261211-1835`): chibi skill/passive icons, painted combat FX, Hero `cast` for bolts, Town storage chest, East v2 hills, F2 FX preview. See `docs/v0.4.4.md`.
