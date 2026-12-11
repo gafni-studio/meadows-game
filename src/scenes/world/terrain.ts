@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { VIEW_H, ART, OFFY, restScrollY } from '../../view';
 import { AreaDef } from '../../data/db';
 import { DB } from '../../data/db';
 import { AREAS } from '../../world/areas';
@@ -94,7 +95,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
     const implemented = target && AREAS[target];
     const py = yOf(p.y ?? groundAt(geo, p.x));
     const img = kit
-      ? scene.add.image(p.x * TILE, py + 2, 'east.portal').setOrigin(0.5, 1).setDepth(2.5).setAlpha(implemented ? 1 : 0.45) // glow base sits in the grass
+      ? scene.add.image(p.x * TILE, py + 2, 'east.portal').setOrigin(0.5, 1).setScale(ART).setDepth(2.5).setAlpha(implemented ? 1 : 0.45) // glow base sits in the grass
       : fitSlot(scene, scene.add.image(p.x * TILE, py, 'portal').setOrigin(0.5, 1).setDepth(2), 'portal').setAlpha(implemented ? 1 : 0.45);
     if (!kit && (p.dir === 'north' || p.dir === 'south')) img.setTint(0xc8f0d8);
     if (implemented) scene.tweens.add({ targets: img, alpha: 0.75, yoyo: true, repeat: -1, duration: 900 });
@@ -111,9 +112,9 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
 /** Placeholder sky clouds and hills (every area but the kit scene). */
 function drawBackdrop(scene: WorldScene, W: number, H: number): void {
   const geo = scene.geo;
-  const camBottom = H - scene.scale.height;
-  const at = (sf: number, screenY: number) => screenY + camBottom * sf;
-  const viewGround = scene.scale.height - GROUND_H;
+  const camRest = restScrollY(H);
+  const at = (sf: number, screenY: number) => screenY + camRest * sf + OFFY;
+  const viewGround = VIEW_H - GROUND_H;
   const far = scene.add.graphics().setScrollFactor(0.2);
   far.fillStyle(0xffffff, geo.ambient === 'cave' || geo.ambient === 'forest' ? 0 : 0.8); // no clouds under rock or canopy
   for (let i = 0; i < W / 400 + 3; i++) { const cx = i * 400 + 80, cy = at(0.2, 70 + (i % 3) * 30); far.fillRoundedRect(cx, cy, 90, 22, 11); far.fillRoundedRect(cx + 20, cy - 12, 50, 22, 11); }

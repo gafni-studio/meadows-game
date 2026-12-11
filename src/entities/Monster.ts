@@ -6,6 +6,10 @@ import * as Kind from './mobs/kinds';
 import * as Looks from './mobs/looks';
 import { monsterSlot, SPRITES } from '../art/sprites';
 import { fitSlot, applyBody } from '../art/SpriteFactory';
+import { Puppet, hideHost, mirror } from '../anim/Puppet';
+import { MOB_RIGS } from '../anim/clipMap';
+import { hasRig } from '../anim/assets';
+import { ZOOM } from '../view';
 
 /**
  * Monster AI states:
@@ -66,6 +70,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   meleeNext = false;
   nextHopAt = 0;
   hopVx = 0;
+  /** v0.4.0: the mob's rig, when it has one (the sprite stays as the invisible physics body). */
+  puppet?: Puppet;
   wasAir = false;
   /** Hit the player for `mult` of a swing from x (set by the scene; bosses use it for their own moves). */
   strikePlayer?: (mult: number, fromX: number) => void;
@@ -115,9 +121,18 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       .setOrigin(0.5, 1).setDepth(21).setVisible(false);
     if (this.kind.fly) (this.body as Phaser.Physics.Arcade.Body).setAllowGravity(false);
     Looks.init(this);
+    const rig = MOB_RIGS[def.id];
+    if (rig && hasRig(rig.rig)) {
+      // sized to the old slot (so hit boxes still match what you see); art faces right like the sprites did
+      this.puppet = new Puppet(scene, rig.rig, this.displayHeight * ZOOM * rig.size, 8);
+      hideHost(this);
+      this.puppet.play(rig.clips.stand);
+    }
   }
 
   get alive() { return this.state !== 'dead'; }
+  /** Height of what is drawn (the rig if any), for labels and bars. */
+  get visH() { return this.puppet ? Math.max(this.puppet.height, this.displayHeight * 0.6) : this.displayHeight; }
   /** Visual half-width used for spacing (sprites are wider than their physics bodies). */
   get halfW() { return (SPRITES[this.slot]?.w ?? this.displayWidth) * 0.4; }
   get body2() { return this.body as Phaser.Physics.Arcade.Body; }
@@ -138,6 +153,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.hp -= dmg;
     if (this.dormant) Kind.wake(this);
     Looks.hurt(this);
+    if (this.hp > 0) this.puppet?.play(MOB_RIGS[this.def.id]?.clips.hurt, { restart: true, once: true });
     this.setTintFill(0xffffff);
     this.scene.time.delayedCall(70, () => { if (this.state !== 'windup') this.restoreTint(); });
     if (this.hp <= 0) { this.die(); return true; }
@@ -162,7 +178,12 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.hp = 0;
     this.body2.enable = false;
     // v0.3.0: Whisperwood mobs have their own deaths (light spray, leaves, slump, belly-flop, mist).
-    if (!Looks.death(this)) this.scene.tweens.add({ targets: this, alpha: 0, y: this.y - 10, duration: 300, onComplete: () => this.setVisible(false) });
+    if (this.puppet) {
+      // v0.4.0: play the death clip, hold the last pose a moment, then fade (the host's alpha drives the fade)
+      const clip = MOB_RIGS[this.def.id]?.clips.death;
+      this.puppet.play(clip, { restart: true, once: true });
+      this.scene.tweens.add({ targets: this, alpha: 0, delay: this.puppet.lengthOf(clip ?? '') + 250, duration: 350, onComplete: () => this.setVisible(false) });
+    } else if (!Looks.death(this)) this.scene.tweens.add({ targets: this, alpha: 0, y: this.y - 10, duration: 300, onComplete: () => this.setVisible(false) });
     this.bar.clear();
     this.label.setVisible(false);
     const rs = Number(this.def.respawn_s) || 0;
@@ -187,6 +208,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.label.setVisible(true);
     this.dormant = !!this.kind.ambushTiles;
     Looks.respawn(this);
+    this.puppet?.play(MOB_RIGS[this.def.id]?.clips.stand, { restart: true });
   }
 
   /** Remove permanently (console kill/cleanup of spawned mobs). */
@@ -196,8 +218,14 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.body2.setVelocityX(0);
     this.set('windup', ms);
     this.setTint(0xff7070);
+    if (this.puppet) {
+      // v0.4.0: the attack clip is stretched so its `hit` key lands exactly when the AI's strike does
+      const clip = MOB_RIGS[this.def.id]?.clips.attack;
+      const at = clip ? this.puppet.eventAt(clip, 'hit') : -1;
+      this.puppet.play(clip, { restart: true, once: true, speed: at > 0 ? at / Math.max(80, ms) : 1 });
+    }
     if (this.texture.frameTotal > 3) this.setFrame(2); // v0.3.0: wind-up pose
-    if (!Looks.windup(this, ms)) this.scene.tweens.add({ targets: this, scaleY: this.baseSY * 0.85, scaleX: this.baseSX * 1.1, duration: ms * 0.8 });
+    if (!Looks.windup(this, ms) && !this.puppet) this.scene.tweens.add({ targets: this, scaleY: this.baseSY * 0.85, scaleX: this.baseSX * 1.1, duration: ms * 0.8 });
   }
 
   /** AI tick. Returns 'swing' on the frame a melee swing lands, 'shoot' when a projectile is released. */
@@ -370,6 +398,23 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     return swing;
   }
 
+  /** v0.4.0: pick the rig clip from the AI state and draw it. Called every frame, also while dead (the death clip). */
+  updatePuppet(dtMs: number): void {
+    const p = this.puppet;
+    if (!p) return;
+    const c = MOB_RIGS[this.def.id].clips;
+    mirror(p, this);
+    if (this.alive) {
+      if (this.state === 'hitstun') p.play(c.hurt, { once: true });
+      else if (this.state !== 'windup' && this.state !== 'recover') {
+        const vx = Math.abs(this.body2.velocity.x);
+        if (vx > 5 && c.move) p.play(c.move, { speed: Math.min(1.6, Math.max(0.5, vx / (ASSUME.monsterSpeed[this.def.id] ?? ASSUME.monsterSpeed.default))) });
+        else p.play(c.stand);
+      }
+    }
+    p.update(dtMs, this.x, this.y);
+  }
+
   /** The stretch of ground this mob patrols: its spawn stretch, else a wide span around its spawn point. */
   patrolRange(): [number, number] {
     const bounds = this.scene.physics.world.bounds;
@@ -379,7 +424,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   }
 
   drawUi() {
-    const top = this.y - this.displayHeight;
+    const top = this.y - this.visH;
     this.label.setPosition(this.x, top - 11);
     this.alert.setPosition(this.x, top - 25);
     this.bar.clear();
@@ -395,6 +440,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.label?.destroy();
     this.alert?.destroy();
     Looks.destroy(this);
+    this.puppet?.destroy();
     super.destroy(fromScene);
   }
 }

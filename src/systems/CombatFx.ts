@@ -188,7 +188,7 @@ export function overheadSmash(scene: SC, ox: number, oy: number, facing: number,
         targets: sword, angle: facing > 0 ? 80 : -80, duration: smash, ease: 'Cubic.easeIn',
         onComplete: () => {
           // The blow lands: this is the impact frame, so damage is applied here and the visual cannot disagree.
-          smashLand(scene, ox + facing * reach, scene.cameras.main.scrollY + scene.scale.height - 60, facing);
+          smashLand(scene, ox + facing * reach, scene.cameras.main.worldView.bottom - 60, facing);
           onImpact?.();
           scene.tweens.add({ targets: sword, alpha: 0, duration: 120, onComplete: () => sword.destroy() });
           gfx.destroy();

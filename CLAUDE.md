@@ -48,6 +48,10 @@ Do not run long manual playthroughs, write one-off browser scripts, or re-read w
 | `src/scenes/WorldScene.ts` (900 lines) | scene shell, combat resolution, Magician bolts, drops. `grep` for the method you need |
 | `src/scenes/world/terrain.ts` | sky, parallax, ground, blocks, water, decor, platforms, climbs, chest, post, portals |
 | `src/scenes/world/eastKit.ts` | Meadow East drawn from the tile kit (parallax, ground, hills, terraces, climbs, front grass); only when `geo.kit` is set |
+| `src/view.ts` | screen 1920x1080, camera `ZOOM` 3.2 (world units stay as before; 160 px Hero = 50 units), `VIEW_W/H`, parallax offsets |
+| `src/anim/Puppet.ts`, `assets.ts`, `clipMap.ts` | rigged characters in the world: puppet draws a rig from a clip; assets bundles `rigs/` + `animations/`; **`clipMap.ts` says which clip plays when** |
+| `src/scenes/world/puppets.ts` | Hero clip choice (stand/walk/air/climb/attack/hurt) and NPC talk/idle; mobs do theirs in `Monster.updatePuppet` |
+| `src/ui/fit.ts` | scales the DOM UI stage (1920x1080) to the canvas |
 | `src/scenes/world/npcs.ts` | NPC sprites, quest markers, named quest foes |
 | `src/scenes/world/player.ts` | walk/jump/attack/hotbar input, climbing, drop-through, slopes, regen, death |
 | `src/scenes/world/ambient.ts` | area ambience: Whisperwood fog/shafts/fireflies/bog, hill wind, river, cave |
@@ -116,6 +120,7 @@ To add a quest: rows in `skill_quests`, pages in `quest_dialogue`, entries in th
 - Hit-stop pauses tweens but not timers. Time damage from inside an animation (`onImpact`), not with `delayedCall`.
 - Timed buffs and cooldowns use `Date.now()` (`Game.buffs`, `Game.cooldowns`), not the scene clock.
 - The sandbox cannot reach the live site or Netlify.
+- v0.4.0: the world is drawn through a **zoomed camera** (Phaser zooms about the screen centre: worldView = scroll + `OFFX/OFFY`; parallax uses `restScrollY`). Gameplay numbers are world units, never screen px. Rigged characters are *puppets* that follow a hidden physics sprite (`hideHost`); change the sprite's body, not the puppet.
 - v0.3.0 vertical areas: `scene.groundY` is the *base* ground at the bottom of a taller world. The floor under x can be a block (`groundAt` in `world/surface.ts`); spawn and arrive with it, never at `groundY` blindly.
 - A ledge spawn zone (`y` set) makes a ledge-bound mob: it never walks off and gives up when you leave its level. Give a named foe on a ledge a `y` too.
 

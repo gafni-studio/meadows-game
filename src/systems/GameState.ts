@@ -23,6 +23,8 @@ export const Game = {
   dead: false,
   /** A DOM menu/dialog is open: gameplay keys are ignored. */
   menuOpen: false,
+  /** v0.4.0: a conversation window is open (the NPC next to the Hero plays its talk clip). */
+  talking: false,
   consoleOpen: false,
   regenActive: false,
   /** Remaining Soul Guard HP (0 = none). */

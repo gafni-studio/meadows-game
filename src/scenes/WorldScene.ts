@@ -1,4 +1,8 @@
 import Phaser from 'phaser';
+import { VIEW_H, ZOOM, restScrollY } from '../view';
+import type { Puppet } from '../anim/Puppet';
+import type { ClipSet } from '../anim/clipMap';
+import { buildHero, updatePuppets, heroAttack, heroHurt } from './world/puppets';
 import { DB, f, consumableEffect } from '../data/db';
 import { ASSUME, TILE, ATTACK_FEEL, PLAYER_HIT_KB, HIT_MONSTER, CONTACT, SKILL_SCHOOL, BOLT } from '../data/assumptions';
 import { AREAS, AREA_ALIAS, AreaGeometry } from '../world/areas';
@@ -41,7 +45,9 @@ export class WorldScene extends Phaser.Scene {
   drops!: Phaser.Physics.Arcade.Group;
   facing = 1;
   swingReadyAt = 0;
-  npcs: { x: number; id: string; role: string; name: string; marker?: Phaser.GameObjects.Text }[] = [];
+  npcs: { x: number; id: string; role: string; name: string; marker?: Phaser.GameObjects.Text; puppet?: Puppet; clips: ClipSet }[] = [];
+  /** v0.4.0: the Hero's rig (the physics sprite is hidden; this draws him). */
+  heroPuppet?: Puppet;
   lastMarkerAt = 0;
   wasMenu = false;
   portals: { x: number; y: number; dir: string; arriveX: number; arriveY?: number; target?: string }[] = [];
@@ -102,13 +108,15 @@ export class WorldScene extends Phaser.Scene {
   create() {
     const W = this.geo.widthTiles * TILE;
     // v0.3.0: tall areas (vertical levels) scroll up; the base ground is always at the bottom.
-    const H = Math.max(this.scale.height, (this.geo.heightTiles ?? 0) * TILE);
+    const H = Math.ceil(Math.max(VIEW_H, (this.geo.heightTiles ?? 0) * TILE));
     this.groundY = H - GROUND_H;
     this.cameras.main.setBackgroundColor(this.geo.sky);
     this.physics.world.setBounds(0, 0, W, H);
     this.physics.world.gravity.y = ASSUME.gravity;
     this.cameras.main.setBounds(0, 0, W, H);
-    this.cameras.main.scrollY = H - this.scale.height;
+    // v0.4.0: zoom the world to a 1920x1080 screen (view.ts).
+    this.cameras.main.setZoom(ZOOM);
+    this.cameras.main.scrollY = restScrollY(H);
     this.cameras.main.roundPixels = true;
 
     const area = DB.areas[this.areaId];
@@ -124,6 +132,8 @@ export class WorldScene extends Phaser.Scene {
     fitSlot(this, this.player, 'player.warrior');
     this.playerBaseScale = { x: this.player.scaleX, y: this.player.scaleY };
     applyBody(this.player, 'player.warrior');
+    this.heroPuppet = undefined;
+    buildHero(this);
     this.player.setCollideWorldBounds(true);
     this.physics.add.collider(this.player, this.ground);
     this.physics.add.collider(this.player, this.blockGroup, undefined, () => !this.climbing);
@@ -239,6 +249,7 @@ export class WorldScene extends Phaser.Scene {
 
     const target = { x: this.player.x, y: this.player.y, halfW: SPRITES['player.warrior'].w * 0.4, targetable: !Game.dead };
     for (const m of this.monsters) {
+      m.updatePuppet(delta);
       const a = m.tick(time, target);
       if (a === 'swing') this.monsterSwings(m);
       else if (a === 'shoot') fireShot(this, m);
@@ -260,6 +271,7 @@ export class WorldScene extends Phaser.Scene {
     this.updatePrompt();
     if (this.chestImg) this.chestImg.setTexture(Game.storageOpen ? 'deco.chest_open' : 'deco.chest');
     p.x = this.player.x;
+    updatePuppets(this, delta);
     if (time - this.lastSave > ASSUME.autosaveMs) { this.lastSave = time; Game.save(); }
   }
 
@@ -322,6 +334,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private swingFx(kind: string, onImpact?: () => void) {
+    heroAttack(this);
     const s = this.sword;
     this.tweens.killTweensOf(s);
     this.tweens.killTweensOf(this.player);
@@ -703,6 +716,7 @@ export class WorldScene extends Phaser.Scene {
     p.hp -= dmg;
     Game.invulnUntil = Game.now + ASSUME.hurtInvulnMs;
     this.knockUntil = Game.now + 200;
+    heroHurt(this);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     const nudge = contact ? CONTACT.kbScale : 1;
     body.setVelocity(Math.sign(this.player.x - fromX || 1) * PLAYER_HIT_KB.vx * nudge, PLAYER_HIT_KB.vy * nudge);

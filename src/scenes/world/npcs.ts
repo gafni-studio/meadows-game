@@ -1,4 +1,7 @@
 import { fitSlot } from '../../art/SpriteFactory';
+import { Puppet } from '../../anim/Puppet';
+import { NPC_RIGS } from '../../anim/clipMap';
+import { hasRig } from '../../anim/assets';
 import { TILE } from '../../data/assumptions';
 import { Game } from '../../systems/GameState';
 import * as Q from '../../systems/Quests';
@@ -10,15 +13,27 @@ export function buildNpcs(scene: WorldScene, groundY: number): void {
   const W = scene.geo.widthTiles * TILE;
   // NPCs.
   for (const n of scene.geo.npcs) {
-    const img = fitSlot(scene, scene.add.image(n.x * TILE, groundY, `npc.${n.id}`).setOrigin(0.5, 1).setDepth(4), `npc.${n.id}`);
-    if (n.x * TILE > W / 2) img.setFlipX(true);
-    scene.add.text(n.x * TILE, groundY - img.displayHeight - 4, n.name, { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 })
+    // v0.4.0: town NPCs with a rig are drawn by it (idle, blink, talk); the rest keep their sprite.
+    const spec = NPC_RIGS[n.id];
+    const flip = n.x * TILE > W / 2;
+    let puppet: Puppet | undefined, h: number;
+    if (spec && hasRig(n.id)) {
+      puppet = new Puppet(scene, n.id, spec.height, 4);
+      puppet.flip = flip;
+      puppet.play(spec.clips.stand);
+      h = puppet.height;
+    } else {
+      const img = fitSlot(scene, scene.add.image(n.x * TILE, groundY, `npc.${n.id}`).setOrigin(0.5, 1).setDepth(4), `npc.${n.id}`);
+      if (flip) img.setFlipX(true);
+      h = img.displayHeight;
+    }
+    scene.add.text(n.x * TILE, groundY - h - 4, n.name, { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 })
       .setOrigin(0.5, 1).setDepth(4);
     // v0.2.6: a gold ! (quest available) or ? (turn-in ready) bobs above the name.
-    const marker = scene.add.text(n.x * TILE, groundY - img.displayHeight - 24, '!', { fontFamily: 'monospace', fontSize: '26px', color: '#ffd23a', stroke: '#3a2400', strokeThickness: 5, fontStyle: 'bold' })
+    const marker = scene.add.text(n.x * TILE, groundY - h - 24, '!', { fontFamily: 'monospace', fontSize: '26px', color: '#ffd23a', stroke: '#3a2400', strokeThickness: 5, fontStyle: 'bold' })
       .setOrigin(0.5, 1).setDepth(6).setVisible(false);
     scene.tweens.add({ targets: marker, y: marker.y - 6, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    scene.npcs.push({ x: n.x * TILE, id: n.id, role: n.role, name: n.name, marker });
+    scene.npcs.push({ x: n.x * TILE, id: n.id, role: n.role, name: n.name, marker, puppet, clips: spec?.clips ?? { stand: 'idle' } });
   }
 }
 

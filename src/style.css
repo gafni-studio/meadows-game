@@ -2,8 +2,9 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; background: #1d2a1f; overflow: hidden; user-select: none; font: 13px/1.35 system-ui, sans-serif; color: #f4f1e6; }
 #game { position: absolute; inset: 0; }
-#game canvas { image-rendering: pixelated; }
-#ui { position: absolute; inset: 0; pointer-events: none; }
+
+/* v0.4.0: the UI is laid out on a 1920x1080 stage that fitUi() scales and centres exactly like the canvas. */
+#ui { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; pointer-events: none; }
 #ui .panel, #ui button, #console { pointer-events: auto; }
 img { image-rendering: pixelated; }
 
@@ -164,7 +165,8 @@ img { image-rendering: pixelated; }
 .magic-tag { color: #8ec8ff; font-weight: bold; }
 .range { color: #c9b48a; font-size: 11px; }
 
-#quest-track { position: absolute; top: 172px; left: 10px; max-width: 260px; min-width: 200px; background: linear-gradient(#2c2418f0, #1a1510f0); padding: 8px 12px 10px; border-radius: 8px; border: 2px solid #c9a46a99; color: #fff6dc; font-size: 12px; line-height: 1.4; box-shadow: 0 2px 14px #0008, inset 0 1px 0 #ffe8b022; }
+/* v0.4.0: objectives sit in the top-right corner, off the field (they used to cover the left of the play area) */
+#quest-track { position: absolute; top: 62px; right: 10px; max-width: 300px; min-width: 200px; opacity: .9; background: linear-gradient(#2c2418f0, #1a1510f0); padding: 8px 12px 10px; border-radius: 8px; border: 2px solid #c9a46a99; color: #fff6dc; font-size: 12px; line-height: 1.4; box-shadow: 0 2px 14px #0008, inset 0 1px 0 #ffe8b022; }
 #quest-track .qt-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
 #quest-track .qt-title { font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: #c9b48a; }
 #quest-track .qt-key { font-size: 9px; color: #a89c8666; }
