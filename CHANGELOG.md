@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.4.5 (Smash with a drawn smear)
+
+The Hero's smash plays `smash_v2` (smear painted into the clip); the separate smash arc is gone. Damage, number, spark and dust land together on the clip's `hit` event. Slash unchanged. Write-up in `docs/v0.4.5.md`.
+
 ## v0.4.4 fix round 2: arcs drawn from the blade, impact on the drawn hit frame, bolts from the drawn tip
 
 ## v0.4.4 (Skills, combat effects, cast, chest)

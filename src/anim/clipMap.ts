@@ -24,7 +24,7 @@ export const HERO_CLIPS: ClipSet = { stand: 'idle_1', move: 'walk', attack: 'sla
  * or rope the back-view rig `hero_climb` plays instead, `still` while he holds on without moving.
  */
 export const HERO_MORE = {
-  attacks: ['slash', 'smash'],
+  attacks: ['slash', 'smash_v2'], // v0.4.5: smash_v2 (painted smear); the original `smash` clip stays in the repo
   comboResetMul: 1.5,
   air: { jump: 'jump', fall: 'fall', land: 'land' },
   /** a fall shorter than this (ms in the air) skips the land squash */

@@ -9,9 +9,8 @@ import type { Puppet } from '../../anim/Puppet';
 
 interface Look { trailMs: number; holdMs: number; inner: number; edge: number; core: number; edgeW: number }
 /** trailMs: how much of the swing is visible at once (~4 frames); holdMs: how long the head stays after the hit before the tail catches up. */
-const LOOKS: Record<'slash' | 'smash', Look> = {
+const LOOKS: Record<'slash', Look> = {
   slash: { trailMs: 120, holdMs: 40, inner: 0.3, edge: 0x4a9be0, core: 0xf2fbff, edgeW: 1.6 },
-  smash: { trailMs: 70, holdMs: 60, inner: 0.25, edge: 0xd9840a, core: 0xffd84a, edgeW: 1.8 },
 };
 
 /** Dust and a flash where the smash's blade meets the ground. */
@@ -29,10 +28,10 @@ function landingDust(scene: Phaser.Scene, x: number, y: number, facing: number):
 }
 
 /**
- * Start the trail for the Hero's running `clip` ('slash' | 'smash'). `onLand` runs once, right after the frame in which the
+ * Start the trail for the Hero's running `clip` ('slash'). `onLand` runs once, right after the frame in which the
  * clip reaches its `hit` event is drawn. Returns false (nothing started) if the puppet lacks the clip, event or sword.
  */
-export function bladeTrail(scene: Phaser.Scene, pup: Puppet, clip: 'slash' | 'smash', onLand?: () => void): boolean {
+export function bladeTrail(scene: Phaser.Scene, pup: Puppet, clip: 'slash', onLand?: () => void): boolean {
   const hitT = pup.eventAt(clip, 'hit');
   if (hitT < 0 || !pup.pointAt(clip, 0, 'sword', 1)) return false;
   const look = LOOKS[clip];
@@ -76,13 +75,34 @@ export function bladeTrail(scene: Phaser.Scene, pup: Puppet, clip: 'slash' | 'sm
     }
     if (!landed && t >= hitT) {
       landed = true;
-      if (clip === 'smash' && feet) {
-        const tip = pup.pointAt(clip, hitT, 'sword', 1);
-        if (tip) landingDust(scene, feet.x + tip.x, feet.y + 0, pup.flip ? -1 : 1);
-      }
       onLand?.();
     }
     if (gfx.scene) pup.onceDrawn(frame);
+  };
+  pup.onceDrawn(frame);
+  return true;
+}
+
+/**
+ * v0.4.5: the smash is the `smash_v2` clip, which paints its own smear, so no trail or arc is drawn. Damage, number, spark
+ * and dust all land together right after the frame holding the clip's `hit` event is drawn (230 ms, the blade's impact).
+ * Returns false (nothing started) if the puppet lacks the clip or event.
+ */
+export function smashImpact(scene: Phaser.Scene, pup: Puppet, clip: string, onLand?: () => void): boolean {
+  const hitT = pup.eventAt(clip, 'hit');
+  if (hitT < 0) return false;
+  let landed = false;
+  const frame = () => {
+    // the clip changed (hurt, next attack): still resolve the swing once, as the slash trail does
+    if (pup.name !== clip) { if (!landed) { landed = true; onLand?.(); } return; }
+    if (pup.time >= hitT) {
+      landed = true;
+      const feet = pup.feet, tip = pup.pointAt(clip, hitT, 'sword', 1);
+      if (feet && tip) landingDust(scene, feet.x + tip.x, feet.y, pup.flip ? -1 : 1);
+      onLand?.();
+      return;
+    }
+    pup.onceDrawn(frame);
   };
   pup.onceDrawn(frame);
   return true;
