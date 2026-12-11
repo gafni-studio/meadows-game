@@ -59,6 +59,17 @@ Grid: **1 world TILE = 32 px**. Hero is 160 px tall (5 tiles) at 1920×1080. All
 | `portal_master.png` | 515×774 | same idea | — | Larger source if you later slice animation frames. |
 | `shade_contact.png` | 64×16 | Center on the contact point, under the sprite | — | Optional soft green contact, not a gray oval. |
 
+## Parallax
+
+| File | Size (px) | Notes |
+|---|---|---|
+| `parallax/sky.jpg` | 1920×1080 | Sky. It does not join end to start, so keep it fixed (no scroll) or very slow. |
+| `parallax/far-hills-v2.png` | 1920×1080 | Far hills, scroll ~0.2. **Use this one.** Tiles sideways straight, without mirroring: its right edge continues into its left edge. |
+| `parallax/near-hills-v2.png` | 1920×1080 | Near hills, scroll ~0.45. **Use this one.** Tiles straight, no mirroring. |
+| `parallax/far-hills.png`, `parallax/near-hills.png` | 1920×1080 | The first versions. Their ends don't meet, which is why they were mirrored; replaced by the `-v2` files. |
+
+The `-v2` layers are the same painting with the last ~700 px eased so the ridge and colour meet the first column, then cross-faded into the start (`chibi/tools/hills_v2.py`). Preview of three straight tiles: `chibi/previews/east_hills_v2_tiled.jpg`.
+
 ## Placement examples
 
 **Ground strip.** `ground_cap_left` at the start, then `ground_top` (and `ground_fill` flush beneath it) across the run, `ground_cap_right` at the end. Characters stand with feet ~16–20 px below the walking line. `grass_front` over the same X range, same Y as the walking line, after the characters, overlapping the bottom ~8–12 px of the feet.

@@ -31,6 +31,8 @@ Anchor: **bottom-center**. Sit the base ~14–18 px below the walking line so it
 | `rocks_small.png` | 81×46 | Behind characters. Same treatment. |
 | `flowers_white.png` | 54×46 | In front of characters (optional foreground tuft) or behind; either works |
 | `flowers_pink.png` | 61×52 | In front of characters (optional foreground tuft) or behind; either works |
+| `storage_chest_closed.png` | 134×132 | Behind characters. Meadow Town storage chest, closed. |
+| `storage_chest_open.png` | 134×132 | Behind characters. The same chest, lid open. Same canvas and anchor as the closed state, so swapping the two never moves the box. |
 
 All solid props are drawn **behind** characters so NPCs and the hero can stand in front of doors, stalls and trees. Only the small flower clumps are meant to be usable as a foreground layer in front of characters (depth above characters, like `grass_front`). Nothing else should cover characters.
 
@@ -40,3 +42,9 @@ Draw order: parallax → ground tiles → decor behind → characters → `grass
 
 - `proof.jpg`: all props at game size next to the 160 px hero.
 - Area proofs with decor: `../meadow-town/proof.jpg`, `../meadow-west/proof.jpg`, and `proof-east-with-decor.jpg` (Meadow East kit + decor).
+
+## Storage chest (Meadow Town)
+
+- Two states, `storage_chest_closed.png` and `storage_chest_open.png`, one canvas size (134×132) with the box base at the bottom centre. The box itself is 104 px wide and about 95 px tall closed (a little bigger than the crate, under the hero's shoulder); the open lid swings back and up into the empty top of the canvas.
+- Place it like the other props: bottom-centre anchor, base ~14–18 px below the walking line, `grass_front` drawn after it. Show the open state while the storage window is open, the closed state otherwise.
+- Source painting: `src/storage-chest.jpg` (closed left, open right), cut by `chibi/tools/chest_cut.py`. Proof: `proof-storage-chest.jpg` (Town ground, next to the barrel, the crate and the 160 px hero).
