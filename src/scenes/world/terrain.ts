@@ -84,12 +84,12 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
     scene.chestX = geo.chest * TILE;
     // v0.4.4: chibi chest at native kit scale (like kitProps); open/closed share one canvas and anchor.
     scene.chestImg = scene.add.image(scene.chestX, groundY, 'deco.chest').setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
-    scene.add.text(scene.chestX, groundY - 110 * ART - 6, 'Storage', { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(4);
+    scene.worldLabels.push(scene.add.text(scene.chestX, groundY - 110 * ART - 6, 'Storage', { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(4));
   }
   if (geo.practicePost != null) {
     scene.postX = geo.practicePost * TILE;
     if (!kitId) fitSlot(scene, scene.add.image(scene.postX, groundY, 'deco.practice_post').setOrigin(0.5, 1).setDepth(3), 'deco.practice_post'); // kit areas draw it as a prop (kitProps.ts)
-    scene.add.text(scene.postX, groundY - (kitId ? 66 : 50), 'Practice Post', { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(4);
+    scene.worldLabels.push(scene.add.text(scene.postX, groundY - (kitId ? 66 : 50), 'Practice Post', { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(4));
   }
 
   // Portals (v0.3.0: may stand on a ledge, `y` tiles up).

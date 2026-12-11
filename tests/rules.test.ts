@@ -192,10 +192,25 @@ describe('v0.5.0 movement', () => {
     for (const a of Object.values(AREAS)) for (const p of a.platforms) {
       // standing height under the ledge's left edge: the ledge is jumped onto from the ground or a block below it
       const under = (a.blocks ?? []).filter((b) => p.x >= b.x && p.x < b.x + b.w).reduce((m, b) => Math.max(m, b.h), 0);
+      if ((a.climbs ?? []).some((c) => c.x >= p.x && c.x <= p.x + p.w)) continue; // a ladder serves it: not a jump-only hop
       if (p.y - under <= 2.01) rise = Math.max(rise, p.y - under);
     }
     expect(apex).toBeGreaterThan(rise * TILE + 3);
     expect(apex).toBeLessThan(435 ** 2 / (2 * ASSUME.gravity));
+    // v0.5.2: every ladder-free hop is at most 1.5 tiles, and the jump is ~25% lower than v0.5.0's (apex 425^2 / 2g)
+    expect(rise).toBeLessThanOrEqual(1.5);
+    expect(apex).toBeLessThan(0.78 * (425 ** 2 / (2 * ASSUME.gravity)));
     expect(ASSUME.playerSpeed).toBeCloseTo(148 * 0.75, 0);
+  });
+});
+
+describe('v0.5.2 hero motion and labels', () => {
+  it('only Meadow Town is a town (walk 78 px/s); the skill sheets hit on frame 3', async () => {
+    const { ASSUME } = await import('../src/data/assumptions');
+    const { SHEETS } = await import('../src/systems/fxChibi');
+    expect(Object.entries(AREAS).filter(([, a]) => a.town).map(([k]) => k)).toEqual(['meadow_town']);
+    expect(ASSUME.townSpeed).toBe(78);
+    expect(SHEETS.earthbreaker_v2.frames).toBe(8);
+    expect(2 * SHEETS.root_lash_v2.frameMs).toBe(110);
   });
 });

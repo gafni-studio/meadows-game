@@ -16,13 +16,15 @@ export interface ClipSet {
   talk?: string;
 }
 
-export const HERO_CLIPS: ClipSet = { stand: 'idle_1', move: 'walk', attack: 'slash', hurt: 'hit', death: 'death' };
+export const HERO_CLIPS: ClipSet = { stand: 'idle_1', move: 'run_v2', attack: 'slash', hurt: 'hit', death: 'death' };
 /**
  * v0.4.3: the Hero's other clips. `attacks` alternate (slash, smash, slash...) and restart at the first only after
  * a real pause: `comboResetMul` x the current attack interval with no attack (so attacking again as soon as
  * the attack is ready keeps alternating at any AGI). `air` is jump (rising), fall (looping) and land (a short squash). On a ladder
  * or rope the back-view rig `hero_climb` plays instead, `still` while he holds on without moving.
  */
+/** v0.5.2: in towns he walks (`walk` at ~78 px/s, played 1.33x so the feet keep pace); elsewhere he runs `run_v2` at normal playback. */
+export const HERO_TOWN_WALK = { clip: 'walk', playback: 1.33 };
 export const HERO_MORE = {
   attacks: ['slash', 'smash_v2'], // v0.4.5: smash_v2 (painted smear); the original `smash` clip stays in the repo
   comboResetMul: 1.5,
@@ -37,8 +39,13 @@ export const HERO_MORE = {
 };
 export const HERO_CLIMB = {
   rig: 'hero_climb',
-  ladder: { move: 'climb_ladder', still: 'climb_ladder_still' },
-  rope: { move: 'climb_rope', still: 'climb_rope_still' },
+  ladder: { move: 'climb_ladder_v3', still: 'climb_ladder_still_v3' },
+  rope: { move: 'climb_rope_v3', still: 'climb_rope_still_v3' },
+  /**
+   * v0.5.2: the v3 pictures hang below the rig's feet line (ladder ~14-16 rig px, the longer rope hang up to ~45, = 2.5 / 7 world units),
+   * so near the bottom of a climb the back view is lifted by this much (eased in over `liftZone` units) to keep the feet out of the ground.
+   */
+  lift: { ladder: 2.5, rope: 7, liftZone: 14 } as Record<string, number>,
 };
 /** Hero display height (screen px). */
 export const HERO_HEIGHT = 160;

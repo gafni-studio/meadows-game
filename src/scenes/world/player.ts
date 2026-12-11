@@ -10,6 +10,9 @@ import * as Fx from '../../systems/CombatFx';
 import { toggleSit } from './puppets';
 import type { WorldScene } from '../WorldScene';
 
+/** v0.5.2: walking pace in towns, running pace elsewhere (px/s). */
+export const moveSpeed = (scene: WorldScene): number => (scene.geo.town ? ASSUME.townSpeed : ASSUME.playerSpeed);
+
 /** Walk, jump, attack and hotbar keys for one frame (moved out of WorldScene.update). */
 export function playerInput(scene: WorldScene, time: number, delta: number, menu: boolean): void {
   const body = scene.player.body as Phaser.Physics.Arcade.Body;
@@ -24,7 +27,7 @@ export function playerInput(scene: WorldScene, time: number, delta: number, menu
     // v0.4.3: X toggles sitting; moving, jumping or attacking (or a hit, see heroHurt) ends it
     if (scene.controls.pressed('sit')) toggleSit(scene);
     else if (scene.heroState.sitting && (vx !== 0 || scene.controls.pressed('jump') || scene.controls.down('up') || scene.controls.down('attack'))) scene.heroState.sitting = false;
-    if (time >= scene.knockUntil) body.setVelocityX(vx * ASSUME.playerSpeed * speedMul);
+    if (time >= scene.knockUntil) body.setVelocityX(vx * moveSpeed(scene) * speedMul);
     if (vx !== 0) { scene.facing = vx; scene.player.setFlipX(vx < 0); }
     const jump = scene.controls.pressed('jump') || (scene.controls.pressed('up') && !climbAt(scene, 'up'));
     if (jump && body.blocked.down) {
@@ -57,7 +60,7 @@ export function playerInput(scene: WorldScene, time: number, delta: number, menu
     // Walk wobble: ~35% slower than v0.1.2 (period 95 vs 70) and tied to actual move speed.
     const spd = Math.abs(body.velocity.x);
     if (spd > 8 && body.blocked.down) {
-      scene.walkT += delta * (spd / ASSUME.playerSpeed);
+      scene.walkT += delta * (spd / moveSpeed(scene));
       scene.player.setAngle(Math.sin(scene.walkT / ANIM.heroWalkPeriod) * 5);
     } else scene.player.setAngle(0);
   } else {
@@ -162,7 +165,7 @@ function climb(scene: WorldScene, time: number, delta: number, vx: number): bool
   if (scene.controls.pressed('jump')) {
     // jump off, sideways if a direction is held
     letGo(scene);
-    body.setVelocity(vx * ASSUME.playerSpeed, vx ? -260 : 0);
+    body.setVelocity(vx * moveSpeed(scene), vx ? -260 : 0);
     if (vx) { scene.facing = vx; scene.player.setFlipX(vx < 0); }
     return false;
   }

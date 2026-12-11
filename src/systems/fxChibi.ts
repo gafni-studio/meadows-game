@@ -13,6 +13,11 @@ export const SHEETS = {
   smash_arc: { key: 'fx.smash_arc', frames: 6, w: 320, h: 320, px: 118, py: 306, frameMs: 50, depth: 14 },
   hit_spark: { key: 'fx.hit_spark', frames: 5, w: 96, h: 96, px: 48, py: 48, frameMs: 35, depth: 16 },
   levelup_burst: { key: 'fx.levelup_burst', frames: 8, w: 256, h: 320, px: 128, py: 300, frameMs: 80, depth: 9.5 },
+  // v0.5.2: skill sheets (SKILLS_V2.md). Pivot = the Hero's feet. Earthbreaker draws behind mobs (7.5), the rest in front.
+  power_strike_v2: { key: 'fx.power_strike_v2', frames: 6, w: 320, h: 240, px: 90, py: 228, frameMs: 50, depth: 14 },
+  earthbreaker_v2: { key: 'fx.earthbreaker_v2', frames: 8, w: 448, h: 220, px: 70, py: 200, frameMs: 55, depth: 7.5 },
+  root_lash_v2: { key: 'fx.root_lash_v2', frames: 7, w: 448, h: 200, px: 70, py: 190, frameMs: 55, depth: 14 },
+  flame_cleave_v2: { key: 'fx.flame_cleave_v2', frames: 7, w: 448, h: 260, px: 90, py: 245, frameMs: 50, depth: 14 },
 } as const satisfies Record<string, Sheet>;
 export type SheetId = keyof typeof SHEETS;
 /** The frame on which the effect "lands" (0-based): the arcs' fullest swing / the blade meeting the ground. */

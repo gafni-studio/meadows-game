@@ -148,7 +148,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   }
 
   /** Damage + knockback. Returns true if it died. */
+  /** v0.5.2: when it was last hit (Date.now), so a targeted mob keeps its name in a crowd (scenes/world/labels.ts). */
+  lastHurtAt = 0;
   hurt(dmg: number, fromX: number, kb: number, hitstunMs: number): boolean {
+    this.lastHurtAt = Date.now();
     if (!this.alive) return false;
     this.hp -= dmg;
     if (this.dormant) Kind.wake(this);

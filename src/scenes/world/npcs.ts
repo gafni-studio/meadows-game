@@ -27,8 +27,8 @@ export function buildNpcs(scene: WorldScene, groundY: number): void {
       if (flip) img.setFlipX(true);
       h = img.displayHeight;
     }
-    scene.add.text(n.x * TILE, groundY - h - 4, n.name, { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 })
-      .setOrigin(0.5, 1).setDepth(4);
+    scene.worldLabels.push(scene.add.text(n.x * TILE, groundY - h - 4, n.name, { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 })
+      .setOrigin(0.5, 1).setDepth(4));
     // v0.2.6: a gold ! (quest available) or ? (turn-in ready) bobs above the name.
     const marker = scene.add.text(n.x * TILE, groundY - h - 32, '!', { fontFamily: 'monospace', fontSize: '26px', color: '#ffd23a', stroke: '#3a2400', strokeThickness: 5, fontStyle: 'bold' })
       .setOrigin(0.5, 1).setDepth(6).setVisible(false);

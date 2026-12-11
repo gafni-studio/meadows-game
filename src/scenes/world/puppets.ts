@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { ASSUME } from '../../data/assumptions';
 import { Game } from '../../systems/GameState';
 import { Puppet, hideHost, mirror } from '../../anim/Puppet';
-import { HERO_CLIPS, HERO_CLIMB, HERO_HEIGHT, HERO_MORE } from '../../anim/clipMap';
+import { HERO_CLIPS, HERO_CLIMB, HERO_HEIGHT, HERO_MORE, HERO_TOWN_WALK } from '../../anim/clipMap';
 import { rigReady } from '../../anim/assets';
 import { outfitWorn } from '../../anim/outfit';
 import type { WorldScene } from '../WorldScene';
@@ -40,10 +40,10 @@ export function buildHero(scene: WorldScene): void {
 export const shouldResetCombo = (sinceLastMs: number, intervalMs: number): boolean => sinceLastMs > intervalMs * HERO_MORE.comboResetMul;
 
 /** v0.4.3: basic attacks alternate slash, smash, slash...; only a real pause starts over with slash. */
-export function heroAttack(scene: WorldScene, intervalMs: number): string {
+export function heroAttack(scene: WorldScene, intervalMs: number, force?: string): string {
   const st = scene.heroState, now = Date.now();
   if (shouldResetCombo(now - st.lastAtkAt, intervalMs)) st.atk = 0;
-  const clip = HERO_MORE.attacks[st.atk % HERO_MORE.attacks.length];
+  const clip = force ?? HERO_MORE.attacks[st.atk % HERO_MORE.attacks.length]; // v0.5.2: Power Strike forces the heavy swing
   st.atk++; st.lastAtkAt = now; st.sitting = false;
   scene.heroPuppet?.play(clip, { restart: true, once: true });
   return clip; // v0.4.4: so the matching painted arc (slash trail / smash_v2) can be chosen
@@ -118,7 +118,12 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
         if (landed && !(h.busy && HARD.has(h.name)) && !Game.dead) h.play(HERO_MORE.air.land, { restart: true, once: true });
         else if (!busy && !(h.busy && h.name === HERO_MORE.air.land && vx <= 8)) {
           if (st.sitting && vx < 8) h.play(HERO_MORE.sit);
-          else if (vx > 8 && HERO_CLIPS.move) h.play(HERO_CLIPS.move, { speed: Math.min(1.5, Math.max(0.6, vx / ASSUME.playerSpeed)) });
+          else if (vx > 8 && HERO_CLIPS.move) {
+            // v0.5.2: towns walk (`walk`, 78 px/s, 1.33x playback); the field runs `run_v2` at normal playback
+            const town = !!scene.geo.town;
+            const k = town ? HERO_TOWN_WALK.playback * vx / ASSUME.townSpeed : vx / ASSUME.playerSpeed;
+            h.play(town ? HERO_TOWN_WALK.clip : HERO_CLIPS.move, { speed: Math.min(2, Math.max(0.6, k)) });
+          }
           else h.play(HERO_CLIPS.stand);
         }
       }
@@ -132,7 +137,9 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
       }
       c.alpha = h.alpha;
       c.visible = climbing && h.visible;
-      c.update(delta, scene.player.x, scene.player.y);
+      const cl = scene.climbing;
+      const feet = body.bottom, near = cl ? Math.min(1, Math.max(0, (HERO_CLIMB.lift.liftZone - (cl.bottom - feet)) / HERO_CLIMB.lift.liftZone)) : 0;
+      c.update(delta, scene.player.x, scene.player.y - (cl ? HERO_CLIMB.lift[cl.kind === 'ladder' ? 'ladder' : 'rope'] * near : 0));
     }
     if (climbing) h.visible = false;
     // v0.4.7: read the worn gear every frame, so equip, unequip and load all show at once
