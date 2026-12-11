@@ -585,6 +585,7 @@ export class Hud {
       el.hidden = !this.stack.includes(name);
       el.classList.toggle('top', name === top);
     }
+    document.getElementById('quest-track')?.classList.toggle('beside-inv', this.stack.includes('inventory'));
     if (this.stack.includes('inventory')) this.renderInventory();
     if (this.stack.includes('stats')) this.renderStats();
     if (this.stack.includes('shop')) this.renderShop();

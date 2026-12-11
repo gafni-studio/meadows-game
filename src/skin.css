@@ -24,8 +24,11 @@
   border-image: url('/art/ui-chibi/divider.png') 0 8 0 8 fill / 0 8px 0 8px stretch; }
 .grid.eq { border-bottom: 0; padding-bottom: 0; } .grid.eq::after { grid-column: 1 / -1; margin: 4px 0 0; }
 
-/* Close button: round red enamel on the window's top-right corner */
-.panel button.x { float: right; position: relative; z-index: 2; width: 36px; height: 36px; margin: -44px -38px 0 0; padding: 0; font-size: 0; color: transparent; text-shadow: none;
+/* Close button: round red enamel on the window's top-right corner. v0.4.6 fix 1: absolute against the window (the title bar clips its own children, the window clips
+   anything above its top edge), so it sits inside the box, overlapping the frame corner. */
+.frame-title { position: static; overflow: visible; }
+.frame-title > * { position: relative; }
+.panel button.x { position: absolute; top: 2px; right: 2px; z-index: 3; width: 36px; height: 36px; margin: 0; padding: 0; font-size: 0; color: transparent; text-shadow: none;
   border: 0; border-image: none; background: url('/art/ui-chibi/close_normal.png') center / 36px 36px no-repeat; }
 .panel button.x:hover { background-image: url('/art/ui-chibi/close_hover.png'); }
 .panel button.x:active { background-image: url('/art/ui-chibi/close_pressed.png'); }
@@ -46,7 +49,7 @@
 .panel button[data-key="back"]:hover, .panel button[data-key="no"]:hover, .panel button[data-key="resume"]:hover, .pv-btns button:hover, .obj-btn:hover, .pv-farm button:hover { border-image-source: url('/art/ui-chibi/btn_wood_hover.png'); }
 .panel button[data-key="back"]:active, .panel button[data-key="no"]:active, .panel button[data-key="resume"]:active, .pv-btns button:active, .obj-btn:active, .pv-farm button:active { border-image-source: url('/art/ui-chibi/btn_wood_pressed.png'); }
 .pv-btns button, .obj-btn, .pv-farm button { height: 40px; min-width: 64px; font-size: 12px; }
-.panel .obj-btn { float: right; margin: -6px 8px 0 0; }
+.panel .obj-btn { float: right; margin: 0 0 6px 8px; }
 .pv-farm button.on { color: var(--good); }
 .panel button:disabled, .panel button[aria-disabled="true"]:not(.statrow) { opacity: .5; cursor: default; border-image-source: url('/art/ui-chibi/btn_wood_normal.png'); }
 .panel .sel, .panel button.sel { outline: 0; box-shadow: none; filter: brightness(1.12) drop-shadow(0 0 3px #ffd84d); }
@@ -127,6 +130,8 @@
 #quest-track .qt-quest.ready .qt-name { color: var(--gold); } #quest-track .qt-quest.ready .qt-counts li { color: var(--good); }
 #quest-track .qt-quest.farm .qt-name, #quest-track .qt-quest.farm .qt-counts li, #quest-track .qt-quest.farm .qt-counts li.ok { color: var(--good); }
 #quest-track .qt-x { all: unset; cursor: pointer; margin-left: 6px; color: var(--ink2); font-size: 11px; } #quest-track .qt-x:hover { color: var(--bad); }
+/* v0.4.6 fix 2: the inventory owns the right edge; the tracker steps left of it while it is open */
+#quest-track.beside-inv { right: 606px; }
 #quest-track.pulse { animation: none; filter: drop-shadow(0 0 6px #ffe066) drop-shadow(2px 4px 3px #3a1c0a55); }
 
 /* ───── Stats, equipment bar, lists ───── */
@@ -159,3 +164,13 @@
 ::-webkit-scrollbar-thumb:hover { border-image-source: url('/art/ui-chibi/scroll_thumb_hover.png'); }
 ::-webkit-scrollbar-corner { background: transparent; }
 @supports not selector(::-webkit-scrollbar) { * { scrollbar-color: #F0AC58 #7C3E1A; } }
+
+/* ───── v0.4.6 fix round 1: legibility on parchment ───── */
+.statrow b, .statrow .v { color: var(--ink); text-shadow: none; }
+.statrow .v { font-weight: bold; }
+.eq-label, .grid.eq .tile .price, .grid.eq .tile .empty, .eq-slot .eq-name.empty { color: var(--ink2); text-shadow: none; }
+.grid.sk .tile .price, .grid.sk .tile .qty, .grid.sk .tile .name { color: var(--ink); text-shadow: none; }
+.grid.sk .tile .qty { font-weight: bold; }
+/* the old dark strips: controls hint (DOM) now uses the tooltip panel */
+#help { background: none; border: 0 solid transparent; border-image: url('/art/ui-chibi/tooltip_panel.png') 16 fill / 12px stretch; padding: 12px 16px; color: var(--ink2); font-size: 10px; max-width: 380px;
+  filter: drop-shadow(2px 3px 3px #3a1c0a55); }
