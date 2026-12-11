@@ -304,6 +304,218 @@
      }
     }
    ]
+  },
+  "climb_ladder_v3": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 180,
+     "ease": "smooth",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0.0,
+        0.0
+       ]
+      },
+      "swap": {
+       "body": "body_ladder_v3_1"
+      }
+     }
+    },
+    {
+     "ms": 180,
+     "ease": "smooth",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0.0,
+        -3.0
+       ]
+      },
+      "swap": {
+       "body": "body_ladder_v3_1"
+      }
+     }
+    },
+    {
+     "ms": 180,
+     "ease": "smooth",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0.0,
+        0.0
+       ]
+      },
+      "swap": {
+       "body": "body_ladder_v3_2"
+      }
+     }
+    },
+    {
+     "ms": 180,
+     "ease": "smooth",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0.0,
+        -3.0
+       ]
+      },
+      "swap": {
+       "body": "body_ladder_v3_2"
+      }
+     }
+    }
+   ]
+  },
+  "climb_ladder_still_v3": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 800,
+     "ease": "smooth",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0.0,
+        0.0
+       ]
+      },
+      "swap": {
+       "body": "body_ladder_v3_1"
+      }
+     }
+    },
+    {
+     "ms": 800,
+     "ease": "smooth",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0.0,
+        -1.5
+       ]
+      },
+      "swap": {
+       "body": "body_ladder_v3_1"
+      }
+     }
+    }
+   ]
+  },
+  "climb_rope_v3": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 200,
+     "ease": "smooth",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0.0,
+        0.0
+       ]
+      },
+      "swap": {
+       "body": "body_rope_v3_1"
+      }
+     }
+    },
+    {
+     "ms": 200,
+     "ease": "smooth",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0.0,
+        -1.0
+       ]
+      },
+      "swap": {
+       "body": "body_rope_v3_1"
+      }
+     }
+    },
+    {
+     "ms": 200,
+     "ease": "smooth",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0.0,
+        -6.0
+       ]
+      },
+      "swap": {
+       "body": "body_rope_v3_2"
+      }
+     }
+    },
+    {
+     "ms": 200,
+     "ease": "smooth",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0.0,
+        -5.0
+       ]
+      },
+      "swap": {
+       "body": "body_rope_v3_2"
+      }
+     }
+    }
+   ]
+  },
+  "climb_rope_still_v3": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 800,
+     "ease": "smooth",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0.0,
+        0.0
+       ]
+      },
+      "swap": {
+       "body": "body_rope_v3_1"
+      }
+     }
+    },
+    {
+     "ms": 800,
+     "ease": "smooth",
+     "pose": {
+      "a": {},
+      "x": {
+       "body": [
+        0.0,
+        -1.5
+       ]
+      },
+      "swap": {
+       "body": "body_rope_v3_1"
+      }
+     }
+    }
+   ]
   }
  }
 }
