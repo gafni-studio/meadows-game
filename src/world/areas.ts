@@ -26,7 +26,7 @@ export interface AreaGeometry {
   hills?: [number, number];
   ambient?: Ambient;
   /** v0.3.2: draw this map from a painted tile kit (visuals only). */
-  kit?: 'meadow_east';
+  kit?: 'meadow_east' | 'meadow_west' | 'meadow_town';
   safe: boolean;
   spawnX: number; // default arrival x (px)
   chest?: number; // storage chest x (tiles)
@@ -52,28 +52,26 @@ export interface AreaGeometry {
 
 export const AREAS: Record<string, AreaGeometry> = {
   meadow_town: {
-    widthTiles: 44,
+    // v0.4.2: 47 tiles (4813 px), the kit's 4800 px street; NPCs follow meadow-town/KIT.md's layout table.
+    widthTiles: 47,
+    kit: 'meadow_town',
     sky: 0x9fd4f5,
     ground: 'grass',
     safe: true,
     spawnX: 260,
     chest: 15,
     platforms: [],
-    decor: [
-      { slot: 'deco.tree_round', x: 2 }, { slot: 'deco.house_red', x: 8 }, { slot: 'deco.sign', x: 12 }, { slot: 'deco.bush', x: 13 },
-      { slot: 'deco.house_stone', x: 19 }, { slot: 'deco.hive', x: 24 }, { slot: 'deco.tree_tall', x: 25 },
-      { slot: 'deco.house_red', x: 31 }, { slot: 'deco.fence', x: 39 }, { slot: 'deco.bush', x: 41 },
-    ],
+    decor: [], // v0.4.2: chibi props are placed in scenes/world/kitProps.ts
     npcs: [
-      { id: 'mara', name: 'Mara (Shop)', x: 10, role: 'shop' },
-      { id: 'calden', name: 'Calden (Trainer)', x: 21, role: 'trainer' },
-      { id: 'ila', name: 'Ila (Exchange)', x: 27, role: 'exchange' },
-      { id: 'pell', name: 'Pell', x: 5, role: 'hint' }, // v0.3.1: at the west gate
-      { id: 'tamsin', name: 'Tamsin (Magician)', x: 32, role: 'path' },
+      { id: 'mara', name: 'Mara (Shop)', x: 11, role: 'shop' },
+      { id: 'calden', name: 'Calden (Trainer)', x: 18.6, role: 'trainer' },
+      { id: 'ila', name: 'Ila (Exchange)', x: 30.3, role: 'exchange' },
+      { id: 'pell', name: 'Pell', x: 2.9, role: 'hint' }, // v0.3.1: at the west gate
+      { id: 'tamsin', name: 'Tamsin (Magician)', x: 41.5, role: 'path' },
     ],
-    portals: [{ x: 1, dir: 'west', arriveX: 88 }, { x: 42, dir: 'east', arriveX: 3 }],
+    portals: [{ x: 0.7, dir: 'west', arriveX: 88 }, { x: 46.2, dir: 'east', arriveX: 3 }],
     spawnZones: {},
-    practicePost: 40,
+    practicePost: 38.4,
   },
 
   // v0.3.1: the far-west pasture (levels 3-5). Wider, gently rolling, one or two low ledges, no climbing.
@@ -108,14 +106,13 @@ export const AREAS: Record<string, AreaGeometry> = {
     sky: 0xaee3ff,
     ground: 'grass',
     ambient: 'meadow',
+    kit: 'meadow_west',
     safe: false,
     spawnX: 88 * 32,
-    platforms: [{ x: 38, y: 2, w: 6 }],
-    decor: [
-      { slot: 'deco.sign', x: 87 }, { slot: 'deco.tree_round', x: 77 }, { slot: 'deco.bush', x: 73 }, { slot: 'deco.fence', x: 63 },
-      { slot: 'deco.tree_tall', x: 51 }, { slot: 'deco.tree_round', x: 31 }, { slot: 'deco.bush', x: 21 }, { slot: 'deco.fence', x: 13 },
-      { slot: 'deco.tree_round', x: 7 }, { slot: 'deco.sign', x: 3 },
-    ],
+    // v0.4.2: the ledge is a thick kit platform, 640 px (128 + 256*2) = 6.25 tiles, with a ladder on its left end.
+    platforms: [{ x: 38, y: 2, w: 6.25 }],
+    climbs: [{ x: 38.65, y0: 0, y1: 2, kind: 'ladder' }],
+    decor: [],
     npcs: [],
     portals: [{ x: 1, dir: 'west', arriveX: 120 }, { x: 90, dir: 'east', arriveX: 3 }],
     spawnZones: { field_mouse: [{ x: [56, 86] }], wool_sheep: [{ x: [18, 62] }], crow: [{ x: [4, 16] }] },
@@ -139,8 +136,9 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 92, w: 24, h: 0.5 }, { x: 95, w: 18, h: 1 }, { x: 99, w: 10, h: 1.5 },
     ],
     platforms: [
-      { x: 18, y: 6, w: 16 }, { x: 54, y: 6, w: 22 }, { x: 94, y: 6, w: 18 },
-      { x: 66, y: 11, w: 28 },
+      // v0.4.2: widths snapped to the kit rule 128 + 256n px (1.25 + 2.5n tiles)
+      { x: 18, y: 6, w: 16.25 }, { x: 54, y: 6, w: 21.25 }, { x: 94, y: 6, w: 18.75 },
+      { x: 66, y: 11, w: 28.75 },
     ],
     climbs: [
       { x: 24, y0: 1.5, y1: 6, kind: 'ladder' },
@@ -157,7 +155,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     ],
     npcs: [],
     portals: [
-      { x: 1, dir: 'west', arriveX: 40 }, { x: 138, dir: 'east', arriveX: 3 },
+      { x: 1, dir: 'west', arriveX: 44 }, { x: 138, dir: 'east', arriveX: 3 }, // v0.4.2: Town's east gate is at tile 46
       { x: 92, y: 11, dir: 'north', arriveX: 4 },
     ],
     spawnZones: {

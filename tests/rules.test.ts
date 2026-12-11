@@ -127,6 +127,10 @@ describe('the split Meadows and Whisperwood (v0.3.0)', () => {
       }
     }
   });
+  it('v0.4.2: kit platforms follow the 128 + 256n px width rule; kit areas are Meadow West, Town and East', () => {
+    for (const id of ['meadow_west', 'meadow_east']) for (const p of AREAS[id].platforms) { const n = (p.w * 102.4 - 128) / 256; expect(Math.abs(n - Math.round(n)), `${id} ${p.x}`).toBeLessThan(1e-6); }
+    expect(['meadow_west', 'meadow_town', 'meadow_east'].map((id) => AREAS[id].kit)).toEqual(['meadow_west', 'meadow_town', 'meadow_east']);
+  });
   it('v0.3.1 order: Sunny Pasture, Meadow West, town, Meadow East (Whisperwood north), Banks West, Banks East', () => {
     expect(DB.areas.sunny_pasture.links).toEqual({ east: 'meadow_west' });
     expect(DB.areas.meadow_west.links).toMatchObject({ west: 'sunny_pasture', east: 'meadow_town' });
@@ -136,10 +140,12 @@ describe('the split Meadows and Whisperwood (v0.3.0)', () => {
     expect(DB.areas.whisperwood.links.south).toBe('meadow_east');
     for (const id of Object.keys(HALVES)) for (const pt of AREAS[id].portals) expect(DB.areas[id].links[pt.dir], `${id} ${pt.dir}`).toBeTruthy();
   });
-  it('Meadow West and Sunny Pasture have no climbing; every other half has reachable upper levels', () => {
-    expect(AREAS.meadow_west.climbs ?? []).toEqual([]);
+  it('Sunny Pasture has no climbing, Meadow West one ladder, Town none; every other half has reachable upper levels', () => {
+    expect(AREAS.meadow_west.climbs!.map((c) => c.kind)).toEqual(['ladder']);
+    expect(AREAS.meadow_town.climbs ?? []).toEqual([]);
+    expect(AREAS.meadow_town.platforms).toEqual([]);
     expect(AREAS.sunny_pasture.climbs ?? []).toEqual([]);
-    for (const id of ['meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood']) {
+    for (const id of ['meadow_west', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood']) {
       const g = AREAS[id];
       expect(g.climbs!.length, id).toBeGreaterThan(0);
       // every climb ends on something to stand on, at both ends
