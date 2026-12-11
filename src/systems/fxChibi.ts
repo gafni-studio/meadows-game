@@ -89,7 +89,8 @@ export function playSheet(scene: Phaser.Scene, id: SheetId, x: number, y: number
   const delay = opts.delayMs ?? 0;
   const dur = delay + s.frames * s.frameMs;
   const img = scene.add.image(x, y, texKeyOf(scene, id), 0).setOrigin(s.px / s.w, s.py / s.h).setScale((opts.scale ?? 1) * ART).setDepth(s.depth).setVisible(delay <= 0);
-  if (facing < 0) img.setFlipX(true);
+  // v0.5.2: Phaser's flipX mirrors the pixels but keeps the origin fraction, so the art stayed on the right; mirror the origin too so the pivot stays at (x, y) and the effect plays in front
+  if (facing < 0) img.setFlipX(true).setOrigin(1 - s.px / s.w, s.py / s.h);
   if (opts.angle) img.setAngle(opts.angle * (facing < 0 ? -1 : 1));
   scene.tweens.addCounter({
     from: 0, to: dur, duration: dur,
