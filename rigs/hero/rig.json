@@ -277,7 +277,16 @@
    "head_leather_cap_hurt",
    "head_hide_cap",
    "head_hide_cap_blink",
-   "head_hide_cap_hurt"
+   "head_hide_cap_hurt",
+   "head_cloth_cap",
+   "head_cloth_cap_blink",
+   "head_cloth_cap_hurt",
+   "head_linen_cap",
+   "head_linen_cap_blink",
+   "head_linen_cap_hurt",
+   "head_trail_cap",
+   "head_trail_cap_blink",
+   "head_trail_cap_hurt"
   ],
   "sword": [
    "sword_smear_a",
@@ -285,11 +294,17 @@
   ],
   "vest": [
    "vest_leather_vest",
-   "vest_hide_vest"
+   "vest_hide_vest",
+   "vest_cloth_tunic",
+   "vest_linen_vest",
+   "vest_trail_vest"
   ],
   "thigh_f": [
    "thigh_f_leather_pants",
-   "thigh_f_hide_pants"
+   "thigh_f_hide_pants",
+   "thigh_f_cloth_pants",
+   "thigh_f_linen_pants",
+   "thigh_f_trail_pants"
   ],
   "shin_f": [
    "shin_f_leather_pants",
@@ -297,15 +312,30 @@
    "shin_f_leather_pants_boots",
    "shin_f_hide_pants",
    "shin_f_hide_boots",
-   "shin_f_hide_pants_boots"
+   "shin_f_hide_pants_boots",
+   "shin_f_cloth_pants",
+   "shin_f_cloth_shoes",
+   "shin_f_cloth_pants_shoes",
+   "shin_f_linen_pants",
+   "shin_f_linen_boots",
+   "shin_f_linen_pants_boots",
+   "shin_f_trail_pants",
+   "shin_f_trail_boots",
+   "shin_f_trail_pants_boots"
   ],
   "forearm_f": [
    "forearm_f_leather_gloves",
-   "forearm_f_hide_gloves"
+   "forearm_f_hide_gloves",
+   "forearm_f_cloth_gloves",
+   "forearm_f_linen_gloves",
+   "forearm_f_trail_gloves"
   ],
   "thigh_b": [
    "thigh_b_leather_pants",
-   "thigh_b_hide_pants"
+   "thigh_b_hide_pants",
+   "thigh_b_cloth_pants",
+   "thigh_b_linen_pants",
+   "thigh_b_trail_pants"
   ],
   "shin_b": [
    "shin_b_leather_pants",
@@ -313,11 +343,23 @@
    "shin_b_leather_pants_boots",
    "shin_b_hide_pants",
    "shin_b_hide_boots",
-   "shin_b_hide_pants_boots"
+   "shin_b_hide_pants_boots",
+   "shin_b_cloth_pants",
+   "shin_b_cloth_shoes",
+   "shin_b_cloth_pants_shoes",
+   "shin_b_linen_pants",
+   "shin_b_linen_boots",
+   "shin_b_linen_pants_boots",
+   "shin_b_trail_pants",
+   "shin_b_trail_boots",
+   "shin_b_trail_pants_boots"
   ],
   "forearm_b": [
    "forearm_b_leather_gloves",
-   "forearm_b_hide_gloves"
+   "forearm_b_hide_gloves",
+   "forearm_b_cloth_gloves",
+   "forearm_b_linen_gloves",
+   "forearm_b_trail_gloves"
   ]
  }
 }
