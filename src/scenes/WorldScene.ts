@@ -226,7 +226,7 @@ export class WorldScene extends Phaser.Scene {
   update(time: number, delta: number) {
     Game.now = time;
     const p = Game.player;
-    const menu = Game.menuOpen || Game.consoleOpen;
+    const menu = Game.menuOpen || Game.consoleOpen || Game.debugOpen;
     // v0.2.7: a key that closed a window (E) must not also act in the world on the next frame.
     if (menu) this.wasMenu = true;
     else if (this.wasMenu) { this.wasMenu = false; this.controls.clear(); }

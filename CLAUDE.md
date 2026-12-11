@@ -44,6 +44,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/world/areas.ts`, `surface.ts` | area geometry (blocks, platforms, climbs, portals, spawns); ground/ledge queries |
 | `src/entities/Monster.ts`, `mobs/` | mob AI, movement kinds, looks, Hollow Stag |
 | `src/ui/Hud.ts`, `ui/panels/` | DOM HUD, windows, keys, the backtick test console (`src/systems/Cheats.ts`); `ui/fit.ts` scales the UI stage |
+| `src/ui/debugMenu.ts`, `scenes/world/clipViewer.ts`, `systems/quests/debug.ts` | the F2 debug menu, its clip viewer, quest-step jump |
 | `src/config.ts` | `DEV_CONSOLE` flag (the backtick console is on in the live build) |
 | `rigs/<asset>/` | rig parts, atlas, `rig.json`; listed in `rigs/index.json` |
 | `animations/<asset>.json` | clips (Studio only) |

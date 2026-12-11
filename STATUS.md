@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.4.1** (PR from `claude/issue-3-20261211-1616`): F2 debug menu (areas, mobs, quest steps, clip viewer). See `docs/v0.4.1.md`.
 - **v0.4.0** (PR from `claude/issue-1-20261211-1536`; live once merged to `main`): 1920x1080, 160 px Hero via a 3.2x camera zoom, native-size Meadow East kit, rigs for the Hero, five NPCs and six Meadow mobs. Before that v0.3.2 (kit look test) and v0.3.1. It is live on itch.io (`odedgafni/meadows:html5`); every push to `main` deploys there. The sandbox cannot reach the site, so a human confirms deploys.
 - Health: `npm run verify` passes (51 logic tests ~1 s, boot smoke ~18 s; it visits every area incl. Sunny Pasture and climbs a ladder).
 
