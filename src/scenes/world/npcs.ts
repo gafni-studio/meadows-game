@@ -30,7 +30,7 @@ export function buildNpcs(scene: WorldScene, groundY: number): void {
     scene.add.text(n.x * TILE, groundY - h - 4, n.name, { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 })
       .setOrigin(0.5, 1).setDepth(4);
     // v0.2.6: a gold ! (quest available) or ? (turn-in ready) bobs above the name.
-    const marker = scene.add.text(n.x * TILE, groundY - h - 24, '!', { fontFamily: 'monospace', fontSize: '26px', color: '#ffd23a', stroke: '#3a2400', strokeThickness: 5, fontStyle: 'bold' })
+    const marker = scene.add.text(n.x * TILE, groundY - h - 32, '!', { fontFamily: 'monospace', fontSize: '26px', color: '#ffd23a', stroke: '#3a2400', strokeThickness: 5, fontStyle: 'bold' })
       .setOrigin(0.5, 1).setDepth(6).setVisible(false);
     scene.tweens.add({ targets: marker, y: marker.y - 6, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     scene.npcs.push({ x: n.x * TILE, id: n.id, role: n.role, name: n.name, marker, puppet, clips: spec?.clips ?? { stand: 'idle' } });

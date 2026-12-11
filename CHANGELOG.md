@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.0 (Feel and readability)
+
+Walk shake fixed (the Hero was drawn one physics step behind the camera; camera pixel rounding removed). Walk and run 25% slower. Jump lower, but only to ~70 px (not 30%), the least that still clears 2-tile ledges. In-world text is 2.15x, bold, in the UI skin's rounded face with its brown edge. Drops half size. Spells leave and fly at the belt. Write-up in `docs/v0.5.0.md`.
+
 ## v0.4.8 (Hide gear shows on the hero)
 
 Equipped Hide cap, vest, pants, boots and gloves show their `*_hide_*` swaps, same rules as Leather. Mixed sets show each slot's own set; pants and boots from different sets show the boots' set on the lower leg. Write-up in `docs/v0.4.8.md`.

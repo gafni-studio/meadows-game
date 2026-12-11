@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.0** (PR from `claude/issue-19-20261211-2209`): feel and readability (walk shake, speed, jump, text, drops, spell height). Not checked by eye, only `npm run verify`. See `docs/v0.5.0.md`.
 - **v0.4.8** (PR from `claude/issue-17-20261211-2152`): Hide gear shows on the Hero (`src/anim/outfit.ts`, worn = item -> set). Not checked by eye, only `npm run verify`. See `docs/v0.4.8.md`.
 - **v0.4.7** (PR from `claude/issue-15-20261211-2125`): Leather gear shows on the Hero (`src/anim/outfit.ts`). Not checked by eye, only `npm run verify`. See `docs/v0.4.7.md`.
 - **v0.4.6** (PR from `claude/issue-13-20261211-2017`): chibi UI skin (`src/skin.css`). Not checked by eye, only `npm run verify`; needs a visual pass. See `docs/v0.4.6.md`.

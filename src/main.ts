@@ -10,7 +10,10 @@ import { isWiping } from './systems/Save';
 import { SCREEN_W, SCREEN_H, ZOOM } from './view';
 
 /** In-world text (names, damage numbers) is drawn at this share of its 960x540-era size: the zoomed world made it too big. */
-const TEXT_K = 0.65;
+const TEXT_K = 1.4;
+/** v0.5.0: the UI skin's warm rounded face, bold, cream fill with the skin's brown edge (was thin monospace with a black edge). */
+const TEXT_FONT = '"Trebuchet MS", "Segoe UI", "Hiragino Maru Gothic ProN", system-ui, sans-serif';
+const TEXT_EDGE = '#603818';
 import { fitUi } from './ui/fit';
 import { DebugMenu } from './ui/debugMenu';
 
@@ -19,7 +22,16 @@ installCtrlGuard();
 // v0.4.0: the camera zooms the world, so in-world text is rendered at zoom resolution (and drawn at 1/ZOOM) to stay sharp.
 const G = Phaser.GameObjects.GameObjectFactory.prototype as unknown as { text: (...a: unknown[]) => Phaser.GameObjects.Text };
 const makeText = G.text;
-G.text = function (this: unknown, ...a: unknown[]) { return makeText.apply(this, a).setResolution(ZOOM).setScale(TEXT_K / ZOOM); };
+G.text = function (this: unknown, ...a: unknown[]) {
+  const st = a[3] as Phaser.Types.GameObjects.Text.TextStyle | undefined;
+  if (st) {
+    st.fontFamily = TEXT_FONT;
+    st.fontStyle = 'bold';
+    // parchment tags keep their own ink on paper; everything else gets the skin's edge
+    if (!st.backgroundColor) { st.stroke = TEXT_EDGE; st.strokeThickness = Math.max(3, st.strokeThickness ?? 0); }
+  }
+  return makeText.apply(this, a).setResolution(ZOOM).setScale(TEXT_K / ZOOM);
+};
 
 const game = new Phaser.Game({
   type: new URLSearchParams(location.search).has('canvas') ? Phaser.CANVAS : Phaser.AUTO,

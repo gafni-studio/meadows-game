@@ -183,3 +183,19 @@ describe('the split Meadows and Whisperwood (v0.3.0)', () => {
     for (const id of ['wisp', 'thornling', 'moss_lurker', 'mire_toad', 'hollow_stag']) for (const s of ['basic', 'nature', 'elemental'] as const) expect(affinityOf(id, s)).not.toBe('immune');
   });
 });
+
+describe('v0.5.0 movement', () => {
+  it('the jump still clears the highest single hop (a 2-tile ledge) but is lower than before', async () => {
+    const { ASSUME, TILE } = await import('../src/data/assumptions');
+    const apex = (ASSUME.jumpVelocity ** 2) / (2 * ASSUME.gravity);
+    let rise = 0;
+    for (const a of Object.values(AREAS)) for (const p of a.platforms) {
+      // standing height under the ledge's left edge: the ledge is jumped onto from the ground or a block below it
+      const under = (a.blocks ?? []).filter((b) => p.x >= b.x && p.x < b.x + b.w).reduce((m, b) => Math.max(m, b.h), 0);
+      if (p.y - under <= 2.01) rise = Math.max(rise, p.y - under);
+    }
+    expect(apex).toBeGreaterThan(rise * TILE + 3);
+    expect(apex).toBeLessThan(435 ** 2 / (2 * ASSUME.gravity));
+    expect(ASSUME.playerSpeed).toBeCloseTo(148 * 0.75, 0);
+  });
+});
