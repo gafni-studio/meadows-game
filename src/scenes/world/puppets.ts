@@ -39,12 +39,33 @@ export function buildHero(scene: WorldScene): void {
 export const shouldResetCombo = (sinceLastMs: number, intervalMs: number): boolean => sinceLastMs > intervalMs * HERO_MORE.comboResetMul;
 
 /** v0.4.3: basic attacks alternate slash, smash, slash...; only a real pause starts over with slash. */
-export function heroAttack(scene: WorldScene, intervalMs: number): void {
+export function heroAttack(scene: WorldScene, intervalMs: number): string {
   const st = scene.heroState, now = Date.now();
   if (shouldResetCombo(now - st.lastAtkAt, intervalMs)) st.atk = 0;
   const clip = HERO_MORE.attacks[st.atk % HERO_MORE.attacks.length];
   st.atk++; st.lastAtkAt = now; st.sitting = false;
   scene.heroPuppet?.play(clip, { restart: true, once: true });
+  return clip; // v0.4.4: so the matching painted arc (slash_arc / smash_arc) can be chosen
+}
+/** ms into the clip at which the `hit` event fires (the arc is timed to it), or -1 without a rig. */
+export function heroClipHitMs(scene: WorldScene, clip: string): number {
+  return scene.heroPuppet?.eventAt(clip, 'hit') ?? -1;
+}
+/**
+ * v0.4.4: play the Hero's cast clip; `onCast` runs once, on the clip's `cast` event (or shortly after the time it is due,
+ * if the clip is cut short). Returns false (and does nothing) without a rig or clip, so the caller can fire at once.
+ */
+export function heroCast(scene: WorldScene, onCast: () => void): boolean {
+  const h = scene.heroPuppet;
+  if (!h || !h.has(HERO_MORE.cast)) return false;
+  const at = h.eventAt(HERO_MORE.cast, HERO_MORE.castEvent);
+  if (at < 0) return false;
+  scene.heroState.sitting = false;
+  let fired = false;
+  const fire = () => { if (!fired) { fired = true; onCast(); } };
+  h.play(HERO_MORE.cast, { restart: true, once: true, onEvent: (e) => { if (e === HERO_MORE.castEvent) fire(); } });
+  scene.time.delayedCall(at + 150, fire); // safety net: an interrupted clip must not eat the spell (and its MP)
+  return true;
 }
 export function heroHurt(scene: WorldScene): void {
   scene.heroState.sitting = false;
@@ -64,7 +85,7 @@ function heroCheer(scene: WorldScene): void {
   scene.heroPuppet?.play(HERO_MORE.cheer, { restart: true, once: true });
 }
 
-const HARD = new Set<string>([...HERO_MORE.attacks, HERO_CLIPS.hurt!]);
+const HARD = new Set<string>([...HERO_MORE.attacks, HERO_MORE.cast, HERO_CLIPS.hurt!]);
 /** Clips that stop as soon as he moves or leaves the ground. */
 const SOFT = new Set<string>([HERO_MORE.air.land, HERO_MORE.cheer]);
 

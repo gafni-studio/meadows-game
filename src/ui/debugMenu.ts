@@ -10,6 +10,7 @@ import * as Q from '../systems/Quests';
 import { jumpToStep } from '../systems/quests/debug';
 import { clipsOf, ensureRigs } from '../anim/assets';
 import { HERO_CLIPS, HERO_CLIMB, MOB_RIGS, NPC_RIGS } from '../anim/clipMap';
+import { SHEETS, playSheet, type SheetId } from '../systems/fxChibi';
 import { ClipViewer } from '../scenes/world/clipViewer';
 import type { Monster } from '../entities/Monster';
 import { clampVitals } from '../systems/Player';
@@ -107,6 +108,9 @@ export class DebugMenu {
     else if (act === 'step' && id) { this.status = jumpToStep(Game.player, id, Number(n)); this.mark(); }
     else if (act === 'rig' && id) { this.rig = id; this.clip = clipNames(id)[0] ?? ''; this.playClip(); }
     else if (act === 'clip' && id) { this.clip = id; this.playClip(); }
+    else if (act === 'fx' && s && id) { // v0.4.4: play an FX sheet on the Hero (the arcs and the burst use his feet as pivot)
+      this.status = playSheet(s, id as SheetId, s.player.x + (id === 'hit_spark' ? s.facing * 40 : 0), s.player.y - (id === 'hit_spark' ? 24 : 0), s.facing) ? `FX ${id}` : `FX ${id}: art not loaded`;
+    }
     else if (act === 'prev' || act === 'next') this.step(act === 'next' ? 1 : -1);
     this.render();
   }
@@ -154,6 +158,7 @@ export class DebugMenu {
       body = `<div class="row">${viewerCharacters().map((c) => btn(c.name, 'rig', c.id, c.id === this.rig ? 'on' : '')).join('')}</div>`
         + `<div class="row">${btn('◀ prev', 'prev')}${btn('next ▶', 'next')}</div><div class="row">`
         + names.map((c) => btn(c, 'clip', c, c === this.clip ? 'on' : '')).join('') + '</div>'
+        + `<div class="row"><span>FX on the Hero:</span>${(Object.keys(SHEETS) as SheetId[]).map((f) => btn(f, 'fx', f)).join('')}</div>`
         + `<p>${this.rig} · ${this.clip || '–'} (${names.indexOf(this.clip) + 1}/${names.length}) · looping · ←/→ steps</p>`;
     }
     this.el.innerHTML = `<div class="dbg-head"><b>Debug</b> ${TABS.map(([t, l]) => btn(l, 'tab', t, t === this.tab ? 'on' : '')).join('')}</div>`

@@ -134,6 +134,12 @@ describe('art exists for what the data references', () => {
     expect(Object.keys(DB.items).filter((id) => !existsSync(`public/art/icons-chibi/${id}.png`))).toEqual([]);
     for (const m of Object.keys(SHOT_KIND)) expect(existsSync(`public/art/fx-chibi/${m}_shot.png`), m).toBe(true);
   });
+  it('v0.4.4: every skill and passive has a chibi icon; chest, East v2 hills and FX sheets are in public/art', () => {
+    for (const id of Object.keys(DB.skills)) expect(existsSync(`public/art/skills-chibi/${id}.png`), id).toBe(true);
+    for (const id of ['elemental_eff_drops', 'elemental_prod', 'nature_eff_drops', 'nature_prod', 'spiritual_eff_drops', 'spiritual_prod', 'hunters_luck']) expect(existsSync(`public/art/skills-chibi/${id}.png`), id).toBe(true);
+    for (const f of ['decor/storage_chest_closed', 'decor/storage_chest_open', 'east/far-hills-v2', 'east/near-hills-v2', 'fx-chibi/slash_arc', 'fx-chibi/smash_arc', 'fx-chibi/hit_spark', 'fx-chibi/levelup_burst', 'fx-chibi/mote', 'fx-chibi/thorn'])
+      expect(existsSync(`public/art/${f}.png`), f).toBe(true);
+  });
   it('every path skill has an icon, every NPC a sprite', () => {
     for (const id of LIVE_SKILLS) expect(existsSync(`public/art/icons/skill_${id}.png`), id).toBe(true);
     for (const id of Object.keys(DB.npcs)) expect(existsSync(`public/art/chars/npc_${id}.png`), id).toBe(true);

@@ -32,8 +32,9 @@ export function preloadKits(scene: Phaser.Scene): void {
     const p = PREFIX[id];
     for (const n of TILES) if (id !== 'meadow_town' || !FLAT.has(n)) scene.load.image(`${p}.${n}`, `art/${p}/${n}.png`);
     scene.load.image(`${p}.sky`, `art/${p}/sky.jpg`);
-    scene.load.image(`${p}.far`, `art/${p}/far-hills.png`);
-    scene.load.image(`${p}.near`, `art/${p}/near-hills.png`);
+    const v2 = id === 'meadow_east' ? '-v2' : ''; // v0.4.4: East's v2 hills tile straight
+    scene.load.image(`${p}.far`, `art/${p}/far-hills${v2}.png`);
+    scene.load.image(`${p}.near`, `art/${p}/near-hills${v2}.png`);
   }
 }
 export const kitPortalKey = (kit: KitId) => `${PREFIX[kit]}.portal`;
@@ -43,16 +44,16 @@ const run = (scene: WorldScene, key: string, x: number, y: number, w: number, h:
 const img = (scene: WorldScene, key: string, x: number, y: number, depth: number, ox = 0, oy = 0) =>
   scene.add.image(x, y, key).setOrigin(ox, oy).setDepth(depth).setScale(S);
 
-/** Sky and two hill layers, tiled sideways. East mirrors every other copy (its hills do not wrap); v0.4.2: West and
- *  Town tile straight, their pictures continue edge to edge. */
+/** Sky and two hill layers, tiled sideways. v0.4.4: all three kits tile straight (East's -v2 hills
+ *  continue edge to edge); the sky does not tile, so it stays fixed. */
 export function kitParallax(scene: WorldScene, kit: KitId, W: number, H: number): void {
-  const p = PREFIX[kit], mirror = kit === 'meadow_east';
+  const p = PREFIX[kit];
   scene.add.image(OFFX, OFFY, `${p}.sky`).setOrigin(0, 0).setScale(S).setScrollFactor(0).setDepth(DEPTH.sky); // 1920x1080 = exactly the view
   const iw = 1920 * S; // 600 world units per hill picture
   for (const [key, sf, depth] of [[`${p}.far`, 0.2, DEPTH.far], [`${p}.near`, 0.45, DEPTH.near]] as const) {
     const y = restScrollY(H) * sf + OFFY; // at rest on the base ground the layer's top is the screen's top
     const n = Math.ceil((W * sf + OFFX * 2 + VIEW_W) / iw) + 1;
-    for (let i = 0; i < n; i++) scene.add.image(i * iw, y, key).setOrigin(0, 0).setScale(S).setFlipX(mirror && i % 2 === 1).setScrollFactor(sf, sf).setDepth(depth);
+    for (let i = 0; i < n; i++) scene.add.image(i * iw, y, key).setOrigin(0, 0).setScale(S).setScrollFactor(sf, sf).setDepth(depth);
   }
 }
 

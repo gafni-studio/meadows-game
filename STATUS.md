@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.4.4** (PR from `claude/issue-9-20261211-1835`): chibi skill/passive icons, painted combat FX, Hero `cast` for bolts, Town storage chest, East v2 hills, F2 FX preview. See `docs/v0.4.4.md`.
 - **v0.4.3** (PR from `claude/issue-5-20261211-1713`): Hero jump/fall/land, back-view climbing, alternating slash/smash, death, sit (X) and cheer; all 22 mobs and Wren on rigs; chibi item icons and mob shots; rigs load per area. See `docs/v0.4.3.md`.
 - **v0.4.2** (PR from `claude/issue-6-20261211-1715`): Town and West on their kits, props, fixed ground in all three Meadow areas. See `docs/v0.4.2.md`.
 - **v0.4.1** (PR from `claude/issue-3-20261211-1616`): F2 debug menu (areas, mobs, quest steps, clip viewer). See `docs/v0.4.1.md`.
@@ -34,7 +35,7 @@ Hero (internal id `warrior`) walks two Paths: Warrior (Power Strike → Earthbre
 - v0.4.3 playtest: mob sizes of the 16 new rigs (`MOB_RIGS.size`), the Hero's climb alignment on ladders/ropes, `HERO_MORE` timings (combo reset, land threshold).
 - Playtest v0.3.1: Boar and Angry Bull timings (`MONSTER_FEEL` / `MOB_KIND` in `assumptions.ts`), Sunny Pasture pacing 3–5, the slap, farm list and tracker readability.
 - The plan's next release: more Whisperwood maps (deeper, harder), where the Old Stump returns as a boss.
-- Split big files piecemeal when a release touches them (see CLAUDE.md "Keep files small"): `Hud.ts` ~1.15k lines (Paths window and journal moved out in v0.3.1), `WorldScene.ts` 950, `Quests.ts` 750, `CombatFx.ts` 750.
+- Split big files piecemeal when a release touches them (see CLAUDE.md "Keep files small"): `Hud.ts` ~1.15k lines (Paths window and journal moved out in v0.3.1), `WorldScene.ts` 950, `Quests.ts` 750, `CombatFx.ts` 780.
 
 ## Known gaps and judgment calls worth remembering
 - v0.3.1: id `meadow_boar` is now `angry_bull`; the new mob is `boar`. Boar art is original (`scripts/draw-art-v031.py`); the Angry Bull is the old boar sprite recoloured. Wildflowers in Sunny Pasture are not drawn yet (no flower decor slot).

@@ -5,6 +5,7 @@
  */
 import Phaser from 'phaser';
 import { ASSUME } from '../data/assumptions';
+import { playSheet } from './fxChibi';
 
 export const FX = {
   /** Basic slash duration and the moment the blade crosses the hitting line. */
@@ -58,6 +59,14 @@ export function shake(scene: SC, duration = 70, intensity = 0.004): void {
 
 /** Sparks bursting from a hit. Gold-tinted on a crit. */
 export function hitSparks(scene: SC, x: number, y: number, crit = false, color = 0xfff2c0): void {
+  // v0.4.4: the painted hit_spark pops on every hit (bigger on a crit); the drawn sparks stay only as the fallback without art
+  if (playSheet(scene, 'hit_spark', x, y, 1, { scale: crit ? 1.5 : 1, angle: Math.random() * 360 })) {
+    if (crit) {
+      const flash = scene.add.circle(x, y, 8, 0xffe066, 0.7).setDepth(15);
+      scene.tweens.add({ targets: flash, radius: 28, alpha: 0, duration: 160, ease: 'Cubic.easeOut', onComplete: () => flash.destroy() });
+    }
+    return;
+  }
   const n = crit ? 14 : 8;
   const c = crit ? 0xffe066 : color;
   for (let i = 0; i < n; i++) {
@@ -569,6 +578,12 @@ export function boltHead(scene: SC, kind: BoltKind, x: number, y: number, rot = 
   const col = BOLT_COLORS[kind];
   const c = scene.add.container(x, y).setDepth(15);
   if (kind === 'thorn_volley') {
+    if (scene.textures.exists('fx.thorn') && scene.textures.get('fx.thorn').getSourceImage().width > 30) {
+      // v0.4.4: the painted thorn (tip to the right), rotated along the flight by the container
+      c.add(scene.add.image(0, 0, 'fx.thorn').setDisplaySize(21, 8.75));
+      c.setRotation(rot);
+      return c;
+    }
     // a dark-edged green thorn pointing along its flight
     const tip = scene.add.triangle(0, 0, -9, -4, -9, 4, 10, 0, col.glow, 1).setStrokeStyle(2, col.edge, 1);
     const hi = scene.add.triangle(0, 0, -5, -1.5, -5, 1.5, 8, 0, col.core, 0.9);
@@ -610,7 +625,11 @@ export function boltTick(scene: SC, kind: BoltKind, head: Phaser.GameObjects.Con
   }
   if (Math.random() < 0.85) {
     const sz = kind === 'fire_bolt' ? 3 + Math.random() * 3 : 2 + Math.random() * 2;
-    const m = scene.add.circle(x - dir * (4 + Math.random() * 6), y + (Math.random() - 0.5) * 8, sz, Math.random() < 0.4 ? col.core : col.glow, 0.9).setDepth(14);
+    // v0.4.4: trail motes use the chibi mote (tinted to the bolt's colours) when its art is loaded
+    const mx = x - dir * (4 + Math.random() * 6), my = y + (Math.random() - 0.5) * 8, mc = Math.random() < 0.4 ? col.core : col.glow;
+    const m = (scene.textures.exists('fx.mote') && scene.textures.get('fx.mote').getSourceImage().width > 20
+      ? scene.add.image(mx, my, 'fx.mote').setDisplaySize(sz * 3, sz * 3).setTint(mc).setAlpha(0.9)
+      : scene.add.circle(mx, my, sz, mc, 0.9)).setDepth(14);
     scene.tweens.add({ targets: m, x: m.x - dir * 14, y: m.y + (kind === 'fire_bolt' ? -10 : (Math.random() - 0.5) * 8), alpha: 0, scale: 0.2, duration: kind === 'thorn_volley' ? 160 : 260, onComplete: () => m.destroy() });
   }
 }
