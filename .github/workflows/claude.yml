@@ -38,4 +38,4 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           claude_args: |
             --max-turns 200
-            --allowedTools "Bash(npm *),Bash(npx *),Bash(node *),Bash(python3 *),Bash(git *),Bash(ls *),Bash(mkdir *),Bash(cp *),Bash(mv *)"
+            --allowedTools "Edit,Write,MultiEdit,Bash(cat *),Bash(find *),Bash(grep *),Bash(sed *),Bash(head *),Bash(tail *),Bash(wc *),Bash(rm *),Bash(npm *),Bash(npx *),Bash(node *),Bash(python3 *),Bash(git *),Bash(ls *),Bash(mkdir *),Bash(cp *),Bash(mv *)"
