@@ -182,3 +182,43 @@
 .grid.sk .tile.dim::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 14px solid transparent; pointer-events: none;
   border-image: url('/art/ui-chibi/slot_normal.png') 14 fill / 14px stretch; filter: grayscale(.8) brightness(.78); }
 .grid.sk .tile.dim img { filter: grayscale(.9) brightness(.6); }
+
+/* ───── v0.5.1: every window fits the stage; met / missing lines ───── */
+/* The UI stage is 1920x1080 and scales as one piece, so "fits at 1280x720" means fits the stage: never wider than it,
+   never over the skill bar (bottom ~140 px); long content scrolls inside the window. */
+.panel { top: 44px; max-width: calc(100% - 32px); max-height: calc(100% - 44px - 150px); overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ink2) transparent; }
+.panel .preview, .panel .pv-name, .panel p { overflow-wrap: break-word; }
+.panel .preview { font-size: 13px; padding: 12px 14px; }
+.panel table td { vertical-align: top; }
+.pv-stats td:last-child { white-space: nowrap; }
+/* wider, roomier windows (were 400-620 px with 210 px detail panels) */
+#p-inventory { right: 24px; width: 660px; } #p-stats { left: 300px; width: 460px; } #p-shop { width: 680px; }
+#p-journal, #p-passives, #p-exchange { width: 780px; }
+#p-journal .preview, #p-passives .preview, #p-exchange .preview, #p-shop .preview, #p-storage .preview { min-width: 280px; }
+#p-storage { width: 960px; }
+
+/* Paths: tree left (scrolls), detail panel right with room for "Elemental Essence 7 / 36" on one line */
+#p-skills { width: 1180px; }
+#p-skills .tabs { margin-bottom: 10px; }
+#p-skills .equipbar { gap: 8px 26px; margin: 6px 0 12px; padding-bottom: 10px; border-bottom: 2px dashed #84603a55; }
+#p-skills .eq-slot { min-width: 124px; max-width: 168px; height: 30px; font-size: 12px; }
+#p-skills .paths { display: flex; align-items: stretch; gap: 18px; }
+#p-skills .treewrap { flex: 1 1 auto; min-width: 0; max-height: 580px; }
+#p-skills .preview { flex: 0 0 400px; min-width: 400px; max-height: 580px; overflow-y: auto; }
+
+/* requirement / cost lines: a green check and green count when met, a red cross and red-brown count when missing */
+.req-box { margin: 10px 0 6px; padding: 8px 10px 6px; background: #fff4d666; border: 2px solid #84603a55; border-radius: 10px; }
+.req-box.hl { outline: 2px solid #ffe08a; animation: pnhl 0.9s ease-in-out infinite; }
+.req-title { font-size: 11px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; color: var(--ink2); margin-bottom: 4px; }
+.req { display: flex; align-items: center; gap: 8px; list-style: none; margin: 4px 0; padding: 4px 8px; border-radius: 8px; border-left: 5px solid; font-size: 13px; line-height: 18px; }
+.req.ok { background: #3a782c26; border-left-color: var(--good); }
+.req.miss { background: #b8402e1f; border-left-color: var(--bad); }
+.req-mark { flex: none; width: 20px; height: 20px; border-radius: 50%; text-align: center; line-height: 20px; font-size: 12px; font-weight: bold; color: #fff; text-shadow: none; }
+.req.ok .req-mark { background: var(--good); } .req.miss .req-mark { background: var(--bad); }
+.req-ico { flex: none; width: 20px; height: 20px; object-fit: contain; }
+.req-name { flex: 1 1 auto; min-width: 0; color: var(--ink); text-shadow: none; }
+.req.miss .req-name { color: var(--ink2); }
+.req-n { flex: none; white-space: nowrap; font-weight: bold; font-variant-numeric: tabular-nums; text-shadow: none; }
+.req.ok .req-n { color: var(--good); } .req.miss .req-n { color: #9a3a24; }
+.j-counts, #quest-track .qt-counts { margin-left: 0; padding: 0; }
+#quest-track .req { padding: 2px 6px; font-size: 12px; margin: 3px 0; } #quest-track .req-mark { width: 16px; height: 16px; line-height: 16px; font-size: 10px; }

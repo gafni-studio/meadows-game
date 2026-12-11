@@ -30,10 +30,11 @@ export const ASSUME = {
     // v0.3.0 Whisperwood: Wisp and Thornling about the Crow's speed; the Lurker is slow (its lunge is not); the Toad hops.
     wisp: 52, thornling: 54, moss_lurker: 22, mire_toad: 34, hollow_stag: 40, default: 36 } as Record<string, number>,
   // Player movement (px/s, px/s², px/s). v0.1.3: 148 (was 190, ≈−22%).
-  playerSpeed: 148,
+  playerSpeed: 111, // v0.5.0: 25% slower (was 148)
   gravity: 1300,
   // v0.1.2: 435 (was 560) → jump height v²/2g ≈ 73px, 60% of the old ≈ 121px. Platforms sit 2 / 4 tiles up.
-  jumpVelocity: 435,
+  // v0.5.0: apex ~70 px. A full 30% cut (~51 px) cannot clear the 2-tile (64 px) ledges, so this is the lowest that still can.
+  jumpVelocity: 425,
   meleeReach: 70,
   // Ground drops disappear after this long (not in sheet).
   dropLifetimeMs: 120000,

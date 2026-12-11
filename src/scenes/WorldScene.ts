@@ -29,6 +29,7 @@ import { bladeTrail, smashImpact } from './world/bladeFx';
 import * as Fx from '../systems/CombatFx';
 
 /** v0.4.4: where a cast spell appears, relative to the Hero's feet (world units): the sword tip while the cast clip's staff-raise is held. */
+const BOLT_BELT = 21; // v0.5.0: px above the feet where spells leave and fly (the Hero's belt)
 const BOLT_TIP = { dx: 29, dy: -32 }; // fallback only (no rig): the tip at the cast event; the live tip comes from heroSwordTip
 import { buildTerrain, GROUND_H } from './world/terrain';
 import { playerInput, regen, die } from './world/player';
@@ -133,7 +134,8 @@ export class WorldScene extends Phaser.Scene {
     // v0.4.0: zoom the world to a 1920x1080 screen (view.ts).
     this.cameras.main.setZoom(ZOOM);
     this.cameras.main.scrollY = restScrollY(H);
-    this.cameras.main.roundPixels = true;
+    // v0.5.0: no pixel rounding: at 3.2x zoom it snapped the world and each puppet part to different steps (shimmer)
+    this.cameras.main.roundPixels = false;
 
     const area = DB.areas[this.areaId];
     const { platforms, groundY } = buildTerrain(this, W, area);
@@ -204,7 +206,12 @@ export class WorldScene extends Phaser.Scene {
     Game.events.on('keyboard', onKb);
     Game.events.on('mara-slap', onSlap);
     Game.scene = this;
+    // v0.5.0 walk shake: update() runs BEFORE Arcade moves the sprite, so the puppet was drawn one physics step behind the
+    // camera (which follows after). Draw it on POST_UPDATE, after the sprite has moved, so body, puppet and camera agree.
+    const drawPuppets = (_t: number, delta: number) => updatePuppets(this, delta);
+    this.events.on('postupdate', drawPuppets);
     this.events.once('shutdown', () => {
+      this.events.off('postupdate', drawPuppets);
       Game.events.off('use-item', onUse);
       Game.events.off('keyboard', onKb);
       Game.events.off('mara-slap', onSlap);
@@ -296,7 +303,6 @@ export class WorldScene extends Phaser.Scene {
     this.updatePrompt();
     if (this.chestImg) this.chestImg.setTexture(Game.storageOpen ? 'deco.chest_open' : 'deco.chest');
     p.x = this.player.x;
-    updatePuppets(this, delta);
     if (time - this.lastSave > ASSUME.autosaveMs) { this.lastSave = time; Game.save(); }
   }
 
@@ -519,7 +525,9 @@ export class WorldScene extends Phaser.Scene {
     const release = () => {
       if (Game.dead || !this.player) return;
       // fix round 1: leave from the sword tip as drawn this frame, so there is no gap between blade and bolt
-      const tip = heroSwordTip(this) ?? { x: this.player.x + facing * BOLT_TIP.dx, y: this.player.y + BOLT_TIP.dy };
+      const tip0 = heroSwordTip(this) ?? { x: this.player.x + facing * BOLT_TIP.dx, y: this.player.y + BOLT_TIP.dy };
+      // v0.5.0: spells leave at the belt line, so they hit sheep, crows and beetles instead of flying over them
+      const tip = { x: tip0.x, y: this.player.y - BOLT_BELT };
       Fx.castFlash(this, kind, tip.x, tip.y);
       angles.forEach((deg, i) => {
         const launch = () => this.launchBolt(kind, mul, facing, deg, burnS, tip.x, tip.y);
@@ -834,7 +842,7 @@ export class WorldScene extends Phaser.Scene {
   spawnDrop(x: number, y: number, itemId: string, qty: number, rare: boolean, inst?: GearInstance): Drop {
     const key = iconKey(itemId);
     const d = this.drops.create(x + (Math.random() - 0.5) * 30, y, key) as Drop;
-    fitSlot(this, d, key, { w: DROP_SIZE, h: DROP_SIZE });
+    fitSlot(this, d, key, { w: DROP_SIZE / 2, h: DROP_SIZE / 2 }); // v0.5.0: half size, smaller than a sheep or crow
     d.setDepth(9);
     d.itemId = itemId;
     d.qty = qty;
@@ -988,7 +996,7 @@ export class WorldScene extends Phaser.Scene {
     else if (this.nearNpc()) text = `E: talk to ${this.nearNpc()!.name.split(' ')[0]}`;
     else if (this.nearChest()) text = 'E: open storage';
     else if (this.nearPortal()) text = !this.nearPortal()!.target ? 'Closed (later)' : this.nearPortal()!.target === 'whisperwood' && !Q.roadOpen(Game.player) ? 'Too misty' : 'E: enter';
-    this.prompt.setText(text).setVisible(!!text && !Game.dead && !Game.menuOpen).setPosition(this.player.x, this.player.y - 56);
+    this.prompt.setText(text).setVisible(!!text && !Game.dead && !Game.menuOpen).setPosition(this.player.x, this.player.y - 64);
   }
 
   floatText(x: number, y: number, text: string, color: string, size: number) {

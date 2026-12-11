@@ -426,8 +426,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   drawUi() {
     const top = this.y - this.visH;
-    this.label.setPosition(this.x, top - 11);
-    this.alert.setPosition(this.x, top - 25);
+    this.label.setPosition(this.x, top - 12); // v0.5.0: bigger text
+    this.alert.setPosition(this.x, top - 32);
     this.bar.clear();
     if (this.hp < this.def.hp) {
       const w = Math.max(30, this.displayWidth * 0.8);
