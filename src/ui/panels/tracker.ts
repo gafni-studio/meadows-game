@@ -6,9 +6,10 @@ import type { PlayerData } from '../../systems/Player';
 import * as Q from '../../systems/Quests';
 import * as Farm from '../../systems/Farm';
 import { esc } from '../Hud';
+import { reqRow } from '../req';
 
 const countLines = (counts: Q.CountLine[]) => counts.length
-  ? `<ul class="qt-counts">${counts.map((c) => `<li class="${c.done ? 'ok' : ''}">${c.done ? '✓' : '·'} ${esc(c.label)}: ${c.have}/${c.need}</li>`).join('')}</ul>`
+  ? `<ul class="qt-counts">${counts.map((c) => reqRow({ ok: c.done, name: c.label, have: c.have, need: c.need }, 'li')).join('')}</ul>`
   : '';
 
 /** The tracker's inner HTML, or '' when there is nothing to show. */

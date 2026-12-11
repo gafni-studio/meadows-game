@@ -7,6 +7,7 @@ import { SLOT_KEYS, GROUP_SLOTS } from '../../systems/Bar';
 import * as Q from '../../systems/Quests';
 import * as Farm from '../../systems/Farm';
 import { esc, hint } from '../Hud';
+import { reqBox, type Req } from '../req';
 import type { Hud } from '../Hud';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
@@ -107,9 +108,8 @@ export function renderSkillPreview(hud: Hud, box: HTMLElement, el: HTMLElement) 
     const have = c.itemId === 'copper_coin' ? p.coins : (p.inventory[c.itemId] ?? 0);
     const name = c.itemId === 'copper_coin' ? 'Copper' : (DB.items[c.itemId]?.name ?? c.itemId);
     const ok = have >= c.qty;
-    const icon = iconUrl(c.itemId);
-    return `<tr class="${ok ? '' : 'warn'}"><td>${icon ? `<img src="${icon}">` : ''} ${esc(name)}</td><td>${have} / ${c.qty}</td></tr>`;
-  }).join('');
+    return { ok, name, have, need: c.qty, icon: iconUrl(c.itemId) || undefined } as Req;
+  });
   const act = !un.ok ? `<span class="warn">${esc(un.reason ?? 'Locked')}</span>`
     : r >= max ? 'Max rank'
     : Sk.canAfford(p, costs) ? `Enter: ${known ? 'train' : 'learn'} rank ${r + 1}` : '<span class="warn">Missing materials</span>';
@@ -121,7 +121,7 @@ export function renderSkillPreview(hud: Hud, box: HTMLElement, el: HTMLElement) 
     <p>${esc(descOf(sk))}</p>
     <div class="pv-eff">${esc(sk.effect)}</div>
     <div class="pv-eff">${esc(Sk.rankPreview(id, r))} · ${sk.mp_cost} MP</div>
-    ${r < max ? `<table class="pv-stats${hud.highlightSkill === id ? ' hl' : ''}"><tr><th colspan="2">Cost for rank ${r + 1}</th></tr>${costRows}</table>` : ''}
+    ${r < max ? reqBox(`Cost for rank ${r + 1}`, costRows, hud.highlightSkill === id ? 'hl' : '') : ''}
     ${r < max && un.ok ? `<div class="pv-farm"><button data-farm="${id}" class="${Farm.has(p, id) ? 'on' : ''}">${Farm.has(p, id) ? '✓ On the farm list (click to remove)' : 'Add to farm list'}</button></div>` : ''}
     <div class="pv-act">${act}${known ? ` · ${slotsHint}` : ''}</div>`;
 }

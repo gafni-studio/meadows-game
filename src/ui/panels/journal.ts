@@ -4,6 +4,7 @@ import { Game } from '../../systems/GameState';
 import { skillIconUrl } from '../../art/sprites';
 import * as Q from '../../systems/Quests';
 import { esc, hint } from '../Hud';
+import { reqRow } from '../req';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
 
@@ -29,7 +30,7 @@ export function renderJournalPreview(box: HTMLElement, el: HTMLElement) {
   const steps = e.steps.map((st) =>
     // v0.3.1: the step's line, then one count line per mob or item underneath.
   `<li class="${st.done ? 'done' : st.current ? 'current' : 'soon'}"><b>${st.n}.</b> ${esc(st.objective)}${st.counts?.length
-    ? `<ul class="j-counts">${st.counts.map((c) => `<li class="${c.done ? 'ok' : ''}">${c.done ? '✓' : '·'} ${esc(c.label)}: ${c.have}/${c.need}</li>`).join('')}</ul>` : ''}</li>`
+    ? `<ul class="j-counts">${st.counts.map((c) => reqRow({ ok: c.done, name: c.label, have: c.have, need: c.need }, 'li')).join('')}</ul>` : ''}</li>`
   ).join('');
   const status = e.status === 'active' ? 'In progress' : e.status === 'done' ? 'Complete' : 'Not started';
   box.innerHTML = `<div class="pv-name">${esc(e.name)}</div>

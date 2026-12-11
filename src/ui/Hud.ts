@@ -18,6 +18,7 @@ import { renderSkills, renderSkillPreview } from './panels/skills';
 import { renderJournal, renderJournalPreview } from './panels/journal';
 import { trackerHtml } from './panels/tracker';
 import * as Farm from '../systems/Farm';
+import { reqBox } from './req';
 
 /**
  * DOM overlay UI: HUD, hotbar, toasts, windows and the test console.
@@ -828,8 +829,8 @@ export class Hud {
     box.innerHTML = `<div class="pv-head"><img src="${iconUrl(id)}"><div><div class="pv-name${piece?.magic ? ' magic' : ''}${piece ? ` q-${instanceQuality(piece)}` : ''}">${esc(name)}</div><div class="pv-type t-${it.item_type}">${TYPE_LABEL[it.item_type] ?? it.item_type}${piece ? ` · ${instanceQuality(piece)} roll` : ''}</div></div></div>
       <p>${esc(descOf(it))}</p>
       ${lines.length ? `<div class="pv-eff">${lines.join('<br>')}</div>` : ''}
+      ${mode === 'buy' && buy !== null ? reqBox('Price', [{ ok: p.coins >= buy, name: 'Copper', have: p.coins, need: buy }]) : ''}
       <table class="pv-stats">
-        ${mode === 'buy' && buy !== null ? `<tr><td>Shop price</td><td>${buy}c</td></tr>` : ''}
         ${mode === 'sell' && vendorBuyPrice(id) !== null ? `<tr><td>Sells for</td><td>${vendorBuyPrice(id)}c</td></tr>` : ''}
         <tr><td>Owned</td><td>${isGear(id) ? `${ownedGear} piece${ownedGear === 1 ? '' : 's'}${worn ? ' (this one equipped)' : ''}` : `${p.inventory[id] ?? 0}${p.storage[id] ? ` · ${p.storage[id]} in storage` : ''}`}</td></tr>
       </table>
@@ -933,8 +934,8 @@ export class Hud {
       const have = c.itemId === 'copper_coin' ? p.coins : (p.inventory[c.itemId] ?? 0);
       const ok = have >= c.qty;
       const name = c.itemId === 'copper_coin' ? 'Copper' : DB.items[c.itemId]?.name ?? c.itemId;
-      return `<tr class="${ok ? '' : 'warn'}"><td><img src="${iconUrl(c.itemId === 'copper_coin' ? 'copper_coin' : c.itemId)}"> ${esc(name)}</td><td>${have} / ${c.qty}</td></tr>`;
-    }).join('');
+      return { ok, name, have, need: c.qty, icon: iconUrl(c.itemId === 'copper_coin' ? 'copper_coin' : c.itemId) || undefined };
+    });
     const mins = Pa.upgradeMinutes(r + 1);
     const up = p.passiveUpgrade;
     let act = r >= max ? 'Max rank' : (up ? (up.nodeId === n.id ? `Upgrading — ${Pa.formatDur(Pa.remainingMs(p))}` : 'Another upgrade is in progress') : 'Enter: start upgrade');
@@ -942,7 +943,7 @@ export class Hud {
       <div class="pv-type">${n.tree_id} · ${n.effect_type} · rank ${r}/${max}</div>
       <p>${esc(Pa.flavor(n))}</p>
       <div class="pv-eff">${esc(Pa.preview(p, n.id))}</div>
-      ${r < max ? `<table class="pv-stats"><tr><th colspan="2">Cost for rank ${r + 1} · ${Pa.formatDur(mins * 60000)} to finish</th></tr>${costRows}</table>` : ''}
+      ${r < max ? `${reqBox(`Cost for rank ${r + 1} · ${Pa.formatDur(mins * 60000)} to finish`, costRows)}` : ''}
       <div class="pv-act">${act}</div>`;
   }
 

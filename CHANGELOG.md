@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.1 (UI layout and met/missing contrast)
+
+Windows capped to the stage and above the skill bar (content scrolls), wider and roomier. Paths: tree left, 400 px detail panel right, cost lines name-left/count-right on one line. Every requirement or cost line (Paths, passives, shop price, journal, tracker) shares one look: green check and count when met, red cross and red-brown count when missing. Write-up in `docs/v0.5.1.md`.
+
 ## v0.5.0 (Feel and readability)
 
 Walk shake fixed (the Hero was drawn one physics step behind the camera; camera pixel rounding removed). Walk and run 25% slower. Jump lower, but only to ~70 px (not 30%), the least that still clears 2-tile ledges. In-world text is 2.15x, bold, in the UI skin's rounded face with its brown edge. Drops half size. Spells leave and fly at the belt. Write-up in `docs/v0.5.0.md`.
