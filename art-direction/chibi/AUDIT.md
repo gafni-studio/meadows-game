@@ -27,12 +27,12 @@ Target: everything matches the chibi style at 1920x1080 with a 160 px Hero (`sty
 | Combat FX: slash and smash arcs, hit spark, level-up burst, mote, thorn | ⚠️ pixel or drawn in code | 🆕 batch 2: `public/art/fx-chibi/` `slash_arc.png` (5 frames), `smash_arc.png` (6), `hit_spark.png` (5), `levelup_burst.png` (8), `mote.png`, `thorn.png`; frame sizes and pivots in `fx-chibi/FX.md`. `fx/sword.png` needs no new version (the sword is part of the rig) |
 | Skill icons (18) and passive icons (7) | ⚠️ 18 px pixel (`icons/skill_<id>.png`, `icons/passive_<id>.png`) | 🆕 batch 2: all 25 in chibi, `public/art/skills-chibi/<skill or node id>.png` (no `skill_`/`passive_` prefix), 64x64, same frame as `icons-chibi`. Sources and grid order in `chibi/skills/` |
 | Hero gear look (armour and weapon swaps on the rig) | ❌ every tier looks the same | ❌ proposal below, not produced |
-| HUD and windows (DOM UI) | ⚠️ no chibi skin | ❌ |
+| HUD and windows (DOM UI) | ⚠️ flat CSS, no chibi skin | 🆕 chibi UI kit `public/art/ui-chibi/` (windows, title bar, buttons, slots, bars, tooltip, dialog, tabs, scrollbar); pieces, insets and what each replaces in `ui-chibi/UI.md`; mock `previews/ui_chibi_mock.png`; tool `tools/ui_chibi.py` |
 | Town, West, East scenery, decor, world props | kit art in `env/` (v0.4.1–v0.4.2) | 🆕 batch 2: Town storage chest `env/decor/storage_chest_closed.png` / `storage_chest_open.png` (see decor `KIT.md`); Meadow East `parallax/far-hills-v2.png` and `near-hills-v2.png` tile straight with no mirroring (see East `KIT.md`). East `sky.jpg` still doesn't join end to start (keep it fixed) |
 
 ## Priority for what's left
 1. Use the new art in the game (clip map: Hero air, climb, death, sit, cheer, alternating slash and smash, and `cast` for Magician skills; 16 mobs; Wren; chibi item, skill and passive icons; chibi projectiles and the FX sheets in place of the code-drawn arcs and level-up burst; the storage chest; East `-v2` hills).
-2. Chibi UI skin (HUD and windows).
+2. Use the chibi UI skin in the game (`public/art/ui-chibi/`, see `UI.md`; text colours flip to dark ink on parchment).
 3. Gear swaps on the Hero rig (proposal below).
 4. East sky that joins end to start, if the sky ever scrolls.
 
