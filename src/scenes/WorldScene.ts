@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { VIEW_H, ZOOM, restScrollY } from '../view';
 import type { Puppet } from '../anim/Puppet';
 import type { ClipSet } from '../anim/clipMap';
-import { buildHero, updatePuppets, heroAttack, heroHurt, newHeroState, type HeroState } from './world/puppets';
+import { buildHero, updatePuppets, heroAttack, heroCast, heroSwordTip, heroHurt, newHeroState, type HeroState } from './world/puppets';
 import { queueRigs, ensureRigs } from '../anim/assets';
 import { rigsForArea, rigsForMob, backgroundRigs } from '../anim/areaRigs';
 import { DB, f, consumableEffect } from '../data/db';
@@ -24,7 +24,12 @@ import { playSfx } from '../systems/Sfx';
 import { rollDrops } from '../systems/Loot';
 import { GearInstance, displayName } from '../systems/Gear';
 import * as Q from '../systems/Quests';
+import { playSheet } from '../systems/fxChibi';
+import { bladeTrail } from './world/bladeFx';
 import * as Fx from '../systems/CombatFx';
+
+/** v0.4.4: where a cast spell appears, relative to the Hero's feet (world units): the sword tip while the cast clip's staff-raise is held. */
+const BOLT_TIP = { dx: 29, dy: -32 }; // fallback only (no rig): the tip at the cast event; the live tip comes from heroSwordTip
 import { buildTerrain, GROUND_H } from './world/terrain';
 import { playerInput, regen, die } from './world/player';
 import { fireShot, updateShots } from './world/projectiles';
@@ -353,7 +358,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private swingFx(kind: string, onImpact?: () => void) {
-    heroAttack(this, Math.max(0, this.swingReadyAt - Game.now)); // trySwing has just set the ready time = this attack's interval
+    const clip = heroAttack(this, Math.max(0, this.swingReadyAt - Game.now)); // trySwing has just set the ready time = this attack's interval
     const s = this.sword;
     this.tweens.killTweensOf(s);
     this.tweens.killTweensOf(this.player);
@@ -382,7 +387,11 @@ export class WorldScene extends Phaser.Scene {
     if (kind === 'basic') {
       // v0.2.9: the normal attack is a wide gray crescent swept in front of the Hero, reaching the real melee range (70 px).
       s.setVisible(false);
-      Fx.sideSlash(this, ox, oy, this.facing, { reach, duration: Fx.FX.basicMs, onImpact });
+      // v0.4.4 r2: the arc is a trail built from the drawn blade (bladeFx), and the impact fires on the clip's hit event as drawn
+      const pup = this.heroPuppet;
+      if (!pup || (clip !== 'slash' && clip !== 'smash') || !bladeTrail(this, pup, clip, onImpact)) {
+        Fx.sideSlash(this, ox, oy, this.facing, { reach, duration: Fx.FX.basicMs, onImpact });
+      }
       this.tweens.add({
         targets: this.player,
         scaleX: this.playerBaseScale.x * 1.06,
@@ -502,22 +511,28 @@ export class WorldScene extends Phaser.Scene {
     this.swingReadyAt = now + 300;
     this.lastCombatAt = now;
     const facing = this.facing;
-    this.swingFx(kind);
-    Fx.castFlash(this, kind, this.player.x + facing * 20, this.player.y - 26);
     const angles = kind === 'thorn_volley' ? [-BOLT.thornFanDeg, 0, BOLT.thornFanDeg] : [0];
-    angles.forEach((deg, i) => {
-      const launch = () => this.launchBolt(kind, mul, facing, deg, burnS);
-      if (i === 0) launch(); else this.time.delayedCall(i * BOLT.thornStaggerMs, launch);
-    });
+    // v0.4.4: the Hero plays his cast clip; the spell appears at the sword tip on the clip's `cast` event
+    const release = () => {
+      if (Game.dead || !this.player) return;
+      // fix round 1: leave from the sword tip as drawn this frame, so there is no gap between blade and bolt
+      const tip = heroSwordTip(this) ?? { x: this.player.x + facing * BOLT_TIP.dx, y: this.player.y + BOLT_TIP.dy };
+      Fx.castFlash(this, kind, tip.x, tip.y);
+      angles.forEach((deg, i) => {
+        const launch = () => this.launchBolt(kind, mul, facing, deg, burnS, tip.x, tip.y);
+        if (i === 0) launch(); else this.time.delayedCall(i * BOLT.thornStaggerMs, launch);
+      });
+    };
+    if (!heroCast(this, release)) { this.swingFx(kind); release(); } // no rig or clip: the old instant throw
     return true;
   }
 
-  private launchBolt(kind: Fx.BoltKind, mul: number, facing: number, angleDeg: number, burnS: number): void {
+  private launchBolt(kind: Fx.BoltKind, mul: number, facing: number, angleDeg: number, burnS: number, x: number, y: number): void {
     if (Game.dead || !this.player) return;
     const a = Phaser.Math.DegToRad(angleDeg);
     const sp = BOLT.speed[kind];
     const vx = facing * Math.cos(a) * sp, vy = Math.sin(a) * sp;
-    const head = Fx.boltHead(this, kind, this.player.x + facing * 20, this.player.y - 26, Math.atan2(vy, vx));
+    const head = Fx.boltHead(this, kind, x, y, Math.atan2(vy, vx));
     (head as Phaser.GameObjects.Container & { burnS?: number }).burnS = burnS;
     this.bolts.push({ kind, head, vx, vy, dir: facing, mul, travelled: 0 });
   }
@@ -780,17 +795,20 @@ export class WorldScene extends Phaser.Scene {
     Game.events.emit('levelup', p.level, f('player_points_per_level') * levels);
     Q.onLevel(p);
     playSfx('levelup');
-    // burst: golden ring + sparks around the player
-    const cx = this.player.x, cy = this.player.y - 24;
-    const ring = this.add.circle(cx, cy, 10, 0xffe066, 0).setStrokeStyle(4, 0xffe066, 0.9).setDepth(13);
-    this.tweens.add({ targets: ring, radius: 90, alpha: 0, duration: 650, ease: 'Cubic.easeOut', onUpdate: () => ring.setStrokeStyle(4 * ring.alpha + 1, 0xffe066, ring.alpha), onComplete: () => ring.destroy() });
-    for (let i = 0; i < 22; i++) {
-      const a = (i / 22) * Math.PI * 2;
-      const sp = this.add.rectangle(cx, cy, 4, 4, i % 2 ? 0xffe066 : 0xffffff).setDepth(13);
-      this.tweens.add({ targets: sp, x: cx + Math.cos(a) * (60 + Math.random() * 40), y: cy + Math.sin(a) * (50 + Math.random() * 30) - 10, alpha: 0, angle: 180, duration: 700 + Math.random() * 300, ease: 'Cubic.easeOut', onComplete: () => sp.destroy() });
+    // v0.4.4: the painted levelup_burst (ground ring, light column, sparkles) around the Hero; the drawn burst is the fallback
+    if (!playSheet(this, 'levelup_burst', this.player.x, this.player.y, 1)) {
+      // burst: golden ring + sparks around the player
+      const cx = this.player.x, cy = this.player.y - 24;
+      const ring = this.add.circle(cx, cy, 10, 0xffe066, 0).setStrokeStyle(4, 0xffe066, 0.9).setDepth(13);
+      this.tweens.add({ targets: ring, radius: 90, alpha: 0, duration: 650, ease: 'Cubic.easeOut', onUpdate: () => ring.setStrokeStyle(4 * ring.alpha + 1, 0xffe066, ring.alpha), onComplete: () => ring.destroy() });
+      for (let i = 0; i < 22; i++) {
+        const a = (i / 22) * Math.PI * 2;
+        const sp = this.add.rectangle(cx, cy, 4, 4, i % 2 ? 0xffe066 : 0xffffff).setDepth(13);
+        this.tweens.add({ targets: sp, x: cx + Math.cos(a) * (60 + Math.random() * 40), y: cy + Math.sin(a) * (50 + Math.random() * 30) - 10, alpha: 0, angle: 180, duration: 700 + Math.random() * 300, ease: 'Cubic.easeOut', onComplete: () => sp.destroy() });
+      }
+      const beam = this.add.rectangle(cx, this.player.y, 46, 220, 0xfff2a8, 0.35).setOrigin(0.5, 1).setDepth(7);
+      this.tweens.add({ targets: beam, alpha: 0, scaleX: 0.2, duration: 900, onComplete: () => beam.destroy() });
     }
-    const beam = this.add.rectangle(cx, this.player.y, 46, 220, 0xfff2a8, 0.35).setOrigin(0.5, 1).setDepth(7);
-    this.tweens.add({ targets: beam, alpha: 0, scaleX: 0.2, duration: 900, onComplete: () => beam.destroy() });
     Game.save();
   }
 

@@ -82,8 +82,9 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
   // Storage chest (town).
   if (geo.chest !== undefined) {
     scene.chestX = geo.chest * TILE;
-    scene.chestImg = fitSlot(scene, scene.add.image(scene.chestX, groundY, 'deco.chest').setOrigin(0.5, 1).setDepth(3), 'deco.chest');
-    scene.add.text(scene.chestX, groundY - 44, 'Storage', { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(4);
+    // v0.4.4: chibi chest at native kit scale (like kitProps); open/closed share one canvas and anchor.
+    scene.chestImg = scene.add.image(scene.chestX, groundY, 'deco.chest').setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
+    scene.add.text(scene.chestX, groundY - 110 * ART - 6, 'Storage', { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(4);
   }
   if (geo.practicePost != null) {
     scene.postX = geo.practicePost * TILE;

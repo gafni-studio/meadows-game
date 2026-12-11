@@ -2,6 +2,12 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.4.4 fix round 2: arcs drawn from the blade, impact on the drawn hit frame, bolts from the drawn tip
+
+## v0.4.4 (Skills, combat effects, cast, chest)
+
+Chibi skill and passive icons everywhere; painted `slash_arc`/`smash_arc`, `hit_spark` and `levelup_burst`, chibi mote and thorn; Magician bolts play the Hero's `cast` clip and appear at the sword tip on its `cast` event; the Town storage chest and Meadow East's straight-tiling v2 hills are the new art; F2 has FX preview buttons. Gameplay unchanged. Write-up in `docs/v0.4.4.md`.
+
 ## v0.4.3 (Hero moves, chibi mobs, Wren and icons)
 
 The Hero now **jumps, falls and lands** with his own clips, climbs ladders and ropes **seen from behind** (`hero_climb`, moving and still), **alternates slash and smash** on basic attacks, **dies** with the death clip, **sits** (key **X**) and **cheers** when a quest completes. All 22 mobs and **Wren** are on chibi rigs; item icons and mob shots are the chibi art. **Rigs load per area** (plus quietly in the background), so startup carries less than before. The F2 clip viewer lists every character. Gameplay is unchanged. Write-up in `docs/v0.4.3.md`.

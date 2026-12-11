@@ -31,6 +31,9 @@ export const HERO_MORE = {
   landMinAirMs: 220,
   sit: 'sit',
   cheer: 'cheer',
+  /** v0.4.4: magician skills and anything that launches a bolt or spell; the bolt appears on the clip's `cast` event */
+  cast: 'cast',
+  castEvent: 'cast',
 };
 export const HERO_CLIMB = {
   rig: 'hero_climb',

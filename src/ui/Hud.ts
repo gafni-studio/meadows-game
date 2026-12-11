@@ -895,7 +895,7 @@ export class Hud {
         ? (r >= 1 ? `${Pa.rateAt(r)}/h` : 'r0')
         : (r >= 1 ? `+${2 * r}%` : 'r0');
       return `<button class="tile${dim ? ' dim' : ''} t-${n.effect_type}${up ? ' t-upgrading' : ''}" data-nav data-key="pn:${n.id}" data-node="${n.id}" data-mode="passive"${!p.passiveUpgrade && afford && r < (n.max_rank ?? 10) ? ` data-upgrade="${n.id}"` : ''}>
-        <img src="art/icons/passive_${n.id}.png" alt="">
+        <img src="art/skills-chibi/${n.id}.png" alt="">
         <span class="qty">${up ? '…' : qty}</span><span class="price">${esc(n.name)}</span></button>`;
     }).join('');
     const rateLine = Pa.nodesOf(tree).filter((n) => n.effect_type === 'production').map((n) => {

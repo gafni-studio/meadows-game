@@ -88,8 +88,8 @@ export const SPRITES: Record<string, SpriteSlot> = {
   'deco.hive': { w: 32, h: 32, color: 0xe0b040, file: `${A}world/hive.png` },
   'deco.rock': { w: 40, h: 36, color: 0x888070, file: `${A}world/rock.png` },
   'deco.clod': { w: 44, h: 32, color: 0x8a6440, file: `${A}world/clod.png` },
-  'deco.chest': { w: 40, h: 40, color: 0xa0703a, file: `${A}world/chest.png` },
-  'deco.chest_open': { w: 40, h: 40, color: 0xa0703a, file: `${A}world/chest_open.png` },
+  'deco.chest': { w: 134, h: 132, color: 0xa0703a, file: `${A}decor/storage_chest_closed.png` },
+  'deco.chest_open': { w: 134, h: 132, color: 0xa0703a, file: `${A}decor/storage_chest_open.png` },
   'deco.practice_post': { w: 40, h: 72, color: 0xc9a46a, file: `${A}world/practice_post.png` },
   portal: { w: 40, h: 80, color: 0xffe08a, shape: 'roundrect', file: `${A}world/portal.png` },
 
@@ -97,8 +97,14 @@ export const SPRITES: Record<string, SpriteSlot> = {
   'fx.slash': { w: 64, h: 40, color: 0xffffff, shape: 'roundrect' },
   'fx.sword': { w: 36, h: 36, color: 0xdddddd, file: `${A}fx/sword.png` },
   'fx.pebble': { w: 22, h: 22, color: 0x777777, shape: 'circle', file: `${A}fx/pebble.png` },
-  'fx.mote': { w: 16, h: 16, color: 0xbfefff, shape: 'circle', file: `${A}fx/mote.png` },
-  'fx.thorn': { w: 24, h: 12, color: 0x8ac050, file: `${A}fx/thorn.png` },
+  // v0.4.4: chibi mote (32x32) and thorn (48x20, tip right); slots keep the old on-screen size
+  'fx.mote': { w: 16, h: 16, color: 0xbfefff, shape: 'circle', file: `${A}fx-chibi/mote.png` },
+  'fx.thorn': { w: 24, h: 10, color: 0x8ac050, file: `${A}fx-chibi/thorn.png` },
+  // v0.4.4: painted combat sheets (played by systems/fxChibi.ts, frame sizes in public/art/fx-chibi/FX.md)
+  'fx.slash_arc': { w: 320, h: 200, color: 0xffffff, shape: 'roundrect', file: `${A}fx-chibi/slash_arc.png`, frameW: 320, frameH: 200 },
+  'fx.smash_arc': { w: 320, h: 320, color: 0xffe08a, shape: 'roundrect', file: `${A}fx-chibi/smash_arc.png`, frameW: 320, frameH: 320 },
+  'fx.hit_spark': { w: 96, h: 96, color: 0xfff2c0, shape: 'circle', file: `${A}fx-chibi/hit_spark.png`, frameW: 96, frameH: 96 },
+  'fx.levelup_burst': { w: 256, h: 320, color: 0xffe066, shape: 'circle', file: `${A}fx-chibi/levelup_burst.png`, frameW: 256, frameH: 320 },
   // v0.4.3: chibi mob shots (art faces right; sized to the old shot slots)
   'fx.crow_shot': { w: 22, h: 19, color: 0x777777, shape: 'circle', file: `${A}fx-chibi/crow_shot.png` },
   'fx.thornling_shot': { w: 28, h: 21, color: 0x8ac050, file: `${A}fx-chibi/thornling_shot.png` },
@@ -125,7 +131,7 @@ export function iconUrl(itemId: string): string {
   return SPRITES[`icon.${itemId}`]?.file ?? '';
 }
 export function skillIconUrl(skillId: string): string {
-  return `art/icons/skill_${skillId}.png`;
+  return `art/skills-chibi/${skillId}.png`;
 }
 const NAMED_ALIAS: Record<string, string> = {
   wool_shoulder: 'monster.wool_sheep',
