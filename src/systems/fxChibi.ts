@@ -37,6 +37,8 @@ const LOOKS: Partial<Record<SheetId, Look>> = {
   slash_arc: { keep: [100, 70, 320, 200], under: 0x4a9be0, core: 0xeaf7ff, boost: 3 },
   // smash: the right half of the ring (the downward stroke in front); the dust puff is kept from the original
   smash_arc: { keep: [118, 0, 320, 266], under: 0xd9840a, core: 0xffd34a, boost: 3, dustY: 266, dustBoost: 2 },
+  // v0.5.2: Power Strike's painted smear was very pale on the meadow: whole frame, stacked to opaque with a dark orange edge, the original's hot centre drawn back on top
+  power_strike_v2: { keep: [0, 0, 320, 240], under: 0xc2410c, core: 0xff9f2e, boost: 4, dustY: 0, dustBoost: 2 },
 };
 const css = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 

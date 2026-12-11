@@ -9,7 +9,7 @@ import { fitSlot, applyBody } from '../art/SpriteFactory';
 import { Puppet, hideHost, mirror } from '../anim/Puppet';
 import { MOB_RIGS } from '../anim/clipMap';
 import { rigReady } from '../anim/assets';
-import { ZOOM } from '../view';
+import { NAME_K, ZOOM } from '../view';
 
 /**
  * Monster AI states:
@@ -116,7 +116,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const color = NAMED[def.id] ? '#ffe08a' : def.aggression === 'aggressive' ? '#ffd2d2' : '#ffffff';
     this.label = scene.add
       .text(x, groundY, `Lv${def.level} ${def.name}`, { fontFamily: 'monospace', fontSize: '11px', color, stroke: '#000', strokeThickness: 3 })
-      .setOrigin(0.5, 1).setDepth(20);
+      .setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(20);
     this.alert = scene.add.text(x, groundY, '!', { fontFamily: 'monospace', fontSize: '18px', color: '#ff4040', stroke: '#000', strokeThickness: 4, fontStyle: 'bold' })
       .setOrigin(0.5, 1).setDepth(21).setVisible(false);
     if (this.kind.fly) (this.body as Phaser.Physics.Arcade.Body).setAllowGravity(false);

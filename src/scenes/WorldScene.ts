@@ -25,7 +25,7 @@ import { rollDrops } from '../systems/Loot';
 import { GearInstance, displayName } from '../systems/Gear';
 import * as Q from '../systems/Quests';
 import { playSheet } from '../systems/fxChibi';
-import { declutterMobLabels } from './world/labels';
+import { declutterMobLabels, textBox } from './world/labels';
 import { bladeTrail, smashImpact } from './world/bladeFx';
 import { hasSkillSheet, hitMs, playSkillSheet, reachMs } from './world/skillSheets';
 import * as Fx from '../systems/CombatFx';
@@ -1024,8 +1024,9 @@ export class WorldScene extends Phaser.Scene {
     else if (this.nearPortal()) text = !this.nearPortal()!.target ? 'Closed (later)' : this.nearPortal()!.target === 'whisperwood' && !Q.roadOpen(Game.player) ? 'Too misty' : 'E: enter';
     this.prompt.setText(text).setVisible(!!text && !Game.dead && !Game.menuOpen).setPosition(this.player.x, this.player.y - 64);
     // v0.5.2: the prompt must not cover the NPC / object name behind it: hide any label it overlaps while it shows
-    const pb = this.prompt.getBounds(), on = this.prompt.visible;
-    for (const l of this.worldLabels) l.setVisible(!(on && Phaser.Geom.Rectangle.Overlaps(pb, l.getBounds())));
+    const pb = textBox(this.prompt), on = this.prompt.visible; // v0.5.2: textBox, not getBounds (ZOOM-resolution text)
+    Phaser.Geom.Rectangle.Inflate(pb, 4, 12); // glyph stroke and descenders spill past the measured box
+    for (const l of this.worldLabels) l.setVisible(!(on && Phaser.Geom.Rectangle.Overlaps(pb, textBox(l))));
   }
 
   floatText(x: number, y: number, text: string, color: string, size: number) {

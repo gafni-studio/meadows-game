@@ -4,6 +4,8 @@ One section per release, newest first. The full write-up of each release is `doc
 
 ## v0.5.2 (Hero motion, skill effects, label fixes)
 
+Review round: crowded-name and "E:" overlap checks fixed (text boxes were ZOOM times too small), names/signs at ~1.6x, Power Strike more opaque, Earthbreaker wave ends at its hit range.
+
 Town walk (`walk`, 78 px/s, 1.33x playback) and field run (`run_v2`, 111 px/s). Climbing uses the `_v3` clips, lifted near the bottom so the feet stay out of the ground. Power Strike, Earthbreaker, Root Lash and Flame Cleave play the painted `_v2` sheets. Jump ~25% lower (apex ~53 px) with the 2-tile hops lowered to 1.5 tiles. Crowded mob names no longer overlap; the "E:" prompt hides the label behind it. Write-up in `docs/v0.5.2.md`.
 
 ## v0.5.1 (UI layout and met/missing contrast)
