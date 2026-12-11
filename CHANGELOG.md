@@ -2,6 +2,11 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.4.2: Town and West, new look
+- Meadow West and Town drawn from their painted kits at native size; one kit renderer for all three Meadow areas.
+- Fixed ground (no flat strip between grass and dirt) in West, Town and East; West and Town hills tile straight.
+- Chibi props in Town (KIT.md layout, Town is now 47 tiles) and West (field set); West ledge is a thick platform with a ladder; ledge widths follow 128 + 256n px.
+
 ## v0.4.1 (debug menu)
 
 **F2** opens a plain in-game debug menu (Esc or F2 closes; closed by default, no hint on screen). Tabs: **Areas** (teleport), **Mobs** (spawn any mob next to the Hero, "clear spawned"), **Quests** (any line, any step; earlier steps and dependency quests done), **Clips** (any character, any clip on loop at in-game size, prev/next). Gameplay is unchanged; the backtick console still works. Write-up in `docs/v0.4.1.md`.

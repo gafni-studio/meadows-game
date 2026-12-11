@@ -7,7 +7,8 @@ import { SPRITES } from '../../art/sprites';
 import { fitSlot } from '../../art/SpriteFactory';
 import { TILE } from '../../data/assumptions';
 import { groundAt } from '../../world/surface';
-import { eastParallax, eastTerrain, eastClimbs } from './eastKit';
+import { kitParallax, kitTerrain, kitClimbs, kitPortalKey } from './kit';
+import { kitProps } from './kitProps';
 import type { WorldScene } from '../WorldScene';
 
 export const GROUND_H = 64;
@@ -18,9 +19,10 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
   const H = scene.physics.world.bounds.height;
   // v0.3.0: tall areas scroll vertically. Parallax layers are placed so they look as before when the camera
   // rests on the base ground (camera y = H - view height).
-  // v0.3.2: Meadow East is drawn from the painted tile kit (eastKit.ts); collision below is unchanged.
-  const kit = geo.kit === 'meadow_east';
-  if (kit) eastParallax(scene, W, H);
+  // v0.3.2: Meadow East is drawn from the painted tile kit (kit.ts; v0.4.2: West and Town too); collision below is unchanged.
+  const kitId = geo.kit;
+  const kit = !!kitId;
+  if (kitId) kitParallax(scene, kitId, W, H);
   else drawBackdrop(scene, W, H);
 
   // Ground: a top row (grass, dirt or moss) + dirt fill + one static body.
@@ -55,7 +57,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
   scene.blockGroup = blocks;
 
   drawWater(scene, groundY);
-  if (kit) eastTerrain(scene, W, H, groundY);
+  if (kitId) { kitTerrain(scene, kitId, W, H, groundY); kitProps(scene, kitId, groundY); }
 
   for (const d of kit ? [] : geo.decor) fitSlot(scene, scene.add.image(d.x * TILE, yOf(d.y ?? 0), d.slot).setOrigin(0.5, 1).setDepth(d.y ? 1.5 : 0), d.slot); // raised decor: over block tops, behind ledges
 
@@ -75,7 +77,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
 
   // Ladders, ropes, vines and root ladders.
   scene.climbs = (geo.climbs ?? []).map((c) => ({ x: c.x * TILE, top: yOf(c.y1), bottom: yOf(c.y0), kind: c.kind }));
-  if (kit) eastClimbs(scene); else drawClimbs(scene);
+  if (kitId) kitClimbs(scene, kitId); else drawClimbs(scene);
 
   // Storage chest (town).
   if (geo.chest !== undefined) {
@@ -85,8 +87,8 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
   }
   if (geo.practicePost != null) {
     scene.postX = geo.practicePost * TILE;
-    fitSlot(scene, scene.add.image(scene.postX, groundY, 'deco.practice_post').setOrigin(0.5, 1).setDepth(3), 'deco.practice_post');
-    scene.add.text(scene.postX, groundY - 50, 'Practice Post', { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(4);
+    if (!kitId) fitSlot(scene, scene.add.image(scene.postX, groundY, 'deco.practice_post').setOrigin(0.5, 1).setDepth(3), 'deco.practice_post'); // kit areas draw it as a prop (kitProps.ts)
+    scene.add.text(scene.postX, groundY - (kitId ? 66 : 50), 'Practice Post', { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(4);
   }
 
   // Portals (v0.3.0: may stand on a ledge, `y` tiles up).
@@ -94,8 +96,8 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
     const target = area?.links?.[p.dir];
     const implemented = target && AREAS[target];
     const py = yOf(p.y ?? groundAt(geo, p.x));
-    const img = kit
-      ? scene.add.image(p.x * TILE, py + 2, 'east.portal').setOrigin(0.5, 1).setScale(ART).setDepth(2.5).setAlpha(implemented ? 1 : 0.45) // glow base sits in the grass
+    const img = kitId
+      ? scene.add.image(p.x * TILE, py + 2, kitPortalKey(kitId)).setOrigin(0.5, 1).setScale(ART).setDepth(2.5).setAlpha(implemented ? 1 : 0.45) // glow base sits in the grass
       : fitSlot(scene, scene.add.image(p.x * TILE, py, 'portal').setOrigin(0.5, 1).setDepth(2), 'portal').setAlpha(implemented ? 1 : 0.45);
     if (!kit && (p.dir === 'north' || p.dir === 'south')) img.setTint(0xc8f0d8);
     if (implemented) scene.tweens.add({ targets: img, alpha: 0.75, yoyo: true, repeat: -1, duration: 900 });

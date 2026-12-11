@@ -83,11 +83,11 @@ try {
   step('pasture combat');
 
   // v0.3.0: every half and Whisperwood load without errors; the Hero climbs a ladder in Meadow East.
-  for (const area of ['sunny_pasture', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood']) {
+  for (const area of ['sunny_pasture', 'meadow_west', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood']) {
     await page.evaluate((a) => window.__state.scene.travel(a, 6 * 32), area);
     await page.waitForFunction((a) => window.__state.player.area === a && window.__game?.scene.isActive('World'), area, { timeout: 10000 });
     await page.waitForTimeout(500);
-    if (!(await page.evaluate(() => window.__state.scene.monsters.length))) fail(`no mobs in ${area}`);
+    if (area !== 'meadow_town' && !(await page.evaluate(() => window.__state.scene.monsters.length))) fail(`no mobs in ${area}`);
     await shot(area);
   }
   await page.evaluate(() => window.__state.scene.travel('meadow_east', 24 * 32));
