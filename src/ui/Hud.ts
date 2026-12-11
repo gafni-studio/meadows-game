@@ -291,7 +291,10 @@ export class Hud {
     if (!p) return;
     const set = (sel: string, cur: number, max: number, label: string) => {
       const el = $(sel);
-      (el.firstElementChild as HTMLElement).style.width = `${Math.max(0, Math.min(1, cur / max)) * 100}%`;
+      const fill = el.firstElementChild as HTMLElement;
+      const frac = Math.max(0, Math.min(1, cur / max));
+      fill.style.width = `${frac * 100}%`;
+      fill.style.visibility = frac > 0 ? '' : 'hidden'; // v0.4.6: the skinned fill has a 16 px minimum (rounded ends)
       (el.lastElementChild as HTMLElement).textContent = label;
     };
     const mh = P.maxHp(p), mm = P.maxMp(p), nx = xpToNext(p.level);
@@ -542,7 +545,7 @@ export class Hud {
     const last = i >= n - 1;
     this.dialogHtml = `<h3>${esc(talk.speaker)}</h3>
       <p class="dlg-line">${esc(talk.pages[i] ?? '')}</p>
-      ${n > 1 ? `<div class="dlg-pager">${i + 1} / ${n}</div>` : ''}
+      ${n > 1 ? `<div class="dlg-pager${last ? ' last' : ''}">${i + 1} / ${n}</div>` : ''}
       <div class="btns">${i > 0 ? '<button data-nav data-key="back" data-dlg="back">Back</button>' : ''}<button data-nav data-key="ok" data-dlg="next">${last ? 'OK' : 'Continue'}</button></div>
       ${hint(`Enter or click: ${last ? 'OK' : 'continue'}${i > 0 ? ' · Backspace / ← back' : ''} · Esc close`)}`;
   }
