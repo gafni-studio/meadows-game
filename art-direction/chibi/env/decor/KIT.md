@@ -81,3 +81,18 @@ Painted for Sunny Pasture (and the tent and campfire for Wren's camp in Whisperw
 | `campfire.png` | 94×92 | `deco.campfire` (still; add a flicker in code if wanted) |
 
 Sources: `src/pasture-props-a.jpg`, `src/pasture-props-b.jpg`, cut by `chibi/tools/sunny_pasture.py`. Copies in `public/art/decor/`. Proof: `chibi/previews/sunny_pasture_v2_camp.png`.
+
+
+## Forest props (Dec 2026, Whisperwood)
+
+Same rules: bottom-centre anchor, base ~16 px below the walking line, behind characters. Base centre = canvas centre.
+
+| File | Size | Notes |
+|---|---|---|
+| `oak_dark.png` | 406x470 | Old forest tree, deeper greens and darker bark than `oak_old` (slot `deco.old_tree`). |
+| `dead_tree.png` | 184x300 | Bare grey-brown snag for the bog and the stag arena. |
+| `fern.png` | 104x92 | |
+| `mushrooms.png` | 70x74 | Red toadstool pair. |
+| `reeds.png` | 90x124 | Cattails for the bog edge. |
+| `farm_gate_v2.png` | 188x120 | Sunny Pasture: `farm_gate` with the grey rivets painted out. Use instead of `farm_gate`. |
+
