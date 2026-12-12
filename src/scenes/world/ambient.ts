@@ -1,6 +1,6 @@
 /**
  * v0.3.0 area ambience (spec section 5), purely visual:
- *  - Whisperwood: layered fog in parallax, shafts of light, drifting fireflies, ripples in the bog pools.
+ *  - Whisperwood: layered fog in parallax, shafts of light, drifting fireflies, (v0.5.6: the painted bog replaces the stroked ripples).
  *    The Hollow Stag's phase 2 thickens the mist; its death lifts it.
  *  - Meadow East: wind in the hill grass.
  *  - Dirt Banks East: drips and glints in the cave. v0.5.5: the painted river and cave art carry their own
@@ -58,17 +58,6 @@ function forest(scene: WorldScene): void {
     const f = scene.add.circle(x, y, 1.8, 0xf6ffa0, 0.9).setDepth(13).setBlendMode(Phaser.BlendModes.ADD);
     scene.tweens.add({ targets: f, x: x + (Math.random() - 0.5) * 120, y: y + (Math.random() - 0.5) * 60, duration: 4000 + Math.random() * 4000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     scene.tweens.add({ targets: f, alpha: 0.1, duration: 600 + Math.random() * 900, yoyo: true, repeat: -1, delay: Math.random() * 1000 });
-  }
-
-  // Bog ripples.
-  for (const b of scene.waterBands.filter((x) => x.bog)) {
-    scene.time.addEvent({
-      delay: 420, loop: true, callback: () => {
-        const x = b.x + Math.random() * b.w;
-        const r = scene.add.ellipse(x, b.y + 6, 8, 3).setStrokeStyle(1.5, 0x9ac088, 0.8).setDepth(9.1);
-        scene.tweens.add({ targets: r, scaleX: 5, scaleY: 3, alpha: 0, duration: 1400, onComplete: () => r.destroy() });
-      },
-    });
   }
 }
 

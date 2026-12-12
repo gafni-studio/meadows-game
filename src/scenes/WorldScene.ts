@@ -103,7 +103,6 @@ export class WorldScene extends Phaser.Scene {
   climbing: { x: number; top: number; bottom: number; kind: string } | null = null;
   /** Down + jump: one-way ledges let the player through until this time. */
   dropUntil = 0;
-  waterBands: { x: number; w: number; y: number; bog: boolean }[] = [];
   /** Arrival height (px, feet) from a portal on a ledge. */
   arriveY?: number;
 
@@ -116,7 +115,6 @@ export class WorldScene extends Phaser.Scene {
     this.climbs = [];
     this.worldLabels = [];
     this.climbing = null;
-    this.waterBands = [];
     this.geo = AREAS[this.areaId];
     Game.player.area = this.areaId;
     if (data.x !== undefined) Game.player.x = data.x;
