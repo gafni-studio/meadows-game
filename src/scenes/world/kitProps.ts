@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { ART } from '../../view';
+import { TILE } from '../../data/assumptions';
+import { caveTint } from './banks';
 import type { KitId } from './kit';
 import type { WorldScene } from '../WorldScene';
 
@@ -11,7 +13,7 @@ import type { WorldScene } from '../WorldScene';
  * portal, an NPC's spot or a ladder.
  */
 const PROPS = ['barrel', 'bush_berries', 'bush_round', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'crate', 'fence', 'flowers_pink', 'flowers_white',
-  'lamp_post', 'practice_post_v3', 'practice_post_v3_hit1', 'practice_post_v3_hit2', 'practice_post_v3_hit3', 'rock_large', 'rocks_small', 'shop_goods', 'shop_market', 'signpost', 'tree_blossom', 'tree_round', 'tree_tall', 'well'];
+  'lamp_post', 'practice_post_v3', 'practice_post_v3_hit1', 'practice_post_v3_hit2', 'practice_post_v3_hit3', 'rock_large', 'rocks_small', 'bank_rock', 'clod', 'river_stones', 'shop_goods', 'shop_market', 'signpost', 'tree_blossom', 'tree_round', 'tree_tall', 'well'];
 
 type Prop = [name: string, x: number];
 
@@ -39,7 +41,21 @@ export function preloadProps(scene: Phaser.Scene): void {
 /** World-unit x of a layout px value. */
 export const kitX = (px: number) => px * ART;
 
+/** v0.5.5: Dirt Banks keeps the area's decor slots and positions; each slot is now a painted prop. */
+const BANKS_SLOT: Record<string, string> = { 'deco.rock': 'bank_rock', 'deco.clod': 'clod', 'deco.sign': 'signpost', 'deco.bush': 'bush_round', 'deco.tree_round': 'tree_round' };
+/** A few stones along the river (West only; optional in the spec). x in tiles. */
+const RIVER_STONES = [22, 47, 75, 98];
+
 export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
+  if (kit === 'dirt_banks') {
+    const tint = caveTint(scene);
+    const put = (name: string, x: number, y: number, depth = 1.6) => {
+      const i = scene.add.image(x * TILE, physTop - y * TILE, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(depth); // base 16 kit px under the walking line
+      if (tint !== undefined) i.setTint(tint);
+    };
+    for (const d of scene.geo.decor) if (BANKS_SLOT[d.slot]) put(BANKS_SLOT[d.slot], d.x, d.y ?? 0);
+    if (!tint) for (const x of RIVER_STONES) put('river_stones', x, -2, 10.6); // v0.5.5: in front of the water (depth 10.5), resting on the pebble lip
+  }
   for (const [name, px] of LAYOUT[kit] ?? []) {
     scene.add.image(kitX(px), physTop, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
   }

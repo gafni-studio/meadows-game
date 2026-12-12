@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { TILE } from '../../data/assumptions';
 import { ART, OFFX, OFFY, VIEW_W, restScrollY } from '../../view';
 import type { WorldScene } from '../WorldScene';
+import { caveTint, preloadBanks, riverSpans, riverBed, riverFront, rootClimb } from './banks';
 
 /**
  * v0.3.2: Meadow East built from the painted tile kit (art-direction/chibi/env/meadow-east, KIT.md).
@@ -13,8 +14,8 @@ import type { WorldScene } from '../WorldScene';
  * characters, then `grass_front` over their feet.
  */
 /** Kit id -> asset folder and texture prefix (v0.4.2: West and Town use the same renderer as East). */
-export type KitId = 'meadow_east' | 'meadow_west' | 'meadow_town';
-const PREFIX: Record<KitId, string> = { meadow_east: 'east', meadow_west: 'west', meadow_town: 'town' };
+export type KitId = 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks';
+const PREFIX: Record<KitId, string> = { meadow_east: 'east', meadow_west: 'west', meadow_town: 'town', dirt_banks: 'banks' };
 /** Town is flat: its kit has no platform, ladder or rope pieces. */
 const FLAT = new Set(['platform_mid', 'platform_left', 'platform_right', 'platform_under_mid', 'platform_under_left', 'platform_under_right', 'ladder_top', 'ladder_mid', 'ladder_bottom', 'rope_top', 'rope_mid', 'rope_bottom']);
 const TILES = ['ground_top', 'ground_top_256', 'ground_fill', 'ground_fill_256', 'ground_cap_left', 'ground_cap_right', 'ground_fill_cap_left', 'ground_fill_cap_right',
@@ -28,7 +29,8 @@ const CAP = 64 * S, TOP_H = 96 * S;
 const DEPTH = { sky: -30, far: -20, near: -10, base: 1, under: 1.9, platform: 2, climb: 2.2, front: 10.5 };
 
 export function preloadKits(scene: Phaser.Scene): void {
-  for (const id of Object.keys(PREFIX) as KitId[]) {
+  preloadBanks(scene); // v0.5.5: Dirt Banks has its own piece list
+  for (const id of (Object.keys(PREFIX) as KitId[]).filter((k) => k !== 'dirt_banks')) {
     const p = PREFIX[id];
     for (const n of TILES) if (id !== 'meadow_town' || !FLAT.has(n)) scene.load.image(`${p}.${n}`, `art/${p}/${n}.png`);
     scene.load.image(`${p}.sky`, `art/${p}/sky.jpg`);
@@ -37,18 +39,29 @@ export function preloadKits(scene: Phaser.Scene): void {
     scene.load.image(`${p}.near`, `art/${p}/near-hills${v2}.png`);
   }
 }
-export const kitPortalKey = (kit: KitId) => `${PREFIX[kit]}.portal`;
+/** v0.5.5: Dirt Banks has no portal piece of its own: West uses Meadow West's, the cave Meadow East's. */
+export const kitPortalKey = (kit: KitId, cave = false) => (kit === 'dirt_banks' ? (cave ? 'east.portal' : 'west.portal') : `${PREFIX[kit]}.portal`);
 
-const run = (scene: WorldScene, key: string, x: number, y: number, w: number, h: number, depth: number, phaseX = x) =>
-  scene.add.tileSprite(x, y, w, h, key).setOrigin(0, 0).setDepth(depth).setTileScale(S, S).setTilePosition((x - phaseX) / S, 0);
-const img = (scene: WorldScene, key: string, x: number, y: number, depth: number, ox = 0, oy = 0) =>
-  scene.add.image(x, y, key).setOrigin(ox, oy).setDepth(depth).setScale(S);
+const run = (scene: WorldScene, key: string, x: number, y: number, w: number, h: number, depth: number, phaseX = x) => {
+  const t = scene.add.tileSprite(x, y, w, h, key).setOrigin(0, 0).setDepth(depth).setTileScale(S, S).setTilePosition((x - phaseX) / S, 0);
+  const tint = caveTint(scene);
+  return tint === undefined ? t : t.setTint(tint);
+};
+const img = (scene: WorldScene, key: string, x: number, y: number, depth: number, ox = 0, oy = 0) => {
+  const i = scene.add.image(x, y, key).setOrigin(ox, oy).setDepth(depth).setScale(S);
+  const tint = caveTint(scene);
+  return tint === undefined ? i : i.setTint(tint);
+};
 
 /** Sky and two hill layers, tiled sideways. v0.4.4: all three kits tile straight (East's -v2 hills
  *  continue edge to edge); the sky does not tile, so it stays fixed. */
 export function kitParallax(scene: WorldScene, kit: KitId, W: number, H: number): void {
   const p = PREFIX[kit];
-  scene.add.image(OFFX, OFFY, `${p}.sky`).setOrigin(0, 0).setScale(S).setScrollFactor(0).setDepth(DEPTH.sky); // 1920x1080 = exactly the view
+  if (kit === 'dirt_banks' && scene.geo.ambient === 'cave') { // v0.5.5: cave.jpg is the whole backdrop, fixed to the camera
+    scene.add.image(OFFX, OFFY, 'banks.cave').setOrigin(0, 0).setScale(S).setScrollFactor(0).setDepth(DEPTH.sky);
+    return;
+  }
+  scene.add.image(OFFX, OFFY, kit === 'dirt_banks' ? 'west.sky' : `${p}.sky`).setOrigin(0, 0).setScale(S).setScrollFactor(0).setDepth(DEPTH.sky); // 1920x1080 = exactly the view
   const iw = 1920 * S; // 600 world units per hill picture
   for (const [key, sf, depth] of [[`${p}.far`, 0.2, DEPTH.far], [`${p}.near`, 0.45, DEPTH.near]] as const) {
     const y = restScrollY(H) * sf + OFFY; // at rest on the base ground the layer's top is the screen's top
@@ -58,12 +71,12 @@ export function kitParallax(scene: WorldScene, kit: KitId, W: number, H: number)
 }
 
 /** A run of top tiles: left cap, long mid, right cap, with dirt fill below down to `bottom` and grass tips in front. */
-function ground(scene: WorldScene, p: string, x: number, w: number, line: number, bottom: number, depth: number, front: [number, number][], kind: 'ground' | 'platform'): void {
+function ground(scene: WorldScene, p: string, x: number, w: number, line: number, bottom: number, depth: number, front: [number, number][], kind: 'ground' | 'platform', gaps: [number, number][] = []): void {
   const mid = kind === 'ground' ? 'ground_top' : 'platform_mid';
   const capped = x > 0; // the world-edge base strip has no caps
   const capW = capped ? CAP : 0;
   if (capped) img(scene, `${p}.${kind === 'ground' ? 'ground_cap_left' : 'platform_left'}`, x, line, depth + 0.01);
-  run(scene, `${p}.${mid}`, x + capW, line, w - capW * 2, TOP_H, depth + 0.01);
+  for (const [a, b] of visible(x + capW, x + w - capW, gaps)) run(scene, `${p}.${mid}`, a, line, b - a, TOP_H, depth + 0.01, x + capW); // v0.5.5: gaps = river
   if (capped) img(scene, `${p}.${kind === 'ground' ? 'ground_cap_right' : 'platform_right'}`, x + w - CAP, line, depth + 0.01);
   if (kind === 'ground') {
     const fy = line + TOP_H;
@@ -94,7 +107,14 @@ export function kitTerrain(scene: WorldScene, kit: KitId, W: number, H: number, 
   const blocks = [...(geo.blocks ?? [])].sort((p, q) => p.h - q.h);
   // Base strip (ground grass tips are hidden where a hill covers the strip).
   const hillCovers = blocks.map((b): [number, number] => [b.x * TILE + CAP, (b.x + b.w) * TILE - CAP]);
-  ground(scene, p, 0, W, line0, H, DEPTH.base, visible(0, W, hillCovers), 'ground');
+  const river = kit === 'dirt_banks' ? riverSpans(scene) : [];
+  ground(scene, p, 0, W, line0, H, DEPTH.base, visible(0, W, [...hillCovers, ...river]), 'ground', river);
+  if (river.length) {
+    const r = (key: string, x: number, y: number, w: number, h: number, d: number, ph = x) => run(scene, key, x, y, w, h, d, ph);
+    const i = (key: string, x: number, y: number, d: number, ox = 0, oy = 0) => img(scene, key, x, y, d, ox, oy);
+    riverBed(r, i, river, line0, DEPTH.base + 0.01);
+    riverFront(scene, r, i, river, line0, DEPTH.front);
+  }
   // Hills: each one a ground run on a mound of dirt. Lower ones first, so taller ones overlap them.
   blocks.forEach((b, i) => {
     const x = b.x * TILE, w = b.w * TILE, line = line0 - b.h * TILE;
@@ -104,19 +124,22 @@ export function kitTerrain(scene: WorldScene, kit: KitId, W: number, H: number, 
   // Terraces: platform body + undersides tucked 5 px (16 kit px) under it. Platform physics top = groundY - y*TILE.
   for (const pl of geo.platforms) {
     const x = pl.x * TILE, w = pl.w * TILE, line = scene.groundY - pl.y * TILE - FEET;
+    if (kit === 'dirt_banks' && pl.w <= 3) { img(scene, 'banks.ledge_hop', x, line, DEPTH.platform); continue; } // v0.5.5: hop, no underside
     ground(scene, p, x, w, line, H, DEPTH.platform, [[x + CAP, x + w - CAP]], 'platform');
     const uy = line + TOP_H - 16 * S;
-    img(scene, `${p}.platform_under_left`, x, uy, DEPTH.under);
+    img(scene, `${p}.platform_under_left`, x - 12 * S, uy, DEPTH.under); // v0.5.5: its art starts ~12 kit px in from the rounded cap; shift left to sit flush
     run(scene, `${p}.platform_under_mid`, x + 128 * S, uy, w - 256 * S, 96 * S, DEPTH.under);
-    img(scene, `${p}.platform_under_right`, x + w - 128 * S, uy, DEPTH.under);
+    img(scene, `${p}.platform_under_right`, x + w - 192 * S, uy, DEPTH.under);
   }
 }
 
 /** Ladders and ropes from top / mid / bottom pieces. `top` and `bottom` are the climb's walking lines (physics). */
 export function kitClimbs(scene: WorldScene, kit: KitId): void {
-  const p = PREFIX[kit];
+  const p = kit === 'dirt_banks' ? 'east' : PREFIX[kit]; // v0.5.5: the cave ropes are Meadow East's
   for (const c of scene.climbs) {
-    if (c.kind === 'rope') {
+    if (kit === 'dirt_banks' && c.kind === 'root') {
+      rootClimb((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d, ox = 0, oy = 0) => img(scene, k, x, y, d, ox, oy), c, FEET, DEPTH.climb);
+    } else if (c.kind === 'rope') {
       const top = c.top - FEET - 14; // loop sits on the lip, mostly above it
       const bot = c.bottom + 6;
       img(scene, `${p}.rope_top`, c.x, top, DEPTH.climb, 0.5);

@@ -26,7 +26,7 @@ export interface AreaGeometry {
   hills?: [number, number];
   ambient?: Ambient;
   /** v0.3.2: draw this map from a painted tile kit (visuals only). */
-  kit?: 'meadow_east' | 'meadow_west' | 'meadow_town';
+  kit?: 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks';
   safe: boolean;
   /** v0.5.2: a town: the Hero walks (slower, `walk` clip) instead of running. */
   town?: boolean;
@@ -180,6 +180,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     ground: 'dirt',
     hills: [0xc4a06a, 0xa88050],
     ambient: 'river',
+    kit: 'dirt_banks', // v0.5.5
     safe: false,
     spawnX: 3 * 32,
     water: [{ x: 7, w: 98, kind: 'river' }],
@@ -215,6 +216,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     ground: 'dirt',
     hills: [0x3a3040, 0x4a3a44],
     ambient: 'cave',
+    kit: 'dirt_banks', // v0.5.5
     safe: false,
     spawnX: 3 * 32,
     blocks: [{ x: 0, w: 60, h: 4 }, { x: 80, w: 32, h: 4 }],

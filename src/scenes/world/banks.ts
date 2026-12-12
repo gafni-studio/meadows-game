@@ -1,0 +1,69 @@
+import Phaser from 'phaser';
+import { TILE } from '../../data/assumptions';
+import { ART } from '../../view';
+import type { WorldScene } from '../WorldScene';
+
+/**
+ * v0.5.5: Dirt Banks West (riverbank) and East (cave) on the painted Dirt Banks kit
+ * (art-direction/chibi/env/dirt-banks/KIT.md). Pieces unique to this kit: ledge_hop, root ladder, river.
+ * Visuals only; kit.ts calls in here. Positions are world units, S world units per kit px.
+ */
+const S = ART;
+const BANKS_TILES = ['ground_top', 'ground_top_256', 'ground_fill', 'ground_fill_256', 'ground_cap_left', 'ground_cap_right', 'ground_fill_cap_left', 'ground_fill_cap_right',
+  'platform_mid', 'platform_left', 'platform_right', 'platform_under_mid', 'platform_under_left', 'platform_under_right', 'grass_front', 'ledge_hop',
+  'root_top', 'root_mid', 'root_bottom', 'river_bed', 'river_bed_cap_left', 'river_bed_cap_right', 'river_front_cap_left', 'river_front_cap_right',
+  'river_front_f0', 'river_front_f1', 'river_front_f2', 'river_front_f3', 'river_lip'];
+
+/** East (the cave) draws its tiles, ledges and props tinted so the sunlit clay sits in the cave light. */
+export const CAVE_TINT = 0xd8b4b0;
+export const caveTint = (scene: WorldScene): number | undefined => (scene.geo.kit === 'dirt_banks' && scene.geo.ambient === 'cave' ? CAVE_TINT : undefined);
+
+export function preloadBanks(scene: Phaser.Scene): void {
+  for (const n of BANKS_TILES) scene.load.image(`banks.${n}`, `art/banks/${n}.png`);
+  for (const n of ['far', 'near']) scene.load.image(`banks.${n}`, `art/banks/${n}.png`);
+  scene.load.image('banks.cave', 'art/banks/cave.jpg');
+}
+
+/** River x ranges (world units): the base ground uses river_bed there and no front grass. */
+export const riverSpans = (scene: WorldScene): [number, number][] =>
+  (scene.geo.water ?? []).filter((w) => w.kind === 'river').map((w): [number, number] => [w.x * TILE, (w.x + w.w) * TILE]);
+
+type Run = (key: string, x: number, y: number, w: number, h: number, depth: number, phaseX?: number) => Phaser.GameObjects.TileSprite;
+type Img = (key: string, x: number, y: number, depth: number, ox?: number, oy?: number) => Phaser.GameObjects.Image;
+
+/** river_bed (wet sand) with crossfade caps in place of ground_top; x phase is ground_fill's (world x). */
+export function riverBed(run: Run, img: Img, spans: [number, number][], line: number, depth: number): void {
+  for (const [a, b] of spans) {
+    img('banks.river_bed_cap_left', a, line, depth);
+    run('banks.river_bed', a + 128 * S, line, b - a - 256 * S, 96 * S, depth, 0);
+    img('banks.river_bed_cap_right', b - 128 * S, line, depth);
+  }
+}
+
+/** The water in front of characters: wave frames f0-f3 at ~6 fps, caps, and the pebble lip at its foot. */
+export function riverFront(scene: WorldScene, run: Run, img: Img, spans: [number, number][], line: number, depth: number): void {
+  const waves: Phaser.GameObjects.TileSprite[] = [];
+  for (const [a, b] of spans) {
+    img('banks.river_front_cap_left', a, line - 28 * S, depth);
+    waves.push(run('banks.river_front_f0', a + 96 * S, line - 28 * S, b - a - 192 * S, 80 * S, depth, 0));
+    img('banks.river_front_cap_right', b - 96 * S, line - 28 * S, depth);
+    run('banks.river_lip', a + 64 * S, line + 20 * S, b - a - 128 * S, 36 * S, depth, 0);
+  }
+  // v0.5.5: the frames differ only in their top ~20 rows (the surface line), so the whole sheet also drifts
+  // sideways (the tile repeats every 512 kit px) to make the surface visibly ripple. 12 ticks/s, frame every 2nd.
+  let tick = 0;
+  scene.time.addEvent({ delay: 1000 / 12, loop: true, callback: () => {
+    tick++;
+    const key = `banks.river_front_f${(tick >> 1) % 4}`;
+    for (const w of waves) { if (tick % 2 === 0) w.setTexture(key); w.tilePositionX += 1.5; }
+  } });
+}
+
+/** Root ladder: knot over the lip (top 26 px above the upper walking line), tiled middle, foot ~19 px under the lower line. */
+export function rootClimb(run: Run, img: Img, c: { x: number; top: number; bottom: number }, feet: number, depth: number): void {
+  const top = c.top - feet - 26 * S;
+  const footY = c.bottom - feet + 19 * S - 112 * S;
+  img('banks.root_top', c.x, top, depth, 0.5);
+  run('banks.root_mid', c.x - 32 * S, top + 128 * S, 64 * S, footY - (top + 128 * S), depth);
+  img('banks.root_bottom', c.x, footY, depth, 0.5);
+}

@@ -2,8 +2,9 @@
  * v0.3.0 area ambience (spec section 5), purely visual:
  *  - Whisperwood: layered fog in parallax, shafts of light, drifting fireflies, ripples in the bog pools.
  *    The Hollow Stag's phase 2 thickens the mist; its death lifts it.
- *  - Meadow East: wind in the hill grass.  Dirt Banks West: water moving along the river.
- *  - Dirt Banks East: drips and glints in the cave, torchlit glow near Bank-Cracker's den.
+ *  - Meadow East: wind in the hill grass.
+ *  - Dirt Banks East: drips and glints in the cave. v0.5.5: the painted river and cave art carry their own
+ *    water and light, so the old glints, ceiling teeth and torches are gone.
  */
 import Phaser from 'phaser';
 import { TILE } from '../../data/assumptions';
@@ -15,7 +16,6 @@ export function buildAmbient(scene: WorldScene): void {
   switch (scene.geo.ambient) {
     case 'forest': forest(scene); break;
     case 'hills': if (!scene.geo.kit) hills(scene); break; // the kit scene has its own painted grass
-    case 'river': river(scene); break;
     case 'cave': cave(scene); break;
   }
 }
@@ -93,26 +93,9 @@ function hills(scene: WorldScene): void {
   scene.time.addEvent({ delay: 70, loop: true, callback: draw });
 }
 
-/** Light glints sliding along the river surface. */
-function river(scene: WorldScene): void {
-  for (const b of scene.waterBands.filter((x) => !x.bog)) {
-    scene.time.addEvent({
-      delay: 180, loop: true, callback: () => {
-        const x = b.x + Math.random() * b.w;
-        const line = scene.add.rectangle(x, b.y + 4 + Math.random() * 12, 10 + Math.random() * 14, 2, 0xe8f6ff, 0.8).setDepth(9.1);
-        scene.tweens.add({ targets: line, x: x + 40, alpha: 0, duration: 1300, onComplete: () => line.destroy() });
-      },
-    });
-  }
-}
-
 function cave(scene: WorldScene): void {
   const w = W(scene);
-  const top = 0; // the cave ceiling is the top of the world
-  // ceiling: dark rock teeth along the top of the cave
-  const ceil = scene.add.graphics().setDepth(1.5);
-  ceil.fillStyle(0x1c1620, 1).fillRect(0, 0, w, top + 20);
-  for (let x = 0; x < w; x += 34) ceil.fillTriangle(x, top + 18, x + 34, top + 18, x + 17, top + 40 + ((x * 7) % 26));
+  const top = 0; // the top of the world
   // drips
   scene.time.addEvent({
     delay: 380, loop: true, callback: () => {
@@ -138,15 +121,4 @@ function cave(scene: WorldScene): void {
     s.setAlpha(0);
     scene.tweens.add({ targets: s, alpha: 0.9, duration: 500, yoyo: true, repeat: -1, delay: Math.random() * 4000, repeatDelay: 1500 + Math.random() * 3000 });
   }
-  // torchlight near the den (the pit) and at the gallery ropes
-  const pit = scene.geo.blocks?.length ? [60, 80] : [0, 0];
-  const torches = [pit[0] * TILE - 20, pit[1] * TILE + 20, (pit[0] + pit[1]) * TILE / 2];
-  torches.forEach((x, i) => {
-    const y = i < 2 ? scene.groundY + 4 - 4 * TILE : scene.groundY + 4;
-    const glow = scene.add.circle(x, y - 40, 46, 0xffa040, 0.1).setDepth(0.7).setBlendMode(Phaser.BlendModes.ADD);
-    const flame = scene.add.circle(x, y - 40, 5, 0xffd070, 1).setDepth(3);
-    scene.add.rectangle(x, y - 22, 4, 32, 0x5a3a20).setOrigin(0.5, 0.5).setDepth(2.9);
-    scene.tweens.add({ targets: glow, alpha: 0.16, scale: 1.08, duration: 160, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    scene.tweens.add({ targets: flame, scale: 1.3, duration: 120, yoyo: true, repeat: -1 });
-  });
 }

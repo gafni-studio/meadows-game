@@ -56,7 +56,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
   }
   scene.blockGroup = blocks;
 
-  drawWater(scene, groundY);
+  if (!kit) drawWater(scene, groundY); // kit rivers are painted (banks.ts)
   if (geo.practicePost != null) scene.postX = geo.practicePost * TILE; // before kitProps, which draws the post
   if (kitId) { kitTerrain(scene, kitId, W, H, groundY); kitProps(scene, kitId, groundY); }
 
@@ -99,7 +99,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
     const implemented = target && AREAS[target];
     const py = yOf(p.y ?? groundAt(geo, p.x));
     const img = kitId
-      ? scene.add.image(p.x * TILE, py + 2, kitPortalKey(kitId)).setOrigin(0.5, 1).setScale(ART).setDepth(2.5).setAlpha(implemented ? 1 : 0.45) // glow base sits in the grass
+      ? scene.add.image(p.x * TILE, py + 2, kitPortalKey(kitId, geo.ambient === 'cave')).setOrigin(0.5, 1).setScale(ART).setDepth(2.5).setAlpha(implemented ? 1 : 0.45) // glow base sits in the grass
       : fitSlot(scene, scene.add.image(p.x * TILE, py, 'portal').setOrigin(0.5, 1).setDepth(2), 'portal').setAlpha(implemented ? 1 : 0.45);
     if (!kit && (p.dir === 'north' || p.dir === 'south')) img.setTint(0xc8f0d8);
     if (implemented) scene.tweens.add({ targets: img, alpha: 0.75, yoyo: true, repeat: -1, duration: 900 });
