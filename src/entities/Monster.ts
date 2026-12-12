@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { MonsterDef } from '../data/db';
-import { ANIM, ASSUME, TILE, MONSTER_FEEL, AI, RANGED, GIVE_UP_MS, MOB_JUMP, MOB_KIND, MobKind } from '../data/assumptions';
+import { ANIM, ASSUME, TILE, MONSTER_FEEL, AI, RANGED, GIVE_UP_MS, MOB_JUMP, MOB_KIND, MobKind, CONTACT } from '../data/assumptions';
 import type { AreaGeometry } from '../world/areas';
 import * as Kind from './mobs/kinds';
 import * as Looks from './mobs/looks';
@@ -342,7 +342,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
           else if (r < AI.backOffChance) {
             this.dir = -toward;
             this.set('backoff', rand(AI.repositionMs));
-          } else if (r < AI.backOffChance + AI.circleChance && body.blocked.down) {
+          } else if (r < AI.backOffChance + AI.circleChance && body.blocked.down && !CONTACT.noBump.includes(this.def.id)) { // v0.5.4: the Boar never hops through the Hero
             this.dir = toward; // hop over the player to the other side
             body.setVelocity(toward * (Math.abs(dx) + t.halfW * 2 + 40) * 1.6, -AI.hopVelocity);
             this.set('hop', 250);
@@ -367,6 +367,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         if (now >= this.until) this.set(Math.random() < 0.5 ? 'pause' : 'approach', rand(AI.idlePauseMs) * 0.5);
         break;
       case 'return': {
+        if (!t.targetable) { body.setVelocityX(0); break; } // v0.5.4: while the Hero is down, mobs stand still (no walking over him)
         const back = this.home - this.x;
         body.setVelocityX(Math.sign(back) * this.speed * 2.2);
         if (Math.abs(back) < 8) { this.set('idle'); this.hp = this.def.hp; body.setVelocityX(0); this.dormantAt = now + 1500; } // leash reset

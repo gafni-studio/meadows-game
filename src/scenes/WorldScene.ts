@@ -1037,6 +1037,8 @@ export class WorldScene extends Phaser.Scene {
     else if (this.nearChest()) text = 'E: open storage';
     else if (this.nearPortal()) text = !this.nearPortal()!.target ? 'Closed (later)' : this.nearPortal()!.target === 'whisperwood' && !Q.roadOpen(Game.player) ? 'Too misty' : 'E: enter';
     this.prompt.setText(text).setVisible(!!text && !Game.dead && !Game.menuOpen).setPosition(this.player.x, this.player.y - 64);
+    // v0.5.4: by the practice post the prompt rides above the "Practice Post" label so the post stays visible
+    if (text === 'E: practice' && this.postImg) this.prompt.setY(this.postImg.y - this.postImg.displayHeight - 30);
     // v0.5.2: the prompt must not cover the NPC / object name behind it: hide any label it overlaps while it shows
     const pb = textBox(this.prompt), on = this.prompt.visible; // v0.5.2: textBox, not getBounds (ZOOM-resolution text)
     Phaser.Geom.Rectangle.Inflate(pb, 4, 12); // glyph stroke and descenders spill past the measured box

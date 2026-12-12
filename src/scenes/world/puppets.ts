@@ -87,6 +87,8 @@ function heroCheer(scene: WorldScene): void {
   scene.heroPuppet?.play(HERO_MORE.cheer, { restart: true, once: true });
 }
 
+/** v0.5.4: world units (19 px of the 160 px Hero) the death2 lying frames are raised. */
+const DEATH_LIFT = 5.9;
 const HARD = new Set<string>([...HERO_MORE.attacks, HERO_MORE.cast, HERO_CLIPS.hurt!]);
 /** Clips that stop as soon as he moves or leaves the ground. */
 const SOFT = new Set<string>([HERO_MORE.air.land, HERO_MORE.cheer]);
@@ -145,7 +147,9 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     // v0.4.7: read the worn gear every frame, so equip, unequip and load all show at once
     const eq = Game.player?.equipment, gi = Game.player?.gearItems;
     h.worn = outfitWorn(eq ? Object.values(eq).map((u) => (u ? gi?.[u]?.itemId : undefined)) : []);
-    h.update(delta, scene.player.x, scene.player.y);
+    // v0.5.4: lying on his back the body reaches ~19 px (of 160) below the feet line, into the dirt; lift it onto the walking surface
+    const lie = Game.dead && h.name === HERO_CLIPS.death ? Math.min(1, Math.max(0, (h.time - 300) / 200)) * DEATH_LIFT : 0;
+    h.update(delta, scene.player.x, scene.player.y - lie);
   }
   // NPCs: talk while their conversation is open (the nearest one, as for E), else idle.
   const near = Game.talking ? scene.npcs.find((n) => Math.abs(n.x - scene.player.x) < 40) : undefined;
