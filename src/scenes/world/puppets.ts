@@ -157,6 +157,6 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     if (!n.puppet) continue;
     const talk = near === n && n.clips.talk;
     n.puppet.play(talk ? n.clips.talk : n.clips.stand);
-    n.puppet.update(delta, n.x, scene.groundY + 4);
+    n.puppet.update(delta, n.x, scene.groundY + 4 - n.lift);
   }
 }

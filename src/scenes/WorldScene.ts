@@ -63,7 +63,7 @@ export class WorldScene extends Phaser.Scene {
   climbCue?: Phaser.GameObjects.Text;
   facing = 1;
   swingReadyAt = 0;
-  npcs: { x: number; id: string; role: string; name: string; marker?: Phaser.GameObjects.Text; puppet?: Puppet; clips: ClipSet }[] = [];
+  npcs: { x: number; lift: number; id: string; role: string; name: string; marker?: Phaser.GameObjects.Text; puppet?: Puppet; clips: ClipSet }[] = [];
   /** v0.4.0: the Hero's rig (the physics sprite is hidden; this draws him). */
   heroPuppet?: Puppet;
   /** v0.4.3: the back-view climbing rig, and what the Hero is doing (sit, attack alternation, air time) */

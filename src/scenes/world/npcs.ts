@@ -5,7 +5,7 @@ import { rigReady } from '../../anim/assets';
 import { TILE } from '../../data/assumptions';
 import { Game } from '../../systems/GameState';
 import * as Q from '../../systems/Quests';
-import { zoneBounds } from '../../world/surface';
+import { zoneBounds, groundAt } from '../../world/surface';
 import { NAME_K, ZOOM } from '../../view';
 import type { WorldScene } from '../WorldScene';
 
@@ -17,6 +17,9 @@ export function buildNpcs(scene: WorldScene, groundY: number): void {
     // v0.4.0: town NPCs with a rig are drawn by it (idle, blink, talk); the rest keep their sprite.
     const spec = NPC_RIGS[n.id];
     const flip = n.x * TILE > W / 2;
+    // v0.5.6: stand on the surface under x (the Whisperwood camp floor is a raised block), not the base ground.
+    const lift = groundAt(scene.geo, n.x) * TILE;
+    const gy = groundY - lift;
     let puppet: Puppet | undefined, h: number;
     if (spec && rigReady(scene, n.id)) {
       puppet = new Puppet(scene, n.id, spec.height, 4);
@@ -24,17 +27,17 @@ export function buildNpcs(scene: WorldScene, groundY: number): void {
       puppet.play(spec.clips.stand);
       h = puppet.height;
     } else {
-      const img = fitSlot(scene, scene.add.image(n.x * TILE, groundY, `npc.${n.id}`).setOrigin(0.5, 1).setDepth(4), `npc.${n.id}`);
+      const img = fitSlot(scene, scene.add.image(n.x * TILE, gy, `npc.${n.id}`).setOrigin(0.5, 1).setDepth(4), `npc.${n.id}`);
       if (flip) img.setFlipX(true);
       h = img.displayHeight;
     }
-    scene.worldLabels.push(scene.add.text(n.x * TILE, groundY - h - 4, n.name, { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 })
+    scene.worldLabels.push(scene.add.text(n.x * TILE, gy - h - 4, n.name, { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 })
       .setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(4));
     // v0.2.6: a gold ! (quest available) or ? (turn-in ready) bobs above the name.
-    const marker = scene.add.text(n.x * TILE, groundY - h - 32, '!', { fontFamily: 'monospace', fontSize: '26px', color: '#ffd23a', stroke: '#3a2400', strokeThickness: 5, fontStyle: 'bold' })
+    const marker = scene.add.text(n.x * TILE, gy - h - 32, '!', { fontFamily: 'monospace', fontSize: '26px', color: '#ffd23a', stroke: '#3a2400', strokeThickness: 5, fontStyle: 'bold' })
       .setOrigin(0.5, 1).setDepth(6).setVisible(false);
     scene.tweens.add({ targets: marker, y: marker.y - 6, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    scene.npcs.push({ x: n.x * TILE, id: n.id, role: n.role, name: n.name, marker, puppet, clips: spec?.clips ?? { stand: 'idle' } });
+    scene.npcs.push({ x: n.x * TILE, lift, id: n.id, role: n.role, name: n.name, marker, puppet, clips: spec?.clips ?? { stand: 'idle' } });
   }
 }
 
