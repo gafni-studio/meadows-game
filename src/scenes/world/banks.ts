@@ -49,8 +49,14 @@ export function riverFront(scene: WorldScene, run: Run, img: Img, spans: [number
     img('banks.river_front_cap_right', b - 96 * S, line - 28 * S, depth);
     run('banks.river_lip', a + 64 * S, line + 20 * S, b - a - 128 * S, 36 * S, depth, 0);
   }
-  let f = 0;
-  scene.time.addEvent({ delay: 1000 / 6, loop: true, callback: () => { f = (f + 1) % 4; for (const w of waves) w.setTexture(`banks.river_front_f${f}`); } });
+  // v0.5.5: the frames differ only in their top ~20 rows (the surface line), so the whole sheet also drifts
+  // sideways (the tile repeats every 512 kit px) to make the surface visibly ripple. 12 ticks/s, frame every 2nd.
+  let tick = 0;
+  scene.time.addEvent({ delay: 1000 / 12, loop: true, callback: () => {
+    tick++;
+    const key = `banks.river_front_f${(tick >> 1) % 4}`;
+    for (const w of waves) { if (tick % 2 === 0) w.setTexture(key); w.tilePositionX += 1.5; }
+  } });
 }
 
 /** Root ladder: knot over the lip (top 26 px above the upper walking line), tiled middle, foot ~19 px under the lower line. */

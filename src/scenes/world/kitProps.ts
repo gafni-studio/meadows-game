@@ -49,12 +49,12 @@ const RIVER_STONES = [22, 47, 75, 98];
 export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
   if (kit === 'dirt_banks') {
     const tint = caveTint(scene);
-    const put = (name: string, x: number, y: number) => {
-      const i = scene.add.image(x * TILE, physTop - y * TILE, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(1.6); // base 16 kit px under the walking line
+    const put = (name: string, x: number, y: number, depth = 1.6) => {
+      const i = scene.add.image(x * TILE, physTop - y * TILE, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(depth); // base 16 kit px under the walking line
       if (tint !== undefined) i.setTint(tint);
     };
     for (const d of scene.geo.decor) if (BANKS_SLOT[d.slot]) put(BANKS_SLOT[d.slot], d.x, d.y ?? 0);
-    if (!tint) for (const x of RIVER_STONES) put('river_stones', x, 0);
+    if (!tint) for (const x of RIVER_STONES) put('river_stones', x, -2, 10.6); // v0.5.5: in front of the water (depth 10.5), resting on the pebble lip
   }
   for (const [name, px] of LAYOUT[kit] ?? []) {
     scene.add.image(kitX(px), physTop, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(1.6);

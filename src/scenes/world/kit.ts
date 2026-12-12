@@ -127,7 +127,7 @@ export function kitTerrain(scene: WorldScene, kit: KitId, W: number, H: number, 
     if (kit === 'dirt_banks' && pl.w <= 3) { img(scene, 'banks.ledge_hop', x, line, DEPTH.platform); continue; } // v0.5.5: hop, no underside
     ground(scene, p, x, w, line, H, DEPTH.platform, [[x + CAP, x + w - CAP]], 'platform');
     const uy = line + TOP_H - 16 * S;
-    img(scene, `${p}.platform_under_left`, x, uy, DEPTH.under);
+    img(scene, `${p}.platform_under_left`, x - 12 * S, uy, DEPTH.under); // v0.5.5: its art starts ~12 kit px in from the rounded cap; shift left to sit flush
     run(scene, `${p}.platform_under_mid`, x + 128 * S, uy, w - 256 * S, 96 * S, DEPTH.under);
     img(scene, `${p}.platform_under_right`, x + w - 192 * S, uy, DEPTH.under);
   }
