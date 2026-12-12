@@ -96,3 +96,15 @@ Same rules: bottom-centre anchor, base ~16 px below the walking line, behind cha
 | `reeds.png` | 90x124 | Cattails for the bog edge. |
 | `farm_gate_v2.png` | 188x120 | Sunny Pasture: `farm_gate` with the grey rivets painted out. Use instead of `farm_gate`. |
 
+
+
+## Riverbank props (Dec 2026, Dirt Banks)
+
+Same rules: bottom-centre anchor, base ~16 px below the walking line, behind characters. In Dirt Banks East draw them with the cave tint (see `../dirt-banks/KIT.md`).
+
+| File | Size | Notes |
+|---|---|---|
+| `bank_rock.png` | 160x104 | Sandstone boulder with a moss patch (slot `deco.rock`). |
+| `clod.png` | 92x72 | Clod of earth with a grass tuft (slot `deco.clod`). |
+| `river_stones.png` | 80x52 | Two river stones; optional scatter by the water. |
+
