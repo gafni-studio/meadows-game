@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.5** (branch `claude/issue-29-20261212-2149`): Dirt Banks West + East on the painted `dirt_banks` kit, kit.ts underside fix. Screenshots in `docs/shots-v0.5.5/`. See `docs/v0.5.5.md`. Next: v0.5.6 (Sunny Pasture, Whisperwood).
 - **v0.5.4** (branch `claude/issue-27-20261212-2041`): practice post v3, death2 pose + 1.5 s respawn beat, Boar wind-up/softer hits, mobs stop at contact. Only `npm run verify`; no screenshots. See `docs/v0.5.4.md`.
 - **v0.5.3** (branch `claude/issue-25-20261212-1212`): first-session fixes (labels in WebGL, title screen, economy, tutorial, windows, ladders, loot). Only `npm run verify`; no screenshots. See `docs/v0.5.3.md`.
 - **v0.4.9** (PR branch `claude/issue-23-20261212-1113`): gear visuals on the Hero, Starter set, bare look (`src/anim/outfit.ts`). Not checked by eye, only `npm run verify`. See `docs/v0.4.9.md`.

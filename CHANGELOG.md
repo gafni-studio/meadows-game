@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.5 (Dirt Banks on the painted kit, kit.ts underside fix)
+
+Dirt Banks West and East are drawn from the painted `dirt_banks` kit (`src/scenes/world/banks.ts`): sandy/clay ground and shelves, `ledge_hop` for 3-tile platforms, root ladders, East's ropes, an animated painted river (bed, wave frames f0-f3 at 6 fps, lip). West uses the West sky with far-bluffs and near-banks; East uses `cave.jpg` with its tiles and props tinted `0xd8b4b0`. The old water band, graphics climbs, pixel decor and portals, the drawn cave ceiling and torches are gone. `platform_under_right` now sits at `x + w - 192*S` (it stuck 64 px past every Meadow West/East shelf). Geometry unchanged. Write-up in `docs/v0.5.5.md`.
+
 ## v0.5.4 (Practice post v3, death pose, Boar telegraph, mob spacing)
 
 Meadow Town practice post is `practice_post_v3` with its hit wobble (mirrored from the right), moved to tile 35 (clear of the cottage). Death plays `death2` and holds, fully opaque, no regen glow or "+"; 1.5 s beat, 0.4 s fade, respawn. Boar: 0.4-0.5 s wind-up before every hit, no contact bumps, attack 17-29 (about 5-6 hits at level 5). Melee mobs stop at sprite contact. Write-up in `docs/v0.5.4.md`.

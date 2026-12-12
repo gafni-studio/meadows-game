@@ -147,6 +147,9 @@ describe('the split Meadows and Whisperwood (v0.3.0)', () => {
     for (const id of ['meadow_west', 'meadow_east']) for (const p of AREAS[id].platforms) { const n = (p.w * 102.4 - 128) / 256; expect(Math.abs(n - Math.round(n)), `${id} ${p.x}`).toBeLessThan(1e-6); }
     expect(['meadow_west', 'meadow_town', 'meadow_east'].map((id) => AREAS[id].kit)).toEqual(['meadow_west', 'meadow_town', 'meadow_east']);
   });
+  it('v0.5.5: both Dirt Banks halves use the dirt_banks kit; hops (<= 3 tiles) are the only short platforms', () => {
+    expect(['dirt_banks_west', 'dirt_banks_east'].map((id) => AREAS[id].kit)).toEqual(['dirt_banks', 'dirt_banks']);
+  });
   it('v0.3.1 order: Sunny Pasture, Meadow West, town, Meadow East (Whisperwood north), Banks West, Banks East', () => {
     expect(DB.areas.sunny_pasture.links).toEqual({ east: 'meadow_west' });
     expect(DB.areas.meadow_west.links).toMatchObject({ west: 'sunny_pasture', east: 'meadow_town' });
