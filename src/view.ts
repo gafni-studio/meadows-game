@@ -20,3 +20,6 @@ export const OFFX = (SCREEN_W - VIEW_W) / 2;
 export const OFFY = (SCREEN_H - VIEW_H) / 2;
 /** Camera scrollY that rests on the base ground of a world H units tall. */
 export const restScrollY = (H: number) => H - VIEW_H - OFFY;
+
+/** v0.5.2: names and signs are drawn at 1.6x their 960x540-era size (the global in-world text factor, 1.4, is ~2.15x). Hit numbers, "!" and the "E:" prompt keep the global one. */
+export const NAME_K = 1.04;

@@ -28,6 +28,8 @@ export interface AreaGeometry {
   /** v0.3.2: draw this map from a painted tile kit (visuals only). */
   kit?: 'meadow_east' | 'meadow_west' | 'meadow_town';
   safe: boolean;
+  /** v0.5.2: a town: the Hero walks (slower, `walk` clip) instead of running. */
+  town?: boolean;
   spawnX: number; // default arrival x (px)
   chest?: number; // storage chest x (tiles)
   platforms: Platform[];
@@ -55,6 +57,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     // v0.4.2: 47 tiles (4813 px), the kit's 4800 px street; NPCs follow meadow-town/KIT.md's layout table.
     widthTiles: 47,
     kit: 'meadow_town',
+    town: true,
     sky: 0x9fd4f5,
     ground: 'grass',
     safe: true,
@@ -88,7 +91,7 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 56, w: 22, h: 0.5 }, { x: 60, w: 14, h: 1 },
       { x: 92, w: 18, h: 0.5 },
     ],
-    platforms: [{ x: 40, y: 2, w: 7 }, { x: 82, y: 2, w: 6 }],
+    platforms: [{ x: 40, y: 1.5, w: 7 }, { x: 82, y: 1.5, w: 6 }],
     decor: [
       { slot: 'deco.fence', x: 6 }, { slot: 'deco.bush', x: 10 }, { slot: 'deco.tree_tall', x: 24, y: 1 }, { slot: 'deco.bush', x: 36 },
       { slot: 'deco.fence', x: 48 }, { slot: 'deco.old_tree', x: 66, y: 1 }, { slot: 'deco.bush', x: 80 }, { slot: 'deco.tree_round', x: 100, y: 0.5 },
@@ -169,6 +172,7 @@ export const AREAS: Record<string, AreaGeometry> = {
 
   // v0.3.0: the riverbank. A shallow river along the bottom, mud shelves above it, high bank ledges tied
   // together with root ladders.
+  // v0.5.2: the 2-tile hops are 1.5 tiles and the 4-tile level is 3 (every step <= 1.5 tiles for the lower jump).
   dirt_banks_west: {
     widthTiles: 112,
     heightTiles: 20,
@@ -180,25 +184,25 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnX: 3 * 32,
     water: [{ x: 7, w: 98, kind: 'river' }],
     platforms: [
-      { x: 4, y: 2, w: 3 }, { x: 33, y: 2, w: 3 }, { x: 67, y: 2, w: 3 },
-      { x: 8, y: 4, w: 22 }, { x: 37, y: 4, w: 26 }, { x: 71, y: 4, w: 30 },
+      { x: 4, y: 1.5, w: 3 }, { x: 33, y: 1.5, w: 3 }, { x: 67, y: 1.5, w: 3 },
+      { x: 8, y: 3, w: 22 }, { x: 37, y: 3, w: 26 }, { x: 71, y: 3, w: 30 },
       { x: 14, y: 8, w: 18 }, { x: 48, y: 8, w: 20 }, { x: 84, y: 8, w: 20 },
     ],
     climbs: [
-      { x: 20, y0: 4, y1: 8, kind: 'root' },
-      { x: 56, y0: 4, y1: 8, kind: 'root' },
-      { x: 92, y0: 4, y1: 8, kind: 'root' },
+      { x: 20, y0: 3, y1: 8, kind: 'root' },
+      { x: 56, y0: 3, y1: 8, kind: 'root' },
+      { x: 92, y0: 3, y1: 8, kind: 'root' },
     ],
     decor: [
-      { slot: 'deco.sign', x: 4 }, { slot: 'deco.rock', x: 12, y: 4 }, { slot: 'deco.clod', x: 26, y: 4 }, { slot: 'deco.bush', x: 18, y: 8 },
-      { slot: 'deco.rock', x: 44, y: 4 }, { slot: 'deco.clod', x: 60, y: 4 }, { slot: 'deco.tree_round', x: 62, y: 8 },
-      { slot: 'deco.rock', x: 78, y: 4 }, { slot: 'deco.clod', x: 96, y: 4 }, { slot: 'deco.bush', x: 100, y: 8 }, { slot: 'deco.sign', x: 108 },
+      { slot: 'deco.sign', x: 4 }, { slot: 'deco.rock', x: 12, y: 3 }, { slot: 'deco.clod', x: 26, y: 3 }, { slot: 'deco.bush', x: 18, y: 8 },
+      { slot: 'deco.rock', x: 44, y: 3 }, { slot: 'deco.clod', x: 60, y: 3 }, { slot: 'deco.tree_round', x: 62, y: 8 },
+      { slot: 'deco.rock', x: 78, y: 3 }, { slot: 'deco.clod', x: 96, y: 3 }, { slot: 'deco.bush', x: 100, y: 8 }, { slot: 'deco.sign', x: 108 },
     ],
     npcs: [],
     portals: [{ x: 2, dir: 'west', arriveX: 136 }, { x: 110, dir: 'east', arriveX: 3 }],
     spawnZones: {
-      burrow_mole: [{ x: [8, 104], n: 4 }, { x: [38, 62], y: 4, n: 2 }],
-      earth_sprite: [{ x: [9, 29], y: 4, n: 1 }, { x: [72, 100], y: 4, n: 1 }, { x: [15, 31], y: 8, n: 1 }, { x: [49, 67], y: 8, n: 1 }, { x: [85, 103], y: 8, n: 1 }],
+      burrow_mole: [{ x: [8, 104], n: 4 }, { x: [38, 62], y: 3, n: 2 }],
+      earth_sprite: [{ x: [9, 29], y: 3, n: 1 }, { x: [72, 100], y: 3, n: 1 }, { x: [15, 31], y: 8, n: 1 }, { x: [49, 67], y: 8, n: 1 }, { x: [85, 103], y: 8, n: 1 }],
     },
   },
 

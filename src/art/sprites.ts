@@ -103,6 +103,11 @@ export const SPRITES: Record<string, SpriteSlot> = {
   // v0.4.4: painted combat sheets (played by systems/fxChibi.ts, frame sizes in public/art/fx-chibi/FX.md)
   'fx.slash_arc': { w: 320, h: 200, color: 0xffffff, shape: 'roundrect', file: `${A}fx-chibi/slash_arc.png`, frameW: 320, frameH: 200 },
   'fx.smash_arc': { w: 320, h: 320, color: 0xffe08a, shape: 'roundrect', file: `${A}fx-chibi/smash_arc.png`, frameW: 320, frameH: 320 },
+  // v0.5.2: skill sheets (frame sizes in SKILLS_V2.md)
+  'fx.power_strike_v2': { w: 320, h: 240, color: 0xffd34a, shape: 'roundrect', file: `${A}fx-chibi/power_strike_v2.png`, frameW: 320, frameH: 240 },
+  'fx.earthbreaker_v2': { w: 448, h: 220, color: 0xc9a060, shape: 'roundrect', file: `${A}fx-chibi/earthbreaker_v2.png`, frameW: 448, frameH: 220 },
+  'fx.root_lash_v2': { w: 448, h: 200, color: 0x5a8a3a, shape: 'roundrect', file: `${A}fx-chibi/root_lash_v2.png`, frameW: 448, frameH: 200 },
+  'fx.flame_cleave_v2': { w: 448, h: 260, color: 0xff8020, shape: 'roundrect', file: `${A}fx-chibi/flame_cleave_v2.png`, frameW: 448, frameH: 260 },
   'fx.hit_spark': { w: 96, h: 96, color: 0xfff2c0, shape: 'circle', file: `${A}fx-chibi/hit_spark.png`, frameW: 96, frameH: 96 },
   'fx.levelup_burst': { w: 256, h: 320, color: 0xffe066, shape: 'circle', file: `${A}fx-chibi/levelup_burst.png`, frameW: 256, frameH: 320 },
   // v0.4.3: chibi mob shots (art faces right; sized to the old shot slots)

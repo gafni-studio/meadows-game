@@ -25,7 +25,9 @@ import { rollDrops } from '../systems/Loot';
 import { GearInstance, displayName } from '../systems/Gear';
 import * as Q from '../systems/Quests';
 import { playSheet } from '../systems/fxChibi';
+import { declutterMobLabels, textBox } from './world/labels';
 import { bladeTrail, smashImpact } from './world/bladeFx';
+import { hasSkillSheet, hitMs, playSkillSheet, reachMs } from './world/skillSheets';
 import * as Fx from '../systems/CombatFx';
 
 /** v0.4.4: where a cast spell appears, relative to the Hero's feet (world units): the sword tip while the cast clip's staff-raise is held. */
@@ -87,6 +89,8 @@ export class WorldScene extends Phaser.Scene {
   /** v0.3.0 solid terrain steps. */
   blockGroup!: Phaser.Physics.Arcade.StaticGroup;
   /** v0.3.0 ladders, ropes and vines (px; top/bottom are feet heights). */
+  /** v0.5.2: NPC / Storage / Post name labels, hidden while the "E:" prompt would cover them. */
+  worldLabels: Phaser.GameObjects.Text[] = [];
   climbs: { x: number; top: number; bottom: number; kind: string }[] = [];
   /** The climb the player is on, if any. */
   climbing: { x: number; top: number; bottom: number; kind: string } | null = null;
@@ -103,6 +107,7 @@ export class WorldScene extends Phaser.Scene {
     this.areaId = want && AREAS[want] ? want : 'meadow_town';
     this.arriveY = data.y;
     this.climbs = [];
+    this.worldLabels = [];
     this.climbing = null;
     this.waterBands = [];
     this.geo = AREAS[this.areaId];
@@ -288,6 +293,7 @@ export class WorldScene extends Phaser.Scene {
       // v0.2.6: a mob that is in combat bumps for 40% of a swing when its body touches the player.
       else if (!Game.dead && m.alive && m.engaged && this.touching(m)) this.monsterSwings(m, m.x, true);
     }
+    declutterMobLabels(this.monsters, this.player.x, Date.now());
     updateShots(this, time, delta);
     this.updateBolts(delta);
     this.tickBurns(time);
@@ -364,8 +370,11 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  /** v0.5.2: y of the Hero's feet (the skill sheets' pivot), on the ground or a ledge. */
+  feetY(): number { return (this.player.body as Phaser.Physics.Arcade.Body).bottom; }
+
   private swingFx(kind: string, onImpact?: () => void) {
-    const clip = heroAttack(this, Math.max(0, this.swingReadyAt - Game.now)); // trySwing has just set the ready time = this attack's interval
+    const clip = heroAttack(this, Math.max(0, this.swingReadyAt - Game.now), kind === 'power_strike' ? 'smash_v2' : undefined); // trySwing has just set the ready time = this attack's interval
     const s = this.sword;
     this.tweens.killTweensOf(s);
     this.tweens.killTweensOf(this.player);
@@ -376,7 +385,11 @@ export class WorldScene extends Phaser.Scene {
     if (kind === 'power_strike') {
       // v0.2.6: a forward axe cut from the rear hip; the body steps into the blow.
       s.setVisible(false);
-      Fx.axeSwing(this, ox, oy, this.facing, reach, this.groundY + 4, onImpact);
+      // v0.5.2: the painted sheet plays with the heavy swing (smash_v2): its hit frame meets the clip's `hit` event, where damage lands
+      const pup = this.heroPuppet, hitAt = pup?.eventAt('smash_v2', 'hit') ?? -1;
+      if (pup && hitAt >= 0 && hasSkillSheet(this, 'power_strike') && smashImpact(this, pup, 'smash_v2', onImpact)) {
+        playSkillSheet(this, 'power_strike', ox, this.feetY(), this.facing, Math.max(0, hitAt - hitMs('power_strike')));
+      } else Fx.axeSwing(this, ox, oy, this.facing, reach, this.groundY + 4, onImpact);
       const pb = this.player.body as Phaser.Physics.Arcade.Body;
       this.knockUntil = Game.now + 110;
       pb.setVelocityX(this.facing * 150);
@@ -644,24 +657,36 @@ export class WorldScene extends Phaser.Scene {
     this.lastCombatAt = now;
     const facing = this.facing;
     this.swingFx(kind);
-    if (kind === 'earthbreaker') Fx.earthShock(this, this.player.x, this.groundY, facing, opt.aoe ?? 90);
-    if (kind === 'flame_cleave') Fx.flameFan(this, this.player.x, this.player.y - 24, facing, opt.wide ?? 110, this.groundY + 4);
-    if (kind === 'root_lash') Fx.rootWhip(this, this.player.x, this.groundY, facing, opt.wide ?? 110);
-    if (kind === 'flame_cleave') {
-      // v0.2.6: damage is timed to the fire front reaching each target, not to the key press.
-      const range = opt.wide ?? 110;
+    // v0.5.2: the painted sheets (feet pivot, belt height); the code-drawn effects stay as the fallback without the art
+    const sheet = (kind === 'earthbreaker' || kind === 'flame_cleave' || kind === 'root_lash') && hasSkillSheet(this, kind);
+    if (sheet) playSkillSheet(this, kind as 'earthbreaker' | 'flame_cleave' | 'root_lash', this.player.x, this.feetY(), facing);
+    else {
+      if (kind === 'earthbreaker') Fx.earthShock(this, this.player.x, this.groundY, facing, opt.aoe ?? 90);
+      if (kind === 'flame_cleave') Fx.flameFan(this, this.player.x, this.player.y - 24, facing, opt.wide ?? 110, this.groundY + 4);
+      if (kind === 'root_lash') Fx.rootWhip(this, this.player.x, this.groundY, facing, opt.wide ?? 110);
+    }
+    if (kind === 'flame_cleave' || (kind === 'earthbreaker' && sheet)) {
+      // v0.2.6: damage is timed to the effect reaching each target, not to the key press (v0.5.2: on the sheet's frames).
       const ox = this.player.x;
       for (const m of this.monsters) {
         if (!m.alive) continue;
         const dx = m.x - ox;
         const dy = Math.abs(m.y - this.player.y);
-        if (!(dx * facing > -20 && Math.abs(dx) <= range + m.halfW && dy < 70)) continue;
-        this.time.delayedCall(Fx.flameArrivalMs(Math.abs(dx), range + m.halfW), () => this.resolveStrike(mul, kind, facing, opt, { targets: [m], post: false }));
+        let ms: number;
+        if (kind === 'flame_cleave') {
+          const range = opt.wide ?? 110;
+          if (!(dx * facing > -20 && Math.abs(dx) <= range + m.halfW && dy < 70)) continue;
+          ms = sheet ? reachMs('flame_cleave', Math.abs(dx)) : Fx.flameArrivalMs(Math.abs(dx), range + m.halfW);
+        } else {
+          if (Math.hypot(dx, m.y - this.player.y) > (opt.aoe ?? 90) + m.halfW) continue;
+          ms = reachMs('earthbreaker', Math.abs(dx));
+        }
+        this.time.delayedCall(ms, () => this.resolveStrike(mul, kind, facing, opt, { targets: [m], post: false }));
       }
-      this.time.delayedCall(Fx.FX.flameMs, () => this.resolveStrike(mul, kind, facing, opt, { targets: [], post: true }));
+      this.time.delayedCall(kind === 'flame_cleave' ? (sheet ? reachMs('flame_cleave', 360) : Fx.FX.flameMs) : hitMs('earthbreaker'), () => this.resolveStrike(mul, kind, facing, opt, { targets: [], post: true }));
       return true;
     }
-    const impactMs = kind === 'earthbreaker' ? Fx.FX.earthImpactMs : Fx.FX.rootImpactMs;
+    const impactMs = kind === 'earthbreaker' ? Fx.FX.earthImpactMs : sheet ? hitMs('root_lash') : Fx.FX.rootImpactMs;
     this.time.delayedCall(impactMs, () => this.resolveStrike(mul, kind, facing, opt));
     return true; // spent MP even if nobody was in range
   }
@@ -694,13 +719,14 @@ export class WorldScene extends Phaser.Scene {
       let { dmg, crit } = computeHit(P.attack(p), mul, m.def.defense, P.critChance(p), rage);
       if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(m.x, topY - 16, 'Weak!', '#ff9a3a', 11); }
       this.floatText(m.x, topY, `${dmg}`, crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : '#ffb070', crit ? 20 : aff === 'weak' ? 18 : 16);
-      if (kind === 'flame_cleave') Fx.fireBloom(this, hitX, hitY);
+      const painted = (kind === 'flame_cleave' || kind === 'earthbreaker') && hasSkillSheet(this, kind); // v0.5.2: the sheet is the effect
+      if (kind === 'flame_cleave' && !painted) Fx.fireBloom(this, hitX, hitY);
       const stun = feel.hitstunMs;
       const kb = opt.kbIf && !opt.kbIf(m) ? 0 : feel.kb;
       if (m.hurt(dmg, this.player.x, kb, stun)) this.onKill(m);
       else if (opt.burnS && m.alive) this.applyBurn(m, Math.max(1, Math.floor(dmg * 0.35)), opt.burnS);
       Fx.hitSparks(this, hitX, hitY, crit, kind === 'flame_cleave' ? 0xff8020 : kind === 'root_lash' ? 0x8abc4a : 0xe8d2a0);
-      if (kind === 'earthbreaker') Fx.impactFlash(this, hitX, this.groundY - 8, 0xdbc08a, 26);
+      if (kind === 'earthbreaker' && !painted) Fx.impactFlash(this, hitX, this.groundY - 8, 0xdbc08a, 26);
       any = true;
       if (crit) anyCrit = true;
     }
@@ -997,6 +1023,10 @@ export class WorldScene extends Phaser.Scene {
     else if (this.nearChest()) text = 'E: open storage';
     else if (this.nearPortal()) text = !this.nearPortal()!.target ? 'Closed (later)' : this.nearPortal()!.target === 'whisperwood' && !Q.roadOpen(Game.player) ? 'Too misty' : 'E: enter';
     this.prompt.setText(text).setVisible(!!text && !Game.dead && !Game.menuOpen).setPosition(this.player.x, this.player.y - 64);
+    // v0.5.2: the prompt must not cover the NPC / object name behind it: hide any label it overlaps while it shows
+    const pb = textBox(this.prompt), on = this.prompt.visible; // v0.5.2: textBox, not getBounds (ZOOM-resolution text)
+    Phaser.Geom.Rectangle.Inflate(pb, 4, 12); // glyph stroke and descenders spill past the measured box
+    for (const l of this.worldLabels) l.setVisible(!(on && Phaser.Geom.Rectangle.Overlaps(pb, textBox(l))));
   }
 
   floatText(x: number, y: number, text: string, color: string, size: number) {

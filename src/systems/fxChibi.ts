@@ -13,6 +13,11 @@ export const SHEETS = {
   smash_arc: { key: 'fx.smash_arc', frames: 6, w: 320, h: 320, px: 118, py: 306, frameMs: 50, depth: 14 },
   hit_spark: { key: 'fx.hit_spark', frames: 5, w: 96, h: 96, px: 48, py: 48, frameMs: 35, depth: 16 },
   levelup_burst: { key: 'fx.levelup_burst', frames: 8, w: 256, h: 320, px: 128, py: 300, frameMs: 80, depth: 9.5 },
+  // v0.5.2: skill sheets (SKILLS_V2.md). Pivot = the Hero's feet. Earthbreaker draws behind mobs (7.5), the rest in front.
+  power_strike_v2: { key: 'fx.power_strike_v2', frames: 6, w: 320, h: 240, px: 90, py: 228, frameMs: 50, depth: 14 },
+  earthbreaker_v2: { key: 'fx.earthbreaker_v2', frames: 8, w: 448, h: 220, px: 70, py: 200, frameMs: 55, depth: 7.5 },
+  root_lash_v2: { key: 'fx.root_lash_v2', frames: 7, w: 448, h: 200, px: 70, py: 190, frameMs: 55, depth: 14 },
+  flame_cleave_v2: { key: 'fx.flame_cleave_v2', frames: 7, w: 448, h: 260, px: 90, py: 245, frameMs: 50, depth: 14 },
 } as const satisfies Record<string, Sheet>;
 export type SheetId = keyof typeof SHEETS;
 /** The frame on which the effect "lands" (0-based): the arcs' fullest swing / the blade meeting the ground. */
@@ -32,6 +37,8 @@ const LOOKS: Partial<Record<SheetId, Look>> = {
   slash_arc: { keep: [100, 70, 320, 200], under: 0x4a9be0, core: 0xeaf7ff, boost: 3 },
   // smash: the right half of the ring (the downward stroke in front); the dust puff is kept from the original
   smash_arc: { keep: [118, 0, 320, 266], under: 0xd9840a, core: 0xffd34a, boost: 3, dustY: 266, dustBoost: 2 },
+  // v0.5.2: Power Strike's painted smear was very pale on the meadow: whole frame, stacked to opaque with a dark orange edge, the original's hot centre drawn back on top
+  power_strike_v2: { keep: [0, 0, 320, 240], under: 0xc2410c, core: 0xff9f2e, boost: 4, dustY: 0, dustBoost: 2 },
 };
 const css = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 
@@ -82,7 +89,8 @@ export function playSheet(scene: Phaser.Scene, id: SheetId, x: number, y: number
   const delay = opts.delayMs ?? 0;
   const dur = delay + s.frames * s.frameMs;
   const img = scene.add.image(x, y, texKeyOf(scene, id), 0).setOrigin(s.px / s.w, s.py / s.h).setScale((opts.scale ?? 1) * ART).setDepth(s.depth).setVisible(delay <= 0);
-  if (facing < 0) img.setFlipX(true);
+  // v0.5.2: Phaser's flipX mirrors the pixels but keeps the origin fraction, so the art stayed on the right; mirror the origin too so the pivot stays at (x, y) and the effect plays in front
+  if (facing < 0) img.setFlipX(true).setOrigin(1 - s.px / s.w, s.py / s.h);
   if (opts.angle) img.setAngle(opts.angle * (facing < 0 ? -1 : 1));
   scene.tweens.addCounter({
     from: 0, to: dur, duration: dur,
