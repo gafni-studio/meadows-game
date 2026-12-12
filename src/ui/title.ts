@@ -14,13 +14,17 @@ export function showTitle(start: () => void): void {
   const el = document.createElement('div');
   el.className = 'panel top';
   el.id = 'p-title';
-  document.getElementById('ui')!.appendChild(el);
+  const ui = document.getElementById('ui')!;
+  ui.classList.add('title-up'); // v0.5.3: hides every HUD element but the title and its backdrop
+  const bg = document.createElement('div');
+  bg.id = 'title-bg';
+  ui.append(bg, el);
   Game.titleOpen = true;
   let confirming = false, sel = 0;
 
   const finish = (fresh: boolean) => {
     window.removeEventListener('keydown', onKey, true);
-    el.remove();
+    el.remove(); bg.remove(); ui.classList.remove('title-up');
     Game.titleOpen = false;
     Game.newGameHint = fresh;
     start();

@@ -304,3 +304,11 @@ img[src*="icons-chibi/"] { image-rendering: auto !important; }
 /* v0.5.3: title screen */
 #p-title { top: 32%; width: 360px; text-align: center; z-index: 20; } #p-title .big { font-size: 34px; font-weight: bold; margin: 0 0 6px; }
 #p-title .btns { justify-content: center; }
+
+/* v0.5.3: title backdrop (town sky + hills) and no HUD while the title is up */
+#ui.title-up > :not(#p-title):not(#title-bg) { display: none !important; }
+#title-bg { position: absolute; inset: 0; z-index: 19; background:
+  radial-gradient(ellipse 900px 300px at 20% 100%, #6fb85a 0 98%, transparent 100%),
+  radial-gradient(ellipse 1100px 380px at 75% 100%, #6fb85a 0 98%, transparent 100%),
+  radial-gradient(ellipse 1300px 520px at 45% 108%, #8fcf74 0 98%, transparent 100%),
+  linear-gradient(#7fc4ee, #cdeafb 70%); }

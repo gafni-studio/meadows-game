@@ -22,4 +22,4 @@ export const OFFY = (SCREEN_H - VIEW_H) / 2;
 export const restScrollY = (H: number) => H - VIEW_H - OFFY;
 
 /** v0.5.2: names and signs are drawn at 1.6x their 960x540-era size (the global in-world text factor, 1.4, is ~2.15x). Hit numbers, "!" and the "E:" prompt keep the global one. */
-export const NAME_K = 1.04;
+export const NAME_K = 0.52; // v0.5.3: WebGL now draws text at the canvas size (2x the old 1.04 look); halve it so labels land at ~1.6x the old WebGL size (~18 px)
