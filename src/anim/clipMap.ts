@@ -16,7 +16,7 @@ export interface ClipSet {
   talk?: string;
 }
 
-export const HERO_CLIPS: ClipSet = { stand: 'idle_1', move: 'run_v2', attack: 'slash', hurt: 'hit', death: 'death' };
+export const HERO_CLIPS: ClipSet = { stand: 'idle_1', move: 'run_v2', attack: 'slash', hurt: 'hit', death: 'death2' };
 /**
  * v0.4.3: the Hero's other clips. `attacks` alternate (slash, smash, slash...) and restart at the first only after
  * a real pause: `comboResetMul` x the current attack interval with no attack (so attacking again as soon as

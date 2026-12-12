@@ -74,7 +74,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     ],
     portals: [{ x: 0.7, dir: 'west', arriveX: 88 }, { x: 46.2, dir: 'east', arriveX: 3 }],
     spawnZones: {},
-    practicePost: 38.4,
+    practicePost: 35, // v0.5.4: out from behind the thatch cottage (kit px ~3584)
   },
 
   // v0.3.1: the far-west pasture (levels 3-5). Wider, gently rolling, one or two low ledges, no climbing.

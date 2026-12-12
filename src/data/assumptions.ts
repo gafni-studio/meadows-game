@@ -10,7 +10,8 @@ export const ASSUME = {
   aggroTiles: 8,
   leashTiles: 20,
   // game_rules.death_penalty says "~3s delay".
-  respawnDelayMs: 3000,
+  respawnDelayMs: 1500, // v0.5.4: the beat on the death pose (was 3000); then a respawnFadeMs fade
+  respawnFadeMs: 400,
   // game_rules.level_up_rewards says "~1.5s invulnerability".
   levelUpInvulnMs: 1500,
   // combat_formulas.attack_formula notes: unarmed weapon_damage 6, multiplier 1.0.
@@ -82,7 +83,7 @@ export const MONSTER_FEEL: Record<string, MonsterFeel> = {
   bank_cracker: { acc: 12, eva: 7, kbRes: 0.65, range: 36, windupMs: [324, 612] },
   cinderback: { acc: 12, eva: 9, kbRes: 0.55, range: 34, windupMs: [288, 540] },
   angry_bull: { acc: 11, eva: 7, kbRes: 0.55, range: 44, windupMs: [420, 640] }, // v0.3.1: longer, for the snort and paw
-  boar: { acc: 10, eva: 7, kbRes: 0.45, range: 34, windupMs: [380, 560] }, // v0.3.1: clear head-down wind-up
+  boar: { acc: 10, eva: 7, kbRes: 0.45, range: 34, windupMs: [400, 500] }, // v0.3.1: clear head-down wind-up
   old_stump: { acc: 13, eva: 5, kbRes: 0.9, range: 40, windupMs: [500, 800] },
   // v0.3.0 Whisperwood. Lurker: short pause, then a heavy lunge-bite (range ~30). Toad: tongue lash (range ~44).
   wisp: { acc: 11, eva: 12, kbRes: 0.1, range: 18, windupMs: [420, 620] },
@@ -239,7 +240,8 @@ export const MAGIC = {
 };
 
 /** v0.2.6: contact damage — a bump from a mob that is in combat is this fraction of a normal swing. */
-export const CONTACT = { fraction: 0.4, kbScale: 0.45 };
+/** v0.5.4: `noBump` mobs only hurt through a telegraphed swing (the Boar), never by body contact. */
+export const CONTACT = { fraction: 0.4, kbScale: 0.45, noBump: ['boar'] };
 
 /** v0.2.6: how long (ms) an aggroed mob that cannot reach the player tries before giving up. */
 export const GIVE_UP_MS = 2750;

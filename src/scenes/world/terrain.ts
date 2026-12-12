@@ -57,6 +57,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
   scene.blockGroup = blocks;
 
   drawWater(scene, groundY);
+  if (geo.practicePost != null) scene.postX = geo.practicePost * TILE; // before kitProps, which draws the post
   if (kitId) { kitTerrain(scene, kitId, W, H, groundY); kitProps(scene, kitId, groundY); }
 
   for (const d of kit ? [] : geo.decor) fitSlot(scene, scene.add.image(d.x * TILE, yOf(d.y ?? 0), d.slot).setOrigin(0.5, 1).setDepth(d.y ? 1.5 : 0), d.slot); // raised decor: over block tops, behind ledges
@@ -89,7 +90,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
   if (geo.practicePost != null) {
     scene.postX = geo.practicePost * TILE;
     if (!kitId) fitSlot(scene, scene.add.image(scene.postX, groundY, 'deco.practice_post').setOrigin(0.5, 1).setDepth(3), 'deco.practice_post'); // kit areas draw it as a prop (kitProps.ts)
-    scene.worldLabels.push(scene.add.text(scene.postX, groundY - (kitId ? 66 : 50), 'Practice Post', { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(4));
+    scene.worldLabels.push(scene.add.text(scene.postX, groundY - (kitId ? 198 * ART + 6 : 50), 'Practice Post', { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(4));
   }
 
   // Portals (v0.3.0: may stand on a ledge, `y` tiles up).

@@ -11,7 +11,7 @@ import type { WorldScene } from '../WorldScene';
  * portal, an NPC's spot or a ladder.
  */
 const PROPS = ['barrel', 'bush_berries', 'bush_round', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'crate', 'fence', 'flowers_pink', 'flowers_white',
-  'lamp_post', 'practice_post', 'rock_large', 'rocks_small', 'shop_goods', 'shop_market', 'signpost', 'tree_blossom', 'tree_round', 'tree_tall', 'well'];
+  'lamp_post', 'practice_post_v3', 'practice_post_v3_hit1', 'practice_post_v3_hit2', 'practice_post_v3_hit3', 'rock_large', 'rocks_small', 'shop_goods', 'shop_market', 'signpost', 'tree_blossom', 'tree_round', 'tree_tall', 'well'];
 
 type Prop = [name: string, x: number];
 
@@ -20,7 +20,7 @@ const LAYOUT: Partial<Record<KitId, Prop[]>> = {
   meadow_town: [
     ['fence', 250], ['signpost', 380], ['cottage_red', 640], ['lamp_post', 1040], ['shop_goods', 1240], ['crate', 1350], ['barrel', 1410],
     ['well', 1800], ['tree_round', 2150], ['fence', 2420], ['cottage_blue', 2700], ['shop_market', 3220], ['barrel', 3335], ['lamp_post', 3500],
-    ['tree_blossom', 3720], ['practice_post', 3930], ['cottage_thatch', 4080], ['signpost', 4520], ['fence', 4620],
+    ['tree_blossom', 3720], ['cottage_thatch', 4080], ['signpost', 4520], ['fence', 4620],
   ],
   // Light field set (meadow-west proof): fence and signpost by the west portal, a tall tree, a bush and flowers
   // along the path, rocks near the east portal. West is 9421 px wide; the low ledge and its ladder are at 3891-4531.
@@ -42,5 +42,21 @@ export const kitX = (px: number) => px * ART;
 export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
   for (const [name, px] of LAYOUT[kit] ?? []) {
     scene.add.image(kitX(px), physTop, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
+  }
+  // v0.5.4: practice post v3 (219x198 canvas, art leans right). Placed at the area's postX; wobbles on each counted hit.
+  if (scene.postX !== null) scene.postImg = scene.add.image(scene.postX, physTop, 'decor.practice_post_v3').setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
+}
+
+/** v0.5.4: hit1 70 ms, hit2 90 ms, hit3 80 ms, back to idle; mirrored when the hero hits from the right. */
+export function wobblePost(scene: WorldScene, fromX: number): void {
+  const img = scene.postImg;
+  if (!img) return;
+  img.setFlipX(fromX > img.x);
+  scene.postTimers.forEach((t) => t.remove());
+  scene.postTimers = [];
+  const steps: [string, number][] = [['hit1', 0], ['hit2', 70], ['hit3', 160], ['', 240]];
+  for (const [f, at] of steps) {
+    const set = () => img.setTexture(f ? `decor.practice_post_v3_${f}` : 'decor.practice_post_v3');
+    if (at === 0) set(); else scene.postTimers.push(scene.time.delayedCall(at, set));
   }
 }

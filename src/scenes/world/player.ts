@@ -77,6 +77,7 @@ export function regen(scene: WorldScene, time: number, delta: number): void {
   const active = time - scene.lastCombatAt > REGEN.delayMs && p.hp < max;
   Game.regenActive = active;
   scene.glow.clear();
+  if (Game.dead) return; // v0.5.4: no regen glow or "+" on the death pose
   // Buff visuals must use wall-clock (Date.now), same as Game.buffs. Using the
   // scene clock here left Dig In's aura on forever after v0.2.1 (Date.now() >> scene time).
   const wall = Date.now();
@@ -112,13 +113,21 @@ export function die(scene: WorldScene): void {
   Game.events.emit('dead', true);
   Game.changed();
   scene.time.delayedCall(ASSUME.respawnDelayMs, () => {
+    scene.cameras.main.fadeOut(ASSUME.respawnFadeMs, 0, 0, 0);
+    scene.time.delayedCall(ASSUME.respawnFadeMs, () => respawn(scene));
+  });
+}
+
+function respawn(scene: WorldScene): void {
+  const p = Game.player;
+  {
     Game.dead = false;
     p.hp = P.maxHp(p);
     p.mp = P.maxMp(p);
     Game.buffs = {};
     Game.events.emit('dead', false);
     scene.scene.restart({ area: 'meadow_town', x: AREAS.meadow_town.spawnX });
-  });
+  }
 }
 
 /** v0.3.0 climbing speeds (px/s). */
