@@ -52,7 +52,7 @@ img { image-rendering: pixelated; }
 .frame-title { font-weight: bold; font-size: 15px; color: #ffe8b0; margin: -2px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #c9a46a55; text-shadow: 0 1px 0 #000; }
 .panel h3 { margin: 0 0 8px; color: #ffe8b0; } .panel p { margin: 6px 0; }
 #p-inventory { right: 10px; width: 580px; } #p-stats { left: 280px; width: 400px; } #p-shop { left: 50%; transform: translateX(-50%); width: 560px; }
-#p-dialog, #p-rewards, #p-pause, #p-confirm { left: 50%; transform: translateX(-50%); width: 440px; top: 28%; }
+#p-dialog, #p-rewards, #p-pause, #p-confirm, #p-title { left: 50%; transform: translateX(-50%); width: 440px; top: 28%; }
 .panel button { background: #4b6b3a; color: #fff; border: 2px solid #2d4422; border-radius: 6px; padding: 4px 12px; cursor: pointer; font-size: 13px; font-family: inherit; }
 .panel button.x { float: right; background: #6b3a3a; border-color: #3d1f1f; padding: 0 8px; font-size: 14px; }
 .panel button.danger { background: #8a3b32; border-color: #4a1d18; }
@@ -300,3 +300,7 @@ table.equip td:first-child { color: #c9b48a; white-space: nowrap; padding-right:
 
 /* v0.4.3: the chibi item icons are painted 64 px art, smoothed when scaled down (the old pixel art stays crisp) */
 img[src*="icons-chibi/"] { image-rendering: auto !important; }
+
+/* v0.5.3: title screen */
+#p-title { top: 32%; width: 360px; text-align: center; z-index: 20; } #p-title .big { font-size: 34px; font-weight: bold; margin: 0 0 6px; }
+#p-title .btns { justify-content: center; }

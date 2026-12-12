@@ -144,4 +144,8 @@ describe('art exists for what the data references', () => {
     for (const id of LIVE_SKILLS) expect(existsSync(`public/art/icons/skill_${id}.png`), id).toBe(true);
     for (const id of Object.keys(DB.npcs)) expect(existsSync(`public/art/chars/npc_${id}.png`), id).toBe(true);
   });
+  it('v0.5.3: Power Strike rank 1 costs 5 Monster Essence, 2 Training Scrolls, 20 Copper', () => {
+    const r1 = Object.fromEntries(skillCosts.filter((r) => r.skill_id === 'power_strike' && r.rank === 1).map((r) => [r.material_id, r.quantity]));
+    expect(r1).toEqual({ monster_essence: 5, training_scroll: 2, copper_coin: 20 });
+  });
 });

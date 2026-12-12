@@ -58,6 +58,11 @@ export class Hud {
   dialogHtml = '';
   private dialogTalk: Q.TalkResult | null = null;
   private dialogPage = 0;
+  /** v0.5.3: an Enter that just advanced or closed a dialogue (or its key repeat) must not act in the window behind it (a shop buy). */
+  private enterGuardUntil = 0;
+  /** v0.5.3: a final reward card is on its way (banner delay) or open: the Paths window waits until it is closed. */
+  private rewardsPending = false;
+  private afterRewardsOpen = false;
   /** v0.2.6: the quest rewards screen, shown after a quest's last conversation page. */
   private rewards: RewardPayload | null = null;
   private consoleHistory: string[] = [];
@@ -109,7 +114,7 @@ export class Hud {
       this.renderPanels();
       this.toast(`Entered ${n}`, 'info');
     });
-    Game.events.on('close-all', () => { this.stack = []; this.renderPanels(); });
+    Game.events.on('close-all', () => { this.stack = []; this.rewardsPending = false; this.renderPanels(); });
     Game.events.on('dead', (d: boolean) => ($('#dead').hidden = !d));
     Game.events.on('npc', (id: string, role: string, name: string) => routeNpc(this, id, role, name));
     document.addEventListener('click', (e) => this.onClick(e));
@@ -127,6 +132,7 @@ export class Hud {
 
   // ───────────────────────── keyboard ─────────────────────────
   private onKey(e: KeyboardEvent) {
+    if (Game.titleOpen) return; // v0.5.3: the title screen owns the keyboard
     if (e.key === '`' || e.code === 'Backquote') {
       if (DEV_CONSOLE) { e.preventDefault(); this.toggleConsole(); }
       return;
@@ -211,6 +217,7 @@ export class Hud {
     }
     if (k === 'Enter') {
       e.preventDefault();
+      if (top !== 'dialog' && (e.repeat || performance.now() < this.enterGuardUntil)) return;
       const cur = this.selectedEl(top);
       if (top === 'inventory' && cur && !this.held) { this.invPrimary(cur); return; }
       cur?.click();
@@ -372,6 +379,7 @@ export class Hud {
   /** v0.2.9: every quest completion plays the banner and sound first, then the rewards screen. */
   private showRewards(r: RewardPayload) {
     const open = () => { this.rewards = r; this.sel.rewards = undefined; this.open('rewards'); };
+    this.rewardsPending = true;
     if (r.final) { this.questBanner(r.name); window.setTimeout(open, 1100); } else open();
   }
 
@@ -505,14 +513,20 @@ export class Hud {
   // ───────────────────────── windows ─────────────────────────
   open(p: Panel) {
     if (!this.stack.includes(p) && (p === 'inventory' || p === 'storage' || p === 'shop')) this.sel[p] = undefined; // reopen at the first item
+    // v0.5.3: tutorial steps pre-select what they ask for: the Strawberry in Mara's shop, the Strawberry in the bag for Q
+    const act = Q.introAction(Game.player);
+    if (p === 'shop' && act === 'buy_strawberry' && !this.stack.includes(p)) this.sel.shop = 'buy:strawberry';
+    if (p === 'inventory' && act === 'eat_berry_q' && !this.stack.includes(p) && (Game.player.inventory.strawberry ?? 0) > 0) { this.invTab = 'all'; this.sel.inventory = 'inv:strawberry'; }
+    if (p === 'skills' && this.rewardsPending && !this.afterRewardsOpen) return; // v0.5.3: wait for Continue on the Quest Complete card
+    if (p === 'shop') this.enterGuardUntil = performance.now() + 350;
     this.stack = this.stack.filter((x) => x !== p);
     this.stack.push(p);
     this.renderPanels();
   }
   private close(p: Panel) {
-    if (p === 'dialog') this.dialogTalk = null;
+    if (p === 'dialog') { this.dialogTalk = null; this.enterGuardUntil = performance.now() + 350; }
     if (p === 'skills') this.highlightSkill = null;
-    if (p === 'rewards') { const r = this.rewards; this.rewards = null; if (r) this.afterRewards(r); }
+    if (p === 'rewards') { const r = this.rewards; this.rewards = null; this.rewardsPending = false; if (r) this.afterRewards(r); }
     this.stack = this.stack.filter((x) => x !== p); this.renderPanels(); }
   /** v0.3.1: after Path of the Warrior / Magician, open that Path's tree once with its first skill pulsing. */
   private afterRewards(r: RewardPayload): void {
@@ -524,7 +538,7 @@ export class Hud {
     this.pathTab = hit[0];
     this.highlightSkill = hit[1];
     this.sel.skills = `sk:${hit[1]}`;
-    setTimeout(() => this.open('skills'), 0);
+    setTimeout(() => { this.afterRewardsOpen = true; this.open('skills'); this.afterRewardsOpen = false; }, 0);
   }
   private toggle(p: Panel) { if (this.stack.includes(p)) this.close(p); else this.open(p); }
 

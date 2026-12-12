@@ -4,6 +4,7 @@ import { preloadProps } from './world/kitProps';
 import { preloadSprites, buildPlaceholderTextures } from '../art/SpriteFactory';
 import { Game } from '../systems/GameState';
 import { SPRITES } from '../art/sprites';
+import { showTitle } from '../ui/title';
 
 export class BootScene extends Phaser.Scene {
   constructor() { super('Boot'); }
@@ -13,6 +14,10 @@ export class BootScene extends Phaser.Scene {
     // v0.4.0: the world is zoomed 3.2x; the old pixel sprites stay crisp (the painted kit and rigs are smoothed).
     for (const key of Object.keys(SPRITES)) if (!key.startsWith('icon.')) this.textures.get(key)?.setFilter(Phaser.Textures.FilterMode.NEAREST);
     Game.load();
-    this.scene.start('World', { area: Game.player.area, x: Game.player.x });
+    const go = () => this.scene.start('World', { area: Game.player.area, x: Game.player.x });
+    // v0.5.3: title screen first (`?notitle` skips it for tools)
+    if (sessionStorage.getItem('meadows.fresh')) { sessionStorage.removeItem('meadows.fresh'); Game.newGameHint = true; go(); } // New game after erasing a save
+    else if (new URLSearchParams(location.search).has('notitle')) go();
+    else showTitle(go);
   }
 }
