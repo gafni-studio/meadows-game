@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.4.9 (Gear visuals on the Hero; package version 0.5.3)
+
+Every worn piece shows on the Hero, empty slots show the bare look (boxer shorts, no scarf). New Starter set (Bandana, vest, pants, boots, gloves; defense 0) worn from the start; older saves get it once in empty armour slots. Cloth, Linen, Trail, Leather (leather2 art) and Hide (hide2 art) show; sleeves follow the body slot; shins follow the legs x feet table. Leather/Hide items use the `leather2_*`/`hide2_*` icons. Art untouched.
+
 ## v0.5.2 (Hero motion, skill effects, label fixes)
 
 Review round: crowded-name and "E:" overlap checks fixed (text boxes were ZOOM times too small), names/signs at ~1.6x, Power Strike more opaque, Earthbreaker wave ends at its hit range.

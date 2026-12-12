@@ -1,47 +1,83 @@
 /**
- * v0.4.7/v0.4.8: worn gear shown on the Hero rig. Each Leather item has a swap frame per part, named
- * `<part>_leather_<item>`; the lower leg has a combined `shin_*_leather_pants_boots` frame for pants + boots.
- * Only Leather and Hide have art, so any other item (or none) leaves the base look.
+ * v0.4.9: worn gear shown on the Hero rig (rules: planning/v0.4.9.md, art notes:
+ * art-direction/chibi/HERO_BARE_LEATHER2_NOTES.md). Each slot shows its own item; an empty slot shows the bare look.
+ * Starter pieces are the rig's default look. Leather items use the `leather2` art and Hide items `hide2`.
+ * Only the Hero puppet gets a `Worn`; every other puppet (and the climb rig) passes `undefined` and keeps its base look.
  */
-const PARTS: Record<string, string> = {
-  head: 'cap', vest: 'vest', thigh_f: 'pants', thigh_b: 'pants',
-  forearm_f: 'gloves', forearm_b: 'gloves',
-};
-const slotOf = (part: string): string | undefined => (part.startsWith('shin_') ? 'legs' : PARTS[part]);
+type Slot = 'head' | 'torso' | 'legs' | 'gloves' | 'boots';
+export interface Piece { set: string; item: string }
+export type Worn = Partial<Record<Slot, Piece>>;
 
-/** v0.4.8: worn item name (`cap`, `vest`, ...) -> its set (`leather`, `hide`), from equipped item ids. */
-export type Worn = Map<string, string>;
-const SETS = ['leather', 'hide'];
+/** equipped item id -> art set (item ids are `<set>_<item>`) */
+const ART: Record<string, string> = { starter: 'starter', cloth: 'cloth', linen: 'linen', trail: 'trail', leather: 'leather2', hide: 'hide2' };
+const SLOT_OF: Record<string, Slot> = {
+  bandana: 'head', cap: 'head', vest: 'torso', tunic: 'torso', pants: 'legs', boots: 'boots', shoes: 'boots', gloves: 'gloves',
+};
+
 export function outfitWorn(itemIds: (string | undefined)[]): Worn {
-  const m: Worn = new Map();
+  const w: Worn = {};
   for (const id of itemIds) {
-    const set = SETS.find((x) => id?.startsWith(x + '_'));
-    if (id && set) m.set(id.slice(set.length + 1), set);
+    const i = id?.indexOf('_') ?? -1;
+    if (!id || i < 0) continue;
+    const set = ART[id.slice(0, i)], item = id.slice(i + 1), slot = SLOT_OF[item];
+    if (set && slot) w[slot] = { set, item };
   }
-  return m;
+  return w;
 }
 
 /**
- * The picture for `part` given the clip's own swap (`head_blink`, `head_hurt`, ...), or `base` unchanged
- * when no worn item has art for it. `has` says which frames exist in the atlas.
+ * The picture for `part` given the clip's own swap (`head_blink`, `head_hurt`, ...), or `base` unchanged when the
+ * default art is right. `has` says which frames exist in the atlas.
  */
-export function outfitFrame(part: string, base: string | undefined, worn: Worn, has: (f: string) => boolean): string | undefined {
-  if (!worn.size || !slotOf(part)) return base;
-  let set: string | undefined, item: string | undefined;
-  if (part.startsWith('shin_')) {
-    const p = worn.get('pants'), b = worn.get('boots');
-    // pants + boots of one set share a frame; mixed sets show the boots' set (boots-only look)
-    if (p && b) [set, item] = p === b ? [b, 'pants_boots'] : [b, 'boots'];
-    else if (b) [set, item] = [b, 'boots'];
-    else if (p) [set, item] = [p, 'pants'];
-  } else {
-    item = PARTS[part];
-    set = worn.get(item);
+export function outfitFrame(part: string, base: string | undefined, worn: Worn | undefined, has: (f: string) => boolean): string | undefined {
+  if (!worn) return base;
+  const pick = (...frames: (string | undefined)[]) => frames.find((f) => f && has(f)) ?? base;
+  const { head, torso, legs, gloves, boots } = worn;
+  const stem = (p: Piece | undefined) => (p ? `${part}_${p.set}_${p.item}` : undefined);
+
+  if (part === 'head') {
+    if (head?.set === 'starter') return base;
+    const face = base?.startsWith('head_') ? base.slice(4) : ''; // head_blink -> _blink
+    if (!head) return pick('head_bare' + face, 'head_bare');
+    const s = stem(head)!;
+    return pick(s + face, s);
   }
-  if (!item || !set) return base;
-  const stem = `${part}_${set}_${item}`;
-  // the cap keeps its blink and hurt faces: head_blink -> head_leather_cap_blink
-  const suffix = part === 'head' && base?.startsWith('head_') ? base.slice(4) : '';
-  const frame = stem + suffix;
-  return has(frame) ? frame : has(stem) ? stem : base;
+  if (part === 'scarf') {
+    if (head?.set === 'starter') return base;
+    // only the Hide and Leather caps bring their own neck piece
+    return pick(head && (head.set === 'hide2' || head.set === 'leather2') ? 'scarf_' + head.set + '_cap' : 'scarf_none');
+  }
+  if (part === 'scarf_tail') return head?.set === 'starter' ? base : pick('scarf_tail_none');
+  if (part === 'vest') {
+    if (!torso) return pick(legs ? 'vest_bare_belted' : 'vest_bare_v2');
+    return pick(`vest_${torso.set}_${torso.item}_noscarf`);
+  }
+  if (part === 'upperarm_f' || part === 'upperarm_b') {
+    if (!torso) return pick(part + '_bare');
+    return pick(`${part}_${torso.set}_vest`);
+  }
+  if (part === 'forearm_f' || part === 'forearm_b') {
+    if (!gloves) return pick(part + '_bare');
+    return gloves.set === 'starter' ? base : pick(stem(gloves));
+  }
+  if (part === 'thigh_f' || part === 'thigh_b') {
+    if (!legs) return pick(part + '_bare_v2');
+    return legs.set === 'starter' ? base : pick(stem(legs));
+  }
+  if (part === 'shin_f' || part === 'shin_b') return shin(part, base, legs, boots, pick);
+  return base;
+}
+
+/** Lower leg: legs x feet table of the spec; pants of one set with boots of another keep the boots' set (v0.4.8 look). */
+function shin(part: string, base: string | undefined, legs: Piece | undefined, boots: Piece | undefined, pick: (...f: (string | undefined)[]) => string | undefined): string | undefined {
+  const b = boots?.set === 'starter' ? undefined : boots; // a set's boots (not Starter)
+  if (!legs) {
+    if (!boots) return pick(part + '_bare');
+    return pick(`${part}_${boots.set}_${boots.item}_barelegs`);
+  }
+  const lSet = legs.set !== 'starter' ? legs : undefined;
+  if (!boots) return pick(`${part}_${legs.set}_pants_barefoot`);
+  if (!b) return lSet ? pick(`${part}_${lSet.set}_pants`) : base; // Starter boots
+  if (lSet && lSet.set === b.set) return pick(`${part}_${b.set}_pants_${b.item}`);
+  return pick(`${part}_${b.set}_${b.item}`);
 }

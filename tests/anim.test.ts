@@ -89,28 +89,50 @@ describe('animation clips', () => {
   });
 });
 
-describe('v0.4.7 leather outfit', () => {
+describe('v0.4.9 hero outfit', () => {
   const frames = JSON.parse(readFileSync('rigs/hero/atlas.json', 'utf8')).frames as Record<string, unknown>;
   const has = (f: string) => !!frames[f];
   const worn = (...ids: string[]) => outfitWorn(ids);
-  it('picks the item swap, the cap keeps blink/hurt, base returns when unworn', () => {
-    expect(outfitFrame('vest', undefined, worn('leather_vest'), has)).toBe('vest_leather_vest');
-    expect(outfitFrame('head', 'head_blink', worn('leather_cap'), has)).toBe('head_leather_cap_blink');
-    expect(outfitFrame('head', 'head_hurt', worn('leather_cap'), has)).toBe('head_leather_cap_hurt');
-    expect(outfitFrame('head', undefined, worn('cloth_cap'), has)).toBeUndefined();
-    expect(outfitFrame('forearm_b', undefined, worn('leather_gloves'), has)).toBe('forearm_b_leather_gloves');
+  const STARTER = ['starter_bandana', 'starter_vest', 'starter_pants', 'starter_boots', 'starter_gloves'];
+  const of = (part: string, w: ReturnType<typeof worn> | undefined, base?: string) => outfitFrame(part, base, w, has);
+  it('no outfit (NPCs, climb rig) keeps the base look; Starter is the default look', () => {
+    expect(of('vest', undefined)).toBeUndefined();
+    for (const p of ['head', 'scarf', 'scarf_tail', 'thigh_f', 'shin_b', 'forearm_f']) expect(of(p, worn(...STARTER))).toBeUndefined();
+    expect(of('vest', worn(...STARTER))).toBe('vest_starter_vest_noscarf');
+    expect(of('upperarm_b', worn(...STARTER))).toBe('upperarm_b_starter_vest');
+    expect(of('head', worn(...STARTER), 'head_blink')).toBe('head_blink');
   });
-  it('pants + boots share the lower-leg frame; one alone leaves the other base', () => {
-    expect(outfitFrame('shin_f', undefined, worn('leather_pants', 'leather_boots'), has)).toBe('shin_f_leather_pants_boots');
-    expect(outfitFrame('shin_b', undefined, worn('leather_boots'), has)).toBe('shin_b_leather_boots');
-    expect(outfitFrame('thigh_f', undefined, worn('leather_boots'), has)).toBeUndefined();
+  it('everything off: bare look, no scarf', () => {
+    const w = worn();
+    expect(of('head', w, 'head_hurt')).toBe('head_bare_hurt');
+    expect(of('scarf', w)).toBe('scarf_none');
+    expect(of('scarf_tail', w)).toBe('scarf_tail_none');
+    expect(of('vest', w)).toBe('vest_bare_v2');
+    expect(of('upperarm_f', w)).toBe('upperarm_f_bare');
+    expect(of('thigh_b', w)).toBe('thigh_b_bare_v2');
+    expect(of('shin_f', w)).toBe('shin_f_bare');
+    expect(of('forearm_b', w)).toBe('forearm_b_bare');
   });
-  it('v0.4.8 hide: own swaps, mixed sets, lower leg follows the boots', () => {
-    expect(outfitFrame('head', 'head_blink', worn('hide_cap'), has)).toBe('head_hide_cap_blink');
-    expect(outfitFrame('vest', undefined, worn('hide_vest', 'leather_cap'), has)).toBe('vest_hide_vest');
-    expect(outfitFrame('head', undefined, worn('hide_vest', 'leather_cap'), has)).toBe('head_leather_cap');
-    expect(outfitFrame('shin_f', undefined, worn('hide_pants', 'hide_boots'), has)).toBe('shin_f_hide_pants_boots');
-    expect(outfitFrame('shin_f', undefined, worn('leather_pants', 'hide_boots'), has)).toBe('shin_f_hide_boots');
-    expect(outfitFrame('thigh_b', undefined, worn('leather_pants', 'hide_boots'), has)).toBe('thigh_b_leather_pants');
+  it('sets: Leather/Hide use leather2/hide2, scarf only with the Bandana or the Hide/Leather caps, vests are noscarf', () => {
+    expect(of('head', worn('leather_cap'), 'head_blink')).toBe('head_leather2_cap_blink');
+    expect(of('scarf', worn('leather_cap'))).toBe('scarf_leather2_cap');
+    expect(of('scarf', worn('hide_cap'))).toBe('scarf_hide2_cap');
+    expect(of('scarf', worn('cloth_cap'))).toBe('scarf_none');
+    expect(of('vest', worn('cloth_tunic'))).toBe('vest_cloth_tunic_noscarf');
+    expect(of('vest', worn('hide_vest'))).toBe('vest_hide2_vest_noscarf');
+    expect(of('upperarm_f', worn('linen_vest', 'trail_gloves'))).toBe('upperarm_f_linen_vest');
+    expect(of('forearm_f', worn('trail_gloves'))).toBe('forearm_f_trail_gloves');
+    expect(of('thigh_b', worn('leather_pants'))).toBe('thigh_b_leather2_pants');
+  });
+  it('mixed pieces: belted bare torso, shin table', () => {
+    expect(of('vest', worn('starter_pants'))).toBe('vest_bare_belted');
+    expect(of('shin_f', worn('cloth_shoes'))).toBe('shin_f_cloth_shoes_barelegs');
+    expect(of('shin_f', worn('starter_boots'))).toBe('shin_f_starter_boots_barelegs');
+    expect(of('shin_b', worn('trail_pants'))).toBe('shin_b_trail_pants_barefoot');
+    expect(of('shin_b', worn('starter_pants'))).toBe('shin_b_starter_pants_barefoot');
+    expect(of('shin_f', worn('starter_pants', 'hide_boots'))).toBe('shin_f_hide2_boots');
+    expect(of('shin_f', worn('leather_pants', 'starter_boots'))).toBe('shin_f_leather2_pants');
+    expect(of('shin_f', worn('cloth_pants', 'cloth_shoes'))).toBe('shin_f_cloth_pants_shoes');
+    expect(of('shin_f', worn('leather_pants', 'hide_boots'))).toBe('shin_f_hide2_boots');
   });
 });

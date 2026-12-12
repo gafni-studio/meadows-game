@@ -50,8 +50,8 @@ export class Puppet {
   /** extra squash/stretch from the host sprite */
   mulX = 1;
   mulY = 1;
-  /** v0.4.7: worn Leather/Hide items (item -> set); set before update() so the first frame already shows them */
-  worn: Worn = new Map();
+  /** v0.4.7: worn gear per slot; undefined = base look (everything but the Hero); set before update() so the first frame already shows them */
+  worn: Worn | undefined;
 
   constructor(private scene: Phaser.Scene, readonly id: string, screenHeight: number, private depth: number) {
     this.rig = rigDef(id);

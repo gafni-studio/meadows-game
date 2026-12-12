@@ -52,6 +52,8 @@ export interface PlayerData {
   /** True once any console command changed this save. */
   cheated: boolean;
   savedAt?: number;
+  /** v0.4.9: the Starter pieces were handed out (new game, or once for an older save). */
+  starterGear?: boolean;
 }
 
 export function newPlayer(): PlayerData {
@@ -69,9 +71,25 @@ export function newPlayer(): PlayerData {
   const sword = makeGear(ASSUME.starterWeapon, { mode: 'mid', magic: false });
   p.gearItems[sword.uid] = sword;
   p.equipment.weapon = sword.uid;
+  giveStarterGear(p);
   p.hp = maxHp(p);
   p.mp = maxMp(p);
   return p;
+}
+
+/** v0.4.9: the Starter look. */
+export const STARTER_GEAR = ['starter_bandana', 'starter_vest', 'starter_pants', 'starter_boots', 'starter_gloves'];
+/** Equip the Starter pieces in whichever armour slots are empty, once per save. */
+export function giveStarterGear(p: PlayerData): void {
+  if (p.starterGear) return;
+  p.starterGear = true;
+  for (const id of STARTER_GEAR) {
+    const slot = DB.gear[id].slot as EquipSlot;
+    if (p.equipment[slot]) continue;
+    const g = makeGear(id, { mode: 'mid', magic: false });
+    p.gearItems[g.uid] = g;
+    p.equipment[slot] = g.uid;
+  }
 }
 
 const cls = (p: PlayerData) => p.classId;
