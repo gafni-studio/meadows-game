@@ -100,7 +100,7 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     mirror(h, scene.player, scene.playerBaseScale);
     const grounded = body.blocked.down, vx = Math.abs(body.velocity.x), vy = body.velocity.y;
     const climbing = !!scene.climbing && !!scene.heroClimb;
-    if (Game.dead) { st.sitting = false; h.play(HERO_CLIPS.death); }
+    if (Game.dead) { st.sitting = false; h.play(HERO_CLIPS.death, { once: true }); }
     else if (climbing) {
       st.airSince = 0; st.sitting = false;
     } else {

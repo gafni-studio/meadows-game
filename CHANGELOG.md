@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.4 (Practice post v3, death pose, Boar telegraph, mob spacing)
+
+Meadow Town practice post is `practice_post_v3` with its hit wobble (mirrored from the right), moved to tile 35 (clear of the cottage). Death plays `death2` and holds, fully opaque, no regen glow or "+"; 1.5 s beat, 0.4 s fade, respawn. Boar: 0.4-0.5 s wind-up before every hit, no contact bumps, attack 17-29 (about 5-6 hits at level 5). Melee mobs stop at sprite contact. Write-up in `docs/v0.5.4.md`.
+
 ## v0.5.3 (First-session fixes)
 
 WebGL world labels now match the `?canvas` size (v0.5.2 numbers). Title screen (Continue / New game) and a one-time control hint. Power Strike rank 1 costs 5 / 2 / 20; the twig errand drops a Twig per mouse. Tutorial shop pre-selects the Strawberry and ignores a stray Enter; Q step selects the Strawberry. Paths waits for the Quest Complete card, whose title fits; tracker stays put. Ladder grab 28 px with an "↑" cue. Copper and quest items auto-pick up; hit numbers sit beside mobs. Write-up in `docs/v0.5.3.md`.

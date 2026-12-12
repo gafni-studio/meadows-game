@@ -398,6 +398,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     Looks.idle(this, now);
 
     this.drawUi();
+    // v0.5.4: a melee mob stops where its sprite meets the Hero's (no push; a hop over him and hitstun still move it).
+    if (!this.ranged && this.engaged && this.state !== 'hop' && this.state !== 'hitstun' && this.state !== 'return' && gap <= 0 && dy < 60 && Math.sign(body.velocity.x) === toward) body.setVelocityX(0);
     return swing;
   }
 

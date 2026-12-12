@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { VIEW_H, ZOOM, restScrollY } from '../view';
 import type { Puppet } from '../anim/Puppet';
 import type { ClipSet } from '../anim/clipMap';
+import { wobblePost } from './world/kitProps';
 import { buildHero, updatePuppets, heroAttack, heroCast, heroSwordTip, heroHurt, newHeroState, type HeroState } from './world/puppets';
 import { queueRigs, ensureRigs } from '../anim/assets';
 import { rigsForArea, rigsForMob, backgroundRigs } from '../anim/areaRigs';
@@ -85,6 +86,8 @@ export class WorldScene extends Phaser.Scene {
   chestX: number | null = null;
   chestImg?: Phaser.GameObjects.Image;
   postX: number | null = null;
+  postImg: Phaser.GameObjects.Image | null = null;
+  postTimers: Phaser.Time.TimerEvent[] = [];
   lastQuestAt = 0;
   pendingAttack = false;
   /** v0.2.6: the readyAt of the cooldown we already showed a banner for (so a mash stays quiet). */
@@ -126,6 +129,8 @@ export class WorldScene extends Phaser.Scene {
     this.chestX = null;
     this.chestImg = undefined;
     this.postX = null;
+    this.postImg = null;
+    this.postTimers = [];
   }
 
   /** v0.4.3: only this area's rigs load before play; the other areas' load in the background (see `create`). */
@@ -289,7 +294,7 @@ export class WorldScene extends Phaser.Scene {
       regen(this, time, delta);
     }
 
-    this.player.setAlpha(time < Game.invulnUntil && !Game.dead ? (Math.floor(time / 80) % 2 ? 0.35 : 1) : Game.dead ? 0.3 : 1);
+    this.player.setAlpha(time < Game.invulnUntil && !Game.dead ? (Math.floor(time / 80) % 2 ? 0.35 : 1) : 1);
 
     const target = { x: this.player.x, y: this.player.y, halfW: SPRITES['player.warrior'].w * 0.4, targetable: !Game.dead };
     for (const m of this.monsters) {
@@ -298,7 +303,7 @@ export class WorldScene extends Phaser.Scene {
       if (a === 'swing') this.monsterSwings(m);
       else if (a === 'shoot') fireShot(this, m);
       // v0.2.6: a mob that is in combat bumps for 40% of a swing when its body touches the player.
-      else if (!Game.dead && m.alive && m.engaged && this.touching(m)) this.monsterSwings(m, m.x, true);
+      else if (!Game.dead && m.alive && m.engaged && !CONTACT.noBump.includes(m.def.id) && this.touching(m)) this.monsterSwings(m, m.x, true);
     }
     declutterMobLabels(this.monsters, this.player.x, Date.now());
     updateShots(this, time, delta);
@@ -981,6 +986,7 @@ export class WorldScene extends Phaser.Scene {
     const rage = this.buffActive('rage') ? Sk.rageNumbers(p).dealtPct : 0;
     const { dmg, crit } = computeHit(P.attack(p), mult, 0, P.critChance(p), rage);
     const x = this.postX ?? this.player.x;
+    wobblePost(this, this.player.x);
     this.floatText(x, this.player.y - 80, `${dmg}`, crit ? '#ffcf33' : '#ffffff', crit ? 20 : 16);
     if (kind === 'basic' && Q.dummyNeeded(p)) Q.onDummyHit(p);
   }
