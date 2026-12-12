@@ -239,6 +239,10 @@ export function tick(p: P.PlayerData): void {
 }
 
 // ───────────────────────── player actions ─────────────────────────
+/** v0.5.3: the action the active Welcome-to-Meadow-Town step waits for (`buy_strawberry`, `eat_berry_q`, ...), else undefined. */
+export function introAction(p: P.PlayerData): string | undefined {
+  return isActive(p, 'ql_intro') ? ACTION[`ql_intro:${state(p, 'ql_intro').step}`] : undefined;
+}
 /** v0.3.1: Mara's slap after the strawberry purchase (HP). */
 export const MARA_SLAP = 18;
 export function onAction(p: P.PlayerData, action: string, arg?: string | number): void {

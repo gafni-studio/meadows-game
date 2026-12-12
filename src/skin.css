@@ -133,7 +133,8 @@
 #quest-track .qt-quest.farm .qt-name, #quest-track .qt-quest.farm .qt-counts li, #quest-track .qt-quest.farm .qt-counts li.ok { color: var(--good); }
 #quest-track .qt-x { all: unset; cursor: pointer; margin-left: 6px; color: var(--ink2); font-size: 11px; } #quest-track .qt-x:hover { color: var(--bad); }
 /* v0.4.6 fix 2: the inventory owns the right edge; the tracker steps left of it while it is open */
-#quest-track.beside-inv { right: 606px; }
+/* v0.5.3: the tracker never slides sideways (it sat on top of the equipment row at right: 606px); it hides while the bag covers it */
+#quest-track.beside-inv { visibility: hidden; }
 #quest-track.pulse { animation: none; filter: drop-shadow(0 0 6px #ffe066) drop-shadow(2px 4px 3px #3a1c0a55); }
 
 /* ───── Stats, equipment bar, lists ───── */
@@ -222,3 +223,7 @@
 .req.ok .req-n { color: var(--good); } .req.miss .req-n { color: #9a3a24; }
 .j-counts, #quest-track .qt-counts { margin-left: 0; padding: 0; }
 #quest-track .req { padding: 2px 6px; font-size: 12px; margin: 3px 0; } #quest-track .req-mark { width: 16px; height: 16px; line-height: 16px; font-size: 10px; }
+
+/* v0.5.3: the Quest Complete card's banner shows the full title ("Path of the Warrior — Complete"), smaller type and the full card width */
+#p-rewards { width: 500px; }
+#p-rewards h3 { max-width: 100%; font-size: 14px; }

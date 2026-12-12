@@ -33,6 +33,10 @@ try {
   await page.goto(`http://localhost:${PORT}/?canvas`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
+  // v0.5.3: title screen first: only New game on a fresh browser
+  await page.waitForSelector('#p-title [data-t="new"]', { timeout: 15000 }).catch(() => fail('no title screen'));
+  if (await page.$('#p-title [data-t="continue"]')) fail('Continue shown without a save');
+  await page.click('#p-title [data-t="new"]');
   await page.waitForFunction(() => window.__state?.player && window.__game?.scene.isActive('World'), null, { timeout: 15000 });
   await page.waitForTimeout(700);
   step(`boot (v${await page.evaluate(() => window.__version)})`);

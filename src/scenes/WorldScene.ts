@@ -1,3 +1,5 @@
+import { updateHint } from './world/hint';
+import { questWants, twigBonus } from '../systems/quests/wants';
 import Phaser from 'phaser';
 import { VIEW_H, ZOOM, restScrollY } from '../view';
 import type { Puppet } from '../anim/Puppet';
@@ -56,6 +58,8 @@ export class WorldScene extends Phaser.Scene {
   controls!: Controls;
   monsters: Monster[] = [];
   drops!: Phaser.Physics.Arcade.Group;
+  /** v0.5.3: the "↑" shown near a ladder (scenes/world/player.ts). */
+  climbCue?: Phaser.GameObjects.Text;
   facing = 1;
   swingReadyAt = 0;
   npcs: { x: number; id: string; role: string; name: string; marker?: Phaser.GameObjects.Text; puppet?: Puppet; clips: ClipSet }[] = [];
@@ -189,6 +193,7 @@ export class WorldScene extends Phaser.Scene {
       ensureNamed(this);
     }
 
+    this.climbCue = undefined; // the old text died with the previous scene run
     this.drops = this.physics.add.group();
     this.physics.add.collider(this.drops, this.ground);
     this.physics.add.collider(this.drops, platforms);
@@ -276,6 +281,8 @@ export class WorldScene extends Phaser.Scene {
     }
 
     playerInput(this, time, delta, menu);
+    updateHint(this);
+    if (!Game.dead && !menu) for (const d of this.nearbyDrops()) if (!d.picking && this.autoPicks(d)) this.pickupDrop(d);
 
     if (!Game.dead) {
       p.mp = Math.min(P.maxMp(p), p.mp + (P.mpRegenPerSec(p) * delta) / 1000);
@@ -348,15 +355,14 @@ export class WorldScene extends Phaser.Scene {
       if (this.postInMelee()) this.hitPost(mult, kind);
       return;
     }
-    const topY = best.y - best.displayHeight - 12;
     const hitX = best.x, hitY = best.y - best.displayHeight * 0.45;
     if (!rollHit(P.accuracy(p), best.feel.eva, p.level, best.def.level)) {
-      this.floatText(best.x, topY, 'MISS', '#c8c8c8', 15);
+      this.floatText(...this.hitXY(best), 'MISS', '#c8c8c8', 15);
       return;
     }
     const rage = this.buffActive('rage') ? Sk.rageNumbers(p).dealtPct : 0;
     const { dmg, crit } = computeHit(P.attack(p), mult, best.def.defense, P.critChance(p), rage);
-    this.floatText(best.x, topY, `${dmg}`, crit ? '#ffcf33' : '#ffffff', crit ? 20 : 16);
+    this.floatText(...this.hitXY(best), `${dmg}`, crit ? '#ffcf33' : '#ffffff', crit ? 20 : 16);
     const feel = ATTACK_FEEL[kind];
     if (best.hurt(dmg, this.player.x, feel.kb, feel.hitstunMs)) this.onKill(best);
     Fx.hitSparks(this, hitX, hitY, crit);
@@ -629,16 +635,15 @@ export class WorldScene extends Phaser.Scene {
   /** One skill hit on one monster: hit roll, affinity, damage, knockback, burn. Used by projectiles. */
   private skillHit(m: Monster, mul: number, kind: keyof typeof ATTACK_FEEL, fromX: number, opt: { burnS?: number } = {}): { landed: boolean; crit: boolean } {
     const p = Game.player;
-    const topY = m.y - m.displayHeight - 12;
     const hitY = m.y - m.displayHeight * 0.45;
-    if (!rollHit(P.accuracy(p), m.feel.eva, p.level, m.def.level)) { this.floatText(m.x, topY, 'MISS', '#c8c8c8', 15); return { landed: false, crit: false }; }
+    if (!rollHit(P.accuracy(p), m.feel.eva, p.level, m.def.level)) { this.floatText(...this.hitXY(m), 'MISS', '#c8c8c8', 15); return { landed: false, crit: false }; }
     const aff = affinityOf(m.def.id, SKILL_SCHOOL[kind]);
-    if (aff === 'immune') { this.floatText(m.x, topY, 'Immune', '#9fd8ff', 15); m.provoke(); return { landed: false, crit: false }; }
+    if (aff === 'immune') { this.floatText(...this.hitXY(m), 'Immune', '#9fd8ff', 15); m.provoke(); return { landed: false, crit: false }; }
     const rage = this.buffActive('rage') ? Sk.rageNumbers(p).dealtPct : 0;
     let { dmg, crit } = computeHit(P.magicAttack(p), mul, m.def.defense, P.critChance(p), rage);
-    if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(m.x, topY - 16, 'Weak!', '#ff9a3a', 11); }
+    if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 11); }
     const color = crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : ({ magic_bolt: '#cfe6ff', fire_bolt: '#ffb070', thorn_volley: '#b6ee86', chain_spark: '#a6ecff' } as Record<string, string>)[kind] ?? '#ffffff';
-    this.floatText(m.x, topY, `${dmg}`, color, crit ? 20 : aff === 'weak' ? 18 : 16);
+    this.floatText(...this.hitXY(m), `${dmg}`, color, crit ? 20 : aff === 'weak' ? 18 : 16);
     const feel = ATTACK_FEEL[kind];
     if (m.hurt(dmg, fromX, feel.kb, feel.hitstunMs)) this.onKill(m);
     else if (opt.burnS && m.alive) this.applyBurn(m, Math.max(1, Math.floor(dmg * 0.35)), opt.burnS);
@@ -705,20 +710,19 @@ export class WorldScene extends Phaser.Scene {
       const inAoe = opt.aoe != null && Math.hypot(dx, dy) <= opt.aoe + m.halfW;
       const inWide = opt.wide != null && dx * facing > -20 && Math.abs(dx) <= opt.wide + m.halfW && dy < 70;
       if (!only && !inAoe && !inWide) continue;
-      const topY = m.y - m.displayHeight - 12;
       const hitX = m.x, hitY = m.y - m.displayHeight * 0.45;
-      if (!rollHit(P.accuracy(p), m.feel.eva, p.level, m.def.level)) { this.floatText(m.x, topY, 'MISS', '#c8c8c8', 15); continue; }
+      if (!rollHit(P.accuracy(p), m.feel.eva, p.level, m.def.level)) { this.floatText(...this.hitXY(m), 'MISS', '#c8c8c8', 15); continue; }
       // v0.2.6 affinity: Weak = ×1.5, Immune = nothing lost.
       const aff = affinityOf(m.def.id, SKILL_SCHOOL[kind]);
       if (aff === 'immune') {
-        this.floatText(m.x, topY, 'Immune', '#9fd8ff', 15);
+        this.floatText(...this.hitXY(m), 'Immune', '#9fd8ff', 15);
         m.provoke();
         if (kind === 'flame_cleave') Fx.impactFlash(this, hitX, hitY, 0x9fd8ff, 14);
         continue;
       }
       let { dmg, crit } = computeHit(P.attack(p), mul, m.def.defense, P.critChance(p), rage);
-      if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(m.x, topY - 16, 'Weak!', '#ff9a3a', 11); }
-      this.floatText(m.x, topY, `${dmg}`, crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : '#ffb070', crit ? 20 : aff === 'weak' ? 18 : 16);
+      if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 11); }
+      this.floatText(...this.hitXY(m), `${dmg}`, crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : '#ffb070', crit ? 20 : aff === 'weak' ? 18 : 16);
       const painted = (kind === 'flame_cleave' || kind === 'earthbreaker') && hasSkillSheet(this, kind); // v0.5.2: the sheet is the effect
       if (kind === 'flame_cleave' && !painted) Fx.fireBloom(this, hitX, hitY);
       const stun = feel.hitstunMs;
@@ -746,7 +750,7 @@ export class WorldScene extends Phaser.Scene {
       if (now >= b.next) {
         b.next = now + 500;
         if (b.m.hurt(b.perTick, b.m.x, 0, 0)) this.onKill(b.m);
-        else this.floatText(b.m.x, b.m.y - b.m.displayHeight - 8, `${b.perTick}`, '#ff8020', 12);
+        else this.floatText(...this.hitXY(b.m, 12), `${b.perTick}`, '#ff8020', 12);
       }
       return true;
     });
@@ -822,6 +826,8 @@ export class WorldScene extends Phaser.Scene {
       rolled.push({ itemId: 'cracked_bank_stone', qty: 1, rare: true });
     }
     if (p.level >= 5 && Q.isDone(p, 'ql_dirt_path') && rolled.some((d) => d.itemId === 'cracked_bank_stone')) p.questFlags.stone_seen = true;
+    // v0.5.3: twig errand: each mouse gives a Twig while the bag is short of 5
+    if (twigBonus(p, m.def.id, rolled.filter((d) => d.itemId === 'twig').reduce((n, d) => n + d.qty, 0))) rolled.push({ itemId: 'twig', qty: 1, rare: false });
     for (const d of rolled) this.spawnDrop(m.x, m.y - 20, d.itemId, d.qty, d.rare, d.inst);
     Game.changed();
   }
@@ -953,6 +959,8 @@ export class WorldScene extends Phaser.Scene {
       (d) => Phaser.Math.Distance.Between(d.x, d.y, this.player.x, this.player.y - 20) < ASSUME.pickupRadius,
     );
   }
+  /** v0.5.3: Copper and items an active quest asks for are picked up on their own; gear and the rest need E. */
+  private autoPicks(d: Drop): boolean { return !d.inst && (d.itemId === 'copper_coin' || questWants(Game.player, d.itemId)); }
   private nearNpc() { return this.npcs.find((n) => Math.abs(n.x - this.player.x) < 40); }
   private nearChest() { return this.chestX !== null && Math.abs(this.chestX - this.player.x) < 36; }
   private nearPortal() { return this.portals.find((pt) => Math.abs(pt.x - this.player.x) < 34 && Math.abs(pt.y - this.player.y) < 40); }
@@ -988,7 +996,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   interact() {
-    const drops = this.nearbyDrops().filter((d) => !d.picking);
+    const drops = this.nearbyDrops().filter((d) => !d.picking && !this.autoPicks(d));
     if (drops.length) {
       drops.forEach((d, i) => this.pickupDrop(d, i * 40));
       return;
@@ -1017,7 +1025,7 @@ export class WorldScene extends Phaser.Scene {
 
   private updatePrompt() {
     let text = '';
-    if (this.nearbyDrops().length) text = 'E: pick up';
+    if (this.nearbyDrops().some((d) => !d.picking && !this.autoPicks(d))) text = 'E: pick up';
     else if (this.nearPost()) text = 'E: practice';
     else if (this.nearNpc()) text = `E: talk to ${this.nearNpc()!.name.split(' ')[0]}`;
     else if (this.nearChest()) text = 'E: open storage';
@@ -1027,6 +1035,15 @@ export class WorldScene extends Phaser.Scene {
     const pb = textBox(this.prompt), on = this.prompt.visible; // v0.5.2: textBox, not getBounds (ZOOM-resolution text)
     Phaser.Geom.Rectangle.Inflate(pb, 4, 12); // glyph stroke and descenders spill past the measured box
     for (const l of this.worldLabels) l.setVisible(!(on && Phaser.Geom.Rectangle.Overlaps(pb, textBox(l))));
+  }
+
+  /**
+   * v0.5.3: where a hit number appears: beside the mob (on the side away from the Hero), at mid-body, never above it where the
+   * "Lv1 Field Mouse" name sits. `dy` nudges it (a "Weak!" tag goes up, a burn tick down).
+   */
+  hitXY(m: Monster, dy = 0): [number, number] {
+    const side = m.x >= this.player.x ? 1 : -1;
+    return [m.x + side * (m.displayWidth / 2 + 14), m.y - m.displayHeight * 0.5 + dy + (Math.random() - 0.5) * 6];
   }
 
   floatText(x: number, y: number, text: string, color: string, size: number) {

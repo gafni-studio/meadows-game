@@ -7,6 +7,7 @@ import * as Q from '../src/systems/Quests';
 import * as P from '../src/systems/Player';
 import { freshHero, talk, step, MATERIALS, bagOf } from './helpers';
 import { tab } from '../src/data/db';
+import { twigBonus, questWants } from '../src/systems/quests/wants';
 
 /** Play Welcome to Meadow Town to the end the way a player would. */
 function playIntro(p: P.PlayerData) {
@@ -287,5 +288,29 @@ describe('v0.3.1 objectives and the farm list', () => {
     Farm.toggle(p, 'power_strike');
     p.skillRanks.power_strike = 1;
     expect(Farm.entries(p)).toEqual([]);
+  });
+});
+
+describe('v0.5.3 twig errand and auto-pickup', () => {
+  it('each Field Mouse drops a Twig while the step is active and the bag has fewer than 5; Twigs in the bag count', () => {
+    const { p } = freshHero();
+    playIntro(p);
+    talk(p, 'calden');
+    for (let i = 0; i < 3; i++) Q.onDummyHit(p);
+    talk(p, 'calden'); // step 4: mice and twigs
+    expect(twigBonus(p, 'field_mouse', 0)).toBe(1);
+    expect(twigBonus(p, 'wool_sheep', 0)).toBe(0);
+    expect(questWants(p, 'twig')).toBe(true);
+    expect(questWants(p, 'wool')).toBe(false);
+    P.addItem(p, 'twig', 4);
+    expect(twigBonus(p, 'field_mouse', 0)).toBe(1);
+    expect(twigBonus(p, 'field_mouse', 1)).toBe(0); // a rolled Twig counts too
+    P.addItem(p, 'twig', 1);
+    expect(twigBonus(p, 'field_mouse', 0)).toBe(0);
+  });
+  it('no Twig bonus and no auto-pickup before or after the step', () => {
+    const { p } = freshHero();
+    expect(twigBonus(p, 'field_mouse', 0)).toBe(0);
+    expect(questWants(p, 'twig')).toBe(false);
   });
 });
