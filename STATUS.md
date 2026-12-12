@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.3** (branch `claude/issue-25-20261212-1212`): first-session fixes (labels in WebGL, title screen, economy, tutorial, windows, ladders, loot). Only `npm run verify`; no screenshots. See `docs/v0.5.3.md`.
 - **v0.4.9** (PR branch `claude/issue-23-20261212-1113`): gear visuals on the Hero, Starter set, bare look (`src/anim/outfit.ts`). Not checked by eye, only `npm run verify`. See `docs/v0.4.9.md`.
 - **v0.5.2** (PR from `claude/issue-21-20261211-2253`): town walk / field run_v2, climb v3, painted skill FX v2, lower jump + 1.5-tile ledges, label fixes. Not checked by eye; screenshots not produced. See `docs/v0.5.2.md`.
 - **v0.5.1** (same branch, second commit): window fit, Paths layout, met/missing lines (`src/ui/req.ts`). Not checked by eye. See `docs/v0.5.1.md`.

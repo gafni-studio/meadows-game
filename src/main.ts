@@ -33,6 +33,17 @@ G.text = function (this: unknown, ...a: unknown[]) {
   return makeText.apply(this, a).setResolution(ZOOM).setScale(TEXT_K / ZOOM);
 };
 
+// v0.5.3: Phaser's WebGL text renderer divides the frame by the text resolution, the canvas renderer does not, so WebGL drew
+// every in-world text ZOOM times smaller than `?canvas` (~10 px vs ~32 px). Draw WebGL text at the canvas size (the size
+// the v0.5.2 numbers were tuned in): render with resolution 1 so the frame is not divided down.
+const TextProto = Phaser.GameObjects.Text.prototype as unknown as { renderWebGL: (...a: unknown[]) => void };
+const textWebGL = TextProto.renderWebGL;
+TextProto.renderWebGL = function (this: Phaser.GameObjects.Text, ...a: unknown[]) {
+  const st = this.style, r = st.resolution;
+  st.resolution = 1;
+  try { textWebGL.apply(this, a); } finally { st.resolution = r; }
+};
+
 const game = new Phaser.Game({
   type: new URLSearchParams(location.search).has('canvas') ? Phaser.CANVAS : Phaser.AUTO,
   parent: 'game',

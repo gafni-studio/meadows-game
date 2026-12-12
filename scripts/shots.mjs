@@ -33,7 +33,7 @@ await new Promise((r) => { server.stdout.on('data', (d) => String(d).includes(St
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  await page.goto(`http://localhost:${PORT}/?canvas`);
+  await page.goto(`http://localhost:${PORT}/?canvas&notitle`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.waitForFunction(() => window.__state?.player && window.__game?.scene.isActive('World'));

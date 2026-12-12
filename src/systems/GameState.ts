@@ -26,6 +26,10 @@ export const Game = {
   /** v0.4.0: a conversation window is open (the NPC next to the Hero plays its talk clip). */
   talking: false,
   consoleOpen: false,
+  /** v0.5.3: the title screen is up (the world has not started): no saving, no HUD keys. */
+  titleOpen: false,
+  /** v0.5.3: a New game just began: the control hint floats over the Hero until he moves or ~10 s pass. */
+  newGameHint: false,
   /** v0.4.1: the F2 debug menu is open: gameplay keys are ignored. */
   debugOpen: false,
   regenActive: false,
@@ -35,7 +39,7 @@ export const Game = {
   scene: null as WorldScene | null,
   now: 0,
   load() { this.player = loadSave(); },
-  save() { if (isWiping() || !this.player) return; writeSave(this.player); this.events.emit('saved'); },
+  save() { if (isWiping() || !this.player || this.titleOpen) return; writeSave(this.player); this.events.emit('saved'); },
   changed() { this.events.emit('changed'); },
   toast(msg: string, kind: 'info' | 'loot' | 'rare' | 'warn' | 'level' = 'info', icon?: string) { this.events.emit('toast', msg, kind, icon); },
 };
