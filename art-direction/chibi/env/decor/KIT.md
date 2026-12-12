@@ -49,10 +49,17 @@ Draw order: parallax → ground tiles → decor behind → characters → `grass
 - Place it like the other props: bottom-centre anchor, base ~14–18 px below the walking line, `grass_front` drawn after it. Show the open state while the storage window is open, the closed state otherwise.
 - Source painting: `src/storage-chest.jpg` (closed left, open right), cut by `chibi/tools/chest_cut.py`. Proof: `proof-storage-chest.jpg` (Town ground, next to the barrel, the crate and the 160 px hero).
 
-## Practice post v2 (tutorial training dummy)
+## Practice post v2 (tutorial training dummy; superseded by v3 below)
 
 - `practice_post_v2.png` (idle) and `practice_post_v2_hit1.png`, `practice_post_v2_hit2.png`, `practice_post_v2_hit3.png` (hit wobble). All 147x186, same canvas, bottom-centre anchor; the foot stays planted, the top leans away from the hero (to the right; mirror the sprite if the hero hits from the right).
 - 184 px tall, a little above the 160 px hero, same warm wood and rope as the old `practice_post.png`, with a painted target on the chest. Transparent, no outline or halo.
 - Place like the other props (base ~14-18 px below the walking line, `grass_front` after it). Note: in Town the old post at x 3930 sits behind the thatch cottage (x 4080, drawn later), which is why only its label was visible; the post needs a spot clear of the cottage.
 - Wobble on each counted hit: idle -> hit1 (70 ms) -> hit2 (90 ms) -> hit3 (80 ms) -> idle.
 - Copies: `public/art/decor/practice_post_v2*.png`. Tool: `chibi/tools/practice_post_v2.py`. Preview: `chibi/previews/practice_post.png/.gif`.
+
+## Practice post v3 (use this one)
+
+- `practice_post_v3.png` (idle) and `practice_post_v3_hit1.png`, `practice_post_v3_hit2.png`, `practice_post_v3_hit3.png` (hit wobble). Same art, bend and idle look as v2, but on a wider and taller shared canvas, **219x198**, so no arm stub or top is cut in any frame (v2 clipped the right arm stub in hit1 and hit3).
+- Anchor: bottom-centre, as before. The base centre is at the canvas centre (x 109.5) and the base bottom is at the canvas bottom, so swapping it in for v2 with origin (0.5, 1) keeps the post in the same spot. The post itself is still 184 px tall; the extra 14 px at the top and the side margins are transparent.
+- Placement, label and wobble timing are as for v2: idle -> hit1 (70 ms) -> hit2 (90 ms) -> hit3 (80 ms) -> idle; the top leans to the right, mirror if the hero hits from the right.
+- Copies: `public/art/decor/practice_post_v3*.png`. Tool: `chibi/tools/practice_post_v3.py`. Preview: `chibi/previews/practice_post.png/.gif` (now shows v3).

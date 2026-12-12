@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Previews for practice_post_v2 (+ hit wobble) and the hero death2 clip. Writes previews/practice_post.png/.gif and
+"""Previews for practice_post_v3 (+ hit wobble) and the hero death2 clip. Writes previews/practice_post.png/.gif and
 previews/hero_death2.png/.gif.  Run: python3 art-direction/chibi/tools/practice_post_death2_preview.py"""
 import json, os, sys
 from PIL import Image, ImageDraw
@@ -24,7 +24,7 @@ def hero(r, clip, t, sw, h=160):
     return r.render(P.wear(rc.sample(r.clips[clip], t), sw), h=h, canvas=(260, 220), feet=(130, 200))
 
 def practice():
-    names = ['practice_post_v2', 'practice_post_v2_hit1', 'practice_post_v2_hit2', 'practice_post_v2_hit3']
+    names = ['practice_post_v3', 'practice_post_v3_hit1', 'practice_post_v3_hit2', 'practice_post_v3_hit3']
     fr = [Image.open(os.path.join(DEC, n + '.png')).convert('RGBA') for n in names]
     old = Image.open(os.path.join(DEC, 'practice_post.png')).convert('RGBA')
     r = rc.Rig('hero'); LK = dict(P.looks()); st = LK['starter (Bandana)']
@@ -33,10 +33,10 @@ def practice():
     bg = town_bg(W, H, G)
     d = ImageDraw.Draw(bg)
     bg.alpha_composite(old, (40, G + 16 - old.height)); d.text((40, 8), 'old practice_post', fill=TXT)
-    xs = [200, 350, 500, 650]
-    for x, im, n in zip(xs, fr, ['v2 idle', 'v2 hit1', 'v2 hit2', 'v2 hit3']):
-        bg.alpha_composite(im, (x, G + 16 - im.height)); d.text((x + 20, 8), n, fill=TXT)
-    bg.alpha_composite(hI, (760, G - 200)); d.text((820, 8), 'hero 160 px', fill=TXT)
+    xs = [170, 320, 470, 620]
+    for x, im, n in zip(xs, fr, ['v3 idle', 'v3 hit1', 'v3 hit2', 'v3 hit3']):
+        bg.alpha_composite(im, (x, G + 16 - im.height)); d.text((x + im.width // 2 - 18, 8), n, fill=TXT)
+    bg.alpha_composite(hI, (770, G - 200)); d.text((820, 8), 'hero 160 px', fill=TXT)
     bg.convert('RGB').save(os.path.join(PREV, 'practice_post.png'))
     # gif: hero slashes, post wobbles: idle, hit1 70ms, hit2 90ms, hit3 80ms, idle
     W, H, G = 420, 300, 262
