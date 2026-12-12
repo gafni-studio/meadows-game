@@ -48,3 +48,11 @@ Draw order: parallax → ground tiles → decor behind → characters → `grass
 - Two states, `storage_chest_closed.png` and `storage_chest_open.png`, one canvas size (134×132) with the box base at the bottom centre. The box itself is 104 px wide and about 95 px tall closed (a little bigger than the crate, under the hero's shoulder); the open lid swings back and up into the empty top of the canvas.
 - Place it like the other props: bottom-centre anchor, base ~14–18 px below the walking line, `grass_front` drawn after it. Show the open state while the storage window is open, the closed state otherwise.
 - Source painting: `src/storage-chest.jpg` (closed left, open right), cut by `chibi/tools/chest_cut.py`. Proof: `proof-storage-chest.jpg` (Town ground, next to the barrel, the crate and the 160 px hero).
+
+## Practice post v2 (tutorial training dummy)
+
+- `practice_post_v2.png` (idle) and `practice_post_v2_hit1.png`, `practice_post_v2_hit2.png`, `practice_post_v2_hit3.png` (hit wobble). All 147x186, same canvas, bottom-centre anchor; the foot stays planted, the top leans away from the hero (to the right; mirror the sprite if the hero hits from the right).
+- 184 px tall, a little above the 160 px hero, same warm wood and rope as the old `practice_post.png`, with a painted target on the chest. Transparent, no outline or halo.
+- Place like the other props (base ~14-18 px below the walking line, `grass_front` after it). Note: in Town the old post at x 3930 sits behind the thatch cottage (x 4080, drawn later), which is why only its label was visible; the post needs a spot clear of the cottage.
+- Wobble on each counted hit: idle -> hit1 (70 ms) -> hit2 (90 ms) -> hit3 (80 ms) -> idle.
+- Copies: `public/art/decor/practice_post_v2*.png`. Tool: `chibi/tools/practice_post_v2.py`. Preview: `chibi/previews/practice_post.png/.gif`.
