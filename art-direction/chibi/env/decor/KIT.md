@@ -63,3 +63,21 @@ Draw order: parallax → ground tiles → decor behind → characters → `grass
 - Anchor: bottom-centre, as before. The base centre is at the canvas centre (x 109.5) and the base bottom is at the canvas bottom, so swapping it in for v2 with origin (0.5, 1) keeps the post in the same spot. The post itself is still 184 px tall; the extra 14 px at the top and the side margins are transparent.
 - Placement, label and wobble timing are as for v2: idle -> hit1 (70 ms) -> hit2 (90 ms) -> hit3 (80 ms) -> idle; the top leans to the right, mirror if the hero hits from the right.
 - Copies: `public/art/decor/practice_post_v3*.png`. Tool: `chibi/tools/practice_post_v3.py`. Preview: `chibi/previews/practice_post.png/.gif` (now shows v3).
+
+
+## Pasture and camp props (Dec 2026)
+
+Painted for Sunny Pasture (and the tent and campfire for Wren's camp in Whisperwood). Same rules as above: bottom-centre anchor, base ~14-18 px below the walking line, drawn behind characters, `grass_front` after. Base centre = canvas centre.
+
+| File | Size (px) | Replaces / use |
+|---|---|---|
+| `oak_old.png` | 430×460 | `deco.old_tree` (big pasture oak) |
+| `haystack.png` | 214×205 | Pasture flavour |
+| `hay_bale.png` | 122×100 | Pasture flavour |
+| `scarecrow.png` | 154×200 | Pasture flavour |
+| `farm_gate.png` | 188×120 | Pair with `fence.png` runs |
+| `water_trough.png` | 164×76 | Pasture flavour |
+| `camp_tent.png` | 344×230 | `deco.tent` (Wren's camp) |
+| `campfire.png` | 94×92 | `deco.campfire` (still; add a flicker in code if wanted) |
+
+Sources: `src/pasture-props-a.jpg`, `src/pasture-props-b.jpg`, cut by `chibi/tools/sunny_pasture.py`. Copies in `public/art/decor/`. Proof: `chibi/previews/sunny_pasture_v2_camp.png`.
