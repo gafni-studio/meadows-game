@@ -9,6 +9,7 @@ import * as Bar from '../src/systems/Bar';
 import { rollDrops, MAX_STACK_PER_KILL } from '../src/systems/Loot';
 import * as Pa from '../src/systems/Passives';
 import { affinityOf } from '../src/systems/Combat';
+import { makeGear } from '../src/systems/Gear';
 import { freshHero } from './helpers';
 import { writeSave, loadSave } from '../src/systems/Save';
 
@@ -35,6 +36,21 @@ describe('Hero stats', () => {
     const { p } = freshHero();
     const w = p.gearItems[p.equipment.weapon!];
     expect([w.itemId, w.weaponDamage, w.statMultiplier]).toEqual(['club', 10, 1.1]);
+  });
+  it('v0.4.9: a fresh Hero wears the five Starter pieces; an older save gets them once, only in empty slots', () => {
+    const { p } = freshHero();
+    const id = (q: P.PlayerData, s: P.EquipSlot) => q.gearItems[q.equipment[s]!]?.itemId;
+    expect(P.EQUIP_SLOTS.filter((s) => s !== 'weapon').map((s) => id(p, s)))
+      .toEqual(['starter_bandana', 'starter_vest', 'starter_pants', 'starter_gloves', 'starter_boots']);
+    const old = P.newPlayer();
+    old.starterGear = false;
+    for (const s of ['head', 'torso', 'legs'] as const) delete old.equipment[s];
+    const cap = makeGear('leather_cap', { mode: 'mid', magic: false });
+    old.gearItems[cap.uid] = cap; old.equipment.head = cap.uid;
+    P.giveStarterGear(old);
+    expect([id(old, 'head'), id(old, 'torso'), id(old, 'legs')]).toEqual(['leather_cap', 'starter_vest', 'starter_pants']);
+    P.unequip(old, 'torso'); P.giveStarterGear(old);
+    expect(id(old, 'torso')).toBeUndefined();
   });
 });
 

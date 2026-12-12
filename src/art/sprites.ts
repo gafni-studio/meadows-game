@@ -124,8 +124,10 @@ export const SPRITES: Record<string, SpriteSlot> = {
 /** Item icons: one slot per items.id (18×18 source, shown at ICON_SIZE in menus). */
 export const ICON_SIZE = 36;
 export const DROP_SIZE = 26;
+// v0.4.9: Leather and Hide gear use the leather2_* / hide2_* icons
+const iconName = (id: string) => (DB.gear[id] ? id.replace(/^(leather|hide)_/, (_, s) => `${s}2_`) : id);
 for (const id of Object.keys(DB.items)) {
-  SPRITES[`icon.${id}`] = { w: DROP_SIZE, h: DROP_SIZE, color: 0xbdbdbd, file: `${A}icons-chibi/${id}.png` }; // v0.4.3: chibi icons
+  SPRITES[`icon.${id}`] = { w: DROP_SIZE, h: DROP_SIZE, color: 0xbdbdbd, file: `${A}icons-chibi/${iconName(id)}.png` }; // v0.4.3: chibi icons
 }
 
 export function iconKey(itemId: string): string {

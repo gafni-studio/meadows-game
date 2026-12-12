@@ -1,4 +1,4 @@
-import { PlayerData, newPlayer, maxHp, maxMp, migrateGear } from './Player';
+import { PlayerData, newPlayer, maxHp, maxMp, migrateGear, giveStarterGear } from './Player';
 import { migrateBar } from './Bar';
 import { migrateQuests } from './Quests';
 import { settle } from './Passives';
@@ -20,7 +20,9 @@ export function loadSave(): PlayerData {
     const raw = localStorage.getItem(KEY);
     if (!raw) return newPlayer();
     const base = newPlayer();
-    const p = { ...base, ...JSON.parse(raw) } as PlayerData;
+    const saved = JSON.parse(raw);
+    const p = { ...base, ...saved } as PlayerData;
+    p.starterGear = !!saved.starterGear; // v0.4.9: an older save has not had its Starter pieces yet
     p.cheats = { ...base.cheats, ...(p.cheats ?? {}) };
     p.storage ??= {};
     p.bagSlots ??= [];
@@ -31,6 +33,7 @@ export function loadSave(): PlayerData {
     p.passiveRanks ??= {};
     p.passiveFrac ??= {};
     migrateGear(p);
+    giveStarterGear(p); // v0.4.9: once, into empty armour slots
     migrateBar(p);
     migrateQuests(p);
     settle(p, Date.now(), true); // offline production; toasts after Game is ready
