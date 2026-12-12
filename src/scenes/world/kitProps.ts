@@ -13,9 +13,20 @@ import type { WorldScene } from '../WorldScene';
  * portal, an NPC's spot or a ladder.
  */
 const PROPS = ['barrel', 'bush_berries', 'bush_round', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'crate', 'fence', 'flowers_pink', 'flowers_white',
-  'lamp_post', 'practice_post_v3', 'practice_post_v3_hit1', 'practice_post_v3_hit2', 'practice_post_v3_hit3', 'rock_large', 'rocks_small', 'bank_rock', 'clod', 'river_stones', 'shop_goods', 'shop_market', 'signpost', 'tree_blossom', 'tree_round', 'tree_tall', 'well'];
+  'lamp_post', 'practice_post_v3', 'practice_post_v3_hit1', 'practice_post_v3_hit2', 'practice_post_v3_hit3', 'rock_large', 'rocks_small', 'bank_rock', 'clod', 'river_stones', 'shop_goods', 'shop_market', 'signpost', 'tree_blossom', 'tree_round', 'tree_tall', 'well',
+  'farm_gate_v2', 'haystack', 'hay_bale', 'scarecrow', 'water_trough', 'oak_old', 'camp_tent', 'campfire', 'oak_dark', 'fern', 'mushrooms', 'reeds', 'dead_tree'];
 
-type Prop = [name: string, x: number];
+/** x in kit px (Town, West) or, for `tiles` kits, in tiles; h = height in tiles of the surface the prop stands on (v0.5.6). */
+type Prop = [name: string, x: number, h?: number];
+
+/** v0.5.6: Sunny Pasture layout table of sunny-pasture/KIT.md (x in tiles, h = the hill under it). Uses `farm_gate_v2`, no rivets. */
+const PASTURE: Prop[] = [
+  ['rock_large', 2.6, 0], ['fence', 4.3, 0], ['farm_gate_v2', 6.1, 0], ['fence', 7.9, 0], ['haystack', 10.5, 0], ['bush_round', 12.4, 0], ['flowers_pink', 16.5, 0.5],
+  ['scarecrow', 21.5, 1], ['tree_tall', 24, 1], ['hay_bale', 27.3, 1], ['flowers_white', 31.5, 0.5], ['bush_berries', 36, 0], ['flowers_white', 38.2, 0],
+  ['fence', 48.3, 0], ['fence', 50.1, 0], ['water_trough', 52.6, 0], ['flowers_pink', 57.8, 0.5], ['hay_bale', 62.5, 1], ['oak_old', 66, 1], ['haystack', 71, 1],
+  ['flowers_pink', 76, 0.5], ['bush_round', 80, 0], ['rocks_small', 90, 0], ['tree_round', 100, 0.5], ['hay_bale', 104.5, 0.5], ['flowers_white', 108, 0.5],
+  ['fence', 112.2, 0], ['fence', 114, 0], ['flowers_pink', 116.2, 0], ['signpost', 118, 0],
+];
 
 const LAYOUT: Partial<Record<KitId, Prop[]>> = {
   // Layout table of meadow-town/KIT.md (4800 px street). Pell, Mara, Calden, Ila and Tamsin stand at its x values.
@@ -43,6 +54,9 @@ export const kitX = (px: number) => px * ART;
 
 /** v0.5.5: Dirt Banks keeps the area's decor slots and positions; each slot is now a painted prop. */
 const BANKS_SLOT: Record<string, string> = { 'deco.rock': 'bank_rock', 'deco.clod': 'clod', 'deco.sign': 'signpost', 'deco.bush': 'bush_round', 'deco.tree_round': 'tree_round' };
+/** v0.5.6: Whisperwood's slot mapping (whisperwood/KIT.md). */
+const WOOD_SLOT: Record<string, string> = { 'deco.tent': 'camp_tent', 'deco.campfire': 'campfire', 'deco.sign': 'signpost', 'deco.old_tree': 'oak_dark', 'deco.fern': 'fern',
+  'deco.mushroom': 'mushrooms', 'deco.reeds': 'reeds', 'deco.dead_tree': 'dead_tree' };
 /** A few stones along the river (West only; optional in the spec). x in tiles. */
 const RIVER_STONES = [22, 47, 75, 98];
 
@@ -54,7 +68,18 @@ export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
       if (tint !== undefined) i.setTint(tint);
     };
     for (const d of scene.geo.decor) if (BANKS_SLOT[d.slot]) put(BANKS_SLOT[d.slot], d.x, d.y ?? 0);
-    if (!tint) for (const x of RIVER_STONES) put('river_stones', x, -2, 10.6); // v0.5.5: in front of the water (depth 10.5), resting on the pebble lip
+    if (!tint) for (const x of RIVER_STONES) put('river_stones', x, 0, 10.6); // v0.5.6: on the walking line (was y -2 = 64 units below), in front of the water (10.5), on the pebble lip
+  }
+  if (kit === 'whisperwood') { // v0.5.6: the area's decor slots; ledge props stand on their ledge (its base is groundY - y tiles), others on a block or the ground
+    for (const d of scene.geo.decor) {
+      const name = WOOD_SLOT[d.slot], y = d.y ?? 0;
+      if (!name) continue;
+      const ledge = scene.geo.platforms.some((p) => p.y === y && d.x >= p.x && d.x <= p.x + p.w);
+      scene.add.image(d.x * TILE, (ledge ? scene.groundY : physTop) - y * TILE, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
+    }
+  }
+  if (kit === 'sunny_pasture') { // x in tiles, per-prop surface height
+    for (const [name, x, h] of PASTURE) scene.add.image(x * TILE, physTop - (h ?? 0) * TILE, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
   }
   for (const [name, px] of LAYOUT[kit] ?? []) {
     scene.add.image(kitX(px), physTop, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(1.6);

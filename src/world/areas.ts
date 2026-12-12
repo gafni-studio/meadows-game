@@ -26,7 +26,7 @@ export interface AreaGeometry {
   hills?: [number, number];
   ambient?: Ambient;
   /** v0.3.2: draw this map from a painted tile kit (visuals only). */
-  kit?: 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks';
+  kit: 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood';
   safe: boolean;
   /** v0.5.2: a town: the Hero walks (slower, `walk` clip) instead of running. */
   town?: boolean;
@@ -84,6 +84,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     sky: 0xb4e6ff,
     ground: 'grass',
     ambient: 'meadow',
+    kit: 'sunny_pasture', // v0.5.6
     safe: false,
     spawnX: 120 * 32,
     blocks: [
@@ -91,12 +92,9 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 56, w: 22, h: 0.5 }, { x: 60, w: 14, h: 1 },
       { x: 92, w: 18, h: 0.5 },
     ],
-    platforms: [{ x: 40, y: 1.5, w: 7 }, { x: 82, y: 1.5, w: 6 }],
-    decor: [
-      { slot: 'deco.fence', x: 6 }, { slot: 'deco.bush', x: 10 }, { slot: 'deco.tree_tall', x: 24, y: 1 }, { slot: 'deco.bush', x: 36 },
-      { slot: 'deco.fence', x: 48 }, { slot: 'deco.old_tree', x: 66, y: 1 }, { slot: 'deco.bush', x: 80 }, { slot: 'deco.tree_round', x: 100, y: 0.5 },
-      { slot: 'deco.fence', x: 112 }, { slot: 'deco.sign', x: 118 },
-    ],
+    // v0.5.6: both ledges snap to 640 px (6.25 tiles = 128 + 256*2), same left edge
+    platforms: [{ x: 40, y: 1.5, w: 6.25 }, { x: 82, y: 1.5, w: 6.25 }],
+    decor: [], // v0.5.6: the painted props follow the kit's layout table (scenes/world/kitProps.ts)
     npcs: [],
     portals: [{ x: 122, dir: 'east', arriveX: 3 }],
     spawnZones: { wool_sheep: [{ x: [50, 116] }], crow: [{ x: [20, 96] }], boar: [{ x: [6, 40] }] },
@@ -251,6 +249,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     ground: 'moss',
     hills: [0x4c6a5e, 0x3e5a4c],
     ambient: 'forest',
+    kit: 'whisperwood', // v0.5.6
     safe: false,
     spawnX: 4 * 32,
     camp: [0, 15],

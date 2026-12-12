@@ -147,6 +147,10 @@ describe('the split Meadows and Whisperwood (v0.3.0)', () => {
     for (const id of ['meadow_west', 'meadow_east']) for (const p of AREAS[id].platforms) { const n = (p.w * 102.4 - 128) / 256; expect(Math.abs(n - Math.round(n)), `${id} ${p.x}`).toBeLessThan(1e-6); }
     expect(['meadow_west', 'meadow_town', 'meadow_east'].map((id) => AREAS[id].kit)).toEqual(['meadow_west', 'meadow_town', 'meadow_east']);
   });
+  it('v0.5.6: Pasture ledges are 640 px and Pasture and Whisperwood use their own kits', () => {
+    expect(AREAS.sunny_pasture.platforms.map((p) => p.w * 102.4)).toEqual([640, 640]);
+    expect([AREAS.sunny_pasture.kit, AREAS.whisperwood.kit]).toEqual(['sunny_pasture', 'whisperwood']);
+  });
   it('v0.5.5: both Dirt Banks halves use the dirt_banks kit; hops (<= 3 tiles) are the only short platforms', () => {
     expect(['dirt_banks_west', 'dirt_banks_east'].map((id) => AREAS[id].kit)).toEqual(['dirt_banks', 'dirt_banks']);
   });

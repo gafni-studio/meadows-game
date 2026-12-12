@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.6 (Sunny Pasture and Whisperwood on the painted kits)
+
+Sunny Pasture uses Meadow West's tiles, sky, far hills and portal with its own `pasture/near-hills.png`; props follow the kit's layout table with a per-prop surface height (`kitProps.ts`) and `farm_gate_v2`. Its two ledges snap to 640 px (same left edge). Whisperwood (`src/scenes/world/wood.ts`): moss ground, `branch_*` ledges, vines, East ropes, painted bog (bed + front), misty sky with `far-trees-v2` / `near-trees-v2`, and the slot-mapped forest props. Placeholder pixel tiles, decor, graphics climbs, the bog band and bog ripples are gone; every area is now a kit area. Dirt Banks river stones now rest on the walking line. Write-up in `docs/v0.5.6.md`.
+
 ## v0.5.5 (Dirt Banks on the painted kit, kit.ts underside fix)
 
 Dirt Banks West and East are drawn from the painted `dirt_banks` kit (`src/scenes/world/banks.ts`): sandy/clay ground and shelves, `ledge_hop` for 3-tile platforms, root ladders, East's ropes, an animated painted river (bed, wave frames f0-f3 at 6 fps, lip). West uses the West sky with far-bluffs and near-banks; East uses `cave.jpg` with its tiles and props tinted `0xd8b4b0`. The old water band, graphics climbs, pixel decor and portals, the drawn cave ceiling and torches are gone. `platform_under_right` now sits at `x + w - 192*S` (it stuck 64 px past every Meadow West/East shelf). Geometry unchanged. Write-up in `docs/v0.5.5.md`.

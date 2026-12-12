@@ -63,7 +63,7 @@ export class WorldScene extends Phaser.Scene {
   climbCue?: Phaser.GameObjects.Text;
   facing = 1;
   swingReadyAt = 0;
-  npcs: { x: number; id: string; role: string; name: string; marker?: Phaser.GameObjects.Text; puppet?: Puppet; clips: ClipSet }[] = [];
+  npcs: { x: number; lift: number; id: string; role: string; name: string; marker?: Phaser.GameObjects.Text; puppet?: Puppet; clips: ClipSet }[] = [];
   /** v0.4.0: the Hero's rig (the physics sprite is hidden; this draws him). */
   heroPuppet?: Puppet;
   /** v0.4.3: the back-view climbing rig, and what the Hero is doing (sit, attack alternation, air time) */
@@ -103,7 +103,6 @@ export class WorldScene extends Phaser.Scene {
   climbing: { x: number; top: number; bottom: number; kind: string } | null = null;
   /** Down + jump: one-way ledges let the player through until this time. */
   dropUntil = 0;
-  waterBands: { x: number; w: number; y: number; bog: boolean }[] = [];
   /** Arrival height (px, feet) from a portal on a ledge. */
   arriveY?: number;
 
@@ -116,7 +115,6 @@ export class WorldScene extends Phaser.Scene {
     this.climbs = [];
     this.worldLabels = [];
     this.climbing = null;
-    this.waterBands = [];
     this.geo = AREAS[this.areaId];
     Game.player.area = this.areaId;
     if (data.x !== undefined) Game.player.x = data.x;
