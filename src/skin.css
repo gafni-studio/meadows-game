@@ -55,6 +55,11 @@
 .pv-farm button.on { color: var(--good); }
 .panel button:disabled, .panel button[aria-disabled="true"]:not(.statrow) { opacity: .5; cursor: default; border-image-source: url('/art/ui-chibi/btn_wood_normal.png'); }
 .panel .sel, .panel button.sel { outline: 0; box-shadow: none; filter: brightness(1.12) drop-shadow(0 0 3px #ffd84d); }
+/* v0.5.8: `all: unset` on panel buttons (line 37) out-ranks `.sel`, so keyboard selection showed nothing; repeat the button selector with .sel: hover art + gold glow */
+.panel button.sel:not(.tile):not(.statrow):not(.x):not(.pnode):not(.qt-x) { border-image-source: url('/art/ui-chibi/btn_green_hover.png'); filter: brightness(1.12) drop-shadow(0 0 4px #ffd84d) drop-shadow(0 0 8px #ffd84d99); }
+.panel button.sel.danger { border-image-source: url('/art/ui-chibi/btn_red_hover.png'); }
+.panel button.sel[data-key="back"], .panel button.sel[data-key="no"], .panel button.sel[data-key="resume"] { border-image-source: url('/art/ui-chibi/btn_wood_hover.png'); }
+.panel button.sel:not(.tile):not(.statrow):not(.x):not(.pnode):not(.qt-x):active { border-image-source: url('/art/ui-chibi/btn_green_pressed.png'); }
 .btns { gap: 6px; margin-top: 8px; } .btns.col { align-items: center; }
 
 /* ───── Tabs ───── */
