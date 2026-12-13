@@ -39,7 +39,7 @@ export function preloadKits(scene: Phaser.Scene): void {
   for (const id of (Object.keys(PREFIX) as KitId[]).filter((k) => !OWN_PRELOAD.has(k))) {
     const p = PREFIX[id];
     for (const n of TILES) if (id !== 'meadow_town' || !FLAT.has(n)) scene.load.image(`${p}.${n}`, `art/${p}/${n}.png`);
-    scene.load.image(`${p}.sky`, `art/${p}/sky.jpg`);
+    scene.load.image(`${p}.sky`, p === 'town' ? `art/${p}/sky.jpg` : `art/${p}/sky-deband.png`); // art: de-banded West/East skies (PNG)
     const v2 = id === 'meadow_east' ? '-v2' : ''; // v0.4.4: East's v2 hills tile straight
     scene.load.image(`${p}.far`, `art/${p}/far-hills${v2}.png`);
     scene.load.image(`${p}.near`, `art/${p}/near-hills${v2}.png`);
