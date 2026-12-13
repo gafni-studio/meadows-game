@@ -4,7 +4,7 @@ One section per release, newest first. The full write-up of each release is `doc
 
 ## v0.5.8 (painted title screen)
 
-The title uses `public/art/title/title_bg.png` (cover, centred, very slow drift) and `title_logo.png` (42% wide, 6% from the top, soft fade-in) instead of the CSS hills and the "Meadows" heading. Compact parchment menu below the logo; `?notitle`, keys and the erase confirm unchanged. Write-up in `docs/v0.5.8.md`.
+The title uses `public/art/title/title_bg.png` (cover, centred, static) and `title_logo.png` (42% wide, 6% from the top, soft fade-in) instead of the CSS hills and the "Meadows" heading. Compact parchment menu below the logo; `?notitle`, keys and the erase confirm unchanged. Write-up in `docs/v0.5.8.md`.
 
 ## v0.5.7 (Dirt Banks river ripple)
 

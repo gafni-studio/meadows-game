@@ -305,11 +305,8 @@ img[src*="icons-chibi/"] { image-rendering: auto !important; }
 #p-title { top: 33%; width: 340px; text-align: center; z-index: 20; }
 #p-title .btns { justify-content: center; }
 #ui.title-up > :not(#p-title):not(#title-bg):not(#title-logo) { display: none !important; }
-#title-bg { position: absolute; inset: -3%; clip-path: inset(2.83%); z-index: 19; background: #9fd3f2 url('/art/title/title_bg.png') center / cover no-repeat;
-  animation: title-drift 40s ease-in-out infinite alternate; }
-/* drawn 106% of the stage (inset -3%), clipped back to the stage, so the +-2% shift never shows an edge */
-@keyframes title-drift { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
+#title-bg { position: absolute; inset: 0; z-index: 19; background: #9fd3f2 url('/art/title/title_bg.png') center / cover no-repeat; }
 #title-logo { position: absolute; z-index: 20; top: 6%; left: 50%; width: 42%; max-height: 26%; object-fit: contain; transform: translateX(-50%);
   pointer-events: none; image-rendering: auto; animation: title-fade 1.6s ease-out both; }
 @keyframes title-fade { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { #title-bg, #title-logo { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #title-logo { animation: none; } }
