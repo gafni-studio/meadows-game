@@ -76,9 +76,10 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
     const img = scene.add.image(p.x * TILE, py + 2, kitPortalKey(kitId, geo.ambient === 'cave')).setOrigin(0.5, 1).setScale(ART).setDepth(2.5).setAlpha(implemented ? 1 : 0.45); // glow base sits in the grass
     if (implemented) scene.tweens.add({ targets: img, alpha: 0.75, yoyo: true, repeat: -1, duration: 900 });
     const tname = target ? DB.areas[target]?.name ?? target : '—';
-    scene.add.text(p.x * TILE, py - 100, implemented ? `→ ${tname}` : `${tname}\n(later)`, {
+    // v0.5.9: just above the portal's top (a small gap), not up in the sky; hidden under the "E:" prompt like the other labels
+    scene.worldLabels.push(scene.add.text(p.x * TILE, py + 2 - img.displayHeight - 4, implemented ? `→ ${tname}` : `${tname}\n(later)`, {
       fontFamily: 'monospace', fontSize: '12px', color: '#fff', stroke: '#000', strokeThickness: 3, align: 'center',
-    }).setOrigin(0.5, 0).setScale(NAME_K / ZOOM).setDepth(3);
+    }).setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(3));
     const arriveY = p.arriveY != null ? p.arriveY : undefined;
     scene.portals.push({ x: p.x * TILE, y: py, dir: p.dir, arriveX: p.arriveX * TILE, arriveY, target: implemented ? target : undefined });
   }

@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.9** (branch `claude/issue-37-20261213-0339`): small dark "E:" tag above the name label, exit labels over their portals. Only `npm run verify`; not checked by eye. See `docs/v0.5.9.md`.
 - **v0.5.8** (branch `claude/issue-35-20261213-0208`): painted title backdrop + logo, logo fade. Only `npm run verify`; not checked by eye. See `docs/v0.5.8.md`.
 - **v0.5.7** (branch `claude/issue-33-20261213-0011`): Dirt Banks river uses `river_front_ripple_f0..f3`, drift removed. Only `npm run verify`; not checked by eye. See `docs/v0.5.7.md`.
 - **v0.5.6** (branch `claude/issue-31-20261212-2245`): Sunny Pasture + Whisperwood on painted kits, Pasture ledges 640 px, river stones fix. Only `npm run verify`; no screenshots yet. See `docs/v0.5.6.md`.
