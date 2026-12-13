@@ -8,6 +8,7 @@ import { TILE } from '../../data/assumptions';
 import { groundAt } from '../../world/surface';
 import { kitParallax, kitTerrain, kitClimbs, kitPortalKey } from './kit';
 import { kitProps } from './kitProps';
+import { textBox } from './labels';
 import type { WorldScene } from '../WorldScene';
 
 export const GROUND_H = 64;
@@ -76,10 +77,13 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
     const img = scene.add.image(p.x * TILE, py + 2, kitPortalKey(kitId, geo.ambient === 'cave')).setOrigin(0.5, 1).setScale(ART).setDepth(2.5).setAlpha(implemented ? 1 : 0.45); // glow base sits in the grass
     if (implemented) scene.tweens.add({ targets: img, alpha: 0.75, yoyo: true, repeat: -1, duration: 900 });
     const tname = target ? DB.areas[target]?.name ?? target : '—';
-    // v0.5.9: just above the portal's top (a small gap), not up in the sky; hidden under the "E:" prompt like the other labels
-    scene.worldLabels.push(scene.add.text(p.x * TILE, py + 2 - img.displayHeight - 4, implemented ? `→ ${tname}` : `${tname}\n(later)`, {
+    // v0.5.9: just above the portal's top (a small gap), not up in the sky; clamped inside the world so edge portals keep the whole name
+    const plabel = scene.add.text(p.x * TILE, py + 2 - img.displayHeight - 4, implemented ? `→ ${tname}` : `${tname}\n(later)`, {
       fontFamily: 'monospace', fontSize: '12px', color: '#fff', stroke: '#000', strokeThickness: 3, align: 'center',
-    }).setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(3));
+    }).setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(3).setData('ax', p.x * TILE);
+    const pbx = textBox(plabel);
+    plabel.x += Math.max(2 - pbx.x, 0) - Math.max(pbx.right - (W - 2), 0);
+    scene.worldLabels.push(plabel);
     const arriveY = p.arriveY != null ? p.arriveY : undefined;
     scene.portals.push({ x: p.x * TILE, y: py, dir: p.dir, arriveX: p.arriveX * TILE, arriveY, target: implemented ? target : undefined });
   }

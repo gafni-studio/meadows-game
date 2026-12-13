@@ -11,10 +11,13 @@ import { ZOOM } from '../../view';
 /**
  * v0.5.2: the real drawn box of an in-world Text. Texts are rendered at ZOOM resolution, so Phaser's own width, displayWidth and
  * getBounds() come out ZOOM times too small; every overlap check on text must use this.
+ * v0.5.9: the pivot is placed with the *nominal* (small) size, but the quad is drawn ZOOM times larger around it (main.ts), so the
+ * drawn box starts at x - displayWidth * originX and extends ZOOM * displayWidth to the right / below (it is not centred on the
+ * origin). The old centred formula put tags beside their own text.
  */
 export function textBox(t: Phaser.GameObjects.Text): Phaser.Geom.Rectangle {
   const w = t.displayWidth * ZOOM, h = t.displayHeight * ZOOM;
-  return new Phaser.Geom.Rectangle(t.x - w * t.originX, t.y - h * t.originY, w, h);
+  return new Phaser.Geom.Rectangle(t.x - t.displayWidth * t.originX, t.y - t.displayHeight * t.originY, w, h);
 }
 
 const GAP = 3; // world units of air between two shown labels
