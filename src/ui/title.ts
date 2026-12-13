@@ -18,13 +18,15 @@ export function showTitle(start: () => void): void {
   ui.classList.add('title-up'); // v0.5.3: hides every HUD element but the title and its backdrop
   const bg = document.createElement('div');
   bg.id = 'title-bg';
-  ui.append(bg, el);
+  const logo = document.createElement('img'); // v0.5.8: painted logo replaces the plain heading
+  logo.id = 'title-logo'; logo.src = '/art/title/title_logo.png'; logo.alt = 'Meadows';
+  ui.append(bg, logo, el);
   Game.titleOpen = true;
   let confirming = false, sel = 0;
 
   const finish = (fresh: boolean) => {
     window.removeEventListener('keydown', onKey, true);
-    el.remove(); bg.remove(); ui.classList.remove('title-up');
+    el.remove(); bg.remove(); logo.remove(); ui.classList.remove('title-up');
     Game.titleOpen = false;
     Game.newGameHint = fresh;
     start();
@@ -43,8 +45,7 @@ export function showTitle(start: () => void): void {
         <div class="btns"><button data-nav data-t="no">Cancel</button><button data-nav data-t="yes" class="danger">Erase save</button></div>${hint('Enter / Y erase · N / Esc cancel')}`;
       sel = 0;
     } else {
-      el.innerHTML = `<div class="big">Meadows</div>
-        <div class="btns col">${saved ? '<button data-nav data-t="continue">Continue</button>' : ''}<button data-nav data-t="new">New game</button></div>${hint('↑↓ select · Enter choose')}`;
+      el.innerHTML = `<div class="btns col">${saved ? '<button data-nav data-t="continue">Continue</button>' : ''}<button data-nav data-t="new">New game</button></div>${hint('↑↓ select · Enter choose')}`;
     }
     buttons().forEach((b, i) => b.classList.toggle('sel', i === sel));
   };

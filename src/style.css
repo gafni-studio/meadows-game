@@ -301,14 +301,14 @@ table.equip td:first-child { color: #c9b48a; white-space: nowrap; padding-right:
 /* v0.4.3: the chibi item icons are painted 64 px art, smoothed when scaled down (the old pixel art stays crisp) */
 img[src*="icons-chibi/"] { image-rendering: auto !important; }
 
-/* v0.5.3: title screen */
-#p-title { top: 32%; width: 360px; text-align: center; z-index: 20; } #p-title .big { font-size: 34px; font-weight: bold; margin: 0 0 6px; }
+/* v0.5.8: title screen on the painted backdrop; hills start at ~53% of the height, so logo + menu stay in the sky above */
+#p-title { top: 33%; width: 340px; text-align: center; z-index: 20; }
 #p-title .btns { justify-content: center; }
-
-/* v0.5.3: title backdrop (town sky + hills) and no HUD while the title is up */
-#ui.title-up > :not(#p-title):not(#title-bg) { display: none !important; }
-#title-bg { position: absolute; inset: 0; z-index: 19; background:
-  radial-gradient(ellipse 900px 300px at 20% 100%, #6fb85a 0 98%, transparent 100%),
-  radial-gradient(ellipse 1100px 380px at 75% 100%, #6fb85a 0 98%, transparent 100%),
-  radial-gradient(ellipse 1300px 520px at 45% 108%, #8fcf74 0 98%, transparent 100%),
-  linear-gradient(#7fc4ee, #cdeafb 70%); }
+#ui.title-up > :not(#p-title):not(#title-bg):not(#title-logo) { display: none !important; }
+#title-bg { position: absolute; inset: 0; z-index: 19; background: #9fd3f2 url('/art/title/title_bg.png') center / cover no-repeat;
+  animation: title-drift 40s ease-in-out infinite alternate; }
+@keyframes title-drift { from { background-position: 48% 50%; } to { background-position: 52% 50%; } }
+#title-logo { position: absolute; z-index: 20; top: 6%; left: 50%; width: 42%; max-height: 26%; object-fit: contain; transform: translateX(-50%);
+  pointer-events: none; animation: title-fade 1.6s ease-out both; }
+@keyframes title-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #title-bg, #title-logo { animation: none; } }
