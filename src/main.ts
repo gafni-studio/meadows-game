@@ -52,7 +52,7 @@ const game = new Phaser.Game({
   // v0.4.0: painted art is smoothed; the old pixel sprites are set to NEAREST per texture (BootScene).
   pixelArt: false,
   antialias: true,
-  backgroundColor: '#9fd4f5',
+  backgroundColor: '#1d2a1f',
   physics: { default: 'arcade', arcade: { debug: false } },
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [BootScene, WorldScene],

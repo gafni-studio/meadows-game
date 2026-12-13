@@ -111,7 +111,7 @@ export const SPRITES: Record<string, SpriteSlot> = {
   'fx.hit_spark': { w: 96, h: 96, color: 0xfff2c0, shape: 'circle', file: `${A}fx-chibi/hit_spark.png`, frameW: 96, frameH: 96 },
   'fx.levelup_burst': { w: 256, h: 320, color: 0xffe066, shape: 'circle', file: `${A}fx-chibi/levelup_burst.png`, frameW: 256, frameH: 320 },
   // v0.4.3: chibi mob shots (art faces right; sized to the old shot slots)
-  'fx.crow_shot': { w: 22, h: 19, color: 0x777777, shape: 'circle', file: `${A}fx-chibi/crow_shot.png` },
+  'fx.crow_shot': { w: 32, h: 7, color: 0x777777, shape: 'circle', file: `${A}fx-chibi/crow_shot_feather.png` },
   'fx.thornling_shot': { w: 28, h: 21, color: 0x8ac050, file: `${A}fx-chibi/thornling_shot.png` },
   'fx.wisp_shot': { w: 28, h: 17, color: 0xbfefff, shape: 'circle', file: `${A}fx-chibi/wisp_shot.png` },
   'fx.shrine_wisp_shot': { w: 30, h: 19, color: 0xbfefff, shape: 'circle', file: `${A}fx-chibi/shrine_wisp_shot.png` },

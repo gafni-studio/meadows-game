@@ -1,7 +1,7 @@
 import { updateHint } from './world/hint';
 import { questWants, twigBonus } from '../systems/quests/wants';
 import Phaser from 'phaser';
-import { VIEW_H, ZOOM, restScrollY } from '../view';
+import { NAME_K, VIEW_H, ZOOM, restScrollY } from '../view';
 import type { Puppet } from '../anim/Puppet';
 import type { ClipSet } from '../anim/clipMap';
 import { wobblePost } from './world/kitProps';
@@ -73,6 +73,7 @@ export class WorldScene extends Phaser.Scene {
   wasMenu = false;
   portals: { x: number; y: number; dir: string; arriveX: number; arriveY?: number; target?: string }[] = [];
   prompt!: Phaser.GameObjects.Text;
+  promptBg!: Phaser.GameObjects.Graphics;
   sword!: Phaser.GameObjects.Image;
   glow!: Phaser.GameObjects.Graphics;
   lastSave = 0;
@@ -203,9 +204,10 @@ export class WorldScene extends Phaser.Scene {
     this.physics.add.collider(this.drops, this.blockGroup);
     buildAmbient(this);
 
-    // v0.4.6: parchment strip with dark ink (Phaser text cannot 9-slice the tooltip panel)
-    this.prompt = this.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: '12px', color: '#543218', backgroundColor: '#f6e4b8', padding: { x: 8, y: 4 } })
-      .setOrigin(0.5, 1).setDepth(30).setVisible(false);
+    // v0.5.9: small dark rounded tag (drawn by drawPromptTag) with bold cream text at name-label size and an "E" key-cap.
+    this.promptBg = this.add.graphics().setDepth(29).setVisible(false);
+    this.prompt = this.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: '12px', fontStyle: 'bold', color: '#fff6c2' })
+      .setOrigin(0.5, 1).setScale(NAME_K * 1.12 / ZOOM).setDepth(30).setVisible(false);
 
     this.controls = new Controls(this);
     const onUse = (id: string) => this.useItem(id);
@@ -1034,13 +1036,50 @@ export class WorldScene extends Phaser.Scene {
     else if (this.nearNpc()) text = `E: talk to ${this.nearNpc()!.name.split(' ')[0]}`;
     else if (this.nearChest()) text = 'E: open storage';
     else if (this.nearPortal()) text = !this.nearPortal()!.target ? 'Closed (later)' : this.nearPortal()!.target === 'whisperwood' && !Q.roadOpen(Game.player) ? 'Too misty' : 'E: enter';
-    this.prompt.setText(text).setVisible(!!text && !Game.dead && !Game.menuOpen).setPosition(this.player.x, this.player.y - 64);
-    // v0.5.4: by the practice post the prompt rides above the "Practice Post" label so the post stays visible
-    if (text === 'E: practice' && this.postImg) this.prompt.setY(this.postImg.y - this.postImg.displayHeight - 30);
-    // v0.5.2: the prompt must not cover the NPC / object name behind it: hide any label it overlaps while it shows
-    const pb = textBox(this.prompt), on = this.prompt.visible; // v0.5.2: textBox, not getBounds (ZOOM-resolution text)
-    Phaser.Geom.Rectangle.Inflate(pb, 4, 12); // glyph stroke and descenders spill past the measured box
-    for (const l of this.worldLabels) l.setVisible(!(on && Phaser.Geom.Rectangle.Overlaps(pb, textBox(l))));
+    const keyed = text.startsWith('E: ');
+    this.prompt.setText(keyed ? 'E  ' + text.slice(3) : text);
+    const show = !!text && !Game.dead && !Game.menuOpen;
+    // v0.5.9: the drawn text box starts at the pivot and runs ZOOM x further right/down (see textBox), so the prompt uses origin
+    // (0,0) and is placed by its real size: centred on cx, resting on `bottom`, clamped inside the world.
+    const nearNpc = this.nearNpc();
+    const tx = this.nearPost() ? this.postX : nearNpc?.x ?? (this.nearChest() ? this.chestX : null);
+    const portal = this.nearPortal();
+    let cx = this.player.x, bottom = this.player.y - 64, own: Phaser.GameObjects.Text | undefined;
+    if (!text.startsWith('E: pick up')) {
+      // ride just above the target's name label (its real drawn top), over the "!"/"?" marker when one shows, over a portal's exit label
+      const ax = tx ?? (portal ? portal.x : null);
+      own = ax == null ? undefined : this.worldLabels.find((l) => Math.abs((l.getData('ax') ?? l.x) - ax) < 2);
+      if (own) { const ob = textBox(own); cx = ob.centerX; bottom = ob.y - 3; } // centre on the name's real drawn box, not its anchor x
+      else if (tx != null && this.postImg) { cx = tx; bottom = this.postImg.y - this.postImg.displayHeight - 30; }
+      else if (ax != null) { cx = ax; bottom = portal!.y - 100; }
+      const mk = nearNpc && this.npcs.find((n) => n.x === nearNpc.x)?.marker;
+      if (mk?.visible) bottom = Math.min(bottom, textBox(mk).y + ((mk.getData('y0') ?? mk.y) - mk.y) - 6 - 3); // clear the top of the bob
+    }
+    const rw = this.prompt.displayWidth * ZOOM, rh = this.prompt.displayHeight * ZOOM, edge = 8;
+    const wb = this.cameras.main.getBounds();
+    this.prompt.setOrigin(0, 0).setPosition(Phaser.Math.Clamp(cx - rw / 2, wb.x + edge, wb.right - edge - rw), bottom - rh);
+    this.prompt.setVisible(show);
+    this.drawPromptTag(show, keyed);
+    // the prompt must not cover another name label it overlaps; never the target's own label
+    const pb = textBox(this.prompt);
+    Phaser.Geom.Rectangle.Inflate(pb, 2, 1);
+    for (const l of this.worldLabels) l.setVisible(!(show && l !== own && Phaser.Geom.Rectangle.Overlaps(pb, textBox(l))));
+  }
+
+  /** v0.5.9: the dark rounded tag behind the prompt, plus a key-cap behind the leading "E". */
+  private drawPromptTag(show: boolean, keyed: boolean) {
+    const g = this.promptBg.clear().setVisible(show);
+    if (!show) return;
+    const b = textBox(this.prompt), px = 4, py = 2.5;
+    g.fillStyle(0x2b1a0e, 0.88).fillRoundedRect(b.x - px, b.y - py, b.width + px * 2, b.height + py * 2, 4);
+    g.lineStyle(0.8, 0xd9b36a, 0.9).strokeRoundedRect(b.x - px, b.y - py, b.width + px * 2, b.height + py * 2, 4);
+    if (keyed) {
+      // the canvas holds the glyphs inset by half the stroke; the key-cap wraps the first monospace cell ("E") exactly
+      const k = this.prompt.scaleX * ZOOM, pad = (this.prompt.style.strokeThickness / 2) * k;
+      const cw = (b.width - pad * 2) / this.prompt.text.length, cx = b.x + pad;
+      g.fillStyle(0x6b4524, 1).fillRoundedRect(cx - 0.5, b.y + pad * 0.6, cw + 1, b.height - pad * 1.2, 2.5);
+      g.lineStyle(0.7, 0xfff6c2, 0.9).strokeRoundedRect(cx - 0.5, b.y + pad * 0.6, cw + 1, b.height - pad * 1.2, 2.5);
+    }
   }
 
   /**
