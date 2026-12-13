@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.7 (Dirt Banks river ripple)
+
+The river front uses the new `river_front_ripple_f0..f3` frames (surface line itself rises and dips). The sideways drift is removed so the tile phase stays aligned with the end caps. Old `river_front_f*` files kept. Write-up in `docs/v0.5.7.md`.
+
 ## v0.5.6 (Sunny Pasture and Whisperwood on the painted kits)
 
 Sunny Pasture uses Meadow West's tiles, sky, far hills and portal with its own `pasture/near-hills.png`; props follow the kit's layout table with a per-prop surface height (`kitProps.ts`) and `farm_gate_v2`. Its two ledges snap to 640 px (same left edge). Whisperwood (`src/scenes/world/wood.ts`): moss ground, `branch_*` ledges, vines, East ropes, painted bog (bed + front), misty sky with `far-trees-v2` / `near-trees-v2`, and the slot-mapped forest props. Placeholder pixel tiles, decor, graphics climbs, the bog band and bog ripples are gone; every area is now a kit area. Dirt Banks river stones now rest on the walking line. Write-up in `docs/v0.5.6.md`.

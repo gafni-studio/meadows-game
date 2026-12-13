@@ -12,7 +12,7 @@ const S = ART;
 const BANKS_TILES = ['ground_top', 'ground_top_256', 'ground_fill', 'ground_fill_256', 'ground_cap_left', 'ground_cap_right', 'ground_fill_cap_left', 'ground_fill_cap_right',
   'platform_mid', 'platform_left', 'platform_right', 'platform_under_mid', 'platform_under_left', 'platform_under_right', 'grass_front', 'ledge_hop',
   'root_top', 'root_mid', 'root_bottom', 'river_bed', 'river_bed_cap_left', 'river_bed_cap_right', 'river_front_cap_left', 'river_front_cap_right',
-  'river_front_f0', 'river_front_f1', 'river_front_f2', 'river_front_f3', 'river_lip'];
+  'river_front_ripple_f0', 'river_front_ripple_f1', 'river_front_ripple_f2', 'river_front_ripple_f3', 'river_lip'];
 
 /** East (the cave) draws its tiles, ledges and props tinted so the sunlit clay sits in the cave light. */
 export const CAVE_TINT = 0xd8b4b0;
@@ -40,22 +40,22 @@ export function riverBed(run: Run, img: Img, spans: [number, number][], line: nu
   }
 }
 
-/** The water in front of characters: wave frames f0-f3 at ~6 fps, caps, and the pebble lip at its foot. */
+/** The water in front of characters: ripple frames f0-f3 at ~6 fps, caps, and the pebble lip at its foot. */
 export function riverFront(scene: WorldScene, run: Run, img: Img, spans: [number, number][], line: number, depth: number): void {
   const waves: Phaser.GameObjects.TileSprite[] = [];
   for (const [a, b] of spans) {
     img('banks.river_front_cap_left', a, line - 28 * S, depth);
-    waves.push(run('banks.river_front_f0', a + 96 * S, line - 28 * S, b - a - 192 * S, 80 * S, depth, 0));
+    waves.push(run('banks.river_front_ripple_f0', a + 96 * S, line - 28 * S, b - a - 192 * S, 80 * S, depth, 0));
     img('banks.river_front_cap_right', b - 96 * S, line - 28 * S, depth);
     run('banks.river_lip', a + 64 * S, line + 20 * S, b - a - 128 * S, 36 * S, depth, 0);
   }
-  // v0.5.5: the frames differ only in their top ~20 rows (the surface line), so the whole sheet also drifts
-  // sideways (the tile repeats every 512 kit px) to make the surface visibly ripple. 12 ticks/s, frame every 2nd.
+  // v0.5.7: river_front_ripple_f0..f3 move the far surface line itself (up to ~10 kit px), so the old sideways drift
+  // is gone: it would slide the tile phase away from the end caps and show a step at the joins. 12 ticks/s, frame every 2nd.
   let tick = 0;
   scene.time.addEvent({ delay: 1000 / 12, loop: true, callback: () => {
     tick++;
-    const key = `banks.river_front_f${(tick >> 1) % 4}`;
-    for (const w of waves) { if (tick % 2 === 0) w.setTexture(key); w.tilePositionX += 1.5; }
+    const key = `banks.river_front_ripple_f${(tick >> 1) % 4}`;
+    for (const w of waves) { if (tick % 2 === 0) w.setTexture(key); }
   } });
 }
 
