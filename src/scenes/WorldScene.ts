@@ -1049,7 +1049,7 @@ export class WorldScene extends Phaser.Scene {
       // ride just above the target's name label (its real drawn top), over the "!"/"?" marker when one shows, over a portal's exit label
       const ax = tx ?? (portal ? portal.x : null);
       own = ax == null ? undefined : this.worldLabels.find((l) => Math.abs((l.getData('ax') ?? l.x) - ax) < 2);
-      if (own) { cx = ax!; bottom = textBox(own).y - 3; }
+      if (own) { const ob = textBox(own); cx = ob.centerX; bottom = ob.y - 3; } // centre on the name's real drawn box, not its anchor x
       else if (tx != null && this.postImg) { cx = tx; bottom = this.postImg.y - this.postImg.displayHeight - 30; }
       else if (ax != null) { cx = ax; bottom = portal!.y - 100; }
       const mk = nearNpc && this.npcs.find((n) => n.x === nearNpc.x)?.marker;
@@ -1058,6 +1058,7 @@ export class WorldScene extends Phaser.Scene {
     const rw = this.prompt.displayWidth * ZOOM, rh = this.prompt.displayHeight * ZOOM, edge = 8;
     const wb = this.cameras.main.getBounds();
     this.prompt.setOrigin(0, 0).setPosition(Phaser.Math.Clamp(cx - rw / 2, wb.x + edge, wb.right - edge - rw), bottom - rh);
+    this.prompt.setVisible(show);
     this.drawPromptTag(show, keyed);
     // the prompt must not cover another name label it overlaps; never the target's own label
     const pb = textBox(this.prompt);
