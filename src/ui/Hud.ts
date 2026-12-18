@@ -19,6 +19,7 @@ import { renderJournal, renderJournalPreview } from './panels/journal';
 import { trackerHtml } from './panels/tracker';
 import * as Farm from '../systems/Farm';
 import { reqBox } from './req';
+import { initStreakBadge } from './streakBadge';
 
 /**
  * DOM overlay UI: HUD, hotbar, toasts, windows and the test console.
@@ -97,6 +98,7 @@ export class Hud {
 
     Game.events.on('changed', () => this.renderPanels());
     Game.events.on('toast', (m: string, k: string, icon?: string) => this.toast(m, k, icon));
+    initStreakBadge();
     Game.events.on('levelup', (lvl: number, pts: number) => this.levelBanner(lvl, pts));
     Game.events.on('quest-rewards', (r: RewardPayload) => this.showRewards(r));
     Game.events.on('chest', () => {
@@ -310,7 +312,8 @@ export class Hud {
     $('#hud .hp').classList.toggle('regen', Game.regenActive);
     set('#hud .mp', p.mp, mm, `MP ${Math.floor(p.mp)} / ${mm}`);
     set('#hud .xp', p.xp, nx, `XP ${p.xp} / ${nx} (${((p.xp / nx) * 100).toFixed(1)}%)`);
-    $('#lvl').textContent = `Lv ${p.level} Hero${p.unspent ? ` (+${p.unspent} pts)` : ''}${p.cheated ? ' ⚑' : ''}`;
+    // v0.5.10: unspent points get their own gold pill with the key hint
+    $('#lvl').innerHTML = `Lv ${p.level} Hero${p.unspent ? ` <span class="pts">+${p.unspent} (C)</span>` : ''}${p.cheated ? ' ⚑' : ''}`;
     $('#lvl').title = p.cheated ? 'Test console used on this save' : '';
     $('#area').textContent = this.areaName;
     $('#coins').innerHTML = `<img src="${iconUrl('copper_coin')}"> ${p.coins} Copper${p.cheats.god ? ' · <b>GOD</b>' : ''}`;
@@ -324,7 +327,7 @@ export class Hud {
     const track = $('#quest-track');
     if (track) {
       // v0.3.1: count lines, ready quests and farm entries (panels/tracker.ts). Repaint only on change so ✕ clicks land.
-      const html = this.trackHidden ? '' : trackerHtml(p);
+      const html = this.trackHidden ? '' : trackerHtml(p, Game.areaId);
       track.hidden = !html;
       if (html && track.dataset.last !== html) { track.innerHTML = html; track.dataset.last = html; }
     }
@@ -405,7 +408,10 @@ export class Hud {
   }
 
   private toast(msg: string, kind: string, icon?: string) {
+    // v0.5.10: a repeated info/warn message (e.g. "Empty slot…") replaces its earlier toast instead of stacking
+    if (kind === 'info' || kind === 'warn') for (const old of [...$('#toasts').children] as HTMLElement[]) if (old.dataset.msg === msg) old.remove();
     const el = document.createElement('div');
+    el.dataset.msg = msg;
     el.className = `toast ${kind}`;
     el.innerHTML = `${icon && iconUrl(icon) ? `<img src="${iconUrl(icon)}" alt="">` : `<i class="dot"></i>`}<span>${esc(msg)}</span>`;
     $('#toasts').prepend(el);

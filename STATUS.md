@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.10** (branch `claude/issue-39-20261218-1905`): grind feel, auto-loot, streak, UI polish, 8-step intro, balance pass. Only `npm run verify`; not checked by eye. See `docs/v0.5.10.md`.
 - **v0.5.9** (branch `claude/issue-37-20261213-0339`): small dark "E:" tag above the name label, exit labels over their portals. Only `npm run verify`; not checked by eye. See `docs/v0.5.9.md`.
 - **v0.5.8** (branch `claude/issue-35-20261213-0208`): painted title backdrop + logo, logo fade. Only `npm run verify`; not checked by eye. See `docs/v0.5.8.md`.
 - **v0.5.7** (branch `claude/issue-33-20261213-0011`): Dirt Banks river uses `river_front_ripple_f0..f3`, drift removed. Only `npm run verify`; not checked by eye. See `docs/v0.5.7.md`.

@@ -5,7 +5,7 @@
  * (talk, action, dummy hits, reach, hunt, collect, named kill) live here, keyed by "line:step".
  *
  * New in v0.2.9:
- *  - Welcome to Meadow Town: an eleven-step intro chain, all in town, with tiny gifts.
+ *  - Welcome to Meadow Town: a short intro chain, all in town, with tiny gifts.
  *  - Path of the Warrior / Path of the Magician replace The Weight of a Swing, The Hero's Paths, The Quiet Spell.
  *    Completing one reveals that Path's tree and opens training of its root skill (nothing is granted).
  *  - Quests appear gradually (AUTO_START / TALK_START). Locked quests are invisible.
@@ -13,6 +13,7 @@
  *  - Every completion emits a 'quest-rewards' payload; the HUD plays the completion moment and shows the screen.
  */
 import { DB, tab, descOf } from '../data/db';
+import { AREAS } from '../world/areas';
 import * as P from './Player';
 import { Game } from './GameState';
 import { playSfx } from './Sfx';
@@ -258,6 +259,7 @@ export function onAction(p: P.PlayerData, action: string, arg?: string | number)
     advance(p, 'ql_intro');
   } else if (ACTION[key] === 'eat_berry_q' && action === 'eat_berry' && arg === 6) {
     advance(p, 'ql_intro');
+    giveGift(p, 'ql_intro', key, ''); // v0.5.10: Mara's Meadow Dew now comes with the berry
   } else if (ACTION[key] === 'spend_point' && action === 'spend_point') {
     advance(p, 'ql_intro');
     giveGift(p, 'ql_intro', key, '');
@@ -629,7 +631,14 @@ export function readyToTurnIn(p: P.PlayerData, line: string): boolean {
   return TALKSTEP.has(key) && s.step === lastStep(line) && s.step > 1;
 }
 
-export interface Objective { line: string; name: string; objective: string; counts: CountLine[]; ready: boolean }
+export interface Objective { line: string; name: string; objective: string; counts: CountLine[]; ready: boolean; hint?: string }
+/** v0.5.10: where a hunt step's foes live: the first area (in map order) with a spawn zone for any of them. */
+function huntHint(line: string, step: number): string | undefined {
+  const hunt = HUNT[`${line}:${step}`];
+  if (!hunt) return undefined;
+  const id = Object.keys(AREAS).find((a) => Object.keys(hunt).some((m) => AREAS[a].spawnZones[m]));
+  return id ? `Hunt in ${DB.areas[id]?.name ?? id}` : undefined;
+}
 export function currentObjectives(p: P.PlayerData): Objective[] {
   const out: Objective[] = [];
   for (const line of LINES) {
@@ -637,7 +646,7 @@ export function currentObjectives(p: P.PlayerData): Objective[] {
     const r = currentRow(p, line);
     if (!r) continue;
     const step = state(p, line).step;
-    out.push({ line, name: r.name, objective: r.objective, counts: countsOf(p, line, step), ready: readyToTurnIn(p, line) });
+    out.push({ line, name: r.name, objective: r.objective, counts: countsOf(p, line, step), ready: readyToTurnIn(p, line), hint: readyToTurnIn(p, line) ? undefined : huntHint(line, step) });
   }
   return out;
 }
@@ -704,6 +713,12 @@ export function migrateQuests(p: P.PlayerData): void {
     if (s && !s.done && s.step >= 7) s.step = s.step === 7 ? 6 : s.step - 1;
     if (s) delete s.chestIn;
     p.questFlags.intro_v031 = true;
+  }
+  // v0.5.10: the intro lost two talk steps (old 6 and 8): old 6-7 -> 6, old 8-9 -> 7, old 10 -> 8.
+  if (!p.questFlags.intro_v0510) {
+    const s = log.ql_intro;
+    if (s && !s.done && s.step >= 6) s.step = s.step <= 7 ? 6 : s.step <= 9 ? 7 : 8;
+    p.questFlags.intro_v0510 = true;
   }
   if ((old('ql_weight')?.done || old('ql_paths')?.done || (p.skillRanks.power_strike ?? 0) >= 1) && !log.ql_warrior) log.ql_warrior = finished('ql_warrior');
   if ((old('ql_magic')?.done || (p.skillRanks.magic_bolt ?? 0) >= 1) && !log.ql_magician) log.ql_magician = finished('ql_magician');

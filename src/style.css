@@ -310,3 +310,12 @@ img[src*="icons-chibi/"] { image-rendering: auto !important; }
   pointer-events: none; image-rendering: auto; animation: title-fade 1.6s ease-out both; }
 @keyframes title-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #title-logo { animation: none; } }
+
+/* v0.5.10: unspent points pill, kill-streak badge, XP bar flash, quest hunt hint */
+#lvl .pts { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 8px; background: #f2d36a; color: #3a2a08; font-weight: bold; animation: ptsPulse 1.4s ease-in-out infinite; }
+@keyframes ptsPulse { 50% { box-shadow: 0 0 8px 2px rgba(242, 211, 106, .8); } }
+#streak { margin-top: 4px; font-size: 12px; color: #ffe9a8; text-shadow: 0 1px 2px #000; opacity: 0; transition: opacity .6s; pointer-events: none; }
+#streak.on { opacity: .85; }
+#hud .xp.flash { filter: brightness(1.6); transition: filter .1s; }
+#hud .xp { transition: filter .35s; }
+#quest-track .qt-hint { color: #f2d36a; font-size: 11px; }

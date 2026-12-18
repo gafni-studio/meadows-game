@@ -102,8 +102,13 @@
 .slot em { left: 7px; right: 7px; bottom: 7px; background: #543218aa; border-radius: 0 0 4px 4px; }
 
 /* ───── HUD ───── */
-#hud { width: 270px; padding: 16px 18px 14px; }
-#hud .row b, #lvl { color: var(--gold); } #area { color: var(--ink2); } #buffs { color: var(--good); } #prod-line { color: var(--good); }
+#hud { width: 298px; padding: 16px 18px 14px; }
+#hud .row b, #lvl { color: var(--gold); } #area { color: var(--ink2); }
+/* v0.5.10: top row is a flex line so the wider pts pill can't wrap the area name; streak badge in HUD ink */
+#hud .row:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; white-space: nowrap; }
+#hud .row:first-child #area { float: none; flex: none; }
+#streak { color: var(--ink); text-shadow: none; font-weight: bold; }
+#streak.on { opacity: 1; } #buffs { color: var(--good); } #prod-line { color: var(--good); }
 .bar { height: 26px; margin: 5px 0 5px 12px; padding: 0; background: none; border: 5px solid transparent; border-radius: 0; overflow: visible;
   border-image: url('/art/ui-chibi/bar_frame.png') 0 14 0 14 fill / 0 14px 0 14px stretch; }
 .bar i { inset: 0 auto auto 0; height: 16px; min-width: 16px; border: 0 solid transparent; background: none; border-image: url('/art/ui-chibi/bar_fill_hp.png') 0 8 0 8 fill / 0 8px 0 8px stretch; transition: width .15s; }

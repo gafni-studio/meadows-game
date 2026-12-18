@@ -16,9 +16,7 @@ function playIntro(p: P.PlayerData) {
   Q.onAction(p, 'buy', 'strawberry');
   talk(p, 'mara');
   Q.onAction(p, 'eat_berry', 6);
-  talk(p, 'mara');
   talk(p, 'ila');
-  talk(p, 'tamsin');
   Q.onAction(p, 'spend_point');
   talk(p, 'calden');
 }
@@ -40,17 +38,17 @@ describe('a fresh Hero', () => {
     expect(Q.journal(p).map((e) => e.line)).toEqual(['ql_intro']);
   });
 
-  it('walks the intro chain: tiny gifts, no materials, ends with 10 XP and the completion', () => {
+  it('walks the intro chain: tiny gifts, no materials, ends with its XP and the completion', () => {
     const { p, rewards } = freshHero();
     const before = bagOf(p);
     playIntro(p);
     expect(step(p, 'ql_intro').done).toBe(true);
     for (const m of MATERIALS) expect(p.inventory[m] ?? 0, m).toBe(before[m] ?? 0);
     const gifts = rewards.filter((r) => !r.final).map((r) => r.rows.join());
-    expect(gifts).toEqual(['5 Copper', '2× Blueberry', '1× Meadow Dew', '1× Clear Dew', '2× Strawberry']);
+    expect(gifts).toEqual(['5 Copper', '2× Blueberry', '1× Meadow Dew', '1× Clear Dew', '2× Strawberry']); // v0.5.10: eight steps
     const done = rewards.find((r) => r.final)!;
     expect(done.name).toBe('Welcome to Meadow Town');
-    expect(done.rows).toEqual(['10 XP']);
+    expect(done.rows).toEqual(['30 XP']);
     expect(Q.isActive(p, 'ql_warrior')).toBe(true);
   });
 
@@ -75,7 +73,15 @@ describe('a fresh Hero', () => {
     p.questLog = { ql_intro: { step: 9, done: false } };
     p.questFlags = {};
     Q.migrateQuests(p);
-    expect(step(p, 'ql_intro').step).toBe(8);
+    expect(step(p, 'ql_intro').step).toBe(7); // 9 -> 8 (v0.3.1) -> 7 (v0.5.10)
+  });
+
+  it('v0.5.10: an old save at the removed Tamsin step lands on the point step', () => {
+    const { p } = freshHero();
+    p.questLog = { ql_intro: { step: 8, done: false } };
+    p.questFlags = { intro_v031: true };
+    Q.migrateQuests(p);
+    expect(step(p, 'ql_intro').step).toBe(7);
   });
 
   it('cannot skip ahead: an action out of turn does nothing', () => {
@@ -105,7 +111,7 @@ describe('Path of the Warrior and Path of the Magician', () => {
     expect(p.inventory.twig ?? 0).toBe(0);
     expect(p.skillRanks.power_strike ?? 0).toBe(0);
     expect(Q.pathRevealed(p, 'warrior')).toBe(true);
-    expect(rewards.at(-1)!.rows).toEqual(['25 XP', '5 Copper', 'Warrior Path revealed', 'Power Strike training is now open']);
+    expect(rewards.at(-1)!.rows).toEqual(['75 XP', '5 Copper', 'Warrior Path revealed', 'Power Strike training is now open']);
   });
 
   it('Magician: appears once Power Strike is trained; wool and feathers; reveals the Magician tree', () => {
@@ -123,7 +129,7 @@ describe('Path of the Warrior and Path of the Magician', () => {
     expect(Q.markerFor(p, 'tamsin')).toBe('?');
     talk(p, 'tamsin');
     expect(Q.pathRevealed(p, 'magician')).toBe(true);
-    expect(rewards.at(-1)!.rows).toEqual(['20 XP', '5 Copper', '1× Clear Dew', 'Magician Path revealed', 'Magic Bolt training is now open']);
+    expect(rewards.at(-1)!.rows).toEqual(['60 XP', '5 Copper', '1× Clear Dew', 'Magician Path revealed', 'Magic Bolt training is now open']);
   });
 });
 
@@ -214,7 +220,7 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     expect(Q.markerFor(p, 'wren')).toBe('?');
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_mist')).toBe(true);
-    expect(rewards.at(-1)!.rows).toEqual(['30 XP', '6 Copper']);
+    expect(rewards.at(-1)!.rows).toEqual(['90 XP', '6 Copper']);
 
     // Lanterns That Wander: 6 Wisps and 4 Wisp Dust, consumed at the turn-in
     expect(Q.markerFor(p, 'wren')).toBe('!');
@@ -259,7 +265,7 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     expect(p.inventory.hollow_antler).toBe(1);
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_antlers')).toBe(true);
-    expect(rewards.at(-1)!.rows).toEqual(['80 XP', '15 Copper', '3× Nature Essence']);
+    expect(rewards.at(-1)!.rows).toEqual(['240 XP', '15 Copper', '3× Nature Essence']);
     const gained = Object.keys(p.inventory).filter((id) => (p.inventory[id] ?? 0) > (before[id] ?? 0));
     expect(gained.filter((id) => !['wisp_dust', 'moss_fiber', 'nature_essence', 'meadow_dew'].includes(id))).toEqual([]);
   });

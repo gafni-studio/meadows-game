@@ -146,7 +146,7 @@ export function xpToNext(level: number): number {
   const row = DB.formulas[`xp_to_next_${level}`];
   if (row?.num) return row.num;
   // combat_formulas.xp_formula (v0.2.6): levels 1-3 as before; from level 4 twice as many kills.
-  return level <= 3 ? Math.round(40 * Math.pow(level, 1.5) + 30 * level) : Math.round(80 * Math.pow(level, 1.5) + 60 * level);
+  return level <= 3 ? Math.round(40 * Math.pow(level, 1.5) + 30 * level) : Math.round(52 * Math.pow(level, 1.5) + 40 * level);
 }
 
 export interface QuestRow { id: string; name: string; giver: string; reward_xp: number | null; reward_coins: number | null; reward_items: string | null; objective: string; desc?: string; notes?: string }
