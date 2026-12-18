@@ -313,7 +313,7 @@ export class Hud {
     set('#hud .mp', p.mp, mm, `MP ${Math.floor(p.mp)} / ${mm}`);
     set('#hud .xp', p.xp, nx, `XP ${p.xp} / ${nx} (${((p.xp / nx) * 100).toFixed(1)}%)`);
     // v0.5.10: unspent points get their own gold pill with the key hint
-    $('#lvl').innerHTML = `Lv ${p.level} Hero${p.unspent ? ` <span class="pts">+${p.unspent} pts (C)</span>` : ''}${p.cheated ? ' ⚑' : ''}`;
+    $('#lvl').innerHTML = `Lv ${p.level} Hero${p.unspent ? ` <span class="pts">+${p.unspent} (C)</span>` : ''}${p.cheated ? ' ⚑' : ''}`;
     $('#lvl').title = p.cheated ? 'Test console used on this save' : '';
     $('#area').textContent = this.areaName;
     $('#coins').innerHTML = `<img src="${iconUrl('copper_coin')}"> ${p.coins} Copper${p.cheats.god ? ' · <b>GOD</b>' : ''}`;

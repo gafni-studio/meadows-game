@@ -102,7 +102,7 @@
 .slot em { left: 7px; right: 7px; bottom: 7px; background: #543218aa; border-radius: 0 0 4px 4px; }
 
 /* ───── HUD ───── */
-#hud { width: 270px; padding: 16px 18px 14px; }
+#hud { width: 298px; padding: 16px 18px 14px; }
 #hud .row b, #lvl { color: var(--gold); } #area { color: var(--ink2); }
 /* v0.5.10: top row is a flex line so the wider pts pill can't wrap the area name; streak badge in HUD ink */
 #hud .row:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; white-space: nowrap; }
