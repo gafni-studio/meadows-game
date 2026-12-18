@@ -33,12 +33,6 @@
     {
       "key": "ql_intro:6:ok",
       "lines": [
-        "There. Feel better? Good. Go see Ila. She deals in things that grow."
-      ]
-    },
-    {
-      "key": "ql_intro:7:ok",
-      "lines": [
         "Everything out there carries a little of where it came from. Nature. Elemental. Basic, for the plain blows.",
         "Kill enough, and that becomes essence. Essence is how a skill takes root.",
         "Ten common things for one essence, at my bench. And one day, roots of your own that grow while you rest.",
@@ -46,15 +40,7 @@
       ]
     },
     {
-      "key": "ql_intro:8:ok",
-      "lines": [
-        "Three. You have three. Points, I mean — you haven’t spent them.",
-        "Strength for the arm. Intellect for the spell. Agility for the feet. Spirit for the long breath.",
-        "Spend one. It changes you a little, and that’s the point."
-      ]
-    },
-    {
-      "key": "ql_intro:10:done",
+      "key": "ql_intro:8:done",
       "lines": [
         "So. You’ve met the town. Now meet the work."
       ]

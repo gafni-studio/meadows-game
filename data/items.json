@@ -413,9 +413,9 @@
       "native_zone": "meadows",
       "passively_gatherable": false,
       "sellable_only": false,
-      "sell_price": 8,
+      "sell_price": 5,
       "description": "A sip of meadow dew.",
-      "notes": "Restores 40 HP. DRAFT. Shop 15 Copper. Low-rate drop from a few meadow/earth monsters (not every mob). Effect in combat_formulas.",
+      "notes": "Restores 40 HP. DRAFT. Shop 10 Copper. Low-rate drop from a few meadow/earth monsters (not every mob). Effect in combat_formulas.",
       "desc": "A sip of meadow dew."
     },
     {

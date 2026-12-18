@@ -1,5 +1,5 @@
 import { updateHint } from './world/hint';
-import { questWants, twigBonus } from '../systems/quests/wants';
+import { twigBonus } from '../systems/quests/wants';
 import Phaser from 'phaser';
 import { NAME_K, VIEW_H, ZOOM, restScrollY } from '../view';
 import type { Puppet } from '../anim/Puppet';
@@ -25,6 +25,7 @@ import { computeHit, incomingDamage, rollHit, rollMonsterAttack, affinityOf, wea
 import * as Sk from '../systems/Skills';
 import { playSfx } from '../systems/Sfx';
 import { rollDrops } from '../systems/Loot';
+import { registerKill, bonusPct } from '../systems/Streak';
 import { GearInstance, displayName } from '../systems/Gear';
 import * as Q from '../systems/Quests';
 import { playSheet } from '../systems/fxChibi';
@@ -42,7 +43,7 @@ import { fireShot, updateShots } from './world/projectiles';
 import { buildNpcs, updateMarkers, ensureNamed } from './world/npcs';
 
 
-interface Drop extends Phaser.Physics.Arcade.Image { itemId: string; qty: number; expireAt: number; rare: boolean; inst?: GearInstance; picking?: boolean }
+interface Drop extends Phaser.Physics.Arcade.Image { itemId: string; qty: number; expireAt: number; rare: boolean; inst?: GearInstance; picking?: boolean; holdUntil?: number }
 interface Shot { img: Phaser.GameObjects.Image; vx: number; vy: number; dieAt: number; m: Monster; spin?: number }
 /** A Magician Path projectile in flight (v0.2.8). */
 interface Bolt { kind: Fx.BoltKind; head: Phaser.GameObjects.Container; vx: number; vy: number; dir: number; mul: number; travelled: number }
@@ -238,6 +239,7 @@ export class WorldScene extends Phaser.Scene {
     // v0.4.3: warm the other areas' rigs one area at a time, nearest first, so a trip or the F2 spawner never waits.
     backgroundRigs(this.areaId, AREA_ORDER).forEach((ids, i) => this.time.delayedCall(1500 + i * 900, () => { void ensureRigs(this, ids); }));
 
+    Game.areaId = this.areaId;
     Game.events.emit('area', DB.areas[this.areaId]?.name ?? this.areaId);
     Game.changed();
     Game.save();
@@ -806,8 +808,14 @@ export class WorldScene extends Phaser.Scene {
 
   onKill(m: Monster) {
     const p = Game.player;
-    const lv = P.gainXp(p, m.def.xp);
-    this.floatText(m.x, m.y - m.displayHeight - 30, `+${m.def.xp} XP`, '#9be7ff', 13);
+    // v0.5.10: chained kills build a streak with a small bonus XP% (systems/Streak.ts)
+    const streak = registerKill(Date.now());
+    const pct = bonusPct(streak);
+    const xp = Math.round(m.def.xp * (1 + pct / 100));
+    const lv = P.gainXp(p, xp);
+    this.floatText(m.x, m.y - m.displayHeight - 30, `+${xp} XP`, '#9be7ff', 13);
+    Game.events.emit('xpgain', xp);
+    Game.events.emit('streak', streak, pct);
     if (lv > 0) this.levelUpFx(lv);
     Q.onKill(p, m.def.id);
     Q.onLevel(p);
@@ -860,6 +868,16 @@ export class WorldScene extends Phaser.Scene {
     Game.save();
   }
 
+  /** v0.5.10: a small twinkle that rides a dropped piece of gear until it is picked up or expires. */
+  private gearSparkle(d: Drop) {
+    const sp = this.add.rectangle(d.x, d.y, 3, 3, 0xffffff).setDepth(10).setAngle(45).setAlpha(0);
+    const tw = this.tweens.add({
+      targets: sp, alpha: 1, scale: 1.6, yoyo: true, repeat: -1, duration: 450, repeatDelay: 700,
+      onUpdate: () => { if (d.active) sp.setPosition(d.x + 7, d.y - 7); },
+    });
+    d.once('destroy', () => { tw.remove(); sp.destroy(); });
+  }
+
   /** Drop a stack (or a gear instance, if `uid` is given) onto the ground. */
   dropFromBag(itemId: string, qty: number, uid?: string): boolean {
     if (Game.dead) return false;
@@ -871,6 +889,7 @@ export class WorldScene extends Phaser.Scene {
     } else if (!P.removeItem(Game.player, itemId, qty)) return false;
     const d = this.spawnDrop(this.player.x + this.facing * 26, this.player.y - 30, itemId, qty, !!inst?.magic, inst);
     d.setVelocity(this.facing * 60, -180);
+    d.holdUntil = Game.now + 8000; // v0.5.10: do not vacuum back what the player just dropped
     Game.changed();
     Game.save();
     return true;
@@ -886,6 +905,7 @@ export class WorldScene extends Phaser.Scene {
     d.rare = rare;
     d.inst = inst;
     if (inst?.magic) d.setTint(0x9ec8ff);
+    if (inst) this.gearSparkle(d); // v0.5.10
     d.expireAt = Game.now + ASSUME.dropLifetimeMs;
     d.setVelocity((Math.random() - 0.5) * 160, -260);
     d.setBounce(0.2);
@@ -950,6 +970,7 @@ export class WorldScene extends Phaser.Scene {
             const suffix = d.inst ? (d.inst.magic ? '  (magic)' : '') : ` ×${d.qty}`;
             Game.toast(`${name}${suffix}`, d.inst?.magic || d.rare ? 'rare' : 'loot', d.itemId);
             playSfx('pickup');
+            if (d.itemId === 'copper_coin' && !d.inst) this.floatText(this.player.x, this.player.y - 70, `+${d.qty} Copper`, '#ffd37a', 12); // v0.5.10
             d.destroy();
             Game.changed();
           },
@@ -964,8 +985,8 @@ export class WorldScene extends Phaser.Scene {
       (d) => Phaser.Math.Distance.Between(d.x, d.y, this.player.x, this.player.y - 20) < ASSUME.pickupRadius,
     );
   }
-  /** v0.5.3: Copper and items an active quest asks for are picked up on their own; gear and the rest need E. */
-  private autoPicks(d: Drop): boolean { return !d.inst && (d.itemId === 'copper_coin' || questWants(Game.player, d.itemId)); }
+  /** v0.5.10: walking over any drop picks it up (E still works); what the Hero just dropped from the bag waits for E. */
+  private autoPicks(d: Drop): boolean { return (d.holdUntil ?? 0) <= Game.now; }
   private nearNpc() { return this.npcs.find((n) => Math.abs(n.x - this.player.x) < 40); }
   private nearChest() { return this.chestX !== null && Math.abs(this.chestX - this.player.x) < 36; }
   private nearPortal() { return this.portals.find((pt) => Math.abs(pt.x - this.player.x) < 34 && Math.abs(pt.y - this.player.y) < 40); }

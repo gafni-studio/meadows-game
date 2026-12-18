@@ -38,6 +38,8 @@ export const Game = {
   storageOpen: false,
   scene: null as WorldScene | null,
   now: 0,
+  /** v0.5.10: id of the area the world scene shows (the objectives tracker prioritises hunts outside town). */
+  areaId: '',
   load() { this.player = loadSave(); },
   save() { if (isWiping() || !this.player || this.titleOpen) return; writeSave(this.player); this.events.emit('saved'); },
   changed() { this.events.emit('changed'); },

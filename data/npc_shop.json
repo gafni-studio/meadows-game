@@ -1,6 +1,6 @@
 {
   "tab": "npc_shop",
-  "note": "DRAFT — Meadows town vendor (one NPC for now). Sells for Copper Coin only. Stock is unlimited in v0. Healing and MP drinks use meadow names (Meadow Dew, Clear Dew, Spring Draught, Mint Draught). Sell-back: misc with sellable_only = true (junk, curios, rare junk) at 100% of items.sell_price; consumables at 50% of shop price; gear at 50% of items.sell_price (or 50% of shop price if listed here). Materials and essences are not bought. Crafting is deferred. No leather or weapons in this shop — those stay as drops.  v0.2.3: Short Sword at 30 Copper (an exception to \"no weapons in this shop\"); Wild Apple replaced by Strawberry and Blueberry.",
+  "note": "DRAFT — Meadows town vendor (one NPC for now). Sells for Copper Coin only. Stock is unlimited in v0. Healing and MP drinks use meadow names (Meadow Dew, Clear Dew, Spring Draught, Mint Draught). Sell-back: misc with sellable_only = true (junk, curios, rare junk) at 100% of items.sell_price; consumables at 50% of shop price; gear at 50% of items.sell_price (or 50% of shop price if listed here). Materials and essences are not bought. Crafting is deferred. No leather or weapons in this shop — those stay as drops.  v0.2.3: Short Sword at 30 Copper (an exception to \"no weapons in this shop\"); Wild Apple replaced by Strawberry and Blueberry. v0.5.10: Meadow Dew 10 Copper.",
   "columns": [
     "id",
     "item_id",
@@ -15,7 +15,7 @@
       "id": "shop_meadow_dew",
       "item_id": "meadow_dew",
       "role": "sell",
-      "price": 15,
+      "price": 10,
       "currency": "copper_coin",
       "stock": "unlimited",
       "notes": "Restores 40 HP."

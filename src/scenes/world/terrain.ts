@@ -62,7 +62,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
     scene.chestX = geo.chest * TILE;
     // v0.4.4: chibi chest at native kit scale (like kitProps); open/closed share one canvas and anchor.
     scene.chestImg = scene.add.image(scene.chestX, groundY, 'deco.chest').setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
-    scene.worldLabels.push(scene.add.text(scene.chestX, groundY - 110 * ART - 6, 'Storage', { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(4));
+    scene.worldLabels.push(scene.add.text(scene.chestX, groundY - 110 * ART - 22, 'Storage', { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(4));
   }
   if (geo.practicePost != null) {
     scene.postX = geo.practicePost * TILE;
@@ -82,7 +82,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
       fontFamily: 'monospace', fontSize: '12px', color: '#fff', stroke: '#000', strokeThickness: 3, align: 'center',
     }).setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(3).setData('ax', p.x * TILE);
     const pbx = textBox(plabel);
-    plabel.x += Math.max(2 - pbx.x, 0) - Math.max(pbx.right - (W - 2), 0);
+    plabel.x += Math.max(8 - pbx.x, 0) - Math.max(pbx.right - (W - 8), 0); // v0.5.10: 8 px margin
     scene.worldLabels.push(plabel);
     const arriveY = p.arriveY != null ? p.arriveY : undefined;
     scene.portals.push({ x: p.x * TILE, y: py, dir: p.dir, arriveX: p.arriveX * TILE, arriveY, target: implemented ? target : undefined });

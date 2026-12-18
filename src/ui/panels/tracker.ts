@@ -13,12 +13,14 @@ const countLines = (counts: Q.CountLine[]) => counts.length
   : '';
 
 /** The tracker's inner HTML, or '' when there is nothing to show. */
-export function trackerHtml(p: PlayerData): string {
+export function trackerHtml(p: PlayerData, areaId = ''): string {
+  // v0.5.10: out of town, the active hunt leads the list (and shows where to go); in town the list keeps its order.
   const objs = Q.currentObjectives(p);
+  if (areaId && areaId !== 'meadow_town') objs.sort((a, b) => Number(!!b.hint) - Number(!!a.hint));
   const farm = Farm.entries(p);
   if (!objs.length && !farm.length) return '';
   const quests = objs.map((o) => `<div class="qt-quest${o.ready ? ' ready' : ''}"><div class="qt-name">${o.ready ? '✓ ' : ''}${esc(o.name)}</div>` +
-    `<div class="qt-obj">${esc(o.objective)}</div>${countLines(o.counts)}</div>`).join('');
+    `<div class="qt-obj">${esc(o.objective)}</div>${o.hint ? `<div class="qt-hint">${esc(o.hint)}</div>` : ''}${countLines(o.counts)}</div>`).join('');
   const farms = farm.map((f) => `<div class="qt-quest farm"><div class="qt-name">Farm: ${esc(f.name)} rank ${f.rank}` +
     `<button class="qt-x" data-farmx="${f.skill}" title="Remove from farm list">✕</button></div>${countLines(f.counts)}</div>`).join('');
   return `<div class="qt-head"><span class="qt-title">Objectives</span><span class="qt-key">L hide</span></div>${quests}${farms}`;

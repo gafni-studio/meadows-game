@@ -21,8 +21,8 @@ describe('Hero stats', () => {
     p.level = 10; expect(P.maxHp(p)).toBe(163);
     p.level = 1; p.stats.STR = 3; expect(P.maxHp(p)).toBe(106);
   });
-  it('XP: levels 1-3 unchanged, twice the kills from level 4', () => {
-    expect([1, 2, 3, 4, 5, 10].map(xpToNext)).toEqual([70, 173, 298, 880, 1194, 3130]);
+  it('XP: levels 1-3 unchanged, ~35% softer from level 4 (v0.5.10)', () => {
+    expect([1, 2, 3, 4, 5, 10].map(xpToNext)).toEqual([70, 173, 298, 576, 781, 2044]);
   });
   it('magic attack scales with INT, attack with STR, and never the other way (v0.2.9)', () => {
     const { p } = freshHero();
@@ -241,5 +241,16 @@ describe('v0.5.2 hero motion and labels', () => {
     expect(ASSUME.townSpeed).toBe(78);
     expect(SHEETS.earthbreaker_v2.frames).toBe(8);
     expect(2 * SHEETS.root_lash_v2.frameMs).toBe(110);
+  });
+});
+
+import { registerKill, bonusPct, resetStreak, STREAK } from '../src/systems/Streak';
+describe('kill streak (v0.5.10)', () => {
+  it('starts at 3 kills inside the window, caps, and resets after a gap', () => {
+    resetStreak();
+    expect([registerKill(1000), registerKill(2000), registerKill(3000)].map(bonusPct)).toEqual([0, 0, STREAK.pctPerKill]);
+    let n = 0; for (let t = 4000; t < 20000; t += 1000) n = registerKill(t);
+    expect(bonusPct(n)).toBe(STREAK.capPct);
+    expect(registerKill(20000 + STREAK.windowMs + 1)).toBe(1);
   });
 });

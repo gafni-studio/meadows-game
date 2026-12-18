@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.10
+Grind feel, auto-loot (all drops), kill streak bonus, +Copper text and XP flash, UI polish (storage label, toast dedupe, `+N pts (C)`, controls F), eight-step intro, higher quest XP, hunt-first tracker with area hint, softer Lv4+ XP curve, fewer hits to kill, Meadow Dew 10 Copper, more early gear drops. See `docs/v0.5.10.md`.
+
 ## v0.5.9 (in-world prompt and exit labels)
 
 The "E:" prompt is a small dark rounded tag with bold cream text at name-label size and an "E" key-cap; it sits just above the target's name label (NPC, Storage, Practice Post) so it no longer covers the body. Exit labels sit just above their portal instead of high in the sky. Write-up in `docs/v0.5.9.md`.
