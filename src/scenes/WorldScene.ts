@@ -970,7 +970,7 @@ export class WorldScene extends Phaser.Scene {
             const suffix = d.inst ? (d.inst.magic ? '  (magic)' : '') : ` ×${d.qty}`;
             Game.toast(`${name}${suffix}`, d.inst?.magic || d.rare ? 'rare' : 'loot', d.itemId);
             playSfx('pickup');
-            if (d.itemId === 'copper_coin' && !d.inst) this.floatText(this.player.x, this.player.y - 70, `+${d.qty} Copper`, '#ffd37a', 12); // v0.5.10
+            if (d.itemId === 'copper_coin' && !d.inst) this.floatText(this.player.x, this.player.y - 70, `+${d.qty} Copper`, '#ffd37a', 10); // v0.5.10
             d.destroy();
             Game.changed();
           },
