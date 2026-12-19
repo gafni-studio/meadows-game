@@ -1,4 +1,4 @@
-import { DB, f, xpToNext, ConsumableEffect } from '../data/db';
+import { DB, f, xpToNext, ConsumableEffect, UniqueBonus } from '../data/db';
 import { ASSUME, PLAYER_ACC, PLAYER_EVA, REGEN } from '../data/assumptions';
 import { GearInstance, isGear, makeGear, AffixStat } from './Gear';
 
@@ -104,10 +104,20 @@ export function inst(p: PlayerData, uid?: string | null): GearInstance | undefin
 export function equippedGear(p: PlayerData): GearInstance[] {
   return EQUIP_SLOTS.map((s) => inst(p, p.equipment[s])).filter((g): g is GearInstance => !!g);
 }
+/** v0.5.12: summed fixed bonus of equipped Unique gear (crit, hp, mp, mpRegen, def, nature, elemental). */
+export function uniqueBonus(p: PlayerData, key: UniqueBonus): number {
+  let n = 0;
+  for (const g of equippedGear(p)) n += DB.gear[g.itemId]?.bonuses?.[key] ?? 0;
+  return n;
+}
+/** v0.5.12: % extra damage for a skill school from Unique gear (basic has none). */
+export function schoolDamagePct(p: PlayerData, school: string): number {
+  return school === 'nature' || school === 'elemental' ? uniqueBonus(p, school) : 0;
+}
 export function affixBonus(p: PlayerData, stat: AffixStat): number {
   let n = 0;
   for (const g of equippedGear(p)) for (const a of g.affixes) if (a.stat === stat) n += a.value;
-  return n;
+  return n + (stat === 'crit' || stat === 'hp' || stat === 'mp' || stat === 'mpRegen' ? uniqueBonus(p, stat) : 0);
 }
 export function statOf(p: PlayerData, s: Stat): number { return p.stats[s] + affixBonus(p, s); }
 
@@ -146,7 +156,7 @@ export function magicAttack(p: PlayerData): number {
 export function defense(p: PlayerData): number {
   let d = p.cheats?.def ?? 0;
   for (const g of equippedGear(p)) d += g.defense;
-  return d;
+  return d + uniqueBonus(p, 'def');
 }
 /** crit = 5% + AGI × 0.4% (as a percent number) + magic affixes. */
 export function critChance(p: PlayerData): number {

@@ -21,8 +21,8 @@ describe('Hero stats', () => {
     p.level = 10; expect(P.maxHp(p)).toBe(163);
     p.level = 1; p.stats.STR = 3; expect(P.maxHp(p)).toBe(106);
   });
-  it('XP: levels 1-3 unchanged, ~35% softer from level 4 (v0.5.10)', () => {
-    expect([1, 2, 3, 4, 5, 10].map(xpToNext)).toEqual([70, 173, 298, 576, 781, 2044]);
+  it('XP: levels 1-3 unchanged, x2.5 from level 4 (v0.5.12)', () => {
+    expect([1, 2, 3, 4, 5, 10].map(xpToNext)).toEqual([70, 173, 298, 1440, 1952, 5110]);
   });
   it('magic attack scales with INT, attack with STR, and never the other way (v0.2.9)', () => {
     const { p } = freshHero();
@@ -91,7 +91,7 @@ describe('Paths', () => {
     expect(Pa.nextCost('nature_prod', 1)).toEqual(expect.arrayContaining([{ itemId: 'nature_essence', qty: 5 }, { itemId: 'pebble', qty: 10 }]));
   });
   it('passive production is a whole-number table', () => {
-    expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(Pa.rateAt)).toEqual([0, 2, 3, 5, 7, 10, 14, 19, 25, 33, 44]);
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(Pa.rateAt)).toEqual([0, 1, 2, 3, 5, 7, 10, 14, 19, 25, 32]);
   });
 });
 
@@ -303,5 +303,35 @@ describe('v0.5.11 Meditation and Hunting', () => {
     for (let i = 0; i < 2000; i++) if (rollDrops('field_mouse', 1, p).some((d) => d.bonus)) bonus++;
     expect(bonus).toBeGreaterThan(2000 * 0.1);
     expect(bonus).toBeLessThan(2000 * 0.3);
+  });
+});
+
+describe('v0.5.12 Unique gear', () => {
+  const uniques = Object.values(DB.gear).filter((g) => g.unique);
+  it('ten uniques, each with an item, an existing icon and one drop row', async () => {
+    const { iconUrl } = await import('../src/art/sprites');
+    const { existsSync } = await import('node:fs');
+    expect(uniques.length).toBe(10);
+    for (const g of uniques) {
+      expect(DB.items[g.item_id]).toBeTruthy();
+      expect(existsSync(`public/${iconUrl(g.item_id)}`)).toBe(true);
+      expect(DB.drops.filter((d) => d.item_id === g.item_id).length).toBe(1);
+    }
+  });
+  it('uniques never roll magic, even when forced', () => {
+    expect(makeGear('antler_greatclub', { magic: true }).magic).toBe(false);
+    for (let i = 0; i < 300; i++) expect(makeGear('mole_claw_knife').magic).toBe(false);
+  });
+  it('bonuses reach crit, max HP, DEF, MP regen and school damage', () => {
+    const p = P.newPlayer();
+    const base = { crit: P.critChance(p), hp: P.maxHp(p), def: P.defense(p), reg: P.mpRegenPerSec(p) };
+    const put = (id: string) => { const g = makeGear(id); p.gearItems[g.uid] = g; p.equipment[DB.gear[id].slot as P.EquipSlot] = g.uid; };
+    put('mole_claw_knife'); put('mire_hide_boots'); put('ember_carapace'); put('wisp_thread_cowl');
+    expect(P.critChance(p)).toBeCloseTo(base.crit + 3);
+    expect(P.maxHp(p)).toBe(base.hp + 20);
+    expect(P.defense(p)).toBe(base.def + 3 + DB.gear.ember_carapace.defense + DB.gear.mire_hide_boots.defense + DB.gear.wisp_thread_cowl.defense);
+    expect(P.mpRegenPerSec(p)).toBeCloseTo(base.reg + 0.4);
+    expect(P.schoolDamagePct(p, 'elemental')).toBe(8);
+    expect(P.schoolDamagePct(p, 'nature')).toBe(0);
   });
 });

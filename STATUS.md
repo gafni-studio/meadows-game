@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.12** (branch `claude/issue-43-20261219-1953`): balance pass (XP x2.5 from Lv4, Magician MP, Stag HP, Whisperwood pay, zone gear rates, Meditation rates) and ten Unique monster gear pieces. Only `npm run verify`; not checked by eye. See `docs/v0.5.12.md`.
 - **v0.5.11** (branch `claude/issue-41-20261219-0726`): Meditation (Ila) and Hunting (Wren) replace the passive tree; two upgrade slots; Hunter's Luck bonus roll. Only `npm run verify`; not checked by eye. See `docs/v0.5.11.md`.
 - **v0.5.10** (branch `claude/issue-39-20261218-1905`): grind feel, auto-loot, streak, UI polish, 8-step intro, balance pass. Only `npm run verify`; not checked by eye. See `docs/v0.5.10.md`.
 - **v0.5.9** (branch `claude/issue-37-20261213-0339`): small dark "E:" tag above the name label, exit labels over their portals. Only `npm run verify`; not checked by eye. See `docs/v0.5.9.md`.

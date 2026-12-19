@@ -319,3 +319,9 @@ img[src*="icons-chibi/"] { image-rendering: auto !important; }
 #hud .xp.flash { filter: brightness(1.6); transition: filter .1s; }
 #hud .xp { transition: filter .35s; }
 #quest-track .qt-hint { color: #f2d36a; font-size: 11px; }
+
+/* v0.5.12: Unique gear, amber (Magic stays blue) */
+.tile.unique { box-shadow: inset 0 0 8px #ffb34788, 0 0 6px #ffb34766; border-color: #ffb347 !important; }
+.tile .spark.uniq { color: #ffc65a; text-shadow: 0 0 4px #ff9a1a; }
+.pv-name.unique { color: #ffc65a; text-shadow: 0 0 8px #ff9a1a66; }
+.unique-tag { color: #ffb347; font-weight: bold; }

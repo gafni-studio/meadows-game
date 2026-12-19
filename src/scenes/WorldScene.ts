@@ -26,7 +26,7 @@ import * as Sk from '../systems/Skills';
 import { playSfx } from '../systems/Sfx';
 import { rollDrops } from '../systems/Loot';
 import { registerKill, bonusPct } from '../systems/Streak';
-import { GearInstance, displayName } from '../systems/Gear';
+import { GearInstance, displayName, isUnique } from '../systems/Gear';
 import * as Q from '../systems/Quests';
 import { playSheet } from '../systems/fxChibi';
 import { declutterMobLabels, textBox } from './world/labels';
@@ -649,6 +649,7 @@ export class WorldScene extends Phaser.Scene {
     const rage = this.buffActive('rage') ? Sk.rageNumbers(p).dealtPct : 0;
     let { dmg, crit } = computeHit(P.magicAttack(p), mul, m.def.defense, P.critChance(p), rage);
     if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 11); }
+    dmg = Math.round(dmg * (1 + P.schoolDamagePct(p, SKILL_SCHOOL[kind]) / 100)); // v0.5.12 Unique gear
     const color = crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : ({ magic_bolt: '#cfe6ff', fire_bolt: '#ffb070', thorn_volley: '#b6ee86', chain_spark: '#a6ecff' } as Record<string, string>)[kind] ?? '#ffffff';
     this.floatText(...this.hitXY(m), `${dmg}`, color, crit ? 20 : aff === 'weak' ? 18 : 16);
     const feel = ATTACK_FEEL[kind];
@@ -729,6 +730,7 @@ export class WorldScene extends Phaser.Scene {
       }
       let { dmg, crit } = computeHit(P.attack(p), mul, m.def.defense, P.critChance(p), rage);
       if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 11); }
+      dmg = Math.round(dmg * (1 + P.schoolDamagePct(p, SKILL_SCHOOL[kind]) / 100)); // v0.5.12 Unique gear
       this.floatText(...this.hitXY(m), `${dmg}`, crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : '#ffb070', crit ? 20 : aff === 'weak' ? 18 : 16);
       const painted = (kind === 'flame_cleave' || kind === 'earthbreaker') && hasSkillSheet(this, kind); // v0.5.2: the sheet is the effect
       if (kind === 'flame_cleave' && !painted) Fx.fireBloom(this, hitX, hitY);
@@ -870,10 +872,10 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** v0.5.10: a small twinkle that rides a dropped piece of gear until it is picked up or expires. */
-  private gearSparkle(d: Drop) {
-    const sp = this.add.rectangle(d.x, d.y, 3, 3, 0xffffff).setDepth(10).setAngle(45).setAlpha(0);
+  private gearSparkle(d: Drop, unique = false) {
+    const sp = this.add.rectangle(d.x, d.y, unique ? 4 : 3, unique ? 4 : 3, unique ? 0xffb347 : 0xffffff).setDepth(10).setAngle(45).setAlpha(0);
     const tw = this.tweens.add({
-      targets: sp, alpha: 1, scale: 1.6, yoyo: true, repeat: -1, duration: 450, repeatDelay: 700,
+      targets: sp, alpha: 1, scale: unique ? 2.2 : 1.6, yoyo: true, repeat: -1, duration: unique ? 320 : 450, repeatDelay: unique ? 250 : 700,
       onUpdate: () => { if (d.active) sp.setPosition(d.x + 7, d.y - 7); },
     });
     d.once('destroy', () => { tw.remove(); sp.destroy(); });
@@ -905,8 +907,10 @@ export class WorldScene extends Phaser.Scene {
     d.qty = qty;
     d.rare = rare;
     d.inst = inst;
+    const unique = !!inst && isUnique(inst.itemId);
     if (inst?.magic) d.setTint(0x9ec8ff);
-    if (inst) this.gearSparkle(d); // v0.5.10
+    if (unique) d.setTint(0xffb347); // v0.5.12: amber, not the blue Magic look
+    if (inst) this.gearSparkle(d, unique); // v0.5.10
     d.expireAt = Game.now + ASSUME.dropLifetimeMs;
     d.setVelocity((Math.random() - 0.5) * 160, -260);
     d.setBounce(0.2);
@@ -968,8 +972,8 @@ export class WorldScene extends Phaser.Scene {
               Q.onItem(Game.player, d.itemId);
             }
             const name = d.inst ? displayName(d.inst) : (DB.items[d.itemId].name === 'Copper Coin' ? 'Copper' : DB.items[d.itemId].name);
-            const suffix = d.inst ? (d.inst.magic ? '  (magic)' : '') : ` ×${d.qty}`;
-            Game.toast(`${name}${suffix}`, d.inst?.magic || d.rare ? 'rare' : 'loot', d.itemId);
+            const suffix = d.inst ? (isUnique(d.inst.itemId) ? '  (Unique)' : d.inst.magic ? '  (magic)' : '') : ` ×${d.qty}`;
+            Game.toast(`${name}${suffix}`, d.inst?.magic || d.rare || (d.inst && isUnique(d.inst.itemId)) ? 'rare' : 'loot', d.itemId);
             playSfx('pickup');
             if (d.itemId === 'copper_coin' && !d.inst) this.floatText(this.player.x, this.player.y - 70, `+${d.qty} Copper`, '#ffd37a', 10); // v0.5.10
             d.destroy();

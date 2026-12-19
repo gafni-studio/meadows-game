@@ -60,7 +60,7 @@ export function featureOf(id: string): Feature | null {
 
 // ───────────────────────── tuning ─────────────────────────
 /** Essence per hour by rank (index = rank). Rank 0 yields nothing. */
-export const RATE_TABLE = [0, 2, 3, 5, 7, 10, 14, 19, 25, 33, 44];
+export const RATE_TABLE = [0, 1, 2, 3, 5, 7, 10, 14, 19, 25, 32];
 /** Category material + essence drop rate per rank (Tracking). */
 export const TRACKING_PER_RANK = 0.04;
 /** Chance per rank of a bonus drop roll on any kill (Hunter's Luck). */

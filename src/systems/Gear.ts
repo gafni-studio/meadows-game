@@ -21,6 +21,17 @@ export interface GearInstance {
   container: 'bag' | 'storage';
 }
 
+/** Tooltip lines for a Unique's fixed bonuses. */
+export const UNIQUE_LABEL: Record<string, (v: number) => string> = {
+  crit: (v) => `+${v}% Crit chance`, hp: (v) => `+${v} Max HP`, mp: (v) => `+${v} Max MP`,
+  mpRegen: (v) => `+${v} MP/s regen`, def: (v) => `+${v} Defense`,
+  nature: (v) => `+${v}% Nature skill damage`, elemental: (v) => `+${v}% Elemental skill damage`,
+};
+export function uniqueLines(itemId: string): string[] {
+  const b = DB.gear[itemId]?.bonuses ?? {};
+  return Object.entries(b).map(([k, v]) => UNIQUE_LABEL[k]?.(v as number) ?? `${k} ${v}`);
+}
+
 export const AFFIX_LABEL: Record<AffixStat, string> = {
   STR: 'STR', INT: 'INT', AGI: 'AGI', SPI: 'SPI',
   acc: 'Accuracy', crit: 'Crit chance', hp: 'Max HP', mp: 'Max MP',
@@ -34,6 +45,8 @@ const PREFIX: Record<AffixStat, string> = {
 };
 
 export function isGear(itemId: string): boolean { return !!DB.gear[itemId]; }
+/** v0.5.12: Unique gear (named monster drops with fixed bonuses). */
+export function isUnique(itemId: string): boolean { return !!DB.gear[itemId]?.unique; }
 
 export function defOf(itemId: string): GearDef | undefined { return DB.gear[itemId]; }
 
@@ -94,7 +107,7 @@ export function makeGear(itemId: string, opts: { mode?: RollMode; magic?: boolea
     container: opts.container ?? 'bag',
   };
   const mode = opts.mode ?? 'random';
-  const doMagic = opts.magic === true || (opts.magic !== false && mode === 'random' && Math.random() < MAGIC.chance);
+  const doMagic = !g.unique && (opts.magic === true || (opts.magic !== false && mode === 'random' && Math.random() < MAGIC.chance));
   if (doMagic) enchant(inst);
   return inst;
 }

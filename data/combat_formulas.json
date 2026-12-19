@@ -207,8 +207,8 @@
     },
     {
       "key": "xp_formula",
-      "value": "xp_to_next(L) = round(40 × L^1.5 + 30 × L) for L ≤ 3; round(52 × L^1.5 + 40 × L) for L ≥ 4",
-      "notes": "XP required to go from level L to L+1. v0.5.10: from level 4 about 35% softer (was 80 L^1.5 + 60 L; Lv4 880 -> 576).",
+      "value": "xp_to_next(L) = round(40 × L^1.5 + 30 × L) for L ≤ 3; 2.5 × round(52 × L^1.5 + 40 × L) for L ≥ 4",
+      "notes": "XP required to go from level L to L+1. v0.5.12: x2.5 from Lv4. v0.5.10: from level 4 about 35% softer (was 80 L^1.5 + 60 L; Lv4 880 -> 576).",
       "num": 40
     },
     {
@@ -231,45 +231,45 @@
     },
     {
       "key": "xp_to_next_4",
-      "value": 576,
-      "notes": "Level 4 → 5. v0.5.10: ~35% softer.",
-      "num": 576
+      "value": 1440,
+      "notes": "Level 4 → 5. v0.5.12: x2.5 from Lv4 (was 576).",
+      "num": 1440
     },
     {
       "key": "xp_to_next_5",
-      "value": 781,
-      "notes": "Level 5 → 6. v0.5.10: ~35% softer.",
-      "num": 781
+      "value": 1952,
+      "notes": "Level 5 → 6. v0.5.12: x2.5 from Lv4 (was 781).",
+      "num": 1952
     },
     {
       "key": "xp_to_next_6",
-      "value": 1004,
-      "notes": "Level 6 → 7. v0.5.10: ~35% softer.",
-      "num": 1004
+      "value": 2510,
+      "notes": "Level 6 → 7. v0.5.12: x2.5 from Lv4 (was 1004).",
+      "num": 2510
     },
     {
       "key": "xp_to_next_7",
-      "value": 1243,
-      "notes": "Level 7 → 8. v0.5.10: ~35% softer.",
-      "num": 1243
+      "value": 3108,
+      "notes": "Level 7 → 8. v0.5.12: x2.5 from Lv4 (was 1243).",
+      "num": 3108
     },
     {
       "key": "xp_to_next_8",
-      "value": 1497,
-      "notes": "Level 8 → 9. v0.5.10: ~35% softer.",
-      "num": 1497
+      "value": 3742,
+      "notes": "Level 8 → 9. v0.5.12: x2.5 from Lv4 (was 1497).",
+      "num": 3742
     },
     {
       "key": "xp_to_next_9",
-      "value": 1764,
-      "notes": "Level 9 → 10. v0.5.10: ~35% softer.",
-      "num": 1764
+      "value": 4410,
+      "notes": "Level 9 → 10. v0.5.12: x2.5 from Lv4 (was 1764).",
+      "num": 4410
     },
     {
       "key": "xp_to_next_10",
-      "value": 2044,
-      "notes": "Level 10 → 11. v0.5.10: ~35% softer.",
-      "num": 2044
+      "value": 5110,
+      "notes": "Level 10 → 11. v0.5.12: x2.5 from Lv4 (was 2044).",
+      "num": 5110
     },
     {
       "key": "design_ttk_regular",
