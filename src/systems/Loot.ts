@@ -1,13 +1,13 @@
 import { dropsFor, DB } from '../data/db';
 import { LOOT } from '../data/assumptions';
 import { isGear, makeGear, GearInstance } from './Gear';
-import { dropMulFor } from './Passives';
+import { dropMulFor, luckChance } from './Passives';
 import * as P from './Player';
 
 /** v0.2.9: the most of any one item (Copper excepted) a single kill can drop. */
 export const MAX_STACK_PER_KILL = 3;
 
-export interface RolledDrop { itemId: string; qty: number; rare: boolean; inst?: GearInstance; instances?: GearInstance[] }
+export interface RolledDrop { itemId: string; qty: number; rare: boolean; inst?: GearInstance; bonus?: boolean; instances?: GearInstance[] }
 
 /** Quantity between lo and hi, weighted toward lo (r^skew): with 1-4, P(1) ≈ 50%, P(4) ≈ 13%. */
 export function rollQty(lo: number, hi: number): number {
@@ -24,6 +24,17 @@ export function rollQty(lo: number, hi: number): number {
  *   a bonus roll spawns a second instance.
  */
 export function rollDrops(monsterId: string, rateMul = 1, player?: P.PlayerData): RolledDrop[] {
+  const out = rollOnce(monsterId, rateMul, player);
+  // v0.5.11 Hunter's Luck: a chance for a bonus roll through the same table (rares and gear included).
+  if (player && Math.random() < luckChance(player)) {
+    const extra = rollOnce(monsterId, rateMul, player);
+    for (const d of extra) d.bonus = true;
+    out.push(...extra);
+  }
+  return out;
+}
+
+function rollOnce(monsterId: string, rateMul: number, player?: P.PlayerData): RolledDrop[] {
   const out: RolledDrop[] = [];
   const extra = Math.max(0, rateMul - 1);
   for (const row of dropsFor(monsterId)) {

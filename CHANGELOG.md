@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.11
+The passive tree becomes two NPC-taught features with separate upgrade slots. **Meditation** (Ila): Nature and Elemental Meditation, 2, 3, 5, 7, 10, 14, 19, 25, 33, 44 essence/hour; rank 1 costs 5 essence and takes 5 min. **Hunting** (Wren, after "Mist on the North Road"): Nature/Elemental Tracking +4% category drop rate per rank, Hunter's Luck +2% per rank for a bonus drop roll. Old saves keep their ranks and unlock what they had. See `docs/v0.5.11.md`.
+
 ## v0.5.10
 Grind feel, auto-loot (all drops), kill streak bonus, +Copper text and XP flash, UI polish (storage label, toast dedupe, `+N pts (C)`, controls F), eight-step intro, higher quest XP, hunt-first tracker with area hint, softer Lv4+ XP curve, fewer hits to kill, Meadow Dew 10 Copper, more early gear drops. See `docs/v0.5.10.md`.
 

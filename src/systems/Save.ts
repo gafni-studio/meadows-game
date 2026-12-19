@@ -1,7 +1,7 @@
 import { PlayerData, newPlayer, maxHp, maxMp, migrateGear, giveStarterGear } from './Player';
 import { migrateBar } from './Bar';
 import { migrateQuests } from './Quests';
-import { settle } from './Passives';
+import { settle, migratePassives } from './Passives';
 import { DB } from '../data/db';
 import { AREA_ALIAS } from '../world/areas';
 
@@ -36,6 +36,7 @@ export function loadSave(): PlayerData {
     giveStarterGear(p); // v0.4.9: once, into empty armour slots
     migrateBar(p);
     migrateQuests(p);
+    migratePassives(p); // v0.5.11: Meditation / Hunting unlocks from old ranks and ql_mist
     settle(p, Date.now(), true); // offline production; toasts after Game is ready
     p.area = AREA_ALIAS[p.area] ?? p.area; // v0.3.0: Sunny Pasture / Dirt Banks saves land in the matching half
     if (!DB.areas[p.area]) p.area = 'meadow_town';
