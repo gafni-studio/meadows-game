@@ -60,7 +60,8 @@ export interface MonsterDef {
 }
 export interface DropRow { monster_id: string; item_id: string; drop_rate: number; min_qty: number; max_qty: number; unlock_requirement_id: string | null }
 export interface ShopRow { id: string; item_id: string; role: 'sell' | 'buy'; price: number | null; currency: string; stock: string; notes: string }
-export interface GearDef { item_id: string; slot: string; class_id: string; required_stat: string | null; required_value: number; stat_multiplier: number; defense: number; weapon_damage: number; defense_min?: number; defense_max?: number; weapon_damage_min?: number; weapon_damage_max?: number; description?: string; desc?: string }
+export interface GearDef { item_id: string; slot: string; class_id: string; required_stat: string | null; required_value: number; stat_multiplier: number; defense: number; weapon_damage: number; defense_min?: number; defense_max?: number; weapon_damage_min?: number; weapon_damage_max?: number; description?: string; desc?: string; /** v0.5.12: named monster gear, fixed bonuses, never magic. */ unique?: boolean; bonuses?: Partial<Record<UniqueBonus, number>> }
+export type UniqueBonus = 'crit' | 'hp' | 'mp' | 'mpRegen' | 'def' | 'nature' | 'elemental';
 export interface SkillDef { id: string; class_id: string; name: string; branch: string; type: 'active' | 'buff'; unlock_stage: string; max_rank: number; per_rank_scaling: string | null; scaling_stat: string | null; damage_multiplier: number | null; duration_s: number | null; mp_cost: number; effect: string; description: string; desc?: string; notes?: string; path_id?: string | null; prev_skill_id?: string | null }
 export interface AreaDef { id: string; name: string; level_range: string; monster_ids: string; spawns: Record<string, number>; links: Record<string, string>; notes: string }
 export interface KV { key: string; value: unknown; notes: string; num: number | null }
@@ -146,7 +147,7 @@ export function xpToNext(level: number): number {
   const row = DB.formulas[`xp_to_next_${level}`];
   if (row?.num) return row.num;
   // combat_formulas.xp_formula (v0.2.6): levels 1-3 as before; from level 4 twice as many kills.
-  return level <= 3 ? Math.round(40 * Math.pow(level, 1.5) + 30 * level) : Math.round(52 * Math.pow(level, 1.5) + 40 * level);
+  return level <= 3 ? Math.round(40 * Math.pow(level, 1.5) + 30 * level) : Math.round(2.5 * (52 * Math.pow(level, 1.5) + 40 * level)); // v0.5.12: x2.5 from Lv4
 }
 
 export interface QuestRow { id: string; name: string; giver: string; reward_xp: number | null; reward_coins: number | null; reward_items: string | null; objective: string; desc?: string; notes?: string }

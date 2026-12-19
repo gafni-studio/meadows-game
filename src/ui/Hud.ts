@@ -6,7 +6,7 @@ import { resetAndReload } from '../systems/Save';
 import { runCommand } from '../systems/Cheats';
 import * as P from '../systems/Player';
 import { iconUrl, skillIconUrl } from '../art/sprites';
-import { displayName, formatAffix, instanceQuality, isGear, makeGear, GearInstance } from '../systems/Gear';
+import { displayName, formatAffix, instanceQuality, isGear, isUnique, uniqueLines, makeGear, GearInstance } from '../systems/Gear';
 import * as Sk from '../systems/Skills';
 import { SLOT_KEYS, GROUP_SLOTS } from '../systems/Bar';
 import * as Q from '../systems/Quests';
@@ -655,10 +655,11 @@ export class Hud {
   private tile(key: string, itemId: string | null, mode: string, qty: string, price: string, dim = false, extraAttr = '', inst?: import('../systems/Gear').GearInstance | null) {
     const it = itemId ? DB.items[itemId] : null;
     const q = inst ? instanceQuality(inst) : '';
-    const magic = inst?.magic ? ' magic' : '';
+    const uni = inst && isUnique(inst.itemId);
+    const magic = uni ? ' unique' : inst?.magic ? ' magic' : '';
     return `<button class="tile${dim ? ' dim' : ''}${magic}${q ? ` q-${q}` : ''} t-${it?.item_type ?? 'empty'}" data-nav data-key="${key}" data-item="${itemId ?? ''}" data-mode="${mode}" ${extraAttr}>
       ${it ? `<img src="${iconUrl(itemId!)}" alt="">` : '<span class="empty"></span>'}
-      ${inst?.magic ? '<span class="spark">✦</span>' : ''}
+      ${uni ? '<span class="spark uniq">★</span>' : inst?.magic ? '<span class="spark">✦</span>' : ''}
       ${qty ? `<span class="qty">${qty}</span>` : ''}<span class="price">${price}</span></button>`;
   }
 
@@ -811,6 +812,7 @@ export class Hud {
         const q = piece ? instanceQuality(piece) : 'avg';
         lines.push(`Defense <span class="q-${q}">+${rolled}</span>`);
       }
+      if (isUnique(id)) lines.push(`<span class="unique-tag">Unique</span>${uniqueLines(id).map((l) => `<br>${esc(l)}`).join('')}`);
       if (piece?.magic) lines.push(`<span class="magic-tag">Magic · ${esc(piece.prefix ?? '')}</span>${piece.affixes.map((a) => `<br>${esc(formatAffix(a))}`).join('')}`);
       const cmp = piece && el.dataset.mode !== 'equipped' ? this.gearCompare(piece) : null;
       if (cmp) {
@@ -846,7 +848,7 @@ export class Hud {
     const name = piece ? displayName(piece) : it.name;
     const ownedGear = isGear(id) ? P.gearCount(p, id) : 0;
     const worn = piece && Object.values(p.equipment).includes(piece.uid);
-    box.innerHTML = `<div class="pv-head"><img src="${iconUrl(id)}"><div><div class="pv-name${piece?.magic ? ' magic' : ''}${piece ? ` q-${instanceQuality(piece)}` : ''}">${esc(name)}</div><div class="pv-type t-${it.item_type}">${TYPE_LABEL[it.item_type] ?? it.item_type}${piece ? ` · ${instanceQuality(piece)} roll` : ''}</div></div></div>
+    box.innerHTML = `<div class="pv-head"><img src="${iconUrl(id)}"><div><div class="pv-name${isUnique(id) ? ' unique' : piece?.magic ? ' magic' : ''}${piece ? ` q-${instanceQuality(piece)}` : ''}">${esc(name)}</div><div class="pv-type t-${it.item_type}">${TYPE_LABEL[it.item_type] ?? it.item_type}${piece ? ` · ${instanceQuality(piece)} roll` : ''}</div></div></div>
       <p>${esc(descOf(it))}</p>
       ${lines.length ? `<div class="pv-eff">${lines.join('<br>')}</div>` : ''}
       ${mode === 'buy' && buy !== null ? reqBox('Price', [{ ok: p.coins >= buy, name: 'Copper', have: p.coins, need: buy }]) : ''}

@@ -125,7 +125,13 @@ export const SPRITES: Record<string, SpriteSlot> = {
 export const ICON_SIZE = 36;
 export const DROP_SIZE = 26;
 // v0.4.9: Leather and Hide gear use the leather2_* / hide2_* icons
-const iconName = (id: string) => (DB.gear[id] ? id.replace(/^(leather|hide)_/, (_, s) => `${s}2_`) : id);
+// v0.5.12: Unique gear reuses existing chibi icons (no new art)
+const ICON_ALIAS: Record<string, string> = {
+  mole_claw_knife: 'bone_knife', bullhide_girdle: 'hide2_pants', sprite_stone_staff: 'grove_staff', ember_carapace: 'leather2_vest',
+  spark_touched_wand: 'worn_staff', moss_woven_mantle: 'linen_vest', mire_hide_boots: 'hide2_boots', wisp_thread_cowl: 'linen_cap',
+  shrine_light_charm: 'shrine_pin', antler_greatclub: 'stone_club',
+};
+const iconName = (id: string) => ICON_ALIAS[id] ?? (DB.gear[id] ? id.replace(/^(leather|hide)_/, (_, s) => `${s}2_`) : id);
 for (const id of Object.keys(DB.items)) {
   SPRITES[`icon.${id}`] = { w: DROP_SIZE, h: DROP_SIZE, color: 0xbdbdbd, file: `${A}icons-chibi/${iconName(id)}.png` }; // v0.4.3: chibi icons
 }

@@ -237,3 +237,8 @@
 /* v0.5.3: the Quest Complete card's banner shows the full title ("Path of the Warrior — Complete"), smaller type and the full card width */
 #p-rewards { width: 500px; }
 #p-rewards h3 { max-width: 100%; font-size: 14px; }
+
+/* v0.5.12: Unique gear (amber) */
+.tile.unique { box-shadow: none; filter: drop-shadow(0 0 3px #e8901a); border-color: #e8901a !important; }
+.tile .spark.uniq { color: #c8700a; text-shadow: none; left: 8px; top: 6px; }
+.pv-name.unique, .unique-tag { color: #b8680a; text-shadow: none; }
