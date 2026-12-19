@@ -45,6 +45,10 @@ export interface PlayerData {
   passiveAt?: number;
   /** One in-progress upgrade, paid and ticking (including offline). */
   passiveUpgrade?: import('./Passives').Upgrade;
+  /** v0.5.11: Hunting has its own slot, so it never blocks Meditation. */
+  huntUpgrade?: import('./Passives').Upgrade;
+  /** v0.5.11: features opened by the console or an old save (quests open them too). */
+  passiveUnlock?: import('./Passives').Unlocks;
   /** Offline yield message, toasted once on the next HUD tick. */
   passiveReport?: string;
   /** Test-console bonuses (DEV_CONSOLE). */

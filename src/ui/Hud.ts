@@ -50,7 +50,7 @@ export class Hud {
   private stack: Panel[] = [];
   sel: Partial<Record<Panel, string>> = {}; // selected data-key per panel
   shopTab: 'buy' | 'sell' = 'buy';
-  private treeTab: 'nature' | 'elemental' = 'nature';
+  private treeTab: Pa.Feature = 'meditation';
   pathTab = 'warrior';
   /** v0.3.1: the skill pulsing in the Paths window after its Path quest (cleared on the first click or close). */
   highlightSkill: string | null = null;
@@ -91,7 +91,7 @@ export class Hud {
       <div id="levelup" hidden></div>
       <div id="questup" hidden></div>
       <div id="quest-track" hidden></div>
-      <div id="help">↑↓ climb · ↓+Space drop · F attack · 1–4 attacks · 5–6 buffs · Q/G potions · E talk · I bag · C hero · K paths · J journal · L objectives · T passives · Esc${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}</div>
+      <div id="help">↑↓ climb · ↓+Space drop · F attack · 1–4 attacks · 5–6 buffs · Q/G potions · E talk · I bag · C hero · K paths · J journal · L objectives · T Meditation/Hunting · Esc${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}</div>
       <div id="dead" hidden>Defeated…</div>
       ${PANELS.map((p) => `<div class="panel" id="p-${p}" hidden></div>`).join('')}
       <div id="console" hidden><div id="console-out"></div><input id="console-in" autocomplete="off" spellcheck="false" placeholder="type help, Enter to run, Esc to close" /></div>`;
@@ -243,7 +243,7 @@ export class Hud {
       this.renderPanels();
       return;
     }
-    if (k === 'Tab' && top === 'passives') { e.preventDefault(); this.treeTab = this.treeTab === 'nature' ? 'elemental' : 'nature'; this.sel.passives = undefined; this.renderPanels(); }
+    if (k === 'Tab' && top === 'passives') { e.preventDefault(); this.treeTab = this.treeTab === 'meditation' ? 'hunting' : 'meditation'; this.sel.passives = undefined; this.renderPanels(); }
   }
 
   private navEls(panel: Panel): HTMLElement[] {
@@ -344,8 +344,8 @@ export class Hud {
     const prodBits = Pa.liveNodes().filter((n) => n.effect_type === 'production' && Pa.rankOf(p, n.id) >= 1)
       .map((n) => `${n.name.replace(' Essence', '')} ${Pa.rateAt(Pa.rankOf(p, n.id))}/h`);
     let prodHtml = prodBits.length ? `<div id="prod-track">${prodBits.join(' · ')}</div>` : '';
-    if (p.passiveUpgrade) {
-      prodHtml += `<div id="prod-track">Upgrading ${esc(Pa.node(p.passiveUpgrade.nodeId)?.name ?? '')} ${Pa.formatDur(Pa.remainingMs(p, wall))}</div>`;
+    for (const up of [p.passiveUpgrade, p.huntUpgrade]) {
+      if (up) prodHtml += `<div id="prod-track">Upgrading ${esc(Pa.node(up.nodeId)?.name ?? '')} ${Pa.formatDur(Math.max(0, up.doneAt - wall))}</div>`;
     }
     const line = $('#prod-line');
     if (line) line.innerHTML = prodHtml;
@@ -906,42 +906,58 @@ export class Hud {
     }
   }
 
+  /** Open the Meditation / Hunting window on a tab (Wren and Ila point here). */
+  openPassives(tab: Pa.Feature) {
+    this.treeTab = tab;
+    this.sel.passives = undefined;
+    this.open('passives');
+  }
+
   private renderPassives() {
     const p = Game.player;
     Pa.settle(p, Date.now(), true);
     const tree = this.treeTab;
+    const info = Pa.FEATURE_INFO[tree];
+    const busy = Pa.upgradeOf(p, tree);
     const tiles = Pa.nodesOf(tree).map((n) => {
       const r = Pa.rankOf(p, n.id);
-      const up = p.passiveUpgrade?.nodeId === n.id;
-      const costs = r < (n.max_rank ?? 10) ? Pa.nextCost(n.id, r + 1) : [];
-      const afford = costs.length > 0 && costs.every((c) => (c.itemId === 'copper_coin' ? p.coins : (p.inventory[c.itemId] ?? 0)) >= c.qty);
-      const dim = (!afford && r < (n.max_rank ?? 10) && !up) || !!p.passiveUpgrade && !up;
-      const qty = n.effect_type === 'production'
-        ? (r >= 1 ? `${Pa.rateAt(r)}/h` : 'r0')
-        : (r >= 1 ? `+${2 * r}%` : 'r0');
-      return `<button class="tile${dim ? ' dim' : ''} t-${n.effect_type}${up ? ' t-upgrading' : ''}" data-nav data-key="pn:${n.id}" data-node="${n.id}" data-mode="passive"${!p.passiveUpgrade && afford && r < (n.max_rank ?? 10) ? ` data-upgrade="${n.id}"` : ''}>
+      const max = n.max_rank ?? 10;
+      const open = Pa.nodeUnlocked(p, n.id);
+      const up = busy?.nodeId === n.id;
+      const costs = r < max ? Pa.nextCost(n.id, r + 1) : [];
+      const afford = open && costs.length > 0 && costs.every((c) => (c.itemId === 'copper_coin' ? p.coins : (p.inventory[c.itemId] ?? 0)) >= c.qty);
+      const dim = !open || (!afford && r < max && !up) || (!!busy && !up);
+      const qty = !open ? '🔒' : r < 1 ? 'r0' : n.effect_type === 'production' ? `${Pa.rateAt(r)}/h` : `+${Math.round((n.effect_type === 'luck' ? Pa.LUCK_PER_RANK : Pa.TRACKING_PER_RANK) * 100 * r)}%`;
+      return `<button class="tile${dim ? ' dim' : ''} t-${n.effect_type}${up ? ' t-upgrading' : ''}" data-nav data-key="pn:${n.id}" data-node="${n.id}" data-mode="passive"${!busy && afford && r < max ? ` data-upgrade="${n.id}"` : ''}>
         <img src="art/skills-chibi/${n.id}.png" alt="">
         <span class="qty">${up ? '…' : qty}</span><span class="price">${esc(n.name)}</span></button>`;
     }).join('');
-    const rateLine = Pa.nodesOf(tree).filter((n) => n.effect_type === 'production').map((n) => {
-      const r = Pa.rankOf(p, n.id);
-      const eta = Pa.etaNextEssence(p, n.id);
-      return r >= 1 ? `${n.name}: ${Pa.rateAt(r)}/h${eta ? ` · next in ${eta}` : ''}` : `${n.name}: none at rank 0`;
-    }).join(' · ');
-    $('#p-passives').innerHTML = `<div class="frame-title">Passive tree <small>(T)</small><button class="x" data-close="passives">×</button></div>
-      <div class="tabs">
-        <button data-nav data-key="tab:nature" data-tree="nature" class="${tree === 'nature' ? 'on' : ''}">Nature</button>
-        <button data-nav data-key="tab:elemental" data-tree="elemental" class="${tree === 'elemental' ? 'on' : ''}">Elemental</button>
-      </div>
-      <p class="muted">${esc(rateLine)}. Essence accrues while you play and while you are away.</p>
+    let lead: string;
+    if (tree === 'meditation') {
+      lead = Pa.nodesOf(tree).filter((n) => Pa.nodeUnlocked(p, n.id)).map((n) => {
+        const r = Pa.rankOf(p, n.id);
+        const eta = Pa.etaNextEssence(p, n.id);
+        return r >= 1 ? `${n.name}: ${Pa.rateAt(r)}/h${eta ? ` · next in ${eta}` : ''}` : `${n.name}: none at rank 0`;
+      }).join(' · ') + '. Essence accrues while you play and while you are away.';
+    } else {
+      const luck = Math.round(Pa.luckChance(p) * 100);
+      lead = Pa.featureUnlocked(p, 'hunting')
+        ? `Tracking raises category drop rates; Hunter's Luck is ${luck}% for a bonus roll on every kill.`
+        : Pa.lockReason(p, 'hunters_luck') ?? '';
+    }
+    const tab = (f: Pa.Feature) => `<button data-nav data-key="tab:${f}" data-tree="${f}" class="${tree === f ? 'on' : ''}">${Pa.FEATURE_INFO[f].name}${Pa.featureUnlocked(p, f) ? '' : ' 🔒'}</button>`;
+    $('#p-passives').innerHTML = `<div class="frame-title">${info.name} <small>(T) · taught by ${info.npcName}</small><button class="x" data-close="passives">×</button></div>
+      <div class="tabs">${tab('meditation')}${tab('hunting')}</div>
+      <p class="muted">${esc(lead)}</p>
       <div class="split"><div class="grid sk">${tiles}</div><div class="preview" id="passives-preview"></div></div>
-      ${hint('←↑↓→ select · Enter upgrade · Tab switch tree · Esc close')}`;
+      ${hint('←↑↓→ select · Enter upgrade · Tab switch · Esc close')}`;
   }
 
   private renderPassivePreview(box: HTMLElement, el: HTMLElement) {
     const id = el.dataset.node ?? el.dataset.tree;
     if (el.dataset.tree && !el.dataset.node) {
-      box.innerHTML = `<p class="muted">The ${el.dataset.tree} tree. Select a node.</p>`;
+      const f = el.dataset.tree as Pa.Feature;
+      box.innerHTML = `<p class="muted">${esc(Pa.FEATURE_INFO[f].name)}, taught by ${esc(Pa.FEATURE_INFO[f].npcName)}.${Pa.featureUnlocked(Game.player, f) ? '' : ' Not unlocked yet.'}</p>`;
       return;
     }
     const n = id ? Pa.node(id) : undefined;
@@ -956,14 +972,16 @@ export class Hud {
       const name = c.itemId === 'copper_coin' ? 'Copper' : DB.items[c.itemId]?.name ?? c.itemId;
       return { ok, name, have, need: c.qty, icon: iconUrl(c.itemId === 'copper_coin' ? 'copper_coin' : c.itemId) || undefined };
     });
-    const mins = Pa.upgradeMinutes(r + 1);
-    const up = p.passiveUpgrade;
-    let act = r >= max ? 'Max rank' : (up ? (up.nodeId === n.id ? `Upgrading — ${Pa.formatDur(Pa.remainingMs(p))}` : 'Another upgrade is in progress') : 'Enter: start upgrade');
+    const mins = Pa.upgradeMinutes(r + 1, n.id);
+    const f = Pa.featureOf(n.id)!;
+    const up = Pa.upgradeOf(p, f);
+    const lock = Pa.lockReason(p, n.id);
+    const act = lock ?? (r >= max ? 'Max rank' : (up ? (up.nodeId === n.id ? `Upgrading — ${Pa.formatDur(Pa.remainingMs(p, Date.now(), f))}` : `${Pa.FEATURE_INFO[f].name} is already upgrading`) : 'Enter: start upgrade'));
     box.innerHTML = `<div class="pv-name">${esc(n.name)}</div>
-      <div class="pv-type">${n.tree_id} · ${n.effect_type} · rank ${r}/${max}</div>
+      <div class="pv-type">${Pa.FEATURE_INFO[f].name} · rank ${r}/${max}</div>
       <p>${esc(Pa.flavor(n))}</p>
       <div class="pv-eff">${esc(Pa.preview(p, n.id))}</div>
-      ${r < max ? `${reqBox(`Cost for rank ${r + 1} · ${Pa.formatDur(mins * 60000)} to finish`, costRows)}` : ''}
+      ${r < max && !lock ? `${reqBox(`Cost for rank ${r + 1} · ${Pa.formatDur(mins * 60000)} to finish`, costRows)}` : ''}
       <div class="pv-act">${act}</div>`;
   }
 
@@ -979,7 +997,7 @@ export class Hud {
         <span class="qty">${have}</span><span class="price">${esc(DB.items[r.input_item_id].name)}</span></button>`;
     }).join('');
     $('#p-exchange').innerHTML = `<div class="frame-title">Ila's Exchange<button class="x" data-close="exchange">×</button></div>
-      <p class="muted">Ten common materials (or listed shards) for one matching essence. Steep, by design.</p>
+      <p class="muted">Ten common materials (or listed shards) for one matching essence. Steep, by design.${Pa.featureUnlocked(p, 'meditation') ? ' Meditation lessons: T.' : ''}</p>
       <div class="split"><div class="grid sk">${tiles}</div><div class="preview" id="exchange-preview"></div></div>
       ${hint('←↑↓→ select · Enter exchange 1 · Esc close')}`;
   }
@@ -1072,7 +1090,7 @@ export class Hud {
       if (err) this.toast(err, 'warn');
     }
     else if (d.tree) {
-      this.treeTab = d.tree as 'nature' | 'elemental';
+      this.treeTab = d.tree as Pa.Feature;
       this.sel.passives = undefined;
     }
     else if (d.act === 'drop1' || d.act === 'dropall') {

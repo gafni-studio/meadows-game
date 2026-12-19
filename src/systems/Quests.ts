@@ -359,7 +359,7 @@ export function dummyNeeded(p: P.PlayerData): boolean {
   return LINES.some((line) => isActive(p, line) && !!DUMMY[`${line}:${state(p, line).step}`]);
 }
 
-/** Starting the Nature Essence node (first rank) finishes Ila's gathering step. */
+/** Starting Nature Meditation (first rank) finishes Ila's gathering step. */
 export function onPassive(p: P.PlayerData): void {
   if (isActive(p, 'ql_quiet_work') && state(p, 'ql_quiet_work').step === 2 && (p.passiveUpgrade?.nodeId === 'nature_prod' || (p.passiveRanks?.nature_prod ?? 0) >= 1)) {
     advance(p, 'ql_quiet_work', 'The root is in the dirt. Return to Ila.');

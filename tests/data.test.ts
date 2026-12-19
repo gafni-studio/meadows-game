@@ -14,7 +14,7 @@ const quests = tab<{ id: string; line_id: string; step: number; giver: string | 
 const dialogue = tab<{ key: string; lines: string[] }>('quest_dialogue');
 
 const LIVE_SKILLS = Object.values(DB.skills).filter((s) => s.path_id).map((s) => s.id);
-const LIVE_NODES = ['nature_prod', 'nature_eff_drops', 'elemental_prod', 'elemental_eff_drops'];
+const LIVE_NODES = ['nature_prod', 'nature_eff_drops', 'elemental_prod', 'elemental_eff_drops', 'hunters_luck'];
 
 describe('recipes (v0.2.6 rules)', () => {
   const check = (rows: { rank: number; material_id: string; quantity: number }[], id: string) => {

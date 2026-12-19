@@ -1,6 +1,6 @@
 {
   "tab": "passive_nodes",
-  "note": "DRAFT — Each tree has one production node that yields only that tree's essence (base 1.5/h at rank 1, ×1.6 per rank, ~103/h at rank 10; rank 0 = none), plus an efficiency node (+% category material and category-essence drop rate while hunting). Hunter's Luck is a general looting node (+1% bonus drop-roll chance per rank, max 10). Item-source Mastery, slot, and discovery nodes — and the gathering_sources tab — are DEPRECATED and kept for reference only. Upgrade time: 10 × 1.6^(rank-1) minutes. May change as we lay this out.  v0.2.2: Nature and Elemental trees are live (production + efficiency). Spiritual and Hunter's Luck stay parked. `desc` is player-facing; `notes` is design-only. Offline production uses timestamps. Ila's 10:1 bench is open.  v0.2.6: production is a whole-number table: 1,2,3,5,8,12,18,28,42,64 per hour for ranks 1-10 (Nature and Elemental).",
+  "note": "DRAFT — Each tree has one production node that yields only that tree's essence (base 1.5/h at rank 1, ×1.6 per rank, ~103/h at rank 10; rank 0 = none), plus an efficiency node (+% category material and category-essence drop rate while hunting). Hunter's Luck is a general looting node (+1% bonus drop-roll chance per rank, max 10). Item-source Mastery, slot, and discovery nodes — and the gathering_sources tab — are DEPRECATED and kept for reference only. Upgrade time: 10 × 1.6^(rank-1) minutes. May change as we lay this out.  v0.2.2: Nature and Elemental trees are live (production + efficiency). Spiritual and Hunter's Luck stay parked. `desc` is player-facing; `notes` is design-only. Offline production uses timestamps. Ila's 10:1 bench is open.  v0.2.6: production is a whole-number table: 1,2,3,5,8,12,18,28,42,64 per hour for ranks 1-10 (Nature and Elemental).  v0.5.11: the tree is now two NPC-taught features. Meditation (Ila): nature_prod, elemental_prod = 2,3,5,7,10,14,19,25,33,44 /h. Hunting (Wren): nature_eff_drops, elemental_eff_drops (+4%/rank), hunters_luck (+2%/rank bonus roll), unparked. Each feature has its own upgrade slot. Tuning tables: src/systems/Passives.ts.",
   "columns": [
     "id",
     "tree_id",
@@ -20,17 +20,17 @@
     {
       "id": "nature_prod",
       "tree_id": "nature",
-      "name": "Nature Essence",
+      "name": "Nature Meditation",
       "effect_type": "production",
-      "effect_per_rank": "Produces Nature Essence; whole essences per hour by rank: 1, 2, 3, 5, 8, 12, 18, 28, 42, 64 (rank 0 = none)",
+      "effect_per_rank": "Nature Essence per hour by rank: 2, 3, 5, 7, 10, 14, 19, 25, 33, 44 (rank 0 = none)",
       "max_rank": 10,
-      "upgrade_time_per_rank": "10 × 1.6^(rank-1) min",
+      "upgrade_time_per_rank": "5 min at rank 1, longer each rank",
       "status": "live",
       "subtype_id": null,
       "source_id": null,
       "unlock_requirement_id": null,
-      "notes": "v0.2.6: whole numbers only, starting at 1/h (was 1.5 x 1.6^(rank-1) /h). Rank 0 yields nothing.",
-      "desc": "Slowly produces Nature Essence while you play or are away. Rank 0 yields nothing."
+      "notes": "v0.5.11: Meditation (Ila).",
+      "desc": "Meditate on the meadow and Nature Essence gathers while you play or are away. Taught by Ila."
     },
     {
       "id": "nature_mastery_wood",
@@ -140,32 +140,32 @@
     {
       "id": "nature_eff_drops",
       "tree_id": "nature",
-      "name": "Forager's Eye",
+      "name": "Nature Tracking",
       "effect_type": "efficiency",
-      "effect_per_rank": "+2% Nature material and Nature Essence drop rate per rank while hunting",
+      "effect_per_rank": "+4% Nature material and Nature Essence drop rate per rank (rank 10 = +40%)",
       "max_rank": 10,
       "upgrade_time_per_rank": "10 × 1.6^(rank-1) min",
       "status": "live",
       "subtype_id": null,
       "source_id": null,
       "unlock_requirement_id": null,
-      "notes": "Applies to Nature materials and Nature Essence found on monsters, not Monster Essence or Neutral drops. To be tuned.",
-      "desc": "While hunting, Nature materials and Nature Essence drop a little more often."
+      "notes": "v0.5.11: Hunting (Wren).",
+      "desc": "Read the signs of beasts and green things: more Nature materials and Nature Essence from kills. Taught by Wren."
     },
     {
       "id": "elemental_prod",
       "tree_id": "elemental",
-      "name": "Elemental Essence",
+      "name": "Elemental Meditation",
       "effect_type": "production",
-      "effect_per_rank": "Produces Elemental Essence; whole essences per hour by rank: 1, 2, 3, 5, 8, 12, 18, 28, 42, 64 (rank 0 = none)",
+      "effect_per_rank": "Elemental Essence per hour by rank: 2, 3, 5, 7, 10, 14, 19, 25, 33, 44 (rank 0 = none)",
       "max_rank": 10,
-      "upgrade_time_per_rank": "10 × 1.6^(rank-1) min",
+      "upgrade_time_per_rank": "5 min at rank 1, longer each rank",
       "status": "live",
       "subtype_id": null,
       "source_id": null,
       "unlock_requirement_id": null,
-      "notes": "v0.2.6: whole numbers only, starting at 1/h (was 1.5 x 1.6^(rank-1) /h). Rank 0 yields nothing.",
-      "desc": "Slowly produces Elemental Essence while you play or are away. Rank 0 yields nothing."
+      "notes": "v0.5.11: Meditation (Ila); opens when ql_quiet_work is completed.",
+      "desc": "Meditate on stone, spark and flame and Elemental Essence gathers while you play or are away. Opens when Ila's lesson is done."
     },
     {
       "id": "elemental_mastery_fire",
@@ -260,17 +260,17 @@
     {
       "id": "elemental_eff_drops",
       "tree_id": "elemental",
-      "name": "Elemental Attunement",
+      "name": "Elemental Tracking",
       "effect_type": "efficiency",
-      "effect_per_rank": "+2% Elemental material and Elemental Essence drop rate per rank while hunting",
+      "effect_per_rank": "+4% Elemental material and Elemental Essence drop rate per rank (rank 10 = +40%)",
       "max_rank": 10,
       "upgrade_time_per_rank": "10 × 1.6^(rank-1) min",
       "status": "live",
       "subtype_id": null,
       "source_id": null,
       "unlock_requirement_id": null,
-      "notes": "Applies to Elemental materials and Elemental Essence found on monsters, not Monster Essence or Neutral drops. To be tuned.",
-      "desc": "While hunting, Elemental materials and Elemental Essence drop a little more often."
+      "notes": "v0.5.11: Hunting (Wren).",
+      "desc": "Follow stone, spark and flame: more Elemental materials and Elemental Essence from kills. Taught by Wren."
     },
     {
       "id": "spiritual_prod",
@@ -409,18 +409,18 @@
     },
     {
       "id": "hunters_luck",
-      "tree_id": "general",
+      "tree_id": "hunting",
       "name": "Hunter's Luck",
-      "effect_type": "looting",
-      "effect_per_rank": "+1% chance per rank for a bonus drop roll on a kill",
+      "effect_type": "luck",
+      "effect_per_rank": "+2% chance per rank (rank 10 = +20%) of a bonus drop roll on any kill",
       "max_rank": 10,
       "upgrade_time_per_rank": "10 × 1.6^(rank-1) min",
-      "status": "draft",
+      "status": "live",
       "subtype_id": null,
       "source_id": null,
       "unlock_requirement_id": null,
-      "notes": "Shared looting node. Rank 10 = +10% chance a kill makes one extra roll on the same drop table. Independent of essence production. Costs a mix of all three category essences + coins. To be tuned.",
-      "desc": "A small extra chance of a bonus drop roll, of any kind."
+      "notes": "v0.5.11: Hunting (Wren). Bonus roll runs the monster's table again.",
+      "desc": "A kill sometimes pays twice: a bonus roll on the same drop table, rares and gear included. Taught by Wren."
     }
   ]
 }

@@ -841,6 +841,7 @@ export class WorldScene extends Phaser.Scene {
     if (p.level >= 5 && Q.isDone(p, 'ql_dirt_path') && rolled.some((d) => d.itemId === 'cracked_bank_stone')) p.questFlags.stone_seen = true;
     // v0.5.3: twig errand: each mouse gives a Twig while the bag is short of 5
     if (twigBonus(p, m.def.id, rolled.filter((d) => d.itemId === 'twig').reduce((n, d) => n + d.qty, 0))) rolled.push({ itemId: 'twig', qty: 1, rare: false });
+    if (rolled.some((d) => d.bonus)) Game.toast("Hunter's Luck: a bonus roll", 'info');
     for (const d of rolled) this.spawnDrop(m.x, m.y - 20, d.itemId, d.qty, d.rare, d.inst);
     Game.changed();
   }

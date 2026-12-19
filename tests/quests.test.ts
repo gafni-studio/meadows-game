@@ -180,7 +180,7 @@ describe('Roots That Grow: Ila gives no kit', () => {
     const before = bagOf(p);
     talk(p, 'ila');
     expect(bagOf(p)).toEqual(before);
-    expect(Q.progressOf(p, 'ql_quiet_work', 2)).toMatch(/Nature Essence 0\/20/);
+    expect(Q.progressOf(p, 'ql_quiet_work', 2)).toMatch(/Nature Essence 0\/5/);
     p.passiveUpgrade = { nodeId: 'nature_prod', targetRank: 1, startedAt: 0, doneAt: 1 };
     Q.onPassive(p);
     expect(Q.markerFor(p, 'ila')).toBe('?');

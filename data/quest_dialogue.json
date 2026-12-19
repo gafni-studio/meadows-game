@@ -176,14 +176,14 @@
       "lines": [
         "You have a swing now. That’s the loud work.",
         "There is slower work: roots, underfoot, that grow while you walk and while you sleep.",
-        "Gather what one root costs. Nature Essence, pebble and bark from the Banks, and a little copper.",
-        "Then plant it in the passive tree. I’ll be here, watching the dirt."
+        "Gather what one root costs: ten pebble, eight bark, five Nature Essence and twelve copper.",
+        "Then start Nature Meditation (T). I’ll be here, watching the dirt."
       ]
     },
     {
       "key": "ql_quiet_work:2:wait",
       "lines": [
-        "Nature Essence, pebble, bark, copper. A root costs what it costs.",
+        "Pebble, bark, a little Nature Essence, some copper. A root costs what it costs.",
         "Gather it, plant it, then come and tell me."
       ]
     },
@@ -191,7 +191,7 @@
       "key": "ql_quiet_work:3:done",
       "lines": [
         "There. A root is in the dirt.",
-        "It will yield while you hunt, and while you’re away. One at a time — don’t rush the second.",
+        "It will yield while you hunt, and while you’re away. Elemental Meditation is open to you now. T, Meditation tab.",
         "When you want a path to walk, Pell has one. He always does."
       ]
     },
