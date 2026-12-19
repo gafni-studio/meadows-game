@@ -28,8 +28,10 @@ export function routeNpc(hud: Hud, id: string, role: string, name: string): void
     return;
   }
   // v0.5.11: Wren teaches Hunting once met (ql_mist done) and has no quest talk pending.
-  if (id === 'wren' && !Q.wantsTalk(Game.player, id) && Pa.featureUnlocked(Game.player, 'hunting')) {
-    hud.openPassives('hunting'); return;
+  // Quest start/turn-in talk (onFinish) still comes first; a mid-quest reminder (e.g. ql_lanterns "wait") does not block Hunting.
+  if (id === 'wren' && Pa.featureUnlocked(Game.player, 'hunting')) {
+    const t = Q.wantsTalk(Game.player, id) ? Q.talk(Game.player, id) : null;
+    if (!t?.onFinish) { hud.openPassives('hunting'); return; }
   }
   // v0.3.0: any talk-only NPC (Pell, Wren) with a quest step to talk about.
   if (Q.wantsTalk(Game.player, id)) {

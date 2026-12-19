@@ -934,11 +934,12 @@ export class Hud {
     }).join('');
     let lead: string;
     if (tree === 'meditation') {
-      lead = Pa.nodesOf(tree).filter((n) => Pa.nodeUnlocked(p, n.id)).map((n) => {
+      const rates = Pa.nodesOf(tree).filter((n) => Pa.nodeUnlocked(p, n.id)).map((n) => {
         const r = Pa.rankOf(p, n.id);
         const eta = Pa.etaNextEssence(p, n.id);
         return r >= 1 ? `${n.name}: ${Pa.rateAt(r)}/h${eta ? ` · next in ${eta}` : ''}` : `${n.name}: none at rank 0`;
-      }).join(' · ') + '. Essence accrues while you play and while you are away.';
+      }).join(' · ');
+      lead = (rates ? rates + '. ' : '') + 'Essence accrues while you play and while you are away.';
     } else {
       const luck = Math.round(Pa.luckChance(p) * 100);
       lead = Pa.featureUnlocked(p, 'hunting')
