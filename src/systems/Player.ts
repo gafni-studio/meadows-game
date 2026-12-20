@@ -1,6 +1,7 @@
 import { DB, f, xpToNext, ConsumableEffect, UniqueBonus } from '../data/db';
 import { ASSUME, PLAYER_ACC, PLAYER_EVA, REGEN } from '../data/assumptions';
 import { GearInstance, isGear, makeGear, AffixStat } from './Gear';
+import { weaponBonus, defenseBonus, synergyBonus } from './Upgrade';
 
 export type Stat = 'STR' | 'INT' | 'AGI' | 'SPI';
 export const STATS: Stat[] = ['STR', 'INT', 'AGI', 'SPI'];
@@ -112,12 +113,13 @@ export function uniqueBonus(p: PlayerData, key: UniqueBonus): number {
 }
 /** v0.5.12: % extra damage for a skill school from Unique gear (basic has none). */
 export function schoolDamagePct(p: PlayerData, school: string): number {
-  return school === 'nature' || school === 'elemental' ? uniqueBonus(p, school) : 0;
+  return school === 'nature' || school === 'elemental' ? uniqueBonus(p, school) + synergyBonus(p, school) : 0;
 }
 export function affixBonus(p: PlayerData, stat: AffixStat): number {
   let n = 0;
   for (const g of equippedGear(p)) for (const a of g.affixes) if (a.stat === stat) n += a.value;
-  return n + (stat === 'crit' || stat === 'hp' || stat === 'mp' || stat === 'mpRegen' ? uniqueBonus(p, stat) : 0);
+  return n + (stat === 'crit' || stat === 'hp' || stat === 'mp' || stat === 'mpRegen' ? uniqueBonus(p, stat) : 0)
+    + (stat === 'hp' || stat === 'mp' || stat === 'mpRegen' ? synergyBonus(p, stat) : 0); // v0.5.13
 }
 export function statOf(p: PlayerData, s: Stat): number { return p.stats[s] + affixBonus(p, s); }
 
@@ -141,7 +143,7 @@ export function mainStat(p: PlayerData): number {
  *  Every 2 points of the class main stat add +1 attack. Hidden from the player UI. */
 export function attack(p: PlayerData): number {
   const w = inst(p, p.equipment.weapon);
-  const dmg = w ? w.weaponDamage : ASSUME.unarmedDamage;
+  const dmg = w ? w.weaponDamage + weaponBonus(w) : ASSUME.unarmedDamage;
   const mult = w ? w.statMultiplier : ASSUME.unarmedMultiplier;
   return Math.floor(dmg * mult) + Math.floor(mainStat(p) / 2) + (p.cheats?.atk ?? 0);
 }
@@ -149,13 +151,13 @@ export function attack(p: PlayerData): number {
  *  (weapon part + floor(INT / 2)). STR does nothing for them and INT nothing for Warrior skills. */
 export function magicAttack(p: PlayerData): number {
   const w = inst(p, p.equipment.weapon);
-  const dmg = w ? w.weaponDamage : ASSUME.unarmedDamage;
+  const dmg = w ? w.weaponDamage + weaponBonus(w) : ASSUME.unarmedDamage;
   const mult = w ? w.statMultiplier : ASSUME.unarmedMultiplier;
   return Math.floor(dmg * mult) + Math.floor(statOf(p, 'INT') / 2) + (p.cheats?.atk ?? 0);
 }
 export function defense(p: PlayerData): number {
   let d = p.cheats?.def ?? 0;
-  for (const g of equippedGear(p)) d += g.defense;
+  for (const g of equippedGear(p)) d += g.defense + defenseBonus(g);
   return d + uniqueBonus(p, 'def');
 }
 /** crit = 5% + AGI × 0.4% (as a percent number) + magic affixes. */

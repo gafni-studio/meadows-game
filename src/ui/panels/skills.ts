@@ -12,6 +12,9 @@ import type { Hud } from '../Hud';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
 
+/** v0.5.13: Gear Upgrade sits next to training, only when Calden opened this window. */
+const upgradeBtn = (hud: Hud) => hud.atCalden ? '<div class="btns"><button data-nav data-key="gearup" data-act="openupgrade">Gear Upgrade</button></div>' : '';
+
 export function renderSkills(hud: Hud) {
   const p = Game.player;
   const FAMILY: Record<string, string> = { basic: 'Basic', nature: 'Nature', elemental: 'Elemental', spiritual: 'Spirit' };
@@ -19,7 +22,7 @@ export function renderSkills(hud: Hud) {
   const paths = Sk.PATHS.filter((x) => Q.pathRevealed(p, x.id));
   if (!paths.length) {
     $('#p-skills').innerHTML = `<div class="frame-title">Paths <small>(K)</small><button class="x" data-close="skills">×</button></div>
-      <p class="path-none">Calden in Meadow Town can set you on a Path.</p>${hint('Esc close')}`;
+      <p class="path-none">Calden in Meadow Town can set you on a Path.</p>${upgradeBtn(hud)}${hint('Esc close')}`;
     return;
   }
   const path = paths.find((x) => x.id === hud.pathTab) ?? paths[0];
@@ -88,7 +91,7 @@ export function renderSkills(hud: Hud) {
     tree = `<div class="pathtree" style="width:${W}px;height:${Hh}px"><svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">${lines.join('')}</svg>${nodes.join('')}</div>`;
   }
   $('#p-skills').innerHTML = `<div class="frame-title">Paths <small>(K)</small><button class="x" data-close="skills">×</button></div>
-    <div class="tabs">${tabs}</div>
+    <div class="tabs">${tabs}${hud.atCalden ? '<button data-nav data-key="gearup" data-act="openupgrade">Gear Upgrade</button>' : ''}</div>
     ${equip}
     <div class="split paths"><div class="treewrap">${tree}</div><div class="preview" id="skills-preview"></div></div>
     ${hint('←↑↓→ select · Enter train / learn · 1–4 equip an attack · 5–6 equip a buff · Tab switch path · Esc close')}`;

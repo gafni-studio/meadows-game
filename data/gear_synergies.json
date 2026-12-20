@@ -1,0 +1,55 @@
+{
+  "tab": "gear_synergies",
+  "note": "v0.5.13: equipped pieces per family; only the highest reached tier applies. stat is a Player stat path: hp, mp, mpRegen (affixBonus) or nature / elemental (schoolDamagePct).",
+  "columns": [
+    "family",
+    "pieces",
+    "stat",
+    "value",
+    "label"
+  ],
+  "rows": [
+    {
+      "family": "nature",
+      "pieces": 2,
+      "stat": "hp",
+      "value": 10,
+      "label": "+10 max HP"
+    },
+    {
+      "family": "nature",
+      "pieces": 3,
+      "stat": "nature",
+      "value": 5,
+      "label": "+5% Nature skill damage"
+    },
+    {
+      "family": "elemental",
+      "pieces": 2,
+      "stat": "mp",
+      "value": 5,
+      "label": "+5 max MP"
+    },
+    {
+      "family": "elemental",
+      "pieces": 3,
+      "stat": "elemental",
+      "value": 5,
+      "label": "+5% Elemental skill damage"
+    },
+    {
+      "family": "spiritual",
+      "pieces": 2,
+      "stat": "mpRegen",
+      "value": 0.1,
+      "label": "+0.1 MP/s"
+    },
+    {
+      "family": "spiritual",
+      "pieces": 3,
+      "stat": "mp",
+      "value": 10,
+      "label": "+10 max MP"
+    }
+  ]
+}
