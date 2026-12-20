@@ -24,6 +24,7 @@ export function routeNpc(hud: Hud, id: string, role: string, name: string): void
   }
   if (role === 'trainer') {
     if (Q.wantsTalk(Game.player, id)) { hud.openTalk(Q.talk(Game.player, id)); return; }
+    hud.atCalden = true; // v0.5.13: shows the Gear Upgrade button
     hud.open('skills');
     return;
   }

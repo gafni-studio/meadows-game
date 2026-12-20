@@ -328,7 +328,7 @@ describe('v0.5.12 Unique gear', () => {
     const put = (id: string) => { const g = makeGear(id); p.gearItems[g.uid] = g; p.equipment[DB.gear[id].slot as P.EquipSlot] = g.uid; };
     put('mole_claw_knife'); put('mire_hide_boots'); put('ember_carapace'); put('wisp_thread_cowl');
     expect(P.critChance(p)).toBeCloseTo(base.crit + 3);
-    expect(P.maxHp(p)).toBe(base.hp + 20);
+    expect(P.maxHp(p)).toBe(base.hp + 20 + 10); // v0.5.13: +10 from the 2-piece Nature synergy (knife + boots)
     expect(P.defense(p)).toBe(base.def + 3 + DB.gear.ember_carapace.defense + DB.gear.mire_hide_boots.defense + DB.gear.wisp_thread_cowl.defense);
     expect(P.mpRegenPerSec(p)).toBeCloseTo(base.reg + 0.4);
     expect(P.schoolDamagePct(p, 'elemental')).toBe(8);

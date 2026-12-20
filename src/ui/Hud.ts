@@ -12,6 +12,8 @@ import { SLOT_KEYS, GROUP_SLOTS } from '../systems/Bar';
 import * as Q from '../systems/Quests';
 import * as Pa from '../systems/Passives';
 import * as Ex from '../systems/Exchange';
+import * as U from '../systems/Upgrade';
+import { renderUpgrade, renderUpgradePreview } from './panels/upgrade';
 import { playSfx } from '../systems/Sfx';
 import { routeNpc } from './panels/npc';
 import { renderSkills, renderSkillPreview } from './panels/skills';
@@ -41,8 +43,8 @@ const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySe
 export const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 /** The rewards screen: a quest's name, one flavor line and the rows. `final` = the quest is complete (banner first). */
 interface RewardPayload { line?: string; name: string; flavor: string; rows: string[]; title?: string; final?: boolean }
-type Panel = 'inventory' | 'stats' | 'shop' | 'storage' | 'skills' | 'journal' | 'passives' | 'exchange' | 'dialog' | 'rewards' | 'pause' | 'confirm' | 'drop';
-const PANELS: Panel[] = ['inventory', 'stats', 'shop', 'storage', 'skills', 'journal', 'passives', 'exchange', 'dialog', 'rewards', 'pause', 'confirm', 'drop'];
+type Panel = 'inventory' | 'stats' | 'shop' | 'storage' | 'skills' | 'journal' | 'passives' | 'exchange' | 'upgrade' | 'dialog' | 'rewards' | 'pause' | 'confirm' | 'drop';
+const PANELS: Panel[] = ['inventory', 'stats', 'shop', 'storage', 'skills', 'journal', 'passives', 'exchange', 'upgrade', 'dialog', 'rewards', 'pause', 'confirm', 'drop'];
 const TYPE_ORDER = ['consumable', 'gear', 'currency', 'material', 'misc'];
 const TYPE_LABEL: Record<string, string> = { consumable: 'Consumable', gear: 'Gear', currency: 'Currency', material: 'Material', misc: 'Junk' };
 
@@ -170,7 +172,7 @@ export class Hud {
       if (k === '1' && top === 'storage' && cur?.dataset.item && cur.dataset.idx) { e.preventDefault(); this.transfer(cur, 1); return; }
     }
     // v0.2.7: E also closes the NPC window it opened (shop, training, exchange, storage, talk).
-    if ((k === 'e' || k === 'E') && !e.ctrlKey && !e.altKey && !e.metaKey && top && ['shop', 'skills', 'exchange', 'storage', 'dialog'].includes(top)) {
+    if ((k === 'e' || k === 'E') && !e.ctrlKey && !e.altKey && !e.metaKey && top && ['shop', 'skills', 'exchange', 'upgrade', 'storage', 'dialog'].includes(top)) {
       e.preventDefault();
       this.close(top);
       return;
@@ -292,7 +294,7 @@ export class Hud {
       this.renderPanels();
       return;
     }
-    if (cur && (panel === 'shop' || panel === 'inventory' || panel === 'storage' || panel === 'skills' || panel === 'journal' || panel === 'passives' || panel === 'exchange')) this.renderPreview(panel, cur);
+    if (cur && (panel === 'shop' || panel === 'inventory' || panel === 'storage' || panel === 'skills' || panel === 'journal' || panel === 'passives' || panel === 'exchange' || panel === 'upgrade')) this.renderPreview(panel, cur);
   }
 
   // ───────────────────────── HUD ─────────────────────────
@@ -529,7 +531,10 @@ export class Hud {
     this.stack.push(p);
     this.renderPanels();
   }
+  /** v0.5.13: true while the Paths window was opened by talking to Calden (shows the Gear Upgrade button). */
+  atCalden = false;
   private close(p: Panel) {
+    if (p === 'skills') this.atCalden = false;
     if (p === 'dialog') { this.dialogTalk = null; this.enterGuardUntil = performance.now() + 350; }
     if (p === 'skills') this.highlightSkill = null;
     if (p === 'rewards') { const r = this.rewards; this.rewards = null; this.rewardsPending = false; if (r) this.afterRewards(r); }
@@ -614,6 +619,7 @@ export class Hud {
     if (this.stack.includes('journal')) renderJournal();
     if (this.stack.includes('passives')) this.renderPassives();
     if (this.stack.includes('exchange')) this.renderExchange();
+    if (this.stack.includes('upgrade')) renderUpgrade();
     if (this.stack.includes('storage')) this.renderStorage();
     if (this.stack.includes('drop') && this.dropItem) {
       const id = this.dropItem;
@@ -785,6 +791,7 @@ export class Hud {
     if (panel === 'journal') { renderJournalPreview(box, el); return; }
     if (panel === 'passives') { this.renderPassivePreview(box, el); return; }
     if (panel === 'exchange') { this.renderExchangePreview(box, el); return; }
+    if (panel === 'upgrade') { renderUpgradePreview(box, el); return; }
     const id = el.dataset.item;
     if (!id) {
       box.innerHTML = el.dataset.slot ? `<div class="pv-name">${esc(el.dataset.slot)} slot</div><p class="muted">Empty. Equip gear from your bag.</p>`
@@ -812,6 +819,8 @@ export class Hud {
         const q = piece ? instanceQuality(piece) : 'avg';
         lines.push(`Defense <span class="q-${q}">+${rolled}</span>`);
       }
+      if (piece && U.levelOf(piece) > 0) lines.push(`Upgrade: +${U.levelOf(piece)} / +${U.MAX_UPGRADE}`);
+      if (g.family) lines.push(`Family: ${U.FAMILY_NAME[g.family]}`);
       if (isUnique(id)) lines.push(`<span class="unique-tag">Unique</span>${uniqueLines(id).map((l) => `<br>${esc(l)}`).join('')}`);
       if (piece?.magic) lines.push(`<span class="magic-tag">Magic · ${esc(piece.prefix ?? '')}</span>${piece.affixes.map((a) => `<br>${esc(formatAffix(a))}`).join('')}`);
       const cmp = piece && el.dataset.mode !== 'equipped' ? this.gearCompare(piece) : null;
@@ -1031,22 +1040,23 @@ export class Hud {
     const SLOT_NAME: Record<string, string> = { weapon: 'Weapon', head: 'Head', torso: 'Torso', legs: 'Legs', gloves: 'Gloves', boots: 'Boots' };
     const worn = P.EQUIP_SLOTS.map((slot) => ({ slot, g: P.inst(p, p.equipment[slot]) })).filter((x): x is { slot: P.EquipSlot; g: GearInstance } => !!x.g);
     const equipRows = worn.map(({ slot, g }) => {
-      const base = g.weaponDamage > 0 ? `Weapon damage ${g.weaponDamage} (×${g.statMultiplier.toFixed(2)})` : g.defense > 0 ? `Defense +${g.defense}` : '';
+      const base = g.weaponDamage > 0 ? `Weapon damage ${g.weaponDamage + U.weaponBonus(g)} (×${g.statMultiplier.toFixed(2)})` : g.defense > 0 ? `Defense +${g.defense + U.defenseBonus(g)}` : '';
       const aff = g.affixes.map((a) => formatAffix(a)).join(', ');
       return `<tr><td>${SLOT_NAME[slot]}</td><td><b>${esc(displayName(g))}</b> — ${[base, aff].filter(Boolean).join(' · ')}</td></tr>`;
     }).join('');
-    const gearDef = worn.reduce((a, x) => a + x.g.defense, 0);
+    const gearDef = worn.reduce((a, x) => a + x.g.defense + U.defenseBonus(x.g), 0);
     const wpn = P.inst(p, p.equipment.weapon);
     const gearBits: string[] = [];
     if (gearDef) gearBits.push(`Defense +${gearDef}`);
-    if (wpn) gearBits.push(`Attack from weapon ${Math.floor(wpn.weaponDamage * wpn.statMultiplier)}`);
+    if (wpn) gearBits.push(`Attack from weapon ${Math.floor((wpn.weaponDamage + U.weaponBonus(wpn)) * wpn.statMultiplier)}`);
     for (const s of P.STATS) if (P.affixBonus(p, s)) gearBits.push(`+${P.affixBonus(p, s)} ${s}`);
     for (const a of ['hp', 'mp', 'acc', 'crit', 'hpRegen', 'mpRegen'] as const) {
       const v = P.affixBonus(p, a);
       if (v) gearBits.push(formatAffix({ stat: a, value: Math.round(v * 100) / 100 }));
     }
+    const syn = U.synergies(p).map((x) => `<div class="muted syn${x.active ? ' on' : ''}">${esc(U.synergyLine(x))}</div>`).join('');
     const equipHtml = worn.length
-      ? `<div class="equip-title">Equipment</div><table class="derived equip">${equipRows}</table><div class="muted equip-total">From gear: ${esc(gearBits.join(' · ') || 'nothing')}</div>`
+      ? `<div class="equip-title">Equipment</div><table class="derived equip">${equipRows}</table><div class="muted equip-total">From gear: ${esc(gearBits.join(' · ') || 'nothing')}</div>${syn ? `<div class="equip-title">Synergies</div>${syn}` : ''}`
       : '';
     const rage = Sk.rageNumbers(p);
     $('#p-stats').innerHTML = `<div class="frame-title">Hero <small>(C)</small><button class="x" data-close="stats">×</button></div>
@@ -1088,6 +1098,13 @@ export class Hud {
       const err = Pa.startUpgrade(p, d.upgrade);
       if (err) this.toast(err, 'warn');
     }
+    else if (d.upg) {
+      const g = p.gearItems[d.upg];
+      const err = U.upgrade(p, d.upg);
+      if (err) this.toast(err, 'warn');
+      else { this.toast(`${g ? displayName(g) : 'Gear'} upgraded`, 'rare'); playSfx('train'); Game.changed(); Game.save(); }
+    }
+    else if (d.act === 'openupgrade') { this.open('upgrade'); }
     else if (d.trade) {
       const err = Ex.trade(p, d.trade, 1);
       if (err) this.toast(err, 'warn');

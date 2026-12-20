@@ -204,8 +204,8 @@
 .pv-stats td:last-child { white-space: nowrap; }
 /* wider, roomier windows (were 400-620 px with 210 px detail panels) */
 #p-inventory { right: 24px; width: 660px; } #p-stats { left: 300px; width: 460px; } #p-shop { width: 680px; }
-#p-journal, #p-passives, #p-exchange { width: 780px; }
-#p-journal .preview, #p-passives .preview, #p-exchange .preview, #p-shop .preview, #p-storage .preview { min-width: 280px; }
+#p-journal, #p-passives, #p-exchange, #p-upgrade { width: 780px; }
+#p-journal .preview, #p-passives .preview, #p-exchange .preview, #p-upgrade .preview, #p-shop .preview, #p-storage .preview { min-width: 280px; }
 #p-storage { width: 960px; }
 
 /* Paths: tree left (scrolls), detail panel right with room for "Elemental Essence 7 / 36" on one line */

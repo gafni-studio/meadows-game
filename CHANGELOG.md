@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.13
+Gear upgrades (+1 to +5) at Calden: Copper + family materials, +1 weapon damage per level, +1 defense at +2 and +5, shown as "Meadow Blade +2". Gear `family` tags give Nature, Elemental and Spiritual synergies (2 and 3 piece tiers), listed on the Character sheet and tooltips. New tabs `gear_upgrades`, `gear_materials`, `gear_synergies`. Uniques untouched. See `docs/v0.5.13.md`.
+
 ## v0.5.12
 Balance pass and the first ten Unique monster gear pieces. XP to next x2.5 from Lv4 (Lv4->5 1,440; Lv9->10 4,410). Magician MP costs -25-30% (Magic Bolt 6, Mana Shield 10, Thorn Volley 10, Fire Bolt 12, Chain Spark 15). Hollow Stag HP 1600 -> 900. Whisperwood regulars pay ~2x Copper and junk. Basic zone gear ~1 per 60-120 kills (Steel untouched). Meditation 1, 2, 3, 5, 7, 10, 14, 19, 25, 32 essence/hour. Uniques: Mole-Claw Knife, Bullhide Girdle, Sprite-Stone Staff, Ember Carapace, Spark-Touched Wand, Moss-Woven Mantle, Mire-Hide Boots, Wisp-Thread Cowl, Shrine-Light Charm, Antler Greatclub; amber "Unique" look; icons reused through `ICON_ALIAS`. See `docs/v0.5.12.md`.
 

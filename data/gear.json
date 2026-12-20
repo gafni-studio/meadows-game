@@ -1,6 +1,6 @@
 {
   "tab": "gear",
-  "note": "NOTE: item_id is a foreign key to items.id (item_type = gear). v0.1.2-gear: defense and weapon_damage are the typical (mid) values; defense_min/max and weapon_damage_min/max are rolled per dropped or bought instance and stored on the item (gear does not stack). A magic roll (~1/12 of gear drops) adds a prefix and 1-2 extra bonuses — see assumptions.MAGIC. Category infusion is later (Pitch Book B-003). Balance: at level 1 with 0 points, a mid-roll Meadows drop set (Meadow Blade 14×1.15 + Hide armor def 10) is about +45% attack and ~55% less damage taken from a Crow vs basic (Wooden Sword, no armor). Cloth is a weaker shop stepping-stone (mid def 6). Skill training remains the main power-up. Steel is ultra-rare. v0.1.2-descs: `desc` is player-facing flavor (no rolled ranges — those are shown as stats).  v0.2.6: shop gear is fixed (min = max): full cloth set is Defense 6, Short Sword weapon damage 13.  v0.4.9: Starter set (defense 0, any class).  v0.5.12: ten Unique gear rows (class_id any, unique: true, bonuses: {crit, hp, mp, mpRegen, def, nature, elemental}); no magic rolls.",
+  "note": "NOTE: item_id is a foreign key to items.id (item_type = gear). v0.1.2-gear: defense and weapon_damage are the typical (mid) values; defense_min/max and weapon_damage_min/max are rolled per dropped or bought instance and stored on the item (gear does not stack). A magic roll (~1/12 of gear drops) adds a prefix and 1-2 extra bonuses \u2014 see assumptions.MAGIC. Category infusion is later (Pitch Book B-003). Balance: at level 1 with 0 points, a mid-roll Meadows drop set (Meadow Blade 14\u00d71.15 + Hide armor def 10) is about +45% attack and ~55% less damage taken from a Crow vs basic (Wooden Sword, no armor). Cloth is a weaker shop stepping-stone (mid def 6). Skill training remains the main power-up. Steel is ultra-rare. v0.1.2-descs: `desc` is player-facing flavor (no rolled ranges \u2014 those are shown as stats).  v0.2.6: shop gear is fixed (min = max): full cloth set is Defense 6, Short Sword weapon damage 13.  v0.4.9: Starter set (defense 0, any class).  v0.5.12: ten Unique gear rows (class_id any, unique: true, bonuses: {crit, hp, mp, mpRegen, def, nature, elemental}); no magic rolls.  v0.5.13: optional `family` (nature / elemental / spiritual) drives synergies and upgrade materials.",
   "columns": [
     "item_id",
     "slot",
@@ -17,7 +17,8 @@
     "weapon_damage_max",
     "desc",
     "unique",
-    "bonuses"
+    "bonuses",
+    "family"
   ],
   "rows": [
     {
@@ -290,7 +291,8 @@
       "defense_max": 0,
       "weapon_damage_min": 13,
       "weapon_damage_max": 16,
-      "desc": "A sturdy farm blade, better than a practice sword."
+      "desc": "A sturdy farm blade, better than a practice sword.",
+      "family": "nature"
     },
     {
       "item_id": "grove_staff",
@@ -338,7 +340,8 @@
       "defense_max": 3,
       "weapon_damage_min": 0,
       "weapon_damage_max": 0,
-      "desc": "A cap of meadow hide, stitched for a warrior."
+      "desc": "A cap of meadow hide, stitched for a warrior.",
+      "family": "nature"
     },
     {
       "item_id": "hide_vest",
@@ -354,7 +357,8 @@
       "defense_max": 5,
       "weapon_damage_min": 0,
       "weapon_damage_max": 0,
-      "desc": "A vest of thick meadow hide."
+      "desc": "A vest of thick meadow hide.",
+      "family": "nature"
     },
     {
       "item_id": "hide_pants",
@@ -370,7 +374,8 @@
       "defense_max": 4,
       "weapon_damage_min": 0,
       "weapon_damage_max": 0,
-      "desc": "Hide trousers, scuffed from the pasture."
+      "desc": "Hide trousers, scuffed from the pasture.",
+      "family": "nature"
     },
     {
       "item_id": "hide_boots",
@@ -386,7 +391,8 @@
       "defense_max": 3,
       "weapon_damage_min": 0,
       "weapon_damage_max": 0,
-      "desc": "Sturdy hide boots for rough grass."
+      "desc": "Sturdy hide boots for rough grass.",
+      "family": "nature"
     },
     {
       "item_id": "hide_gloves",
@@ -402,7 +408,8 @@
       "defense_max": 2,
       "weapon_damage_min": 0,
       "weapon_damage_max": 0,
-      "desc": "A pair of hide gloves, still a little stiff."
+      "desc": "A pair of hide gloves, still a little stiff.",
+      "family": "nature"
     },
     {
       "item_id": "linen_cap",
@@ -578,7 +585,8 @@
       "defense_max": 0,
       "weapon_damage_min": 15,
       "weapon_damage_max": 18,
-      "desc": "A heavy club of packed stone."
+      "desc": "A heavy club of packed stone.",
+      "family": "elemental"
     },
     {
       "item_id": "short_sword",
@@ -710,7 +718,8 @@
       "unique": true,
       "bonuses": {
         "crit": 3
-      }
+      },
+      "family": "nature"
     },
     {
       "item_id": "bullhide_girdle",
@@ -730,7 +739,8 @@
       "unique": true,
       "bonuses": {
         "hp": 15
-      }
+      },
+      "family": "nature"
     },
     {
       "item_id": "sprite_stone_staff",
@@ -750,7 +760,8 @@
       "unique": true,
       "bonuses": {
         "elemental": 10
-      }
+      },
+      "family": "elemental"
     },
     {
       "item_id": "ember_carapace",
@@ -771,7 +782,8 @@
       "bonuses": {
         "def": 3,
         "elemental": 8
-      }
+      },
+      "family": "elemental"
     },
     {
       "item_id": "spark_touched_wand",
@@ -792,7 +804,8 @@
       "bonuses": {
         "elemental": 8,
         "mpRegen": 0.3
-      }
+      },
+      "family": "elemental"
     },
     {
       "item_id": "moss_woven_mantle",
@@ -812,7 +825,8 @@
       "unique": true,
       "bonuses": {
         "nature": 10
-      }
+      },
+      "family": "nature"
     },
     {
       "item_id": "mire_hide_boots",
@@ -832,7 +846,8 @@
       "unique": true,
       "bonuses": {
         "hp": 20
-      }
+      },
+      "family": "nature"
     },
     {
       "item_id": "wisp_thread_cowl",
@@ -852,7 +867,8 @@
       "unique": true,
       "bonuses": {
         "mpRegen": 0.4
-      }
+      },
+      "family": "spiritual"
     },
     {
       "item_id": "shrine_light_charm",
@@ -873,7 +889,8 @@
       "bonuses": {
         "mp": 15,
         "mpRegen": 0.2
-      }
+      },
+      "family": "spiritual"
     },
     {
       "item_id": "antler_greatclub",
@@ -894,7 +911,8 @@
       "bonuses": {
         "nature": 12,
         "hp": 15
-      }
+      },
+      "family": "nature"
     }
   ]
 }

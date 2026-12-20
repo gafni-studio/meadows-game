@@ -17,6 +17,8 @@ export interface GearInstance {
   magic: boolean;
   prefix?: string;
   affixes: Affix[];
+  /** v0.5.13: upgrade level 0-5 (missing in old saves = +0). */
+  upgrade?: number;
   /** Where an unequipped instance lives. Equipped pieces are listed in `equipment`. */
   container: 'bag' | 'storage';
 }
@@ -136,7 +138,8 @@ export function instanceQuality(inst: GearInstance): Quality {
 
 export function displayName(inst: GearInstance): string {
   const name = DB.items[inst.itemId]?.name ?? inst.itemId;
-  return inst.magic && inst.prefix ? `${inst.prefix} ${name}` : name;
+  const base = inst.magic && inst.prefix ? `${inst.prefix} ${name}` : name;
+  return inst.upgrade ? `${base} +${inst.upgrade}` : base;
 }
 
 export function formatAffix(a: Affix): string {
