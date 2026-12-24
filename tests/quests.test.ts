@@ -7,6 +7,7 @@ import * as Q from '../src/systems/Quests';
 import * as P from '../src/systems/Player';
 import { freshHero, talk, step, MATERIALS, bagOf } from './helpers';
 import { tab } from '../src/data/db';
+import { COLLECT } from '../src/systems/quests/maps';
 import { twigBonus, questWants } from '../src/systems/quests/wants';
 
 /** Play Welcome to Meadow Town to the end the way a player would. */
@@ -26,7 +27,7 @@ function playWarrior(p: P.PlayerData) {
   for (let i = 0; i < 3; i++) Q.onDummyHit(p);
   talk(p, 'calden');
   for (let i = 0; i < 5; i++) Q.onKill(p, 'field_mouse');
-  P.addItem(p, 'twig', 5);
+  P.addItem(p, 'twig', 10);
   talk(p, 'calden');
 }
 
@@ -104,7 +105,7 @@ describe('Path of the Warrior and Path of the Magician', () => {
     for (let i = 0; i < 5; i++) Q.onKill(p, 'field_mouse');
     expect(step(p, 'ql_warrior').step).toBe(5);
     expect(Q.markerFor(p, 'calden')).toBe(null); // no Twig yet
-    P.addItem(p, 'twig', 5);
+    P.addItem(p, 'twig', 10);
     expect(Q.markerFor(p, 'calden')).toBe('?');
     talk(p, 'calden');
     expect(step(p, 'ql_warrior').done).toBe(true);
@@ -280,7 +281,7 @@ describe('v0.3.1 objectives and the farm list', () => {
     talk(p, 'calden');
     const o = Q.currentObjectives(p).find((x) => x.line === 'ql_warrior')!;
     expect(o.objective).toBe('Defeat mice and gather twigs outside the west gate.');
-    expect(o.counts.map((c) => `${c.label}: ${c.have}/${c.need}`)).toEqual(['Twig: 0/5', 'Field Mouse: 0/5']);
+    expect(o.counts.map((c) => `${c.label}: ${c.have}/${c.need}`)).toEqual(['Twig: 0/10', 'Field Mouse: 0/5']);
     expect(o.ready).toBe(false);
   });
   it('a farm entry lists the next rank recipe and goes away once that rank is trained', async () => {
@@ -298,7 +299,7 @@ describe('v0.3.1 objectives and the farm list', () => {
 });
 
 describe('v0.5.3 twig errand and auto-pickup', () => {
-  it('each Field Mouse drops a Twig while the step is active and the bag has fewer than 5; Twigs in the bag count', () => {
+  it('each Field Mouse drops a Twig while the step is active and the bag has fewer than 10; Twigs in the bag count', () => {
     const { p } = freshHero();
     playIntro(p);
     talk(p, 'calden');
@@ -308,7 +309,7 @@ describe('v0.5.3 twig errand and auto-pickup', () => {
     expect(twigBonus(p, 'wool_sheep', 0)).toBe(0);
     expect(questWants(p, 'twig')).toBe(true);
     expect(questWants(p, 'wool')).toBe(false);
-    P.addItem(p, 'twig', 4);
+    P.addItem(p, 'twig', 9);
     expect(twigBonus(p, 'field_mouse', 0)).toBe(1);
     expect(twigBonus(p, 'field_mouse', 1)).toBe(0); // a rolled Twig counts too
     P.addItem(p, 'twig', 1);
@@ -318,5 +319,38 @@ describe('v0.5.3 twig errand and auto-pickup', () => {
     const { p } = freshHero();
     expect(twigBonus(p, 'field_mouse', 0)).toBe(0);
     expect(questWants(p, 'twig')).toBe(false);
+  });
+});
+
+describe('v0.5.14 playtest fixes', () => {
+  it('practice post: hits under 15 are nullified and do not count', () => {
+    const { p } = freshHero();
+    playIntro(p);
+    talk(p, 'calden');
+    expect(Q.onDummyHit(p, 14)).toBe(false);
+    expect(step(p, 'ql_warrior').dummyHits ?? 0).toBe(0);
+    for (let i = 0; i < 3; i++) expect(Q.onDummyHit(p, 15)).toBe(true);
+    expect(step(p, 'ql_warrior').step).toBe(3);
+  });
+  it('intro step 7 completes when a point was already spent, and frees a stuck save', () => {
+    const { p } = freshHero();
+    P.spendPoint(p, 'STR'); P.spendPoint(p, 'STR'); P.spendPoint(p, 'STR'); // all 3 start points, before step 7
+    talk(p, 'pell'); talk(p, 'mara');
+    Q.onAction(p, 'buy', 'strawberry');
+    talk(p, 'mara');
+    Q.onAction(p, 'eat_berry', 6);
+    talk(p, 'ila');
+    expect(Q.isDone(p, 'ql_intro') || step(p, 'ql_intro').step > 7).toBe(true);
+    const q = freshHero().p;
+    q.questFlags.intro_v031 = true; q.questFlags.intro_v0510 = true;
+    q.questLog!.ql_intro = { step: 7, done: false };
+    P.spendPoint(q, 'AGI');
+    Q.migrateQuests(q);
+    expect(step(q, 'ql_intro').step).toBe(8);
+  });
+  it('Wool Before Winter needs 8 wool and 12 fur; the shop marks quest items', () => {
+    expect(COLLECT['ql_warm_coat:2']).toEqual({ wool: 8, fur: 12 });
+    const { p } = freshHero();
+    expect(Q.questNeedsItem(p, 'twig')).toBe(false);
   });
 });

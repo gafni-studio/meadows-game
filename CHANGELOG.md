@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.14
+Playtest quick fixes. Quest markers, damage numbers and the enemy "!" are smaller; damage numbers rise above the mob; looted items keep their size on pickup; no screen shake on crits, Power Strike or Mara's slap; the climb "↑" is gone. Intro step 7 completes when points were already spent (stuck saves are freed on load). Practice post: hits under 15 damage are nullified ("Too weak"). Bargain of Rage step 2 reads "Reach the east end of Meadow East." Path of the Warrior needs 10 Twig; Wool Before Winter 8 Wool + 12 Fur. Shops open after the quest talk; shop items an active quest needs get a yellow "!". Field Mouse HP 55 -> 25, mouse fur 27% -> 20%, sheep fur removed, sheep wool 30% -> 50%. Console: `whatdrops <monster>`, `items [category]`. See `docs/v0.5.14.md`.
+
 ## v0.5.13
 Gear upgrades (+1 to +5) at Calden: Copper + family materials, +1 weapon damage per level, +1 defense at +2 and +5, shown as "Meadow Blade +2". Gear `family` tags give Nature, Elemental and Spiritual synergies (2 and 3 piece tiers), listed on the Character sheet and tooltips. New tabs `gear_upgrades`, `gear_materials`, `gear_synergies`. Uniques untouched. See `docs/v0.5.13.md`.
 

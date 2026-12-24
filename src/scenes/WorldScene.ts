@@ -1,4 +1,5 @@
 import { updateHint } from './world/hint';
+import { DUMMY_MIN_DMG } from '../systems/quests/maps';
 import { twigBonus } from '../systems/quests/wants';
 import Phaser from 'phaser';
 import { NAME_K, VIEW_H, ZOOM, restScrollY } from '../view';
@@ -364,22 +365,21 @@ export class WorldScene extends Phaser.Scene {
     }
     const hitX = best.x, hitY = best.y - best.displayHeight * 0.45;
     if (!rollHit(P.accuracy(p), best.feel.eva, p.level, best.def.level)) {
-      this.floatText(...this.hitXY(best), 'MISS', '#c8c8c8', 15);
+      this.floatText(...this.hitXY(best), 'MISS', '#c8c8c8', 11);
       return;
     }
     const rage = this.buffActive('rage') ? Sk.rageNumbers(p).dealtPct : 0;
     const { dmg, crit } = computeHit(P.attack(p), mult, best.def.defense, P.critChance(p), rage);
-    this.floatText(...this.hitXY(best), `${dmg}`, crit ? '#ffcf33' : '#ffffff', crit ? 20 : 16);
+    this.floatText(...this.hitXY(best), `${dmg}`, crit ? '#ffcf33' : '#ffffff', crit ? 15 : 12);
     const feel = ATTACK_FEEL[kind];
     if (best.hurt(dmg, this.player.x, feel.kb, feel.hitstunMs)) this.onKill(best);
     Fx.hitSparks(this, hitX, hitY, crit);
     if (kind === 'power_strike') {
       Fx.impactFlash(this, hitX, hitY, 0xffe066, 34);
       Fx.hitStop(this, crit ? Fx.FX.hitstopSmash + 20 : Fx.FX.hitstopSmash);
-      Fx.shake(this, crit ? 110 : 90, crit ? 0.007 : 0.005);
     } else {
       Fx.hitStop(this, crit ? Fx.FX.hitstopCrit : Fx.FX.hitstopBasic);
-      if (crit) { Fx.impactFlash(this, hitX, hitY, 0xffe066, 24); Fx.shake(this, 70, 0.0045); }
+      if (crit) { Fx.impactFlash(this, hitX, hitY, 0xffe066, 24); }
     }
   }
 
@@ -643,15 +643,15 @@ export class WorldScene extends Phaser.Scene {
   private skillHit(m: Monster, mul: number, kind: keyof typeof ATTACK_FEEL, fromX: number, opt: { burnS?: number } = {}): { landed: boolean; crit: boolean } {
     const p = Game.player;
     const hitY = m.y - m.displayHeight * 0.45;
-    if (!rollHit(P.accuracy(p), m.feel.eva, p.level, m.def.level)) { this.floatText(...this.hitXY(m), 'MISS', '#c8c8c8', 15); return { landed: false, crit: false }; }
+    if (!rollHit(P.accuracy(p), m.feel.eva, p.level, m.def.level)) { this.floatText(...this.hitXY(m), 'MISS', '#c8c8c8', 11); return { landed: false, crit: false }; }
     const aff = affinityOf(m.def.id, SKILL_SCHOOL[kind]);
-    if (aff === 'immune') { this.floatText(...this.hitXY(m), 'Immune', '#9fd8ff', 15); m.provoke(); return { landed: false, crit: false }; }
+    if (aff === 'immune') { this.floatText(...this.hitXY(m), 'Immune', '#9fd8ff', 11); m.provoke(); return { landed: false, crit: false }; }
     const rage = this.buffActive('rage') ? Sk.rageNumbers(p).dealtPct : 0;
     let { dmg, crit } = computeHit(P.magicAttack(p), mul, m.def.defense, P.critChance(p), rage);
-    if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 11); }
+    if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 9); }
     dmg = Math.round(dmg * (1 + P.schoolDamagePct(p, SKILL_SCHOOL[kind]) / 100)); // v0.5.12 Unique gear
     const color = crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : ({ magic_bolt: '#cfe6ff', fire_bolt: '#ffb070', thorn_volley: '#b6ee86', chain_spark: '#a6ecff' } as Record<string, string>)[kind] ?? '#ffffff';
-    this.floatText(...this.hitXY(m), `${dmg}`, color, crit ? 20 : aff === 'weak' ? 18 : 16);
+    this.floatText(...this.hitXY(m), `${dmg}`, color, crit ? 15 : aff === 'weak' ? 14 : 12);
     const feel = ATTACK_FEEL[kind];
     if (m.hurt(dmg, fromX, feel.kb, feel.hitstunMs)) this.onKill(m);
     else if (opt.burnS && m.alive) this.applyBurn(m, Math.max(1, Math.floor(dmg * 0.35)), opt.burnS);
@@ -719,19 +719,19 @@ export class WorldScene extends Phaser.Scene {
       const inWide = opt.wide != null && dx * facing > -20 && Math.abs(dx) <= opt.wide + m.halfW && dy < 70;
       if (!only && !inAoe && !inWide) continue;
       const hitX = m.x, hitY = m.y - m.displayHeight * 0.45;
-      if (!rollHit(P.accuracy(p), m.feel.eva, p.level, m.def.level)) { this.floatText(...this.hitXY(m), 'MISS', '#c8c8c8', 15); continue; }
+      if (!rollHit(P.accuracy(p), m.feel.eva, p.level, m.def.level)) { this.floatText(...this.hitXY(m), 'MISS', '#c8c8c8', 11); continue; }
       // v0.2.6 affinity: Weak = ×1.5, Immune = nothing lost.
       const aff = affinityOf(m.def.id, SKILL_SCHOOL[kind]);
       if (aff === 'immune') {
-        this.floatText(...this.hitXY(m), 'Immune', '#9fd8ff', 15);
+        this.floatText(...this.hitXY(m), 'Immune', '#9fd8ff', 11);
         m.provoke();
         if (kind === 'flame_cleave') Fx.impactFlash(this, hitX, hitY, 0x9fd8ff, 14);
         continue;
       }
       let { dmg, crit } = computeHit(P.attack(p), mul, m.def.defense, P.critChance(p), rage);
-      if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 11); }
+      if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 9); }
       dmg = Math.round(dmg * (1 + P.schoolDamagePct(p, SKILL_SCHOOL[kind]) / 100)); // v0.5.12 Unique gear
-      this.floatText(...this.hitXY(m), `${dmg}`, crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : '#ffb070', crit ? 20 : aff === 'weak' ? 18 : 16);
+      this.floatText(...this.hitXY(m), `${dmg}`, crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : '#ffb070', crit ? 15 : aff === 'weak' ? 14 : 12);
       const painted = (kind === 'flame_cleave' || kind === 'earthbreaker') && hasSkillSheet(this, kind); // v0.5.2: the sheet is the effect
       if (kind === 'flame_cleave' && !painted) Fx.fireBloom(this, hitX, hitY);
       const stun = feel.hitstunMs;
@@ -759,7 +759,7 @@ export class WorldScene extends Phaser.Scene {
       if (now >= b.next) {
         b.next = now + 500;
         if (b.m.hurt(b.perTick, b.m.x, 0, 0)) this.onKill(b.m);
-        else this.floatText(...this.hitXY(b.m, 12), `${b.perTick}`, '#ff8020', 12);
+        else this.floatText(...this.hitXY(b.m, 12), `${b.perTick}`, '#ff8020', 9);
       }
       return true;
     });
@@ -815,7 +815,6 @@ export class WorldScene extends Phaser.Scene {
     const pct = bonusPct(streak);
     const xp = Math.round(m.def.xp * (1 + pct / 100));
     const lv = P.gainXp(p, xp);
-    this.floatText(m.x, m.y - m.displayHeight - 30, `+${xp} XP`, '#9be7ff', 13);
     Game.events.emit('xpgain', xp);
     Game.events.emit('streak', streak, pct);
     if (lv > 0) this.levelUpFx(lv);
@@ -841,7 +840,7 @@ export class WorldScene extends Phaser.Scene {
       rolled.push({ itemId: 'cracked_bank_stone', qty: 1, rare: true });
     }
     if (p.level >= 5 && Q.isDone(p, 'ql_dirt_path') && rolled.some((d) => d.itemId === 'cracked_bank_stone')) p.questFlags.stone_seen = true;
-    // v0.5.3: twig errand: each mouse gives a Twig while the bag is short of 5
+    // v0.5.3: twig errand: each mouse gives a Twig while the bag is short of 10
     if (twigBonus(p, m.def.id, rolled.filter((d) => d.itemId === 'twig').reduce((n, d) => n + d.qty, 0))) rolled.push({ itemId: 'twig', qty: 1, rare: false });
     if (rolled.some((d) => d.bonus)) Game.toast("Hunter's Luck: a bonus roll", 'info');
     for (const d of rolled) this.spawnDrop(m.x, m.y - 20, d.itemId, d.qty, d.rare, d.inst);
@@ -948,6 +947,7 @@ export class WorldScene extends Phaser.Scene {
     this.tweens.add({
       targets: d, y: popY, duration: 140, delay, ease: 'Quad.easeOut',
       onComplete: () => {
+        const baseScale = d.scaleX; // v0.5.14: shrink from the drop's own size (a flat 1 blew icons up)
         const fromX = d.x;
         const fromY = d.y;
         const fly = { t: 0 };
@@ -961,7 +961,7 @@ export class WorldScene extends Phaser.Scene {
             const arc = Math.sin(t * Math.PI) * 26;
             d.x = fromX + (tx - fromX) * t;
             d.y = fromY + (ty - fromY) * t - arc;
-            d.setScale(1 - t * 0.28);
+            d.setScale(baseScale * (1 - t * 0.28));
             d.setAlpha(1 - t * 0.12);
           },
           onComplete: () => {
@@ -974,9 +974,7 @@ export class WorldScene extends Phaser.Scene {
             const name = d.inst ? displayName(d.inst) : (DB.items[d.itemId].name === 'Copper Coin' ? 'Copper' : DB.items[d.itemId].name);
             const suffix = d.inst ? (isUnique(d.inst.itemId) ? '  (Unique)' : d.inst.magic ? '  (magic)' : '') : ` ×${d.qty}`;
             Game.toast(`${name}${suffix}`, d.inst?.magic || d.rare || (d.inst && isUnique(d.inst.itemId)) ? 'rare' : 'loot', d.itemId);
-            playSfx('pickup');
-            if (d.itemId === 'copper_coin' && !d.inst) this.floatText(this.player.x, this.player.y - 70, `+${d.qty} Copper`, '#ffd37a', 10); // v0.5.10
-            d.destroy();
+            playSfx('pickup');            d.destroy();
             Game.changed();
           },
         });
@@ -1013,8 +1011,12 @@ export class WorldScene extends Phaser.Scene {
     const { dmg, crit } = computeHit(P.attack(p), mult, 0, P.critChance(p), rage);
     const x = this.postX ?? this.player.x;
     wobblePost(this, this.player.x);
-    this.floatText(x, this.player.y - 80, `${dmg}`, crit ? '#ffcf33' : '#ffffff', crit ? 20 : 16);
-    if (kind === 'basic' && Q.dummyNeeded(p)) Q.onDummyHit(p);
+    const weak = kind === 'basic' && Q.dummyNeeded(p) && dmg < DUMMY_MIN_DMG;
+    const top = this.postImg ? this.postImg.y - this.postImg.displayHeight : this.player.y - 80; // above the "Practice Post" label and the E prompt
+    this.floatText(x, top - 62, weak ? '0' : `${dmg}`, weak ? '#c8c8c8' : crit ? '#ffcf33' : '#ffffff', crit ? 15 : 12);
+    if (kind === 'basic' && Q.dummyNeeded(p)) {
+      if (!Q.onDummyHit(p, dmg)) this.floatText(x, top - 80, 'Too weak', '#c8c8c8', 10); // v0.5.14: nullified (shown as 0)
+    }
   }
 
   /** AoE / wide skills can also tag the post. */
@@ -1109,12 +1111,11 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * v0.5.3: where a hit number appears: beside the mob (on the side away from the Hero), at mid-body, never above it where the
-   * "Lv1 Field Mouse" name sits. `dy` nudges it (a "Weak!" tag goes up, a burn tick down).
+   * v0.5.3: where a hit number appears: above the mob, over its name label (v0.5.14; was beside it). `dy` nudges it (a "Weak!" tag goes up, a burn tick down).
    */
   hitXY(m: Monster, dy = 0): [number, number] {
-    const side = m.x >= this.player.x ? 1 : -1;
-    return [m.x + side * (m.displayWidth / 2 + 14), m.y - m.displayHeight * 0.5 + dy + (Math.random() - 0.5) * 6];
+    // v0.5.14: above the mob's name, HP bar and alert mark (its drawn top, visH), not over them.
+    return [m.x + (Math.random() - 0.5) * 10, m.y - m.visH - 46 + dy + (Math.random() - 0.5) * 4];
   }
 
   floatText(x: number, y: number, text: string, color: string, size: number) {

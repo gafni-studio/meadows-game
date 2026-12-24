@@ -206,6 +206,17 @@ describe('the split Meadows and Whisperwood (v0.3.0)', () => {
       expect(loadSave().area).toBe(now);
     }
   });
+  it('a save stuck at intro step 7 with 0 unspent points loads as itself, not a new player', () => {
+    const p = P.newPlayer();
+    p.level = 3; p.coins = 77; p.unspent = 0; p.area = 'meadow_town';
+    p.questFlags = { ...p.questFlags, intro_v031: true, intro_v0510: true };
+    p.questLog = { ql_intro: { step: 7, done: false } };
+    writeSave(p);
+    const q = loadSave();
+    expect(q.level).toBe(3);
+    expect(q.coins).toBeGreaterThanOrEqual(77);
+    expect(q.questLog!.ql_intro.step).toBe(8);
+  });
   it('Whisperwood mobs: nature weak to Elemental, the Wisp to Nature, nothing immune', () => {
     for (const id of ['thornling', 'moss_lurker', 'mire_toad', 'hollow_stag']) expect(affinityOf(id, 'elemental')).toBe('weak');
     expect(affinityOf('wisp', 'nature')).toBe('weak');
@@ -333,5 +344,23 @@ describe('v0.5.12 Unique gear', () => {
     expect(P.mpRegenPerSec(p)).toBeCloseTo(base.reg + 0.4);
     expect(P.schoolDamagePct(p, 'elemental')).toBe(8);
     expect(P.schoolDamagePct(p, 'nature')).toBe(0);
+  });
+});
+
+describe('v0.5.14 tuning and console', async () => {
+
+  const { whatDrops, itemsInfo } = await import('../src/systems/consoleInfo');
+  const rate = (m: string, i: string) => DB.drops.find((d) => d.monster_id === m && d.item_id === i)?.drop_rate;
+  it('Field Mouse hp 25, fur 20%; Wool Sheep wool 50% and no fur', () => {
+    expect(DB.monsters.field_mouse.hp).toBe(25);
+    expect(rate('field_mouse', 'fur')).toBe(20);
+    expect(rate('wool_sheep', 'wool')).toBe(50);
+    expect(rate('wool_sheep', 'fur')).toBeUndefined();
+  });
+  it('whatdrops lists a monster by partial name; items lists categories and names', () => {
+    expect(whatDrops('mouse')).toMatch(/Fur\s+20%/);
+    expect(whatDrops('zzz')).toMatch(/No monster/);
+    expect(itemsInfo('')).toMatch(/material/);
+    expect(itemsInfo('material')).toMatch(/Twig/);
   });
 });

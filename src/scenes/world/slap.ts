@@ -21,6 +21,5 @@ export function maraSlap(scene: WorldScene, dmg: number): void {
     scene.floatText(pl.x, pl.y - 60, `-${dmg}`, '#ff6b6b', 16);
     scene.knockUntil = Game.now + 200;
     (pl.body as Phaser.Physics.Arcade.Body).setVelocity(from * 150, -140);
-    scene.cameras.main.shake(90, 0.004);
   });
 }
