@@ -23,5 +23,7 @@ export function trackerHtml(p: PlayerData, areaId = ''): string {
     `<div class="qt-obj">${esc(o.objective)}</div>${o.hint ? `<div class="qt-hint">${esc(o.hint)}</div>` : ''}${countLines(o.counts)}</div>`).join('');
   const farms = farm.map((f) => `<div class="qt-quest farm"><div class="qt-name">Farm: ${esc(f.name)} rank ${f.rank}` +
     `<button class="qt-x" data-farmx="${f.skill}" title="Remove from farm list">✕</button></div>${countLines(f.counts)}</div>`).join('');
-  return `<div class="qt-head"><span class="qt-title">Objectives</span><span class="qt-key">L hide</span></div>${quests}${farms}`;
+  // v0.5.16: small section headers above the quest and farm entries.
+  return `<div class="qt-head"><span class="qt-title">Objectives</span><span class="qt-key">L hide</span></div>` +
+    `${quests ? `<div class="qt-sec">Quests:</div>${quests}` : ''}${farms ? `<div class="qt-sec">Farm list:</div>${farms}` : ''}`;
 }

@@ -79,7 +79,7 @@ export function renderSkills(hud: Hud) {
       const afford = costs.length > 0 && Sk.canAfford(p, costs);
       const un = Sk.unlockStatus(p, sk);
       const label = st === 'trained' ? `rank ${r}` : st === 'available' ? (afford ? 'learn' : 'learn…') : 'locked';
-      const attr = `data-skill="${sk.id}" data-mode="${st === 'trained' ? 'skill' : 'locked'}"${r < max && un.ok ? ` data-train="${sk.id}"` : ''}`;
+      const attr = `data-skill="${sk.id}" data-mode="${st === 'trained' ? 'skill' : 'locked'}"${r < max && un.ok ? ` data-trainable="${sk.id}"` : ''}`;
       // v0.3.1: glow + up-arrow when the next rank is affordable; the post-Path-quest pulse on the first skill.
       const ready = Farm.readyToTrain(p, sk.id);
       const extra = `${ready ? ' ready' : ''}${hud.highlightSkill === sk.id ? ' hl' : ''}`;
@@ -94,7 +94,7 @@ export function renderSkills(hud: Hud) {
     <div class="tabs">${tabs}${hud.atCalden ? '<button data-nav data-key="gearup" data-act="openupgrade">Gear Upgrade</button>' : ''}</div>
     ${equip}
     <div class="split paths"><div class="treewrap">${tree}</div><div class="preview" id="skills-preview"></div></div>
-    ${hint('←↑↓→ select · Enter train / learn · 1–4 equip an attack · 5–6 equip a buff · Tab switch path · Esc close')}`;
+    ${hint('←↑↓→ select · Enter train / learn (or the Train button) · 1–4 equip an attack · 5–6 equip a buff · Tab switch path · Esc close')}`;
 }
 
 export function renderSkillPreview(hud: Hud, box: HTMLElement, el: HTMLElement) {
@@ -125,6 +125,7 @@ export function renderSkillPreview(hud: Hud, box: HTMLElement, el: HTMLElement) 
     <div class="pv-eff">${esc(sk.effect)}</div>
     <div class="pv-eff">${esc(Sk.rankPreview(id, r))} · ${sk.mp_cost} MP</div>
     ${r < max ? reqBox(`Cost for rank ${r + 1}`, costRows, hud.highlightSkill === id ? 'hl' : '') : ''}
+    ${r < max && un.ok ? `<div class="pv-btns"><button data-train="${id}" class="train${Sk.canAfford(p, costs) ? '' : ' poor'}">${known ? 'Train' : 'Learn'} rank ${r + 1}</button></div>` : ''}
     ${r < max && un.ok ? `<div class="pv-farm"><button data-farm="${id}" class="${Farm.has(p, id) ? 'on' : ''}">${Farm.has(p, id) ? '✓ On the farm list (click to remove)' : 'Add to farm list'}</button></div>` : ''}
     <div class="pv-act">${act}${known ? ` · ${slotsHint}` : ''}</div>`;
 }

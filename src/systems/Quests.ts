@@ -694,7 +694,7 @@ export function currentObjectives(p: P.PlayerData): Objective[] {
 export interface JournalEntry {
   line: string; name: string; desc: string; status: 'active' | 'done' | 'available';
   step: number; steps: { n: number; objective: string; current: boolean; done: boolean; progress?: string; counts?: CountLine[] }[];
-  rewards?: string; skill?: string;
+  rewards?: string; skill?: string; icon?: string;
 }
 /** v0.2.9: active quests, completed quests, and a quest that can be started right now. Nothing else. */
 export function journal(p: P.PlayerData): JournalEntry[] {
@@ -728,6 +728,7 @@ export function journal(p: P.PlayerData): JournalEntry[] {
         counts: !s.done && r.step === s.step ? countsOf(p, line, r.step) : undefined,
       })),
       rewards, skill: last?.unlock_skill ?? undefined,
+      icon: parseItems(last?.reward_items)[0]?.id ?? 'training_scroll', // v0.5.16: tile icon when the quest unlocks no skill
     });
   }
   const order = { active: 0, available: 1, done: 2 };

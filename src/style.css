@@ -340,3 +340,7 @@ img[src*="icons-chibi/"] { image-rendering: auto !important; }
 #p-title .hint { color: #3a2a08; opacity: 1; font-weight: bold; }
 #p-stats { width: 470px; } #p-stats .pts-line { display: flex; align-items: center; min-height: 32px; margin: 4px 0; }
 .statrow small { white-space: nowrap; }
+
+/* v0.5.16: fallbacks for the non-skinned rules (skin.css carries the final look) */
+#help { color: #f2ead4; font-weight: bold; background: #000a; }
+.hint { color: #f2ead4; font-weight: bold; font-size: 11px; }
