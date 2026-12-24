@@ -170,7 +170,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (kb > 0) this.heroHitAt = Date.now();
     // v0.5.17 stagger: a hit during the wind-up cancels the attack, even on a mob too heavy to be pushed.
     const now = this.scene.time.now;
-    const winding = this.state === 'windup' && kb > 0 && now >= this.staggerImmuneUntil;
+    const immune = kb > 0 && now < this.staggerImmuneUntil;
+    const winding = this.state === 'windup' && kb > 0 && !immune;
     if (winding) {
       this.staggerChain = now - this.lastStaggerAt <= STAGGER.windowMs ? this.staggerChain + 1 : 1;
       this.lastStaggerAt = now;
@@ -184,7 +185,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     } else if (push > 0 && this.state !== 'return') {
       this.body2.setVelocityX(Math.sign(this.x - fromX || 1) * push);
       if (push > 600) this.body2.setVelocityY(-160);
-      this.set('hitstun', hitstunMs * (1 - this.feel.kbRes * 0.5));
+      // v0.5.17: while stagger-immune a hit only pushes: no hitstun, so the wind-up (and any other action) carries on.
+      if (!immune) this.set('hitstun', hitstunMs * (1 - this.feel.kbRes * 0.5));
     } else if (this.state === 'idle') {
       this.set('approach'); // passive monsters fight back once hit
     }
