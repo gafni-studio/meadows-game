@@ -17,6 +17,7 @@ import { renderUpgrade, renderUpgradePreview } from './panels/upgrade';
 import { playSfx } from '../systems/Sfx';
 import { routeNpc } from './panels/npc';
 import { renderSkills, renderSkillPreview } from './panels/skills';
+import { installListSelect, LIST_PANELS } from './select';
 import { renderJournal, renderJournalPreview } from './panels/journal';
 import { trackerHtml } from './panels/tracker';
 import * as Farm from '../systems/Farm';
@@ -50,6 +51,8 @@ const TYPE_LABEL: Record<string, string> = { consumable: 'Consumable', gear: 'Ge
 
 export class Hud {
   private stack: Panel[] = [];
+  /** v0.5.16: true while Enter fires a synthetic click; mouse clicks on shop tiles / skill nodes only select. */
+  private viaKey = false;
   sel: Partial<Record<Panel, string>> = {}; // selected data-key per panel
   shopTab: 'buy' | 'sell' = 'buy';
   private treeTab: Pa.Feature = 'meditation';
@@ -122,10 +125,16 @@ export class Hud {
     Game.events.on('dead', (d: boolean) => ($('#dead').hidden = !d));
     Game.events.on('npc', (id: string, role: string, name: string) => routeNpc(this, id, role, name));
     document.addEventListener('click', (e) => this.onClick(e));
-    document.addEventListener('mouseover', (e) => {
-      const el = (e.target as HTMLElement).closest('[data-nav]') as HTMLElement | null;
-      const panel = el?.closest('.panel')?.id.replace('p-', '') as Panel | undefined;
-      if (el && panel && this.sel[panel] !== el.dataset.key) { this.sel[panel] = el.dataset.key; this.applySelection(panel); }
+    // v0.5.16: shared list selection (ui/select.ts): hover = tooltip only, click / arrows = sticky selection.
+    installListSelect({
+      selected: (panel) => this.sel[panel as Panel],
+      renderInto: (panel, box, el) => this.renderPreview(panel as Panel, el, box),
+      hoverSelect: (panel, el) => { if (this.sel[panel as Panel] !== el.dataset.key) { this.sel[panel as Panel] = el.dataset.key; this.applySelection(panel as Panel); } },
+    });
+    // v0.5.16: double-click a bag tile = its Enter action (use / equip).
+    document.addEventListener('dblclick', (e) => {
+      const el = (e.target as HTMLElement).closest('#p-inventory .tile[data-nav]') as HTMLElement | null;
+      if (el && !this.held && el.dataset.item) this.invPrimary(el);
     });
     window.addEventListener('keydown', (e) => this.onKey(e));
     this.setupDrag();
@@ -224,7 +233,8 @@ export class Hud {
       if (top !== 'dialog' && (e.repeat || performance.now() < this.enterGuardUntil)) return;
       const cur = this.selectedEl(top);
       if (top === 'inventory' && cur && !this.held) { this.invPrimary(cur); return; }
-      cur?.click();
+      this.viaKey = true;
+      try { cur?.click(); } finally { this.viaKey = false; }
       return;
     }
     if (k === 'Tab' && top === 'inventory') {
@@ -333,6 +343,9 @@ export class Hud {
       // v0.3.1: count lines, ready quests and farm entries (panels/tracker.ts). Repaint only on change so ✕ clicks land.
       const html = this.trackHidden ? '' : trackerHtml(p, Game.areaId);
       track.hidden = !html;
+      // v0.5.16: sit just under the (wrapping) hints box so the two never overlap.
+      const help = document.getElementById('help');
+      if (help) track.style.top = `${help.offsetTop + help.offsetHeight + 8}px`;
       if (html && track.dataset.last !== html) { track.innerHTML = html; track.dataset.last = html; }
     }
     const wall = Date.now();
@@ -795,8 +808,8 @@ export class Hud {
   }
 
     /** Item preview for the hovered/selected tile. */
-  private renderPreview(panel: Panel, el: HTMLElement) {
-    const box = $(`#${panel === 'inventory' ? 'inv' : panel}-preview`);
+  private renderPreview(panel: Panel, el: HTMLElement, into?: HTMLElement) {
+    const box = into ?? $(`#${panel === 'inventory' ? 'inv' : panel}-preview`);
     if (!box) return;
     if (panel === 'skills') { renderSkillPreview(this, box, el); return; }
     if (panel === 'journal') { renderJournalPreview(box, el); return; }
@@ -848,6 +861,8 @@ export class Hud {
     const mode = el.dataset.mode ?? '';
     const usable = it.item_type === 'consumable' && !!(eff.hp || eff.mp || eff.buff);
     const btns: string[] = [];
+    if (mode === 'buy' && buy !== null) btns.push(`<button data-buy="${id}">Buy 1 (${buy}c)</button>`);
+    if (mode === 'sell' && vendorBuyPrice(id) !== null) btns.push(`<button data-sell="${id}"${piece ? ` data-uid="${piece.uid}"` : ''}>Sell 1 (${vendorBuyPrice(id)}c)</button>`);
     if (mode === 'inv' && usable) btns.push(`<button data-use="${id}">Use</button>`);
     if (mode === 'inv' && g && piece) btns.push(`<button data-equip="${piece.uid}">Equip</button>`);
     if (mode === 'equipped' && el.dataset.slot) btns.push(`<button data-unequip="${el.dataset.slot}">Unequip</button>`);
@@ -1096,15 +1111,21 @@ export class Hud {
     const panel = t.closest('.panel')?.id.replace('p-', '') as Panel | undefined;
     if (panel === 'skills' && this.highlightSkill) this.highlightSkill = null; // v0.3.1: the pulse ends on the first click
     if (panel && d.key) this.sel[panel] = d.key;
+    // v0.5.16: a mouse click on a shop tile or a skill node only selects it; Buy / Sell / Train are buttons in the detail pane.
+    if (panel && !this.viaKey && !this.held && (panel === 'shop' || panel === 'skills') && (t.classList.contains('tile') || t.classList.contains('pnode'))) {
+      this.applySelection(panel); t.blur(); return;
+    }
+    if (panel && LIST_PANELS.has(panel) && d.key && (t.classList.contains('tile') || t.classList.contains('pnode'))) this.applySelection(panel);
     if (this.held && d.idx !== undefined) { this.placeHeld(t); t.blur(); return; }
     if (d.dlg === 'next') { this.advanceTalk(); t.blur(); return; }
     if (d.dlg === 'back') { this.backTalk(); t.blur(); return; }
     if (d.close) this.close(d.close as Panel);
     else if (d.xfer) this.transfer(t);
-    else if (d.train) {
-      const err = Sk.train(p, d.train);
+    else if (d.train || (d.trainable && t.classList.contains('pnode'))) {
+      const id = d.train ?? d.trainable!;
+      const err = Sk.train(p, id);
       if (err) this.toast(err, 'warn');
-      else { this.toast(`Trained ${DB.skills[d.train].name} to rank ${Sk.rankOf(p, d.train)}`, 'rare'); playSfx('train'); Game.save(); }
+      else { this.toast(`Trained ${DB.skills[id].name} to rank ${Sk.rankOf(p, id)}`, 'rare'); playSfx('train'); Game.save(); }
     }
     else if (d.upgrade) {
       const err = Pa.startUpgrade(p, d.upgrade);
@@ -1218,4 +1239,5 @@ export class Hud {
   }
 }
 
-export const hint = (s: string) => `<div class="hint">${s}</div>`;
+/** v0.5.16: arrow runs get their own bold span so the glyphs stay solid and readable. */
+export const hint = (s: string) => `<div class="hint">${s.replace(/[←↑↓→]+/g, (m) => `<b class="ar">${m}</b>`)}</div>`;

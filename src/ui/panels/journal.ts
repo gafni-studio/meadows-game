@@ -10,11 +10,17 @@ const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
 
 export function renderJournal() {
   const entries = Q.journal(Game.player);
-  const tiles = entries.map((e) => {
+  const tile = (e: (typeof entries)[number]) => {
     const tag = e.status === 'active' ? `s${e.step}` : e.status === 'done' ? 'done' : 'new';
     return `<button class="tile t-quest t-${e.status}" data-nav data-key="q:${e.line}" data-line="${e.line}" data-mode="quest">
       ${e.skill ? `<img src="${skillIconUrl(e.skill)}" alt="">` : '<span class="empty"></span>'}
       <span class="qty">${tag}</span><span class="price">${esc(e.name)}</span></button>`;
+  };
+  // v0.5.16: three sections, in the order a player works through them.
+  const SECTIONS: [string, string][] = [['available', 'Available'], ['active', 'In progress'], ['done', 'Completed']];
+  const tiles = SECTIONS.map(([st, label]) => {
+    const list = entries.filter((e) => e.status === st);
+    return list.length ? `<div class="sec-head">${label} <small>(${list.length})</small></div>${list.map(tile).join('')}` : '';
   }).join('') || '<p class="muted">No quests yet. Reach level 2 to begin The Weight of a Swing.</p>';
   $('#p-journal').innerHTML = `<div class="frame-title">Journal <small>(J)</small><button class="x" data-close="journal">×</button></div>
     <p class="muted">Skill questlines. Calden finishes a step when you talk to him. Named foes appear only on their hunt step.</p>

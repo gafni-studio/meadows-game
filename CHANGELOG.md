@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.16
+Menus & UI. One shared list selection (`src/ui/select.ts`): click or arrows select and stay selected, hover only shows a tooltip. Paths: selecting previews, a Train / Learn button trains. Shop: tiles select, Buy / Sell buttons act. Journal sections Available / In progress / Completed. Objectives larger with "Quests:" / "Farm list:" headers, placed under the hints box. Solid hints (arrows bold), readable hotbar key labels, Hero sheet width fix. See `docs/v0.5.16.md`.
+
 ## v0.5.15
 Onboarding & title. Title menu and logo scaled for 1920x1080; one-time Welcome notice for new characters (existing saves skip it); bigger pulsing unspent-points badge on the HUD and Hero sheet; stat rows no longer shift on click, with clear hover/selected states and a visible + button. See `docs/v0.5.15.md`.
 

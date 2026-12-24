@@ -203,7 +203,7 @@
 .panel table td { vertical-align: top; }
 .pv-stats td:last-child { white-space: nowrap; }
 /* wider, roomier windows (were 400-620 px with 210 px detail panels) */
-#p-inventory { right: 24px; width: 660px; } #p-stats { left: 300px; width: 460px; } #p-shop { width: 680px; }
+#p-inventory { right: 24px; width: 660px; } #p-stats { left: 300px; } #p-shop { width: 680px; }
 #p-journal, #p-passives, #p-exchange, #p-upgrade { width: 780px; }
 #p-journal .preview, #p-passives .preview, #p-exchange .preview, #p-upgrade .preview, #p-shop .preview, #p-storage .preview { min-width: 280px; }
 #p-storage { width: 960px; }
@@ -252,3 +252,19 @@
 .statrow.can:hover .plus, .statrow.sel .plus { filter: brightness(1.15); box-shadow: 0 0 6px #f2d36a; }
 .panel .statrow.sel { outline: none; box-shadow: none; } /* selected state is the border + fill, drawn inside the box so nothing moves */
 .statrow:active.can .plus { transform: scale(.92); }
+
+/* v0.5.16: menus & UI */
+.hint { color: var(--ink); font-weight: bold; font-size: 11px; opacity: 1; }
+.hint .ar, .hint b.ar { font-size: 14px; letter-spacing: 1px; color: var(--ink); font-weight: 900; }
+#help { color: var(--ink); font-weight: bold; font-size: 11px; max-width: 420px; }
+#quest-track { max-width: 360px; font-size: 13px; }
+#quest-track .qt-title { font-size: 11px; color: var(--ink); font-weight: bold; }
+#quest-track .qt-sec { margin-top: 8px; font-size: 11px; font-weight: bold; letter-spacing: .5px; color: var(--ink2); border-bottom: 1px solid #84543455; }
+#quest-track .qt-name { font-size: 14px; } #quest-track .qt-hint { color: var(--gold); font-size: 12px; }
+.sec-head { grid-column: 1 / -1; font-size: 12px; font-weight: bold; color: var(--ink); border-bottom: 1px solid #84543455; margin-top: 4px; }
+.sec-head small { color: var(--ink2); font-weight: normal; }
+.slot kbd, .eq-slot kbd { background: #3a2410; color: #ffe9a8; border-radius: 4px; padding: 0 5px; font: bold 12px/16px monospace; z-index: 4; text-shadow: none; box-shadow: 0 0 0 1px #ffe9a866; }
+.slot kbd { left: 5px; top: 3px; }
+#hover-tip { position: absolute; z-index: 30; width: 300px; pointer-events: none; }
+#hover-tip button { pointer-events: none; }
+.pv-btns button.train { font-weight: bold; } .pv-btns button.train.poor { filter: grayscale(.6) brightness(.9); }
