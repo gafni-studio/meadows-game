@@ -4800,7 +4800,7 @@
    ]
   },
   "death2": {
-   "loop": false,
+   "loop": true,
    "keys": [
     {
      "ms": 140,
@@ -4881,11 +4881,11 @@
        "shin_f",
        "thigh_f",
        "vest",
-       "sword",
-       "forearm_f",
-       "upperarm_f",
        "scarf",
-       "head"
+       "head",
+       "forearm_f",
+       "sword",
+       "upperarm_f"
       ],
       "swap": {
        "head": "head_hurt"
@@ -4906,7 +4906,7 @@
        "knee_b": 35,
        "shoulder_f": -120,
        "elbow_f": -30,
-       "sword": 100,
+       "sword": 179.8,
        "shoulder_b": -110,
        "elbow_b": -20
       },
@@ -4929,11 +4929,11 @@
        "shin_f",
        "thigh_f",
        "vest",
+       "scarf",
+       "head",
        "sword",
        "forearm_f",
-       "upperarm_f",
-       "scarf",
-       "head"
+       "upperarm_f"
       ],
       "swap": {
        "head": "head_hurt"
@@ -4946,22 +4946,23 @@
      "pose": {
       "a": {
        "root": -90,
-       "torso": -4,
+       "torso": -0.4,
        "head": -14,
-       "hip_f": -45,
-       "knee_f": 80,
-       "hip_b": -15,
-       "knee_b": 25,
+       "hip_f": 1.2,
+       "knee_f": 3.5,
+       "hip_b": 10.8,
+       "knee_b": 3.4,
        "shoulder_f": -190,
        "elbow_f": -30,
-       "sword": 40,
+       "sword": 220.8,
        "shoulder_b": 50,
-       "elbow_b": -20
+       "elbow_b": -20,
+       "scarf_tail": -45.2
       },
       "x": {
        "hips": [
-        0,
-        0
+        -9.3,
+        -1.6
        ],
        "root": [
         -24,
@@ -4977,11 +4978,11 @@
        "shin_f",
        "thigh_f",
        "vest",
+       "scarf",
+       "head",
        "sword",
        "forearm_f",
-       "upperarm_f",
-       "scarf",
-       "head"
+       "upperarm_f"
       ],
       "swap": {
        "head": "head_hurt"
@@ -4996,20 +4997,21 @@
        "root": -86,
        "torso": -4,
        "head": -8,
-       "hip_f": -45,
-       "knee_f": 72,
-       "hip_b": -15,
-       "knee_b": 25,
+       "hip_f": 0,
+       "knee_f": 3.4,
+       "hip_b": -14.1,
+       "knee_b": 3.5,
        "shoulder_f": -190,
        "elbow_f": -30,
-       "sword": 40,
-       "shoulder_b": 58,
-       "elbow_b": -20
+       "sword": 216.9,
+       "shoulder_b": -24.3,
+       "elbow_b": -20,
+       "scarf_tail": -17.4
       },
       "x": {
        "hips": [
-        0,
-        0
+        -33.7,
+        -12
        ],
        "root": [
         -24,
@@ -5025,59 +5027,11 @@
        "shin_f",
        "thigh_f",
        "vest",
+       "scarf",
+       "head",
        "sword",
        "forearm_f",
-       "upperarm_f",
-       "scarf",
-       "head"
-      ],
-      "swap": {
-       "head": "head_hurt"
-      }
-     }
-    },
-    {
-     "ms": 160,
-     "ease": "easeInOut",
-     "pose": {
-      "a": {
-       "root": -90,
-       "torso": -4,
-       "head": -14,
-       "hip_f": -45,
-       "knee_f": 80,
-       "hip_b": -15,
-       "knee_b": 25,
-       "shoulder_f": -190,
-       "elbow_f": -30,
-       "sword": 40,
-       "shoulder_b": 50,
-       "elbow_b": -20
-      },
-      "x": {
-       "hips": [
-        0,
-        0
-       ],
-       "root": [
-        -24,
-        -40
-       ]
-      },
-      "order": [
-       "forearm_b",
-       "upperarm_b",
-       "scarf_tail",
-       "shin_b",
-       "thigh_b",
-       "shin_f",
-       "thigh_f",
-       "vest",
-       "sword",
-       "forearm_f",
-       "upperarm_f",
-       "scarf",
-       "head"
+       "upperarm_f"
       ],
       "swap": {
        "head": "head_hurt"
@@ -5090,22 +5044,22 @@
      "pose": {
       "a": {
        "root": -90,
-       "torso": -4,
+       "torso": 5.4,
        "head": -14,
-       "hip_f": -45,
-       "knee_f": 80,
-       "hip_b": -15,
-       "knee_b": 25,
+       "hip_f": -6.7,
+       "knee_f": 25.6,
+       "hip_b": 17.8,
+       "knee_b": 3.5,
        "shoulder_f": -190,
        "elbow_f": -30,
-       "sword": 40,
+       "sword": 225.4,
        "shoulder_b": 50,
        "elbow_b": -20
       },
       "x": {
        "hips": [
-        0,
-        0
+        -22.9,
+        0.9
        ],
        "root": [
         -24,
@@ -5121,11 +5075,11 @@
        "shin_f",
        "thigh_f",
        "vest",
+       "scarf",
+       "head",
        "sword",
        "forearm_f",
-       "upperarm_f",
-       "scarf",
-       "head"
+       "upperarm_f"
       ],
       "swap": {
        "head": "head_hurt"
