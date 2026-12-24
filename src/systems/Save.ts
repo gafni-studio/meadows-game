@@ -25,6 +25,7 @@ export function loadSave(): PlayerData {
     const p = { ...base, ...saved } as PlayerData;
     loaded = p;
     p.starterGear = !!saved.starterGear; // v0.4.9: an older save has not had its Starter pieces yet
+    p.welcomed = saved.welcomed !== false; // v0.5.15: only a brand-new character sees the Welcome notice
     p.cheats = { ...base.cheats, ...(p.cheats ?? {}) };
     p.storage ??= {};
     p.bagSlots ??= [];

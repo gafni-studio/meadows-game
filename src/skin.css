@@ -242,3 +242,13 @@
 .tile.unique { box-shadow: none; filter: drop-shadow(0 0 3px #e8901a); border-color: #e8901a !important; }
 .tile .spark.uniq { color: #c8700a; text-shadow: none; left: 8px; top: 6px; }
 .pv-name.unique, .unique-tag { color: #b8680a; text-shadow: none; }
+
+/* v0.5.15: stat rows keep one size in every state (the old rows shifted when a click changed the + and the outline) */
+.statrow { grid-template-columns: 44px 112px 34px 1fr !important; min-height: 44px; border: 2px solid #84543455 !important; position: relative; }
+.statrow .v { white-space: nowrap; } .statrow small { white-space: normal; }
+.statrow .plus { box-sizing: border-box; width: 28px; height: 28px; line-height: 24px; text-align: center; border-radius: 6px; border: 2px solid #84543455; font-weight: bold; font-size: 18px; color: #84543499; }
+.statrow.can .plus { background: var(--good); border-color: #2f6f2f; color: #fff; }
+.statrow.can:hover, .statrow.sel { background: #f2d36a44 !important; border-color: #c99a2a !important; }
+.statrow.can:hover .plus, .statrow.sel .plus { filter: brightness(1.15); box-shadow: 0 0 6px #f2d36a; }
+.panel .statrow.sel { outline: none; box-shadow: none; } /* selected state is the border + fill, drawn inside the box so nothing moves */
+.statrow:active.can .plus { transform: scale(.92); }

@@ -52,7 +52,7 @@ img { image-rendering: pixelated; }
 .frame-title { font-weight: bold; font-size: 15px; color: #ffe8b0; margin: -2px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #c9a46a55; text-shadow: 0 1px 0 #000; }
 .panel h3 { margin: 0 0 8px; color: #ffe8b0; } .panel p { margin: 6px 0; }
 #p-inventory { right: 10px; width: 580px; } #p-stats { left: 280px; width: 400px; } #p-shop { left: 50%; transform: translateX(-50%); width: 560px; }
-#p-dialog, #p-rewards, #p-pause, #p-confirm, #p-title { left: 50%; transform: translateX(-50%); width: 440px; top: 28%; }
+#p-dialog, #p-rewards, #p-pause, #p-confirm, #p-title, #p-welcome { left: 50%; transform: translateX(-50%); width: 440px; top: 28%; }
 .panel button { background: #4b6b3a; color: #fff; border: 2px solid #2d4422; border-radius: 6px; padding: 4px 12px; cursor: pointer; font-size: 13px; font-family: inherit; }
 .panel button.x { float: right; background: #6b3a3a; border-color: #3d1f1f; padding: 0 8px; font-size: 14px; }
 .panel button.danger { background: #8a3b32; border-color: #4a1d18; }
@@ -302,17 +302,21 @@ table.equip td:first-child { color: #c9b48a; white-space: nowrap; padding-right:
 img[src*="icons-chibi/"] { image-rendering: auto !important; }
 
 /* v0.5.8: title screen on the painted backdrop; hills start at ~53% of the height, so logo + menu stay in the sky above */
-#p-title { top: 33%; width: 340px; text-align: center; z-index: 20; }
-#p-title .btns { justify-content: center; }
+/* v0.5.15: the UI stage is 1920x1080, so the menu is sized for that (it was a 340 px / 13 px box that read as tiny) */
+#p-title { top: 38%; width: 560px; text-align: center; z-index: 20; padding: 28px 32px; }
+#p-title .btns { justify-content: center; gap: 16px; margin-top: 4px; }
+#p-title .btns button { font-size: 30px !important; min-height: 68px; padding: 8px 24px !important; }
+#p-title h3 { font-size: 30px; } #p-title p { font-size: 20px; }
+#p-title .hint { font-size: 16px; text-align: center; margin-top: 16px; }
 #ui.title-up > :not(#p-title):not(#title-bg):not(#title-logo) { display: none !important; }
 #title-bg { position: absolute; inset: 0; z-index: 19; background: #9fd3f2 url('/art/title/title_bg.png') center / cover no-repeat; }
-#title-logo { position: absolute; z-index: 20; top: 6%; left: 50%; width: 42%; max-height: 26%; object-fit: contain; transform: translateX(-50%);
+#title-logo { position: absolute; z-index: 20; top: 4%; left: 50%; width: 52%; max-height: 32%; object-fit: contain; transform: translateX(-50%);
   pointer-events: none; image-rendering: auto; animation: title-fade 1.6s ease-out both; }
 @keyframes title-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #title-logo { animation: none; } }
 
 /* v0.5.10: unspent points pill, kill-streak badge, XP bar flash, quest hunt hint */
-#lvl .pts { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 8px; background: #f2d36a; color: #3a2a08; font-weight: bold; animation: ptsPulse 1.4s ease-in-out infinite; }
+#lvl .pts { display: inline-block; margin-left: 6px; padding: 1px 10px; border-radius: 12px; font-size: 14px; background: #f2d36a; color: #3a2a08; font-weight: bold; animation: ptsPulse 1.4s ease-in-out infinite; }
 @keyframes ptsPulse { 50% { box-shadow: 0 0 8px 2px rgba(242, 211, 106, .8); } }
 #streak { margin-top: 4px; font-size: 12px; color: #ffe9a8; text-shadow: 0 1px 2px #000; opacity: 0; transition: opacity .6s; pointer-events: none; }
 #streak.on { opacity: .85; }
@@ -326,3 +330,9 @@ img[src*="icons-chibi/"] { image-rendering: auto !important; }
 .tile .spark.uniq { color: #ffc65a; text-shadow: 0 0 4px #ff9a1a; }
 .pv-name.unique { color: #ffc65a; text-shadow: 0 0 8px #ff9a1a66; }
 .unique-tag { color: #ffb347; font-weight: bold; }
+
+/* v0.5.15: unspent-point badge on the Hero sheet, Welcome notice, stable stat rows */
+.pts.big { display: inline-block; padding: 2px 12px; border-radius: 12px; background: #f2d36a; color: #3a2a08; font-weight: bold; animation: ptsPulse 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pts, .pts.big { animation: none !important; } }
+#p-welcome { width: 520px; } #p-welcome p { line-height: 1.45; } #p-welcome .btns { justify-content: center; }
+#p-welcome .pts-inline { color: #f2d36a; }

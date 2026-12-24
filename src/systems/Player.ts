@@ -59,6 +59,8 @@ export interface PlayerData {
   savedAt?: number;
   /** v0.4.9: the Starter pieces were handed out (new game, or once for an older save). */
   starterGear?: boolean;
+  /** v0.5.15: the first-play Welcome notice was dismissed. Saves from before 0.5.15 count as welcomed. */
+  welcomed?: boolean;
 }
 
 export function newPlayer(): PlayerData {
@@ -71,7 +73,7 @@ export function newPlayer(): PlayerData {
     questFlags: {}, questLog: {},
     passiveRanks: {}, passiveFrac: {},
     cheats: { atk: 0, def: 0, maxHp: 0, dropMul: 1, god: false },
-    cheated: false,
+    cheated: false, welcomed: false,
   };
   const sword = makeGear(ASSUME.starterWeapon, { mode: 'mid', magic: false });
   p.gearItems[sword.uid] = sword;

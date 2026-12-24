@@ -43,8 +43,8 @@ const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySe
 export const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 /** The rewards screen: a quest's name, one flavor line and the rows. `final` = the quest is complete (banner first). */
 interface RewardPayload { line?: string; name: string; flavor: string; rows: string[]; title?: string; final?: boolean }
-type Panel = 'inventory' | 'stats' | 'shop' | 'storage' | 'skills' | 'journal' | 'passives' | 'exchange' | 'upgrade' | 'dialog' | 'rewards' | 'pause' | 'confirm' | 'drop';
-const PANELS: Panel[] = ['inventory', 'stats', 'shop', 'storage', 'skills', 'journal', 'passives', 'exchange', 'upgrade', 'dialog', 'rewards', 'pause', 'confirm', 'drop'];
+type Panel = 'inventory' | 'stats' | 'shop' | 'storage' | 'skills' | 'journal' | 'passives' | 'exchange' | 'upgrade' | 'dialog' | 'rewards' | 'pause' | 'confirm' | 'drop' | 'welcome';
+const PANELS: Panel[] = ['inventory', 'stats', 'shop', 'storage', 'skills', 'journal', 'passives', 'exchange', 'upgrade', 'dialog', 'rewards', 'pause', 'confirm', 'drop', 'welcome'];
 const TYPE_ORDER = ['consumable', 'gear', 'currency', 'material', 'misc'];
 const TYPE_LABEL: Record<string, string> = { consumable: 'Consumable', gear: 'Gear', currency: 'Currency', material: 'Material', misc: 'Junk' };
 
@@ -315,7 +315,9 @@ export class Hud {
     set('#hud .mp', p.mp, mm, `MP ${Math.floor(p.mp)} / ${mm}`);
     set('#hud .xp', p.xp, nx, `XP ${p.xp} / ${nx} (${((p.xp / nx) * 100).toFixed(1)}%)`);
     // v0.5.10: unspent points get their own gold pill with the key hint
-    $('#lvl').innerHTML = `Lv ${p.level} Hero${p.unspent ? ` <span class="pts">+${p.unspent} (C)</span>` : ''}${p.cheated ? ' ⚑' : ''}`;
+    // v0.5.15: bigger pulsing badge; names the key so a new player can find the stat screen
+    if (!p.welcomed && !Game.titleOpen && !this.stack.length) this.open('welcome');
+    $('#lvl').innerHTML = `Lv ${p.level} Hero${p.unspent ? ` <span class="pts">▲ ${p.unspent} point${p.unspent > 1 ? 's' : ''} · press C</span>` : ''}${p.cheated ? ' ⚑' : ''}`;
     $('#lvl').title = p.cheated ? 'Test console used on this save' : '';
     $('#area').textContent = this.areaName;
     $('#coins').innerHTML = `<img src="${iconUrl('copper_coin')}"> ${p.coins} Copper${p.cheats.god ? ' · <b>GOD</b>' : ''}`;
@@ -535,6 +537,7 @@ export class Hud {
   atCalden = false;
   private close(p: Panel) {
     if (p === 'skills') this.atCalden = false;
+    if (p === 'welcome' && !Game.player.welcomed) { Game.player.welcomed = true; Game.save(); } // v0.5.15
     if (p === 'dialog') { this.dialogTalk = null; this.enterGuardUntil = performance.now() + 350; }
     if (p === 'skills') this.highlightSkill = null;
     if (p === 'rewards') { const r = this.rewards; this.rewards = null; this.rewardsPending = false; if (r) this.afterRewards(r); }
@@ -643,6 +646,13 @@ export class Hud {
         <div class="rw-title">Rewards</div>
         <ul class="rw-list">${r.rows.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
         <div class="btns"><button data-nav data-key="ok" data-close="rewards">Continue</button></div>${hint('Enter or click: Continue')}`;
+    }
+    if (this.stack.includes('welcome')) {
+      const n = p.unspent;
+      $('#p-welcome').innerHTML = `<h3>Welcome, Hero</h3>
+        <p>Meadows is a cozy meadow town at the edge of wilder lands. Help the townsfolk, and grow stronger as you go.</p>
+        <p>You start with <b class="pts-inline">${n} attribute point${n === 1 ? '' : 's'}</b> to spend. Press <b>C</b> to open your Hero sheet and choose.</p>
+        <div class="btns"><button data-nav data-key="ok" data-close="welcome">Let's go</button></div>${hint('Enter or click: Let\'s go')}`;
     }
     if (this.stack.includes('pause')) {
       const saved = p.savedAt ? new Date(p.savedAt).toLocaleTimeString() : 'never';
@@ -1035,8 +1045,9 @@ export class Hud {
     // v0.2.6: the number is the TOTAL the player has (points + gear), with the gear part named next to it.
     const rows = P.STATS.map((s) => {
       const gearPts = P.affixBonus(p, s);
-      return `<button class="statrow" data-nav data-key="stat:${s}" data-stat="${s}" ${p.unspent ? '' : 'aria-disabled="true"'}>
-      <b>${s}</b><span class="v">${P.statOf(p, s)}${gearPts ? ` <em class="gear">(+${gearPts} from gear)</em>` : ''}</span><span class="plus">${p.unspent ? '+' : ''}</span><small>${desc[s]}</small></button>`;
+      // v0.5.15: fixed columns + an always-present plus box (greyed when no points) so a click never moves the row
+      return `<button class="statrow${p.unspent ? ' can' : ''}" data-nav data-key="stat:${s}" data-stat="${s}" ${p.unspent ? '' : 'aria-disabled="true"'}>
+      <b>${s}</b><span class="v">${P.statOf(p, s)}${gearPts ? ` <em class="gear">(+${gearPts} from gear)</em>` : ''}</span><span class="plus">+</span><small>${desc[s]}</small></button>`;
     }).join('');
     const SLOT_NAME: Record<string, string> = { weapon: 'Weapon', head: 'Head', torso: 'Torso', legs: 'Legs', gloves: 'Gloves', boots: 'Boots' };
     const worn = P.EQUIP_SLOTS.map((slot) => ({ slot, g: P.inst(p, p.equipment[slot]) })).filter((x): x is { slot: P.EquipSlot; g: GearInstance } => !!x.g);
@@ -1061,7 +1072,7 @@ export class Hud {
       : '';
     const rage = Sk.rageNumbers(p);
     $('#p-stats').innerHTML = `<div class="frame-title">Hero <small>(C)</small><button class="x" data-close="stats">×</button></div>
-      <p>Level ${p.level} Hero · Points to spend: <b>${p.unspent}</b></p>
+      <p>Level ${p.level} Hero · ${p.unspent ? `<span class="pts big">▲ ${p.unspent} point${p.unspent > 1 ? 's' : ''} to spend</span>` : 'No points to spend'}</p>
       <div class="statlist">${rows}</div>
       <table class="derived">
         <tr><td>Attack</td><td>${P.attack(p)}</td></tr><tr><td>Magic attack</td><td>${P.magicAttack(p)}</td></tr><tr><td>Defense</td><td>${P.defense(p)}</td></tr>

@@ -41,6 +41,10 @@ try {
   await page.waitForTimeout(700);
   step(`boot (v${await page.evaluate(() => window.__version)})`);
   await shot('boot');
+  // v0.5.15: a new character gets the Welcome notice once; Enter dismisses it and it is saved as seen
+  if (!(await visible()).includes('welcome')) fail('no Welcome notice for a new character');
+  await key('Enter');
+  if ((await visible()).length || !(await page.evaluate(() => window.__state.player.welcomed))) fail('Welcome did not dismiss');
 
   for (const [k, panel] of [['i', 'inventory'], ['c', 'stats'], ['k', 'skills'], ['j', 'journal'], ['t', 'passives']]) {
     await key(k, 250);
