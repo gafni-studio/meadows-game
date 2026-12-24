@@ -2,13 +2,14 @@ import Phaser from 'phaser';
 import { preloadKits } from './world/kit';
 import { preloadProps } from './world/kitProps';
 import { preloadSprites, buildPlaceholderTextures } from '../art/SpriteFactory';
+import { WEAPON_ART } from '../anim/weapons';
 import { Game } from '../systems/GameState';
 import { SPRITES } from '../art/sprites';
 import { showTitle } from '../ui/title';
 
 export class BootScene extends Phaser.Scene {
   constructor() { super('Boot'); }
-  preload() { preloadSprites(this); preloadKits(this); preloadProps(this); } // v0.4.3: rigs load per area (WorldScene.preload), not here
+  preload() { preloadSprites(this); preloadKits(this); preloadProps(this); for (const w of WEAPON_ART) this.load.image(w.key, w.file); } // v0.4.3: rigs load per area (WorldScene.preload), not here
   create() {
     buildPlaceholderTextures(this);
     // v0.4.0: the world is zoomed 3.2x; the old pixel sprites stay crisp (the painted kit and rigs are smoothed).

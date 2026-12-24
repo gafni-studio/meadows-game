@@ -563,16 +563,16 @@
     },
     {
       "id": "wooden_sword",
-      "name": "Wooden Sword",
+      "name": "Practice Sword",
       "item_type": "gear",
       "subtype_id": null,
       "native_zone": "meadows",
       "passively_gatherable": false,
       "sellable_only": false,
       "sell_price": 25,
-      "description": "A plain wooden sword.",
+      "description": "A light practice sword.",
       "notes": "DRAFT. Rare gear drop. Warrior weapon. See gear tab.",
-      "desc": "A plain wooden sword."
+      "desc": "A light practice sword."
     },
     {
       "id": "worn_staff",
@@ -1356,16 +1356,16 @@
     },
     {
       "id": "short_sword",
-      "name": "Short Sword",
+      "name": "Wooden Sword",
       "item_type": "gear",
       "subtype_id": "weapon",
       "native_zone": "meadows",
       "passively_gatherable": false,
       "sellable_only": false,
       "sell_price": 20,
-      "description": "A short iron blade, sturdier than a practice sword.",
+      "description": "A sturdy carved wooden sword, a step up from a practice sword.",
       "notes": "v0.2.3: Mara sells this for 30 Copper. Mid 13 damage (12–14) × 1.1, STR 1. A clear step up from the Wooden Sword (10×1.1) and below a Meadow Blade. Shop-only, not a drop.",
-      "desc": "A short iron blade, sturdier than a practice sword."
+      "desc": "A sturdy carved wooden sword, a step up from a practice sword."
     },
     {
       "id": "spark_shell",

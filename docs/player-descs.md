@@ -179,7 +179,7 @@ The sheet is the source of truth. `desc` is shown in game (tooltips and NPC/ques
 
 ## v0.2.3 — shop weapon and berries
 
-- **Short Sword.** A short iron blade, sturdier than a practice sword.
+- **Wooden Sword (short_sword).** A sturdy carved wooden sword, a step up from a practice sword.
 - **Strawberry.** A ripe meadow strawberry.
 - **Blueberry.** A small, tart blueberry.
 

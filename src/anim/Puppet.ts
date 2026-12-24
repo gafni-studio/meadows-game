@@ -4,6 +4,7 @@ import { clipLength, eventsBetween, sample, type Clip } from './clip';
 import { clipsOf, pivotOf, rigDef, rigKey } from './assets';
 import { ZOOM } from '../view';
 import { outfitFrame, type Worn } from './outfit';
+import { heldWeaponArt } from './weapons';
 
 export interface PlayOpts {
   speed?: number;
@@ -52,6 +53,9 @@ export class Puppet {
   mulY = 1;
   /** v0.4.7: worn gear per slot; undefined = base look (everything but the Hero); set before update() so the first frame already shows them */
   worn: Worn | undefined;
+  /** held weapon: equipped weapon item id; undefined = the rig's own weapon art (everyone but the Hero) */
+  weapon: string | undefined;
+  heldWeapon = false;
 
   constructor(private scene: Phaser.Scene, readonly id: string, screenHeight: number, private depth: number) {
     this.rig = rigDef(id);
@@ -132,9 +136,23 @@ export class Puppet {
       const t = w[bones.get(name)!];
       const tex = this.scene.textures.get(rigKey(this.id));
       const want = outfitFrame(name, pose.swap?.[name], this.worn, (f) => tex.has(f));
-      const frame = want && tex.has(want) ? want : name;
+      let frame = want && tex.has(want) ? want : name;
+      let pv = pivotOf(this.id, frame);
+      // held weapon art: swap the Hero's sword part for the equipped weapon's picture (own texture)
+      const art = this.heldWeapon && name === 'sword' ? heldWeaponArt(this.weapon, frame) : undefined;
+      if (art && this.scene.textures.exists(art.key)) {
+        if (img.texture.key !== art.key) img.setTexture(art.key);
+        img.setOrigin(art.pivot.x, art.pivot.y)
+          .setPosition(x + f * t.x * sx, y + t.y * sy)
+          .setRotation(f * t.r)
+          .setScale(f * sx, sy)
+          .setAlpha(this.alpha)
+          .setDepth(this.depth + i * 0.001)
+          .setVisible(true);
+        return;
+      }
+      if (img.texture.key !== rigKey(this.id)) img.setTexture(rigKey(this.id), frame);
       if (img.frame.name !== frame) img.setFrame(frame);
-      const pv = pivotOf(this.id, frame);
       img.setOrigin(pv.x, pv.y)
         .setPosition(x + f * t.x * sx, y + t.y * sy)
         .setRotation(f * t.r)
