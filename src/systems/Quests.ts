@@ -135,9 +135,14 @@ function advance(p: P.PlayerData, line: string, toastMsg?: string): void {
 function itemRowText(id: string, qty: number): string { return `${qty}× ${DB.items[id]?.name ?? id}`; }
 
 /** A small step gift: given now, shown on the rewards screen. */
-function giveGift(p: P.PlayerData, line: string, key: string, fallbackFlavor: string): void {
+function giveGift(p: P.PlayerData, line: string, key: string, fallbackFlavor: string, silent = false): void {
   const g = GIFT[key];
   if (!g) return;
+  if (silent) { // v0.5.14: load time. Game is not ready, so no sound or event: just apply the state.
+    if (g.coins) p.coins += g.coins;
+    for (const [id, n] of Object.entries(g.items ?? {})) P.addItem(p, id, n);
+    return;
+  }
   const rows: string[] = [];
   if (g.coins) { p.coins += g.coins; rows.push(`${g.coins} Copper`); }
   for (const [id, n] of Object.entries(g.items ?? {})) { P.addItem(p, id, n); rows.push(itemRowText(id, n)); }
@@ -271,12 +276,19 @@ export function onAction(p: P.PlayerData, action: string, arg?: string | number)
  * v0.5.14: intro step 7 ("Spend your first ability point") also completes when a point is already spent (the Hero starts
  * with 3 and may spend them early) or none are left. Runs when the step is entered and on load (frees stuck saves).
  */
-export function settleIntroPoint(p: P.PlayerData): void {
+export function settleIntroPoint(p: P.PlayerData, silent = false): void {
   if (!isActive(p, 'ql_intro')) return;
   const key = `ql_intro:${state(p, 'ql_intro').step}`;
   if (ACTION[key] !== 'spend_point') return;
   const spent = Object.values(p.stats).some((v) => v > 0) || p.unspent <= 0;
   if (!spent) return;
+  if (silent) { // load time: no toast, sound, events or save (Game is not ready yet)
+    const s = state(p, 'ql_intro');
+    if (s.step >= lastStep('ql_intro')) return; // completion has rewards and events; leave it for play
+    setState(p, 'ql_intro', { ...s, step: s.step + 1, dummyHits: 0 });
+    giveGift(p, 'ql_intro', key, '', true);
+    return;
+  }
   advance(p, 'ql_intro');
   giveGift(p, 'ql_intro', key, '');
 }
@@ -752,7 +764,7 @@ export function migrateQuests(p: P.PlayerData): void {
   if ((old('ql_magic')?.done || (p.skillRanks.magic_bolt ?? 0) >= 1) && !log.ql_magician) log.ql_magician = finished('ql_magician');
   // an old save partway through The Weight of a Swing restarts the new Path of the Warrior at its first step
   if (old('ql_weight') && !old('ql_weight').done && !log.ql_warrior) log.ql_warrior = { step: 1, done: false };
-  settleIntroPoint(p); // v0.5.14: a save stuck at intro step 7 with points already spent moves on
+  settleIntroPoint(p, true); // v0.5.14: (silent: Game is not ready on load) a save stuck at intro step 7 with points already spent moves on
   for (const gone of ['ql_weight', 'ql_paths', 'ql_magic']) delete log[gone];
   // a skill that was already known closes its line (and stays usable)
   for (const [skill, line] of Object.entries(SKILL_LINE)) {

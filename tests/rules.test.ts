@@ -206,6 +206,17 @@ describe('the split Meadows and Whisperwood (v0.3.0)', () => {
       expect(loadSave().area).toBe(now);
     }
   });
+  it('a save stuck at intro step 7 with 0 unspent points loads as itself, not a new player', () => {
+    const p = P.newPlayer();
+    p.level = 3; p.coins = 77; p.unspent = 0; p.area = 'meadow_town';
+    p.questFlags = { ...p.questFlags, intro_v031: true, intro_v0510: true };
+    p.questLog = { ql_intro: { step: 7, done: false } };
+    writeSave(p);
+    const q = loadSave();
+    expect(q.level).toBe(3);
+    expect(q.coins).toBeGreaterThanOrEqual(77);
+    expect(q.questLog!.ql_intro.step).toBe(8);
+  });
   it('Whisperwood mobs: nature weak to Elemental, the Wisp to Nature, nothing immune', () => {
     for (const id of ['thornling', 'moss_lurker', 'mire_toad', 'hollow_stag']) expect(affinityOf(id, 'elemental')).toBe('weak');
     expect(affinityOf('wisp', 'nature')).toBe('weak');

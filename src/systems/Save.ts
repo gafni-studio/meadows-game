@@ -16,12 +16,14 @@ export function isWiping(): boolean {
 }
 
 export function loadSave(): PlayerData {
+  let loaded: PlayerData | null = null;
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return newPlayer();
     const base = newPlayer();
     const saved = JSON.parse(raw);
     const p = { ...base, ...saved } as PlayerData;
+    loaded = p;
     p.starterGear = !!saved.starterGear; // v0.4.9: an older save has not had its Starter pieces yet
     p.cheats = { ...base.cheats, ...(p.cheats ?? {}) };
     p.storage ??= {};
@@ -46,8 +48,10 @@ export function loadSave(): PlayerData {
     p.hp = Math.min(Math.max(1, p.hp), maxHp(p));
     p.mp = Math.min(Math.max(0, p.mp), maxMp(p));
     return p;
-  } catch {
-    return newPlayer();
+  } catch (e) {
+    // v0.5.14: never swap a valid save for a new player; keep what loaded (the next autosave would overwrite the old data).
+    console.error('loadSave failed', e);
+    return loaded ?? newPlayer();
   }
 }
 

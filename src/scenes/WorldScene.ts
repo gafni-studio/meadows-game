@@ -1015,9 +1015,10 @@ export class WorldScene extends Phaser.Scene {
     const x = this.postX ?? this.player.x;
     wobblePost(this, this.player.x);
     const weak = kind === 'basic' && Q.dummyNeeded(p) && dmg < DUMMY_MIN_DMG;
-    this.floatText(x, this.player.y - 80, weak ? '0' : `${dmg}`, weak ? '#c8c8c8' : crit ? '#ffcf33' : '#ffffff', crit ? 15 : 12);
+    const top = this.postImg ? this.postImg.y - this.postImg.displayHeight : this.player.y - 80; // above the "Practice Post" label and the E prompt
+    this.floatText(x, top - 62, weak ? '0' : `${dmg}`, weak ? '#c8c8c8' : crit ? '#ffcf33' : '#ffffff', crit ? 15 : 12);
     if (kind === 'basic' && Q.dummyNeeded(p)) {
-      if (!Q.onDummyHit(p, dmg)) this.floatText(x, this.player.y - 96, 'Too weak', '#c8c8c8', 10); // v0.5.14: nullified (shown as 0)
+      if (!Q.onDummyHit(p, dmg)) this.floatText(x, top - 80, 'Too weak', '#c8c8c8', 10); // v0.5.14: nullified (shown as 0)
     }
   }
 
@@ -1116,8 +1117,8 @@ export class WorldScene extends Phaser.Scene {
    * v0.5.3: where a hit number appears: above the mob, over its name label (v0.5.14; was beside it). `dy` nudges it (a "Weak!" tag goes up, a burn tick down).
    */
   hitXY(m: Monster, dy = 0): [number, number] {
-    // v0.5.14: above the mob (over its name label), not beside it.
-    return [m.x + (Math.random() - 0.5) * 10, m.y - m.displayHeight - 22 + dy + (Math.random() - 0.5) * 4];
+    // v0.5.14: above the mob's name, HP bar and alert mark (its drawn top, visH), not over them.
+    return [m.x + (Math.random() - 0.5) * 10, m.y - m.visH - 46 + dy + (Math.random() - 0.5) * 4];
   }
 
   floatText(x: number, y: number, text: string, color: string, size: number) {
