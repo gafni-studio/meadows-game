@@ -70,6 +70,8 @@ export class Hud {
   private enterGuardUntil = 0;
   /** v0.5.3: a final reward card is on its way (banner delay) or open: the Paths window waits until it is closed. */
   private rewardsPending = false;
+  /** v0.5.16: a reward card waiting for Mara's shop to close (it never shows behind the shop). */
+  private rewardsHeld = false;
   private afterRewardsOpen = false;
   /** v0.2.6: the quest rewards screen, shown after a quest's last conversation page. */
   private rewards: RewardPayload | null = null;
@@ -395,7 +397,7 @@ export class Hud {
 
   /** v0.2.9: every quest completion plays the banner and sound first, then the rewards screen. */
   private showRewards(r: RewardPayload) {
-    const open = () => { this.rewards = r; this.sel.rewards = undefined; this.open('rewards'); };
+    const open = () => { this.rewards = r; this.sel.rewards = undefined; if (this.stack.includes('shop')) this.rewardsHeld = true; else this.open('rewards'); };
     this.rewardsPending = true;
     if (r.final) { this.questBanner(r.name); window.setTimeout(open, 1100); } else open();
   }
@@ -538,6 +540,7 @@ export class Hud {
     if (p === 'shop' && act === 'buy_strawberry' && !this.stack.includes(p)) this.sel.shop = 'buy:strawberry';
     if (p === 'inventory' && act === 'eat_berry_q' && !this.stack.includes(p) && (Game.player.inventory.strawberry ?? 0) > 0) { this.invTab = 'all'; this.sel.inventory = 'inv:strawberry'; }
     if (p === 'skills' && this.rewardsPending && !this.afterRewardsOpen) return; // v0.5.3: wait for Continue on the Quest Complete card
+    if (p === 'shop' && this.rewards) { this.rewardsHeld = true; this.stack = this.stack.filter((x) => x !== 'rewards'); }
     if (p === 'shop') this.enterGuardUntil = performance.now() + 350;
     this.stack = this.stack.filter((x) => x !== p);
     this.stack.push(p);
@@ -551,7 +554,9 @@ export class Hud {
     if (p === 'dialog') { this.dialogTalk = null; this.enterGuardUntil = performance.now() + 350; }
     if (p === 'skills') this.highlightSkill = null;
     if (p === 'rewards') { const r = this.rewards; this.rewards = null; this.rewardsPending = false; if (r) this.afterRewards(r); }
-    this.stack = this.stack.filter((x) => x !== p); this.renderPanels(); }
+    this.stack = this.stack.filter((x) => x !== p);
+    if (p === 'shop' && this.rewardsHeld && this.rewards) { this.rewardsHeld = false; this.stack.push('rewards'); }
+    this.renderPanels(); }
   /** v0.3.1: after Path of the Warrior / Magician, open that Path's tree once with its first skill pulsing. */
   private afterRewards(r: RewardPayload): void {
     const first: Record<string, [string, string]> = { ql_warrior: ['warrior', 'power_strike'], ql_magician: ['magician', 'magic_bolt'] };
@@ -1117,7 +1122,7 @@ export class Hud {
     if (panel && !this.viaKey && !this.held && (panel === 'shop' || panel === 'skills') && (t.classList.contains('tile') || t.classList.contains('pnode'))) {
       this.applySelection(panel); t.blur(); return;
     }
-    if (panel && LIST_PANELS.has(panel) && d.key && (t.classList.contains('tile') || t.classList.contains('pnode'))) this.applySelection(panel);
+    if (panel && LIST_PANELS.has(panel) && d.key && (t.classList.contains('tile') || t.classList.contains('jrow') || t.classList.contains('pnode'))) this.applySelection(panel);
     if (this.held && d.idx !== undefined) { this.placeHeld(t); t.blur(); return; }
     if (d.dlg === 'next') { this.advanceTalk(); t.blur(); return; }
     if (d.dlg === 'back') { this.backTalk(); t.blur(); return; }

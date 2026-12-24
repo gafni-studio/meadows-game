@@ -271,3 +271,15 @@
 #hover-tip { position: absolute; z-index: 30; width: 300px; pointer-events: none; }
 #hover-tip button { pointer-events: none; }
 .pv-btns button.train { font-weight: bold; } .pv-btns button.train.poor { filter: grayscale(.6) brightness(.9); }
+
+/* v0.5.16: journal entries are list rows (icon, full name, tag), not tiles */
+.jlist { display: flex !important; flex-direction: column; gap: 3px; width: 250px; }
+.jlist .sec-head { margin-top: 6px; }
+.jrow { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 8px; cursor: pointer;
+  font: 13px/1.2 inherit; font-family: inherit; color: var(--ink); background: #8454201a; border: 2px solid #84543455; border-radius: 4px; }
+.jrow img { width: 24px; height: 24px; flex: none; }
+.jrow .jname { flex: 1; min-width: 0; }
+.jrow .jtag { flex: none; font-size: 11px; font-weight: bold; color: var(--ink2); }
+.jrow:hover { border-color: var(--gold); background: #f2d36a44; }
+.jrow.sel { border-color: #c99a2a; background: #f2d36a66; filter: none; }
+.jrow.t-done { opacity: .75; }
