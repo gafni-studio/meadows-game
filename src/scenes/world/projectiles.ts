@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { RANGED, SHOT_KIND } from '../../data/assumptions';
+import { RANGED, SHOT_KIND, CROUCH } from '../../data/assumptions';
 import { fitSlot } from '../../art/SpriteFactory';
 import { Game } from '../../systems/GameState';
 import type { Monster } from '../../entities/Monster';
@@ -25,7 +25,7 @@ export function updateShots(scene: WorldScene, time: number, delta: number): voi
     s.img.x += (s.vx * delta) / 1000;
     s.img.y += (s.vy * delta) / 1000;
     s.img.angle += delta * (s.spin ?? 0.6);
-    const hit = !Game.dead && Math.abs(s.img.x - scene.player.x) < RANGED.hitRadius + 6 && s.img.y > scene.player.y - 46 && s.img.y < scene.player.y + 2;
+    const hit = !Game.dead && Math.abs(s.img.x - scene.player.x) < RANGED.hitRadius + 6 && s.img.y > scene.player.y - (scene.heroState.crouching ? CROUCH.heightPx : 46) && s.img.y < scene.player.y + 2;
     if (hit) scene.monsterSwings(s.m, s.img.x);
     if (hit || time > s.dieAt || s.img.y > scene.groundY + 10) {
       scene.tweens.add({ targets: s.img, alpha: 0, scale: s.img.scale * 1.6, duration: 120, onComplete: () => s.img.destroy() });

@@ -27,15 +27,21 @@ export function playerInput(scene: WorldScene, time: number, delta: number, menu
     // v0.4.3: X toggles sitting; moving, jumping or attacking (or a hit, see heroHurt) ends it
     if (scene.controls.pressed('sit')) toggleSit(scene);
     else if (scene.heroState.sitting && (vx !== 0 || scene.controls.pressed('jump') || scene.controls.down('up') || scene.controls.down('attack'))) scene.heroState.sitting = false;
-    if (time >= scene.knockUntil) body.setVelocityX(vx * moveSpeed(scene) * speedMul);
-    if (vx !== 0) { scene.facing = vx; scene.player.setFlipX(vx < 0); }
+    // v0.5.17: Down on the ground crouches (no walking); a basic swing roots him briefly on the ground, in the air he keeps his momentum
+    const grounded = body.blocked.down;
+    const crouch = grounded && scene.controls.down('down') && !Game.dead;
+    scene.heroState.crouching = crouch;
+    if (crouch) scene.heroState.sitting = false;
+    const rooted = grounded && Game.now < scene.swingLockUntil;
+    if (time >= scene.knockUntil) body.setVelocityX(crouch || rooted ? 0 : vx * moveSpeed(scene) * speedMul);
+    if (vx !== 0 && !crouch && !rooted) { scene.facing = vx; scene.player.setFlipX(vx < 0); }
     const jump = scene.controls.pressed('jump') || (scene.controls.pressed('up') && !climbAt(scene, 'up'));
     if (jump && body.blocked.down) {
       // down + jump on a one-way ledge drops through it
       if (scene.controls.down('down') && onLedge(scene)) { scene.dropUntil = time + 260; body.setVelocityY(80); }
       else body.setVelocityY(-ASSUME.jumpVelocity);
     }
-    if (vx !== 0 && body.blocked.down && (vx < 0 ? body.blocked.left : body.blocked.right)) {
+    if (vx !== 0 && !crouch && body.blocked.down && (vx < 0 ? body.blocked.left : body.blocked.right)) {
       const top = stepUpTo(scene.geo, scene.groundY + 4, scene.player.x + vx * (body.halfWidth + 3), body.bottom);
       if (top != null) scene.player.y = top - 0.5;
     }
@@ -158,16 +164,17 @@ function letGo(scene: WorldScene): void {
 /** Grab, climb and leave ladders / ropes / vines. Returns true while the Hero is on one. */
 function climb(scene: WorldScene, time: number, delta: number, vx: number): boolean {
   const body = scene.player.body as Phaser.Physics.Arcade.Body;
-  const up = scene.controls.down('up'), down = scene.controls.down('down');
+    const up = scene.controls.down('up'), down = scene.controls.down('down');
   if (!scene.climbing) {
     if (time < scene.knockUntil) return false;
-    const c = up ? climbAt(scene, 'up') : down && body.blocked.down && !scene.controls.down('jump') ? climbAt(scene, 'down') : undefined;
+    // v0.5.17: a brief tap of Up still grabs (the key can be up again before the next frame)
+    const c = up || scene.controls.recent('up') ? climbAt(scene, 'up') : down && body.blocked.down && !scene.controls.down('jump') ? climbAt(scene, 'down') : undefined;
     if (!c) return false;
     scene.climbing = c;
     body.setAllowGravity(false);
     body.setVelocity(0, 0);
     scene.player.x = c.x;
-    if (!up) scene.player.y += 8; // step down past the ledge lip
+    if (!up && !scene.controls.recent('up')) scene.player.y += 8; // step down past the ledge lip
     scene.pendingAttack = false;
   }
   const c = scene.climbing;

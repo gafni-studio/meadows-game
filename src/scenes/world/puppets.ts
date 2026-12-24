@@ -15,8 +15,12 @@ export interface HeroState {
   lastAtkAt: number;
   /** in the air since (Date.now), or 0 on the ground */
   airSince: number;
+  /** v0.5.17: Down held on the ground (set by playerInput) */
+  crouching: boolean;
+  /** v0.5.17: the last basic attacks picked, newest last (no third identical in a row) */
+  recent: string[];
 }
-export const newHeroState = (): HeroState => ({ sitting: false, atk: 0, lastAtkAt: 0, airSince: 0 });
+export const newHeroState = (): HeroState => ({ sitting: false, atk: 0, lastAtkAt: 0, airSince: 0, crouching: false, recent: [] });
 
 /** v0.4.0: the Hero is drawn by his rig; the physics sprite stays as the invisible truth. */
 export function buildHero(scene: WorldScene): void {
@@ -39,11 +43,26 @@ export function buildHero(scene: WorldScene): void {
 /** The combo restarts after ~1.5x the current attack interval with no attack (a fixed 700 ms was shorter than the 830 ms base interval). */
 export const shouldResetCombo = (sinceLastMs: number, intervalMs: number): boolean => sinceLastMs > intervalMs * HERO_MORE.comboResetMul;
 
-/** v0.4.3: basic attacks alternate slash, smash, slash...; only a real pause starts over with slash. */
+/**
+ * v0.5.17: pick the next basic attack at random, but never a third identical one in a row (`recent` = what was played).
+ * `roll` is injectable for tests.
+ */
+export function pickAttack(recent: string[], roll: () => number = Math.random): string {
+  const all = HERO_MORE.attacks;
+  const last = recent[recent.length - 1];
+  if (recent.length >= 2 && last === recent[recent.length - 2]) {
+    const other = all.filter((c) => c !== last);
+    return other[Math.floor(roll() * other.length)];
+  }
+  return all[Math.floor(roll() * all.length)];
+}
+
+/** v0.4.3: basic attacks; v0.5.17: random slash / smash (max 2 alike in a row) instead of a fixed order. A real pause forgets the streak. */
 export function heroAttack(scene: WorldScene, intervalMs: number, force?: string): string {
   const st = scene.heroState, now = Date.now();
-  if (shouldResetCombo(now - st.lastAtkAt, intervalMs)) st.atk = 0;
-  const clip = force ?? HERO_MORE.attacks[st.atk % HERO_MORE.attacks.length]; // v0.5.2: Power Strike forces the heavy swing
+  if (shouldResetCombo(now - st.lastAtkAt, intervalMs)) st.recent = [];
+  const clip = force ?? pickAttack(st.recent); // v0.5.2: Power Strike forces the heavy swing
+  st.recent = [...st.recent, clip].slice(-2);
   st.atk++; st.lastAtkAt = now; st.sitting = false;
   scene.heroPuppet?.play(clip, { restart: true, once: true });
   return clip; // v0.4.4: so the matching painted arc (slash trail / smash_v2) can be chosen
@@ -119,7 +138,8 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
         st.airSince = 0;
         if (landed && !(h.busy && HARD.has(h.name)) && !Game.dead) h.play(HERO_MORE.air.land, { restart: true, once: true });
         else if (!busy && !(h.busy && h.name === HERO_MORE.air.land && vx <= 8)) {
-          if (st.sitting && vx < 8) h.play(HERO_MORE.sit);
+          if (st.crouching && vx < 8) h.play(HERO_MORE.crouch); // v0.5.17
+          else if (st.sitting && vx < 8) h.play(HERO_MORE.sit);
           else if (vx > 8 && HERO_CLIPS.move) {
             // v0.5.2: towns walk (`walk`, 78 px/s, 1.33x playback); the field runs `run_v2` at normal playback
             const town = !!scene.geo.town;

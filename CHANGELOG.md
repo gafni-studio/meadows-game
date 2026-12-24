@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.17
+Combat feel & movement. A hit during a mob's wind-up cancels its attack (immune after 3 chained cancels); attack timing jitter +-30% and odd pauses; Down crouches (new `crouch` clip, high shots pass over); Down + Jump drops through ledges; the Hero stands still for a ground swing; walk jitter fixed (camera follow no longer rounds the scroll); a tap of Up grabs a ladder; slash/smash picked at random. See `docs/v0.5.17.md`.
+
 ## v0.5.16
 Menus & UI. One shared list selection (`src/ui/select.ts`): click or arrows select and stay selected, hover only shows a tooltip. Paths: selecting previews, a Train / Learn button trains. Shop: tiles select, Buy / Sell buttons act. Journal sections Available / In progress / Completed. Objectives larger with "Quests:" / "Farm list:" headers, placed under the hints box. Solid hints (arrows bold), readable hotbar key labels, Hero sheet width fix. See `docs/v0.5.16.md`.
 
