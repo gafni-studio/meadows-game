@@ -30,12 +30,12 @@
       "stat_multiplier": 1.1,
       "defense": 0,
       "weapon_damage": 10,
-      "description": "A plain wooden sword.",
+      "description": "A light practice sword.",
       "defense_min": 0,
       "defense_max": 0,
       "weapon_damage_min": 10,
       "weapon_damage_max": 10,
-      "desc": "A plain wooden sword."
+      "desc": "A light practice sword."
     },
     {
       "item_id": "worn_staff",
@@ -597,12 +597,12 @@
       "stat_multiplier": 1.1,
       "defense": 0,
       "weapon_damage": 13,
-      "description": "A short iron blade, sturdier than a practice sword.",
+      "description": "A sturdy carved wooden sword, a step up from a practice sword.",
       "defense_min": 0,
       "defense_max": 0,
       "weapon_damage_min": 13,
       "weapon_damage_max": 13,
-      "desc": "A short iron blade, sturdier than a practice sword."
+      "desc": "A sturdy carved wooden sword, a step up from a practice sword."
     },
     {
       "item_id": "club",

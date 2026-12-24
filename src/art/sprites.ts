@@ -129,7 +129,7 @@ export const DROP_SIZE = 26;
 const ICON_ALIAS: Record<string, string> = {
   mole_claw_knife: 'bone_knife', bullhide_girdle: 'hide2_pants', sprite_stone_staff: 'grove_staff', ember_carapace: 'leather2_vest',
   spark_touched_wand: 'worn_staff', moss_woven_mantle: 'linen_vest', mire_hide_boots: 'hide2_boots', wisp_thread_cowl: 'linen_cap',
-  shrine_light_charm: 'shrine_pin', antler_greatclub: 'stone_club',
+  shrine_light_charm: 'shrine_pin', antler_greatclub: 'stone_club', short_sword: 'wooden_sword',
 };
 const iconName = (id: string) => ICON_ALIAS[id] ?? (DB.gear[id] ? id.replace(/^(leather|hide)_/, (_, s) => `${s}2_`) : id);
 for (const id of Object.keys(DB.items)) {
