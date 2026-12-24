@@ -815,7 +815,6 @@ export class WorldScene extends Phaser.Scene {
     const pct = bonusPct(streak);
     const xp = Math.round(m.def.xp * (1 + pct / 100));
     const lv = P.gainXp(p, xp);
-    this.floatText(m.x, m.y - m.displayHeight - 30, `+${xp} XP`, '#9be7ff', 13);
     Game.events.emit('xpgain', xp);
     Game.events.emit('streak', streak, pct);
     if (lv > 0) this.levelUpFx(lv);
@@ -975,9 +974,7 @@ export class WorldScene extends Phaser.Scene {
             const name = d.inst ? displayName(d.inst) : (DB.items[d.itemId].name === 'Copper Coin' ? 'Copper' : DB.items[d.itemId].name);
             const suffix = d.inst ? (isUnique(d.inst.itemId) ? '  (Unique)' : d.inst.magic ? '  (magic)' : '') : ` ×${d.qty}`;
             Game.toast(`${name}${suffix}`, d.inst?.magic || d.rare || (d.inst && isUnique(d.inst.itemId)) ? 'rare' : 'loot', d.itemId);
-            playSfx('pickup');
-            if (d.itemId === 'copper_coin' && !d.inst) this.floatText(this.player.x, this.player.y - 70, `+${d.qty} Copper`, '#ffd37a', 10); // v0.5.10
-            d.destroy();
+            playSfx('pickup');            d.destroy();
             Game.changed();
           },
         });
