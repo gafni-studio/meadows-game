@@ -30,6 +30,7 @@ export function buildHero(scene: WorldScene): void {
   hideHost(scene.player);
   scene.heroPuppet = new Puppet(scene, 'hero', HERO_HEIGHT, 10);
   scene.heroPuppet.play(HERO_CLIPS.stand);
+  scene.heroPuppet.heldWeapon = true;
   // v0.4.3: the back-view rig for ladders and ropes, same height, shown only while climbing
   if (rigReady(scene, HERO_CLIMB.rig)) {
     scene.heroClimb = new Puppet(scene, HERO_CLIMB.rig, HERO_HEIGHT, 10);
@@ -167,6 +168,7 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     // v0.4.7: read the worn gear every frame, so equip, unequip and load all show at once
     const eq = Game.player?.equipment, gi = Game.player?.gearItems;
     h.worn = outfitWorn(eq ? Object.values(eq).map((u) => (u ? gi?.[u]?.itemId : undefined)) : []);
+    h.weapon = eq?.weapon && gi ? gi[eq.weapon]?.itemId : undefined;
     // v0.5.4: lying on his back the body reaches ~19 px (of 160) below the feet line, into the dirt; lift it onto the walking surface
     const lie = Game.dead && h.name === HERO_CLIPS.death ? Math.min(1, Math.max(0, (h.time - 300) / 200)) * DEATH_LIFT : 0;
     h.update(delta, scene.player.x, scene.player.y - lie);
