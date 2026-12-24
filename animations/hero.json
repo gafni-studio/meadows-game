@@ -938,7 +938,7 @@
    ]
   },
   "hit": {
-   "loop": false,
+   "loop": true,
    "keys": [
     {
      "ms": 60,
@@ -960,7 +960,22 @@
         -4,
         13
        ]
-      }
+      },
+      "order": [
+       "forearm_b",
+       "upperarm_b",
+       "scarf_tail",
+       "shin_b",
+       "thigh_b",
+       "shin_f",
+       "thigh_f",
+       "vest",
+       "sword",
+       "forearm_f",
+       "upperarm_f",
+       "scarf",
+       "head"
+      ]
      }
     },
     {
@@ -988,7 +1003,22 @@
       },
       "swap": {
        "head": "head_hurt"
-      }
+      },
+      "order": [
+       "forearm_b",
+       "upperarm_b",
+       "scarf_tail",
+       "shin_b",
+       "thigh_b",
+       "shin_f",
+       "thigh_f",
+       "vest",
+       "sword",
+       "forearm_f",
+       "upperarm_f",
+       "scarf",
+       "head"
+      ]
      }
     },
     {
@@ -1011,7 +1041,22 @@
         -4,
         13
        ]
-      }
+      },
+      "order": [
+       "forearm_b",
+       "upperarm_b",
+       "scarf_tail",
+       "shin_b",
+       "thigh_b",
+       "shin_f",
+       "thigh_f",
+       "vest",
+       "sword",
+       "forearm_f",
+       "upperarm_f",
+       "scarf",
+       "head"
+      ]
      }
     }
    ]
