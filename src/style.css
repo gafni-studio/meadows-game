@@ -334,5 +334,9 @@ img[src*="icons-chibi/"] { image-rendering: auto !important; }
 /* v0.5.15: unspent-point badge on the Hero sheet, Welcome notice, stable stat rows */
 .pts.big { display: inline-block; padding: 2px 12px; border-radius: 12px; background: #f2d36a; color: #3a2a08; font-weight: bold; animation: ptsPulse 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .pts, .pts.big { animation: none !important; } }
-#p-welcome { width: 520px; } #p-welcome p { line-height: 1.45; } #p-welcome .btns { justify-content: center; }
-#p-welcome .pts-inline { color: #f2d36a; }
+#p-welcome { width: 540px; } #p-welcome p { line-height: 1.45; font-size: 16px; } #p-welcome .btns { justify-content: center; }
+#p-welcome .pts-inline { color: #7a4a00; font-weight: bold; }
+/* v0.5.15: title hint solid and readable; stats panel wide enough for one-line descriptions, header fixed height */
+#p-title .hint { color: #3a2a08; opacity: 1; font-weight: bold; }
+#p-stats { width: 470px; } #p-stats .pts-line { display: flex; align-items: center; min-height: 32px; margin: 4px 0; }
+.statrow small { white-space: nowrap; }

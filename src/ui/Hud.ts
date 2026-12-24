@@ -1072,7 +1072,7 @@ export class Hud {
       : '';
     const rage = Sk.rageNumbers(p);
     $('#p-stats').innerHTML = `<div class="frame-title">Hero <small>(C)</small><button class="x" data-close="stats">×</button></div>
-      <p>Level ${p.level} Hero · ${p.unspent ? `<span class="pts big">▲ ${p.unspent} point${p.unspent > 1 ? 's' : ''} to spend</span>` : 'No points to spend'}</p>
+      <p class="pts-line">Level ${p.level} Hero · ${p.unspent ? `<span class="pts big">▲ ${p.unspent} point${p.unspent > 1 ? 's' : ''} to spend</span>` : 'No points to spend'}</p>
       <div class="statlist">${rows}</div>
       <table class="derived">
         <tr><td>Attack</td><td>${P.attack(p)}</td></tr><tr><td>Magic attack</td><td>${P.magicAttack(p)}</td></tr><tr><td>Defense</td><td>${P.defense(p)}</td></tr>
