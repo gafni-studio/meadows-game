@@ -6,13 +6,23 @@ import { esc } from '../Hud';
 import type { Hud } from '../Hud';
 
 /** E on an NPC: their quest talk, else their window (shop, exchange, Paths), else a greeting (moved out of Hud). */
+/** v0.5.14: run the quest talk, then `then` (open the NPC's window) once its last page is done. */
+function talkThen(hud: Hud, id: string, then: () => void): void {
+  const t = Q.talk(Game.player, id);
+  if (!t) { then(); return; }
+  const fin = t.onFinish;
+  t.onFinish = () => { fin?.(); then(); };
+  hud.openTalk(t);
+}
+
 export function routeNpc(hud: Hud, id: string, role: string, name: string): void {
   if (role === 'shop') {
-    if (Q.wantsTalk(Game.player, id)) { hud.openTalk(Q.talk(Game.player, id)); return; }
+    // v0.5.14: quest talk first, then the shop opens (the shop stays reachable while a quest is active).
+    if (Q.wantsTalk(Game.player, id)) { talkThen(hud, id, () => { hud.shopTab = 'buy'; hud.open('shop'); }); return; }
     hud.shopTab = 'buy'; hud.open('shop'); return;
   }
   if (role === 'exchange') {
-    if (Q.wantsTalk(Game.player, id)) { hud.openTalk(Q.talk(Game.player, id)); return; }
+    if (Q.wantsTalk(Game.player, id)) { talkThen(hud, id, () => hud.open('exchange')); return; }
     hud.open('exchange'); return;
   }
   if (role === 'path') {

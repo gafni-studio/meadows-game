@@ -322,6 +322,7 @@ img[src*="icons-chibi/"] { image-rendering: auto !important; }
 
 /* v0.5.12: Unique gear, amber (Magic stays blue) */
 .tile.unique { box-shadow: inset 0 0 8px #ffb34788, 0 0 6px #ffb34766; border-color: #ffb347 !important; }
+.tile .qmark { position: absolute; top: 1px; right: 3px; font-size: 13px; font-weight: bold; color: #ffd23a; text-shadow: 0 0 3px #3a2400, 0 0 3px #3a2400; }
 .tile .spark.uniq { color: #ffc65a; text-shadow: 0 0 4px #ff9a1a; }
 .pv-name.unique { color: #ffc65a; text-shadow: 0 0 8px #ff9a1a66; }
 .unique-tag { color: #ffb347; font-weight: bold; }

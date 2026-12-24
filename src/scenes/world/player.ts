@@ -155,21 +155,10 @@ function letGo(scene: WorldScene): void {
   scene.player.setAngle(0);
 }
 
-/** v0.5.3: a small "↑" over the Hero while a ladder or rope is within grab range and he is not on it. */
-function updateClimbCue(scene: WorldScene): void {
-  const show = !scene.climbing && !Game.dead && !Game.menuOpen && !!(climbAt(scene, 'up') || climbAt(scene, 'down'));
-  if (show && !scene.climbCue) scene.climbCue = scene.add.text(0, 0, '↑', { fontFamily: 'monospace', fontSize: '16px', color: '#ffe066', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(40);
-  const t = scene.climbCue;
-  if (!t) return;
-  t.setVisible(show);
-  if (show) t.setPosition(scene.player.x, scene.player.y - scene.player.displayHeight * 0.5 - 10);
-}
-
 /** Grab, climb and leave ladders / ropes / vines. Returns true while the Hero is on one. */
 function climb(scene: WorldScene, time: number, delta: number, vx: number): boolean {
   const body = scene.player.body as Phaser.Physics.Arcade.Body;
   const up = scene.controls.down('up'), down = scene.controls.down('down');
-  updateClimbCue(scene);
   if (!scene.climbing) {
     if (time < scene.knockUntil) return false;
     const c = up ? climbAt(scene, 'up') : down && body.blocked.down && !scene.controls.down('jump') ? climbAt(scene, 'down') : undefined;

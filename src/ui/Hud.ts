@@ -666,6 +666,7 @@ export class Hud {
     return `<button class="tile${dim ? ' dim' : ''}${magic}${q ? ` q-${q}` : ''} t-${it?.item_type ?? 'empty'}" data-nav data-key="${key}" data-item="${itemId ?? ''}" data-mode="${mode}" ${extraAttr}>
       ${it ? `<img src="${iconUrl(itemId!)}" alt="">` : '<span class="empty"></span>'}
       ${uni ? '<span class="spark uniq">★</span>' : inst?.magic ? '<span class="spark">✦</span>' : ''}
+      ${mode === 'buy' && itemId && Q.questNeedsItem(Game.player, itemId) ? '<span class="qmark" title="Needed for a quest">!</span>' : ''}
       ${qty ? `<span class="qty">${qty}</span>` : ''}<span class="price">${price}</span></button>`;
   }
 

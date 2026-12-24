@@ -117,7 +117,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.label = scene.add
       .text(x, groundY, `Lv${def.level} ${def.name}`, { fontFamily: 'monospace', fontSize: '11px', color, stroke: '#000', strokeThickness: 3 })
       .setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(20);
-    this.alert = scene.add.text(x, groundY, '!', { fontFamily: 'monospace', fontSize: '18px', color: '#ff4040', stroke: '#000', strokeThickness: 4, fontStyle: 'bold' })
+    this.alert = scene.add.text(x, groundY, '!', { fontFamily: 'monospace', fontSize: '12px', color: '#ff4040', stroke: '#000', strokeThickness: 3, fontStyle: 'bold' })
       .setOrigin(0.5, 1).setDepth(21).setVisible(false);
     if (this.kind.fly) (this.body as Phaser.Physics.Arcade.Body).setAllowGravity(false);
     Looks.init(this);

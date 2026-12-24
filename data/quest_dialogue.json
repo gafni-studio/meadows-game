@@ -50,7 +50,7 @@
       "lines": [
         "Every Hero walks a Path. The Warrior’s is mine to teach.",
         "It starts with a swing. Not a pretty one. An honest one.",
-        "Three blows on the post. Let me hear them."
+        "Three blows on the post. Each one has to land hard: 15 or more, or it doesn’t count. Level up if you must."
       ]
     },
     {
@@ -58,19 +58,19 @@
       "lines": [
         "Better than I feared.",
         "Now — the mice outside the west gate are in the grain again. Clear five of them.",
-        "And bring me five Twig while you’re out. The post needs mending, and so do my manners."
+        "And bring me ten Twig while you’re out. The post needs mending, and so do my manners."
       ]
     },
     {
       "key": "ql_warrior:4:wait",
       "lines": [
-        "Five mice. Five Twig. I can count, Hero."
+        "Five mice. Ten Twig. I can count, Hero."
       ]
     },
     {
       "key": "ql_warrior:5:wait",
       "lines": [
-        "Five mice. Five Twig. I can count, Hero."
+        "Five mice. Ten Twig. I can count, Hero."
       ]
     },
     {
@@ -107,14 +107,14 @@
       "key": "ql_warm_coat:1:ok",
       "lines": [
         "Winter’s three months off and my stock is thin. Wool and fur are what I’m short of.",
-        "Eight Wool from the sheep, six Fur from the mice. I don’t need a flock. A coat’s worth.",
+        "Eight Wool from the sheep, twelve Fur from the mice. I don’t need a flock. A coat’s worth.",
         "You’ll be paid in more than Copper. I count, but I’m not cruel."
       ]
     },
     {
       "key": "ql_warm_coat:2:wait",
       "lines": [
-        "Eight and six, Hero. I counted the sheep myself."
+        "Eight and twelve, Hero. I counted the sheep myself."
       ]
     },
     {

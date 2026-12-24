@@ -3,6 +3,7 @@
  * Any command that changes the game marks the save as `cheated`.
  */
 import { DB, f, xpToNext } from '../data/db';
+import { whatDrops, itemsInfo } from './consoleInfo';
 import * as Sk from './Skills';
 import { whoDrops, isGear, displayName, makeGear } from './Gear';
 import { AREAS } from '../world/areas';
@@ -32,6 +33,14 @@ export const COMMANDS: Record<string, Cmd> = {
       if (!q) throw new Error('Usage: whodrops <item id or name>');
       return whoDrops(q);
     },
+  },
+  whatdrops: {
+    usage: 'whatdrops <monster>', help: 'List a monster\'s full drop list with rates and qty. Partial names ok.',
+    run: ([...parts]) => whatDrops(parts.join(' ')),
+  },
+  items: {
+    usage: 'items [category]', help: 'List item categories, or the item names in one category.',
+    run: ([...parts]) => itemsInfo(parts.join(' ')),
   },
   help: {
     usage: 'help', help: 'List commands',
