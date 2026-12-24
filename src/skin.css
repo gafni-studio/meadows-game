@@ -265,6 +265,9 @@
 .sec-head small { color: var(--ink2); font-weight: normal; }
 .slot kbd, .eq-slot kbd { background: #3a2410; color: #ffe9a8; border-radius: 4px; padding: 0 5px; font: bold 12px/16px monospace; z-index: 4; text-shadow: none; box-shadow: 0 0 0 1px #ffe9a866; }
 .slot kbd { left: 5px; top: 3px; }
+/* v0.5.16: the banner never draws over the journal or its reward card */
+#ui:has(#p-journal:not([hidden])) #questup, #ui:has(#p-rewards:not([hidden])) #questup { display: none; }
+#hover-tip .pv-btns, #hover-tip .pv-farm { display: none; }
 #hover-tip { position: absolute; z-index: 30; width: 300px; pointer-events: none; }
 #hover-tip button { pointer-events: none; }
 .pv-btns button.train { font-weight: bold; } .pv-btns button.train.poor { filter: grayscale(.6) brightness(.9); }

@@ -53,6 +53,8 @@ export class Hud {
   private stack: Panel[] = [];
   /** v0.5.16: true while Enter fires a synthetic click; mouse clicks on shop tiles / skill nodes only select. */
   private viaKey = false;
+  /** v0.5.16: last inventory tile click; two quick clicks on the same tile = Enter (a re-render swaps the element, so no dblclick event). */
+  private lastInvClick = { key: '', at: 0 };
   sel: Partial<Record<Panel, string>> = {}; // selected data-key per panel
   shopTab: 'buy' | 'sell' = 'buy';
   private treeTab: Pa.Feature = 'meditation';
@@ -130,11 +132,6 @@ export class Hud {
       selected: (panel) => this.sel[panel as Panel],
       renderInto: (panel, box, el) => this.renderPreview(panel as Panel, el, box),
       hoverSelect: (panel, el) => { if (this.sel[panel as Panel] !== el.dataset.key) { this.sel[panel as Panel] = el.dataset.key; this.applySelection(panel as Panel); } },
-    });
-    // v0.5.16: double-click a bag tile = its Enter action (use / equip).
-    document.addEventListener('dblclick', (e) => {
-      const el = (e.target as HTMLElement).closest('#p-inventory .tile[data-nav]') as HTMLElement | null;
-      if (el && !this.held && el.dataset.item) this.invPrimary(el);
     });
     window.addEventListener('keydown', (e) => this.onKey(e));
     this.setupDrag();
@@ -745,7 +742,7 @@ export class Hud {
         ${tabBtn('all', 'All')}${tabBtn('gear', 'Gear')}${tabBtn('consumable', 'Consumables')}${tabBtn('material', 'Materials')}${tabBtn('misc', 'Junk')}
       </div>
       <div class="split"><div class="grid bag">${items}</div><div class="preview" id="inv-preview"></div></div>
-      ${hint(this.held ? 'Moving: ←↑↓→ pick a slot · Enter / M place · Esc cancel' : '←↑↓→ select · Enter use / equip / remove · click for options · Tab filter · 1-6 hotbar · M move · X drop · Esc close')}`;
+      ${hint(this.held ? 'Moving: ←↑↓→ pick a slot · Enter / M place · Esc cancel' : '←↑↓→ select · Enter use/equip · 2× click use · Tab filter · 1-6 hotbar · M move · X drop · Esc close')}`;
   }
 
   /** Bag tiles for the current inventory tab. Empty slots only appear on All. Click selects — no instant use/equip. */
@@ -1111,6 +1108,11 @@ export class Hud {
     const panel = t.closest('.panel')?.id.replace('p-', '') as Panel | undefined;
     if (panel === 'skills' && this.highlightSkill) this.highlightSkill = null; // v0.3.1: the pulse ends on the first click
     if (panel && d.key) this.sel[panel] = d.key;
+    if (panel === 'inventory' && !this.viaKey && !this.held && t.classList.contains('tile') && d.key) {
+      const now = performance.now(), last = this.lastInvClick;
+      this.lastInvClick = { key: d.key, at: now };
+      if (last.key === d.key && now - last.at < 400 && d.item) { this.lastInvClick = { key: '', at: 0 }; this.invPrimary(t); return; }
+    }
     // v0.5.16: a mouse click on a shop tile or a skill node only selects it; Buy / Sell / Train are buttons in the detail pane.
     if (panel && !this.viaKey && !this.held && (panel === 'shop' || panel === 'skills') && (t.classList.contains('tile') || t.classList.contains('pnode'))) {
       this.applySelection(panel); t.blur(); return;

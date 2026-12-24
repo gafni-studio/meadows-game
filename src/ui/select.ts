@@ -33,14 +33,28 @@ export function installListSelect(host: ListSelectHost): void {
 
   const hide = () => { tip.hidden = true; current = null; };
   /** #ui is scaled to fit the window: convert client px to its own layout px. */
-  const place = (cx: number, cy: number) => {
+  const place = (cx: number, cy: number, el: HTMLElement) => {
     const r = ui.getBoundingClientRect();
     const s = r.width / ui.offsetWidth || 1;
-    let x = (cx - r.left) / s + 18, y = (cy - r.top) / s + 14;
-    x = Math.min(x, ui.offsetWidth - tip.offsetWidth - 8);
-    y = Math.min(y, ui.offsetHeight - tip.offsetHeight - 8);
-    tip.style.left = `${Math.max(8, x)}px`;
-    tip.style.top = `${Math.max(8, y)}px`;
+    const W = ui.offsetWidth, H = ui.offsetHeight, w = tip.offsetWidth, h = tip.offsetHeight;
+    const px = (cx - r.left) / s, py = (cy - r.top) / s;
+    const clamp = (v: number, max: number) => Math.max(8, Math.min(v, max - 8));
+    // The selected entry's detail pane must stay readable: try the four sides of the cursor, keep the first that misses it.
+    const pv = el.closest('.panel')?.querySelector('.preview') as HTMLElement | null;
+    const pr = pv && !pv.hidden ? pv.getBoundingClientRect() : null;
+    const box = pr && { l: (pr.left - r.left) / s, t: (pr.top - r.top) / s, r: (pr.right - r.left) / s, b: (pr.bottom - r.top) / s };
+    const hit = (x: number, y: number) => !!box && x < box.r && x + w > box.l && y < box.b && y + h > box.t;
+    const cand: [number, number][] = [[px + 18, py + 14], [px - w - 18, py + 14], [px + 18, py - h - 14], [px - w - 18, py - h - 14]];
+    let pos: [number, number] | undefined;
+    for (const [x, y] of cand) {
+      const c: [number, number] = [clamp(x, W - w + 8), clamp(y, H - h + 8)];
+      if (!hit(c[0], c[1])) { pos = c; break; }
+    }
+    // Last resort: slide beside the pane (left of it, else right) at the cursor height.
+    if (!pos && box) pos = [clamp(box.l - w - 8 >= 8 ? box.l - w - 8 : box.r + 8, W - w + 8), clamp(py, H - h + 8)];
+    pos ??= [clamp(cand[0][0], W - w + 8), clamp(cand[0][1], H - h + 8)];
+    tip.style.left = `${pos[0]}px`;
+    tip.style.top = `${pos[1]}px`;
   };
 
   document.addEventListener('mouseover', (e) => {
@@ -56,9 +70,9 @@ export function installListSelect(host: ListSelectHost): void {
     if (!tip.innerHTML.trim()) { hide(); return; }
     current = el;
     tip.hidden = false;
-    place(e.clientX, e.clientY);
+    place(e.clientX, e.clientY, el);
   });
-  document.addEventListener('mousemove', (e) => { if (current && !tip.hidden) place(e.clientX, e.clientY); });
+  document.addEventListener('mousemove', (e) => { if (current && !tip.hidden) place(e.clientX, e.clientY, current); });
   document.addEventListener('mouseout', (e) => {
     if (current && !(e.relatedTarget as HTMLElement | null)?.closest?.('[data-nav]')) hide();
   });

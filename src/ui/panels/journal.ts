@@ -1,7 +1,7 @@
 /** The journal window (J) and its quest preview (moved out of Hud). */
 import { DB } from '../../data/db';
 import { Game } from '../../systems/GameState';
-import { skillIconUrl } from '../../art/sprites';
+import { iconUrl, skillIconUrl } from '../../art/sprites';
 import * as Q from '../../systems/Quests';
 import { esc, hint } from '../Hud';
 import { reqRow } from '../req';
@@ -13,7 +13,7 @@ export function renderJournal() {
   const tile = (e: (typeof entries)[number]) => {
     const tag = e.status === 'active' ? `s${e.step}` : e.status === 'done' ? 'done' : 'new';
     return `<button class="tile t-quest t-${e.status}" data-nav data-key="q:${e.line}" data-line="${e.line}" data-mode="quest">
-      ${e.skill ? `<img src="${skillIconUrl(e.skill)}" alt="">` : '<span class="empty"></span>'}
+      <img src="${e.skill ? skillIconUrl(e.skill) : iconUrl(e.icon ?? 'training_scroll')}" alt="">
       <span class="qty">${tag}</span><span class="price">${esc(e.name)}</span></button>`;
   };
   // v0.5.16: three sections, in the order a player works through them.
