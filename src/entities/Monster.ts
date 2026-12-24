@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { MonsterDef } from '../data/db';
-import { ANIM, ASSUME, TILE, MONSTER_FEEL, AI, RANGED, GIVE_UP_MS, MOB_JUMP, MOB_KIND, MobKind, CONTACT } from '../data/assumptions';
+import { ANIM, ASSUME, TILE, MONSTER_FEEL, AI, RANGED, GIVE_UP_MS, MOB_JUMP, MOB_KIND, MobKind, CONTACT, STAGGER, jit } from '../data/assumptions';
 import type { AreaGeometry } from '../world/areas';
 import * as Kind from './mobs/kinds';
 import * as Looks from './mobs/looks';
@@ -26,6 +26,7 @@ export type Attack = 'swing' | 'shoot' | null;
 type State = 'idle' | 'approach' | 'windup' | 'recover' | 'backoff' | 'hop' | 'pause' | 'hitstun' | 'return' | 'dead';
 
 const rand = (r: [number, number]) => r[0] + Math.random() * (r[1] - r[0]);
+const timed = (r: [number, number]) => jit(rand(r));
 
 export interface Target { x: number; y: number; halfW: number; targetable: boolean }
 /** v0.3.0 spawn options: patrol one ledge only, hover (tiles), the stag's arena, Wren's camp, terrain for slopes. */
@@ -150,6 +151,12 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   /** Damage + knockback. Returns true if it died. */
   /** v0.5.2: when it was last hit (Date.now), so a targeted mob keeps its name in a crowd (scenes/world/labels.ts). */
   lastHurtAt = 0;
+  /** v0.5.17 stagger bookkeeping (scene clock): when the Hero last staggered it, the chain length, and when it stops flinching. */
+  lastStaggerAt = 0;
+  staggerChain = 0;
+  staggerImmuneUntil = 0;
+  /** v0.5.17: Date.now() of the last real hit by the Hero (knockback > 0); the scene lets him win a same-frame trade. */
+  heroHitAt = 0;
   hurt(dmg: number, fromX: number, kb: number, hitstunMs: number): boolean {
     this.lastHurtAt = Date.now();
     if (!this.alive) return false;
@@ -160,11 +167,26 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.setTintFill(0xffffff);
     this.scene.time.delayedCall(70, () => { if (this.state !== 'windup') this.restoreTint(); });
     if (this.hp <= 0) { this.die(); return true; }
+    if (kb > 0) this.heroHitAt = Date.now();
+    // v0.5.17 stagger: a hit during the wind-up cancels the attack, even on a mob too heavy to be pushed.
+    const now = this.scene.time.now;
+    const immune = kb > 0 && now < this.staggerImmuneUntil;
+    const winding = this.state === 'windup' && kb > 0 && !immune;
+    if (winding) {
+      this.staggerChain = now - this.lastStaggerAt <= STAGGER.windowMs ? this.staggerChain + 1 : 1;
+      this.lastStaggerAt = now;
+      if (this.staggerChain >= STAGGER.maxChain) { this.staggerImmuneUntil = now + STAGGER.immuneMs; this.staggerChain = 0; }
+      this.feint = false; this.meleeNext = false;
+    }
     const push = kb * (1 - this.feel.kbRes);
-    if (push > 0 && this.state !== 'return') {
+    if (winding) {
+      this.body2.setVelocityX(Math.sign(this.x - fromX || 1) * push);
+      this.set('hitstun', Math.max(STAGGER.minMs, hitstunMs * (1 - this.feel.kbRes * 0.5)));
+    } else if (push > 0 && this.state !== 'return') {
       this.body2.setVelocityX(Math.sign(this.x - fromX || 1) * push);
       if (push > 600) this.body2.setVelocityY(-160);
-      this.set('hitstun', hitstunMs * (1 - this.feel.kbRes * 0.5));
+      // v0.5.17: while stagger-immune a hit only pushes: no hitstun, so the wind-up (and any other action) carries on.
+      if (!immune) this.set('hitstun', hitstunMs * (1 - this.feel.kbRes * 0.5));
     } else if (this.state === 'idle') {
       this.set('approach'); // passive monsters fight back once hit
     }
@@ -300,6 +322,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
           if (this.kind.meleePx && gap <= this.kind.meleePx && dy < 60) { this.feint = false; this.meleeNext = true; this.startWindup(rand(this.feel.windupMs) * 0.8); }
           else if (d <= RANGED.fireRangePx && dy < (this.kind.fly ? 170 : 140) && now >= this.nextShotAt) { this.feint = false; this.meleeNext = false; this.startWindup(rand(this.feel.windupMs)); }
         } else if (gap <= this.feel.range && dy < 60) {
+          // v0.5.17: now and then it stalls before committing
+          if (Math.random() < AI.oddPauseChance) { this.set('pause', rand(AI.oddPauseMs)); break; }
           this.feint = Math.random() < AI.feintChance;
           this.startWindup(rand(this.feel.windupMs));
         } else {
@@ -317,8 +341,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         if (now >= this.until) {
           if (this.ranged && !this.meleeNext) {
             swing = 'shoot';
-            this.nextShotAt = now + rand(RANGED.cooldownMs);
-            this.set('recover', rand(AI.recoverMs));
+            this.nextShotAt = now + timed(RANGED.cooldownMs);
+            this.set('recover', timed(AI.recoverMs));
           } else if (this.feint) {
             // Feint: telegraphed but no strike — hop back instead.
             body.setVelocity(-toward * 120, -160);
@@ -331,14 +355,14 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
             this.meleeNext = false;
             body.setVelocityX(toward * (this.kind.lungeVx ?? 90));
             Looks.strike(this);
-            this.set('recover', rand(AI.recoverMs));
+            this.set('recover', timed(AI.recoverMs));
           }
         }
         break;
       case 'recover':
         if (now >= this.until) {
           const r = Math.random();
-          if (this.ranged) this.set('pause', rand(AI.idlePauseMs));
+          if (this.ranged) this.set('pause', timed(AI.idlePauseMs));
           else if (r < AI.backOffChance) {
             this.dir = -toward;
             this.set('backoff', rand(AI.repositionMs));
@@ -347,24 +371,24 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
             body.setVelocity(toward * (Math.abs(dx) + t.halfW * 2 + 40) * 1.6, -AI.hopVelocity);
             this.set('hop', 250);
           } else {
-            this.set('pause', rand(AI.idlePauseMs));
+            this.set('pause', timed(AI.idlePauseMs));
           }
         } else body.setVelocityX(body.velocity.x * 0.85);
         break;
       case 'backoff':
         body.setVelocityX(this.dir * this.speed * AI.backOffSpeedMul);
-        if (now >= this.until) this.set('pause', rand(AI.idlePauseMs));
+        if (now >= this.until) this.set('pause', timed(AI.idlePauseMs));
         break;
       case 'hop':
-        if (now >= this.until && body.blocked.down) this.set('pause', rand(AI.idlePauseMs));
+        if (now >= this.until && body.blocked.down) this.set('pause', timed(AI.idlePauseMs));
         break;
       case 'pause':
         body.setVelocityX(gap < AI.minGapPx ? -toward * this.speed : 0);
-        if (now >= this.until) this.set('approach', rand(AI.approachDelayMs));
+        if (now >= this.until) this.set('approach', timed(AI.approachDelayMs));
         break;
       case 'hitstun':
         body.setVelocityX(body.velocity.x * 0.9);
-        if (now >= this.until) this.set(Math.random() < 0.5 ? 'pause' : 'approach', rand(AI.idlePauseMs) * 0.5);
+        if (now >= this.until) this.set(Math.random() < 0.5 ? 'pause' : 'approach', timed(AI.idlePauseMs) * 0.5);
         break;
       case 'return': {
         if (!t.targetable) { body.setVelocityX(0); break; } // v0.5.4: while the Hero is down, mobs stand still (no walking over him)

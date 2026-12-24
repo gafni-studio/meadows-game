@@ -10,7 +10,7 @@ import { buildHero, updatePuppets, heroAttack, heroCast, heroSwordTip, heroHurt,
 import { queueRigs, ensureRigs } from '../anim/assets';
 import { rigsForArea, rigsForMob, backgroundRigs } from '../anim/areaRigs';
 import { DB, f, consumableEffect } from '../data/db';
-import { ASSUME, TILE, ATTACK_FEEL, PLAYER_HIT_KB, HIT_MONSTER, CONTACT, SKILL_SCHOOL, BOLT } from '../data/assumptions';
+import { ASSUME, TILE, ATTACK_FEEL, PLAYER_HIT_KB, HIT_MONSTER, CONTACT, SKILL_SCHOOL, BOLT, STAGGER, SWING_LOCK_MS } from '../data/assumptions';
 import { AREAS, AREA_ALIAS, AreaGeometry } from '../world/areas';
 import { maraSlap } from './world/slap';
 import { groundAt, zoneBounds, splitCount, spawnHeight } from '../world/surface';
@@ -81,6 +81,8 @@ export class WorldScene extends Phaser.Scene {
   lastSave = 0;
   lastCombatAt = 0;
   knockUntil = 0;
+  /** v0.5.17: on the ground the Hero stands still for a basic swing until this time (Game.now) */
+  swingLockUntil = 0;
   walkT = 0;
   playerBaseScale = { x: 1, y: 1 };
   burns: { m: Monster; perTick: number; next: number; until: number }[] = [];
@@ -176,7 +178,9 @@ export class WorldScene extends Phaser.Scene {
       const pb = (plat as Phaser.GameObjects.TileSprite).body as Phaser.Physics.Arcade.StaticBody;
       return b.velocity.y >= 0 && b.bottom <= pb.top + 10;
     });
-    this.cameras.main.startFollow(this.player, true, 0.12, 0.12, 0, 60);
+    // v0.5.17: roundPixels false. `true` floored the scroll to whole world units (3.2 screen px) while the Hero is drawn
+    // at sub-unit positions, so he vibrated against the parallax while walking and looked smooth once the camera clamped at the edge.
+    this.cameras.main.startFollow(this.player, false, 0.12, 0.12, 0, 60);
     this.sword = fitSlot(this, this.add.image(0, 0, 'fx.sword').setDepth(11).setVisible(false).setOrigin(0.5, 0.9), 'fx.sword');
     this.glow = this.add.graphics().setDepth(9);
 
@@ -338,6 +342,7 @@ export class WorldScene extends Phaser.Scene {
     if (p.mp < mpCost) { Game.toast('Not enough MP', 'warn'); this.swingReadyAt = now + 300; return false; }
     p.mp -= mpCost;
     this.swingReadyAt = now + P.attackIntervalMs(p) / atkSpeed;
+    if (kind === 'basic') this.swingLockUntil = now + SWING_LOCK_MS; // v0.5.17: grounded, he stands still for the swing
     this.lastCombatAt = now;
     const facing = this.facing;
     // Damage lands on the impact frame, called from inside the animation: the basic smash coming down,
@@ -776,6 +781,8 @@ export class WorldScene extends Phaser.Scene {
   monsterSwings(m: Monster, fromX = m.x, contact = false, mult = 1) {
     const p = Game.player;
     if (Game.dead || Game.now < Game.invulnUntil) return;
+    // v0.5.17: the Hero never trades a hit with a mob on the same frame: if he just hit it, its blow is dropped
+    if (Date.now() - m.heroHitAt < STAGGER.tieMs) return;
     if (!contact && !rollHit(m.feel.acc, P.evasion(p), m.def.level, p.level, HIT_MONSTER)) {
       this.floatText(this.player.x, this.player.y - 60, 'MISS', '#c8c8c8', 14);
       return;

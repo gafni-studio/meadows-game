@@ -65,3 +65,21 @@ describe('v0.4.3 combo reset', () => {
     }
   });
 });
+
+describe('v0.5.17 combat feel', () => {
+  it('attack picks are random but never three alike in a row', async () => {
+    const { pickAttack } = await import('../src/scenes/world/puppets');
+    const [a, b] = HERO_MORE.attacks;
+    expect(pickAttack([a, a], () => 0)).toBe(b);
+    expect(pickAttack([b, b], () => 0.99)).toBe(a);
+    expect(new Set([0, 0.99].map((r) => pickAttack([], () => r))).size).toBe(2);
+  });
+  it('the hero has a crouch clip and the clip map names it', () => {
+    expect(Object.keys(JSON.parse(readFileSync('animations/hero.json', 'utf8')).clips)).toContain(HERO_MORE.crouch);
+  });
+  it('AI delay jitter stays within +-30%', async () => {
+    const { jit } = await import('../src/data/assumptions');
+    expect(jit(1000, 0)).toBeCloseTo(700);
+    expect(jit(1000, 1)).toBeCloseTo(1300);
+  });
+});

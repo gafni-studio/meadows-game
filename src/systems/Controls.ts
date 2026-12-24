@@ -31,6 +31,7 @@ export class Controls {
   private keys: Record<string, Phaser.Input.Keyboard.Key[]> = {};
   /** Latched "was pressed since last check" flags, so quick taps are never missed. */
   private latched = new Set<string>();
+  private downAt: Record<string, number> = {};
 
   constructor(scene: Phaser.Scene) {
     const kb = scene.input.keyboard!;
@@ -38,7 +39,7 @@ export class Controls {
       // addKey(..., enableCapture=true) makes Phaser call preventDefault on these keys.
       this.keys[action] = names.map((n) => {
         const key = kb.addKey(Phaser.Input.Keyboard.KeyCodes[n as keyof typeof Phaser.Input.Keyboard.KeyCodes], true);
-        key.on('down', () => this.latched.add(action));
+        key.on('down', () => { this.latched.add(action); this.downAt[action] = Date.now(); });
         return key;
       });
     }
@@ -51,6 +52,8 @@ export class Controls {
     // A tap shorter than a frame still counts once as "down".
     return this.keys[a].some((k) => k.isDown) || (a === 'attack' && this.latched.has(a) && (this.latched.delete(a), true));
   }
+  /** v0.5.17: the key went down within the last `ms`, even if it is already up again (a brief tap). */
+  recent(a: Action, ms = 220): boolean { return Date.now() - (this.downAt[a] ?? 0) < ms; }
   pressed(a: Action): boolean {
     const hit = this.latched.has(a);
     this.latched.delete(a);

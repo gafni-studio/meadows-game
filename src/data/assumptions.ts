@@ -175,7 +175,27 @@ export const AI = {
   chaseSpeedMul: 1.6,
   hopVelocity: 380, // circle hop
   minGapPx: 0, // v0.1.2: melee mobs close to contact (was 6)
+  // v0.5.17: attack rhythm. Every recover / pause / approach delay and ranged cooldown is stretched by +-jitter, and a mob
+  // about to wind up sometimes hesitates first.
+  jitter: 0.3,
+  oddPauseChance: 0.12,
+  oddPauseMs: [250, 650] as [number, number],
 };
+
+/** v0.5.17: a rolled AI delay stretched by +-AI.jitter, so attacks never settle into a fixed rhythm. */
+export const jit = (ms: number, roll: number = Math.random()) => ms * (1 + (roll * 2 - 1) * AI.jitter);
+
+/**
+ * v0.5.17 stagger: a hit while a mob winds up cancels the attack (hitstun at least `minMs`). After `maxChain` such cancels
+ * within `windowMs` the mob shrugs off the next ones for `immuneMs` (its wind-ups finish), so spamming is not a lock.
+ */
+export const STAGGER = { minMs: 350, maxChain: 3, windowMs: 3000, immuneMs: 1500, tieMs: 90 };
+
+/** v0.5.17: a crouching Hero is this tall (px above the feet); a mob shot flying higher passes over him (standing hit box: 46). */
+export const CROUCH = { heightPx: 18 };
+
+/** v0.5.17: on the ground the Hero stands still this long for a basic swing (ms). */
+export const SWING_LOCK_MS = 240;
 
 /** Out-of-combat HP regen (game_rules has none yet). */
 export const REGEN = {

@@ -18,8 +18,7 @@ export interface ClipSet {
 
 export const HERO_CLIPS: ClipSet = { stand: 'idle_1', move: 'run_v2', attack: 'slash', hurt: 'hit', death: 'death2' };
 /**
- * v0.4.3: the Hero's other clips. `attacks` alternate (slash, smash, slash...) and restart at the first only after
- * a real pause: `comboResetMul` x the current attack interval with no attack (so attacking again as soon as
+ * v0.4.3: the Hero's other clips. `attacks` are picked at random (v0.5.17, never three alike in a row); a real pause forgets the streak: `comboResetMul` x the current attack interval with no attack (so attacking again as soon as
  * the attack is ready keeps alternating at any AGI). `air` is jump (rising), fall (looping) and land (a short squash). On a ladder
  * or rope the back-view rig `hero_climb` plays instead, `still` while he holds on without moving.
  */
@@ -32,6 +31,8 @@ export const HERO_MORE = {
   /** a fall shorter than this (ms in the air) skips the land squash */
   landMinAirMs: 220,
   sit: 'sit',
+  /** v0.5.17: Down held on the ground */
+  crouch: 'crouch',
   cheer: 'cheer',
   /** v0.4.4: magician skills and anything that launches a bolt or spell; the bolt appears on the clip's `cast` event */
   cast: 'cast',

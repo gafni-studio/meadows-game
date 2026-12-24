@@ -4471,6 +4471,91 @@
      }
     }
    ]
+  },
+  "crouch": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 700,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "torso": 1,
+       "head": -3,
+       "hip_f": -45,
+       "knee_f": 95,
+       "hip_b": -30,
+       "knee_b": 90,
+       "shoulder_f": 55,
+       "elbow_f": -55,
+       "sword": 105,
+       "shoulder_b": 20,
+       "elbow_b": -30
+      },
+      "x": {
+       "hips": [
+        -4,
+        54
+       ]
+      },
+      "order": [
+       "forearm_b",
+       "upperarm_b",
+       "scarf_tail",
+       "shin_b",
+       "thigh_b",
+       "shin_f",
+       "thigh_f",
+       "vest",
+       "sword",
+       "forearm_f",
+       "upperarm_f",
+       "scarf",
+       "head"
+      ]
+     }
+    },
+    {
+     "ms": 700,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "torso": 2,
+       "head": -3,
+       "hip_f": -45,
+       "knee_f": 95,
+       "hip_b": -30,
+       "knee_b": 90,
+       "shoulder_f": 55,
+       "elbow_f": -55,
+       "sword": 105,
+       "shoulder_b": 20,
+       "elbow_b": -30
+      },
+      "x": {
+       "hips": [
+        -4,
+        55
+       ]
+      },
+      "order": [
+       "forearm_b",
+       "upperarm_b",
+       "scarf_tail",
+       "shin_b",
+       "thigh_b",
+       "shin_f",
+       "thigh_f",
+       "vest",
+       "sword",
+       "forearm_f",
+       "upperarm_f",
+       "scarf",
+       "head"
+      ]
+     }
+    }
+   ]
   }
  }
 }
