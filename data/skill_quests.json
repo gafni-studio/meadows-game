@@ -188,7 +188,7 @@
       "step": 2,
       "name": "Path of the Warrior",
       "desc": "Calden wants to see what you are made of before he puts a Path under your feet. Start at the practice post.",
-      "objective": "Hit the practice post 3 times for 15+ damage (F).",
+      "objective": "Hit the practice post 3 times for 15+ damage (F or Z).",
       "notes": null,
       "trigger": null,
       "gate_level": null,

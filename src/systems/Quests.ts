@@ -305,7 +305,7 @@ export function questNeedsItem(p: P.PlayerData, itemId: string): boolean {
 
 /** E at the practice post: the dummy is only a target (hits are counted in onDummyHit). */
 export function interactPost(p: P.PlayerData): string | null {
-  if (isActive(p, 'ql_warrior') && state(p, 'ql_warrior').step === 2) return `Three blows with F, each 15 or more. Weaker ones don't count.`;
+  if (isActive(p, 'ql_warrior') && state(p, 'ql_warrior').step === 2) return `Three blows with F or Z, each 15 or more. Weaker ones don't count.`;
   return 'A worn practice post. Calden might ask you to train here.';
 }
 

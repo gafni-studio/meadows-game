@@ -5,6 +5,7 @@ import { Puppet, hideHost, mirror } from '../../anim/Puppet';
 import { HERO_CLIPS, HERO_CLIMB, HERO_HEIGHT, HERO_MORE, HERO_TOWN_WALK } from '../../anim/clipMap';
 import { rigReady } from '../../anim/assets';
 import { outfitWorn } from '../../anim/outfit';
+import { classicCombat } from '../../systems/combatFeel';
 import type { WorldScene } from '../WorldScene';
 
 /** v0.4.3: what the Hero is doing for the animation choice (reset with every scene). */
@@ -89,8 +90,11 @@ export function heroCast(scene: WorldScene, onCast: () => void): boolean {
   scene.time.delayedCall(at + 150, fire); // safety net: an interrupted clip must not eat the spell (and its MP)
   return true;
 }
-export function heroHurt(scene: WorldScene): void {
+export function heroHurt(scene: WorldScene, contact = false): void {
   scene.heroState.sitting = false;
+  // v0.5.18: a contact bump never replaces the swing or cast pose (a real hit still does); classic keeps the old behaviour
+  const h = scene.heroPuppet;
+  if (contact && !classicCombat() && h?.busy && (HERO_MORE.attacks.includes(h.name) || h.name === HERO_MORE.cast)) return;
   scene.heroPuppet?.play(HERO_CLIPS.hurt, { restart: true, once: true });
 }
 /** v0.4.3: the X key. Sitting is only for a Hero standing on the ground. */
@@ -126,7 +130,8 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     else if (climbing) {
       st.airSince = 0; st.sitting = false;
     } else {
-      const busy = h.busy && (HARD.has(h.name) || (SOFT.has(h.name) && grounded && vx <= 8));
+      const dashing = Game.now < scene.dashUntil; // v0.5.18: a dash cancels the attack pose (runs / jumps on)
+      const busy = !dashing && h.busy && (HARD.has(h.name) || (SOFT.has(h.name) && grounded && vx <= 8));
       if (!grounded) {
         st.sitting = false;
         if (!st.airSince) { // just left the ground: a jump if rising, else (walked off a ledge) fall
@@ -137,7 +142,7 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
       } else {
         const landed = st.airSince && Date.now() - st.airSince >= HERO_MORE.landMinAirMs;
         st.airSince = 0;
-        if (landed && !(h.busy && HARD.has(h.name)) && !Game.dead) h.play(HERO_MORE.air.land, { restart: true, once: true });
+        if (landed && !dashing && !(h.busy && HARD.has(h.name)) && !Game.dead) h.play(HERO_MORE.air.land, { restart: true, once: true });
         else if (!busy && !(h.busy && h.name === HERO_MORE.air.land && vx <= 8)) {
           if (st.crouching && vx < 8) h.play(HERO_MORE.crouch); // v0.5.17
           else if (st.sitting && vx < 8) h.play(HERO_MORE.sit);

@@ -100,7 +100,7 @@ export class Hud {
       <div id="levelup" hidden></div>
       <div id="questup" hidden></div>
       <div id="quest-track" hidden></div>
-      <div id="help">↑↓ climb · ↓+Space drop · F attack · 1–4 attacks · 5–6 buffs · Q/G potions · E talk · I bag · C hero · K paths · J journal · L objectives · T Meditation/Hunting · Esc${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}</div>
+      <div id="help">Space jump · ↑↓ climb · ↓+Space drop · F/Z attack (↑ up, air ↓ down-strike; ↑↓ aim spells) · Shift dash · 1–4 attacks · 5–6 buffs · Q/G potions · E talk · I bag · C hero · K paths · J journal · L objectives · T Meditation/Hunting · Esc${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}</div>
       <div id="dead" hidden>Defeated…</div>
       ${PANELS.map((p) => `<div class="panel" id="p-${p}" hidden></div>`).join('')}
       <div id="console" hidden><div id="console-out"></div><input id="console-in" autocomplete="off" spellcheck="false" placeholder="type help, Enter to run, Esc to close" /></div>`;
@@ -389,7 +389,7 @@ export class Hud {
     };
     const grp = (label: string, idx: number[]) => `<div class="hb-group"><div class="hb-label">${label}</div><div class="hb-slots">${idx.map(barSlot).join('')}</div></div>`;
     const html =
-      `<div class="hb-group"><div class="hb-label">Basic</div><div class="hb-slots">${slot('F', 'Attack', 'hold', 0, 1)}</div></div>` +
+      `<div class="hb-group"><div class="hb-label">Basic</div><div class="hb-slots">${slot('F/Z', 'Attack', 'hold', 0, 1)}</div></div>` +
       grp('Attacks', GROUP_SLOTS.attack) + grp('Buffs', GROUP_SLOTS.buff) + grp('Potions', GROUP_SLOTS.potion);
     const hb = $('#hotbar');
     if (hb.dataset.last !== html) { hb.innerHTML = html; hb.dataset.last = html; }

@@ -8,6 +8,7 @@ import { Game } from '../../systems/GameState';
 import * as P from '../../systems/Player';
 import * as Fx from '../../systems/CombatFx';
 import { toggleSit } from './puppets';
+import { COMBAT, classicCombat } from '../../systems/combatFeel';
 import type { WorldScene } from '../WorldScene';
 
 /** v0.5.2: walking pace in towns, running pace elsewhere (px/s). */
@@ -29,13 +30,21 @@ export function playerInput(scene: WorldScene, time: number, delta: number, menu
     else if (scene.heroState.sitting && (vx !== 0 || scene.controls.pressed('jump') || scene.controls.down('up') || scene.controls.down('attack'))) scene.heroState.sitting = false;
     // v0.5.17: Down on the ground crouches (no walking); a basic swing roots him briefly on the ground, in the air he keeps his momentum
     const grounded = body.blocked.down;
-    const crouch = grounded && scene.controls.down('down') && !Game.dead;
+    const classic = classicCombat();
+    // v0.5.18: Shift dashes (cancels attack recovery, brief i-frames); `?combat=classic` has no dash
+    if (!classic && scene.controls.pressed('dash') && Game.now >= scene.dashReadyAt && time >= scene.knockUntil) startDash(scene, body, vx);
+    const dashing = !classic && Game.now < scene.dashUntil;
+    const crouch = grounded && scene.controls.down('down') && !Game.dead && !dashing;
     scene.heroState.crouching = crouch;
     if (crouch) scene.heroState.sitting = false;
-    const rooted = grounded && Game.now < scene.swingLockUntil;
-    if (time >= scene.knockUntil) body.setVelocityX(crouch || rooted ? 0 : vx * moveSpeed(scene) * speedMul);
-    if (vx !== 0 && !crouch && !rooted) { scene.facing = vx; scene.player.setFlipX(vx < 0); }
-    const jump = scene.controls.pressed('jump') || (scene.controls.pressed('up') && !climbAt(scene, 'up'));
+    // v0.5.18: no swing root any more: he keeps his momentum and only his facing is locked for a moment (classic: the 240 ms root)
+    const rooted = classic && grounded && Game.now < scene.swingLockUntil;
+    const faceLocked = !classic && Game.now < scene.faceLockUntil;
+    if (dashing) body.setVelocityX(scene.dashDir * COMBAT.dash.speed);
+    else if (time >= scene.knockUntil) body.setVelocityX(crouch || rooted ? 0 : vx * moveSpeed(scene) * speedMul);
+    if (vx !== 0 && !crouch && !rooted && !faceLocked && !dashing) { scene.facing = vx; scene.player.setFlipX(vx < 0); }
+    // v0.5.18: Up only climbs (Space jumps); classic keeps Up as a jump
+    const jump = scene.controls.pressed('jump') || (classic && scene.controls.pressed('up') && !climbAt(scene, 'up'));
     if (jump && body.blocked.down) {
       // down + jump on a one-way ledge drops through it
       if (scene.controls.down('down') && onLedge(scene)) { scene.dropUntil = time + 260; body.setVelocityY(80); }
@@ -47,12 +56,15 @@ export function playerInput(scene: WorldScene, time: number, delta: number, menu
     }
 
     // v0.2.3: buffer a swing pressed during recovery so the next hit fires as soon as ready.
+    // v0.5.18: the buffered swing waits for as long as it takes (no expiry), and carries the chain and the Up / Down direction
+    const dir = classic ? undefined : scene.controls.down('up') ? 'up' as const : !grounded && scene.controls.down('down') ? 'down' as const : undefined;
+    const swing = () => scene.trySwing(1.0, 0, 'basic', classic ? {} : { chain: true, dir });
     if (scene.controls.pressed('attack')) {
-      if (!scene.trySwing(1.0, 0, 'basic')) scene.pendingAttack = true;
+      if (!swing()) scene.pendingAttack = true;
     } else if (scene.pendingAttack) {
-      if (scene.trySwing(1.0, 0, 'basic')) scene.pendingAttack = false;
+      if (swing()) scene.pendingAttack = false;
     } else if (scene.controls.down('attack')) {
-      scene.trySwing(1.0, 0, 'basic');
+      swing();
     }
     if (scene.controls.pressed('skill1')) scene.useHotbar(0);
     if (scene.controls.pressed('skill2')) scene.useHotbar(1);
@@ -71,8 +83,26 @@ export function playerInput(scene: WorldScene, time: number, delta: number, menu
     } else scene.player.setAngle(0);
   } else {
     scene.controls.clear();
+    scene.pendingAttack = false;
     if (!Game.dead && body.blocked.down) body.setVelocityX(0);
   }
+}
+
+/** v0.5.18: the dash. Direction = held direction, else facing. */
+function startDash(scene: WorldScene, body: Phaser.Physics.Arcade.Body, vx: number): void {
+  const d = COMBAT.dash, now = Game.now;
+  const dir = vx || scene.facing;
+  scene.dashDir = dir;
+  scene.facing = dir;
+  scene.player.setFlipX(dir < 0);
+  scene.dashUntil = now + d.ms;
+  scene.dashReadyAt = now + d.cooldownMs;
+  scene.faceLockUntil = 0;
+  scene.knockUntil = 0;
+  scene.swingReadyAt = Math.min(scene.swingReadyAt, now); // cancels attack recovery
+  Game.invulnUntil = Math.max(Game.invulnUntil, now + d.iframesMs);
+  scene.heroState.sitting = false;
+  body.setVelocityX(dir * d.speed);
 }
 
 /** Out-of-combat HP regen (assumptions.REGEN). */

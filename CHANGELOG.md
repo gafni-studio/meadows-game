@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.18
+Combat feel & controls. No swing root (facing lock 260 ms); basic attack is a 3-hit chain (slash, slash, smash_v2 finisher, 1.8x knockback); no-expiry attack buffer and 150 ms skill buffer; Up no longer jumps, Up attack, air down-strike with bounce, Up/Down aims bolts 38 degrees; contact bumps keep the attack pose; Z attacks, Shift dashes (i-frames); `?combat=classic` for the old feel; Phaser delta smoothing fixed. No new art. See `docs/v0.5.18.md`.
+
 ## v0.5.17
 Combat feel & movement. A hit during a mob's wind-up cancels its attack (immune after 3 chained cancels); attack timing jitter +-30% and odd pauses; Down crouches (new `crouch` clip, high shots pass over); Down + Jump drops through ledges; the Hero stands still for a ground swing; walk jitter fixed (camera follow no longer rounds the scroll); a tap of Up grabs a ladder; slash/smash picked at random. See `docs/v0.5.17.md`.
 
