@@ -2393,6 +2393,86 @@
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
+    },
+    {
+      "monster_id": "earth_sprite",
+      "item_id": "oak_wand",
+      "drop_rate": 0.6,
+      "min_qty": 1,
+      "max_qty": 1,
+      "unlock_requirement_id": null
+    },
+    {
+      "monster_id": "crow",
+      "item_id": "oak_wand",
+      "drop_rate": 0.43,
+      "min_qty": 1,
+      "max_qty": 1,
+      "unlock_requirement_id": null
+    },
+    {
+      "monster_id": "ember_beetle",
+      "item_id": "ember_wand",
+      "drop_rate": 0.45,
+      "min_qty": 1,
+      "max_qty": 1,
+      "unlock_requirement_id": null
+    },
+    {
+      "monster_id": "spark_bug",
+      "item_id": "ember_wand",
+      "drop_rate": 0.3,
+      "min_qty": 1,
+      "max_qty": 1,
+      "unlock_requirement_id": null
+    },
+    {
+      "monster_id": "thornling",
+      "item_id": "elder_staff",
+      "drop_rate": 0.3,
+      "min_qty": 1,
+      "max_qty": 1,
+      "unlock_requirement_id": null
+    },
+    {
+      "monster_id": "moss_lurker",
+      "item_id": "elder_staff",
+      "drop_rate": 0.3,
+      "min_qty": 1,
+      "max_qty": 1,
+      "unlock_requirement_id": null
+    },
+    {
+      "monster_id": "bank_cracker",
+      "item_id": "greatsword",
+      "drop_rate": 0.15,
+      "min_qty": 1,
+      "max_qty": 1,
+      "unlock_requirement_id": null
+    },
+    {
+      "monster_id": "cinderback",
+      "item_id": "greatsword",
+      "drop_rate": 0.12,
+      "min_qty": 1,
+      "max_qty": 1,
+      "unlock_requirement_id": null
+    },
+    {
+      "monster_id": "old_stump",
+      "item_id": "double_axe",
+      "drop_rate": 0.12,
+      "min_qty": 1,
+      "max_qty": 1,
+      "unlock_requirement_id": null
+    },
+    {
+      "monster_id": "wool_shoulder",
+      "item_id": "double_axe",
+      "drop_rate": 0.15,
+      "min_qty": 1,
+      "max_qty": 1,
+      "unlock_requirement_id": null
     }
   ]
 }

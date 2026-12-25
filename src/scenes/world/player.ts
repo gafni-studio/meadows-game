@@ -221,7 +221,7 @@ function climb(scene: WorldScene, time: number, delta: number, vx: number): bool
   scene.player.x = c.x;
   if (dy) { scene.walkT += delta; scene.player.setAngle(Math.sin(scene.walkT / 70) * 6); }
   const feet = body.bottom + (dy * CLIMB.speed * delta) / 1000;
-  if (dy < 0 && feet <= c.top) { letGo(scene); scene.player.y = c.top - 1; body.setVelocity(0, 0); return false; }
+  if (dy < 0 && feet <= c.top) { letGo(scene); scene.player.y = c.top - 6; body.setVelocity(0, 0); return false; }
   if (dy > 0 && feet >= c.bottom) { letGo(scene); return false; }
   return true;
 }

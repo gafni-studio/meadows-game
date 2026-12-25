@@ -1,0 +1,22 @@
+/**
+ * v0.5.27: weapon classes. Each class has its own basic-attack rate (a multiplier on the swing interval)
+ * and its in-hand picture (anim/weapons.ts). Pure data, no Phaser.
+ */
+export type WeaponClass = 'knife' | 'sword' | 'club' | 'wand' | 'staff' | 'greatsword' | 'double_axe';
+
+const BY_ID: Record<string, WeaponClass> = {
+  rusty_dagger: 'knife', bone_knife: 'knife', steel_dagger: 'knife', mole_claw_knife: 'knife',
+  wooden_sword: 'sword', short_sword: 'sword', meadow_blade: 'sword', steel_sword: 'sword',
+  club: 'club', stone_club: 'club', antler_greatclub: 'club',
+  oak_wand: 'wand', ember_wand: 'wand', spark_touched_wand: 'wand',
+  worn_staff: 'staff', grove_staff: 'staff', steel_staff: 'staff', sprite_stone_staff: 'staff', elder_staff: 'staff',
+  greatsword: 'greatsword', double_axe: 'double_axe',
+};
+
+/** Swing interval multiplier: knives fast, swords/clubs normal, wands/staffs slower, the big two slowest. */
+export const ATTACK_RATE: Record<WeaponClass, number> = {
+  knife: 0.75, sword: 1, club: 1, wand: 1.2, staff: 1.2, greatsword: 1.35, double_axe: 1.35,
+};
+
+export const weaponClassOf = (itemId: string | undefined): WeaponClass | undefined => (itemId ? BY_ID[itemId] : undefined);
+export const attackRateOf = (itemId: string | undefined): number => ATTACK_RATE[weaponClassOf(itemId) ?? 'sword'];

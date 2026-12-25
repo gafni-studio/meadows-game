@@ -9,12 +9,14 @@ import type { GearInstance } from './Gear';
 import type { PlayerData } from './Player';
 import { equippedGear, removeItem } from './Player';
 
-export interface UpgradeStep { to_level: number; copper: number; common: number; uncommon: number; rare: number; weapon_damage: number; defense: number }
-interface Mat { family: string; tier: 'common' | 'uncommon' | 'rare'; item_id: string; weight: number }
+export interface UpgradeStep { to_level: number; copper: number; mat_a: number; mat_b: number; essence: number; weapon_damage: number; defense: number }
+interface PieceMats { item_id: string; mat_a: string; mat_b: string }
 export interface Synergy { family: GearFamily; pieces: number; stat: 'hp' | 'mp' | 'mpRegen' | 'nature' | 'elemental'; value: number; label: string }
 
 const STEPS = tab<UpgradeStep>('gear_upgrades').sort((a, b) => a.to_level - b.to_level);
-const MATS = tab<Mat>('gear_materials');
+const MATS = Object.fromEntries(tab<PieceMats>('gear_upgrade_mats').map((m) => [m.item_id, m]));
+const ESSENCE: Record<string, string> = { nature: 'nature_essence', elemental: 'elemental_essence', spiritual: 'spirit_essence' };
+const itemName = (id: string) => DB.items[id]?.name ?? id;
 const SYNERGIES = tab<Synergy>('gear_synergies');
 export const MAX_UPGRADE = STEPS[STEPS.length - 1].to_level;
 export const FAMILY_NAME: Record<string, string> = { nature: 'Nature', elemental: 'Elemental', spiritual: 'Spiritual' };
@@ -48,41 +50,25 @@ export function cannotUpgrade(g: GearInstance): string | null {
 export interface CostLine { id: string; name: string; have: number; need: number; ok: boolean }
 export interface Plan { to: number; copper: number; copperOk: boolean; lines: CostLine[]; take: Record<string, number>; ok: boolean }
 
-const matsOf = (fam: string, tier: string) => MATS.filter((m) => m.family === fam && m.tier === tier);
-
-/** What the next step costs for this piece and which stack items would be spent (uncommons first, so shared Wisp Dust is not double-counted). */
+/** v0.5.27: what the next step costs. Like skill upgrades: the piece's own two materials (gear_upgrade_mats) plus Essence
+ *  (family Essence for Nature / Elemental / Spiritual pieces and Uniques, Monster Essence otherwise). */
 export function planFor(p: PlayerData, g: GearInstance): Plan | null {
   const to = levelOf(g) + 1;
   const step = stepTo(to);
   if (!step || cannotUpgrade(g)) return null;
-  const fam = DB.gear[g.itemId].family ?? 'neutral';
-  const stock: Record<string, number> = { ...p.inventory };
+  const d = DB.gear[g.itemId];
+  const mats = MATS[g.itemId];
+  const need: [string, number][] = [];
+  if (mats) { need.push([mats.mat_a, step.mat_a], [mats.mat_b, step.mat_b]); }
+  need.push([ESSENCE[d.family ?? ''] ?? 'monster_essence', step.essence]);
   const take: Record<string, number> = {};
-  const pull = (list: Mat[], need: number): number => {
-    let got = 0;
-    for (const m of list) {
-      if (got >= need) break;
-      const k = Math.min(stock[m.item_id] ?? 0, Math.ceil((need - got) / m.weight));
-      if (k <= 0) continue;
-      stock[m.item_id] -= k; take[m.item_id] = (take[m.item_id] ?? 0) + k; got += k * m.weight;
-    }
-    return got;
-  };
-  const commons = [...matsOf(fam, 'common'), ...(fam === 'neutral' ? [] : matsOf('neutral', 'common'))];
   const lines: CostLine[] = [];
-  const addLine = (label: string, list: Mat[], need: number, got: number) => {
-    if (need <= 0) return;
-    const have = got + list.reduce((a, m) => a + Math.floor((stock[m.item_id] ?? 0) * m.weight), 0);
-    lines.push({ id: list[0].item_id, name: label, have, need, ok: got >= need });
-  };
-  const unc = matsOf(fam, 'uncommon'), rare = matsOf(fam, 'rare');
-  const gu = step.uncommon ? pull(unc, step.uncommon) : 0;
-  const gr = step.rare ? pull(rare, step.rare) : 0;
-  const gc = step.common ? pull(commons, step.common) : 0;
-  const names = (l: Mat[]) => [...new Set(l.map((m) => DB.items[m.item_id]?.name ?? m.item_id))].join(' / ');
-  addLine(`Common: ${names(commons)}`, commons, step.common, gc);
-  addLine(`Uncommon: ${names(unc)}`, unc, step.uncommon, gu);
-  addLine(`Rare: ${names(rare)}`, rare, step.rare, gr);
+  for (const [id, n] of need) {
+    if (n <= 0) continue;
+    const have = p.inventory[id] ?? 0;
+    take[id] = (take[id] ?? 0) + n;
+    lines.push({ id, name: itemName(id), have, need: n, ok: have >= n });
+  }
   const copperOk = p.coins >= step.copper;
   return { to, copper: step.copper, copperOk, lines, take, ok: copperOk && lines.every((l) => l.ok) };
 }
@@ -96,7 +82,7 @@ export function upgrade(p: PlayerData, uid: string): string | null {
   const plan = planFor(p, g)!;
   if (!plan.copperOk) return `Need ${plan.copper} Copper`;
   const miss = plan.lines.find((l) => !l.ok);
-  if (miss) return `Need more materials (${miss.name.split(':')[0].toLowerCase()})`;
+  if (miss) return `Need more ${miss.name}`;
   p.coins -= plan.copper;
   for (const [id, n] of Object.entries(plan.take)) removeItem(p, id, n);
   g.upgrade = plan.to;

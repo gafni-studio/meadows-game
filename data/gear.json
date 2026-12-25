@@ -1,6 +1,6 @@
 {
   "tab": "gear",
-  "note": "v0.5.21: class_id is \"any\" on every row (no class locks). NOTE: item_id is a foreign key to items.id (item_type = gear). v0.1.2-gear: defense and weapon_damage are the typical (mid) values; defense_min/max and weapon_damage_min/max are rolled per dropped or bought instance and stored on the item (gear does not stack). A magic roll (~1/12 of gear drops) adds a prefix and 1-2 extra bonuses — see assumptions.MAGIC. Category infusion is later (Pitch Book B-003). Balance: at level 1 with 0 points, a mid-roll Meadows drop set (Meadow Blade 14×1.15 + Hide armor def 10) is about +45% attack and ~55% less damage taken from a Crow vs basic (Wooden Sword, no armor). Cloth is a weaker shop stepping-stone (mid def 6). Skill training remains the main power-up. Steel is ultra-rare. v0.1.2-descs: `desc` is player-facing flavor (no rolled ranges — those are shown as stats).  v0.2.6: shop gear is fixed (min = max): full cloth set is Defense 6, Short Sword weapon damage 13.  v0.4.9: Starter set (defense 0, any class).  v0.5.12: ten Unique gear rows (class_id any, unique: true, bonuses: {crit, hp, mp, mpRegen, def, nature, elemental}); no magic rolls.  v0.5.13: optional `family` (nature / elemental / spiritual) drives synergies and upgrade materials.",
+  "note": "v0.5.21: class_id is \"any\" on every row (no class locks). NOTE: item_id is a foreign key to items.id (item_type = gear). v0.1.2-gear: defense and weapon_damage are the typical (mid) values; defense_min/max and weapon_damage_min/max are rolled per dropped or bought instance and stored on the item (gear does not stack). A magic roll (~1/12 of gear drops) adds a prefix and 1-2 extra bonuses — see assumptions.MAGIC. Category infusion is later (Pitch Book B-003). Balance: at level 1 with 0 points, a mid-roll Meadows drop set (Meadow Blade 14×1.15 + Hide armor def 10) is about +45% attack and ~55% less damage taken from a Crow vs basic (Wooden Sword, no armor). Cloth is a weaker shop stepping-stone (mid def 6). Skill training remains the main power-up. Steel is ultra-rare. v0.1.2-descs: `desc` is player-facing flavor (no rolled ranges — those are shown as stats).  v0.2.6: shop gear is fixed (min = max): full cloth set is Defense 6, Short Sword weapon damage 13.  v0.4.9: Starter set (defense 0, any class).  v0.5.12: ten Unique gear rows (class_id any, unique: true, bonuses: {crit, hp, mp, mpRegen, def, nature, elemental}); no magic rolls.  v0.5.13: optional `family` (nature / elemental / spiritual) drives synergies and upgrade materials.  v0.5.27: magic_attack (fixed, spells only; absent = 0). Wands/staffs: low weapon_damage (~40% of the old value), old value moved to magic_attack.",
   "columns": [
     "item_id",
     "slot",
@@ -18,7 +18,8 @@
     "desc",
     "unique",
     "bonuses",
-    "family"
+    "family",
+    "magic_attack"
   ],
   "rows": [
     {
@@ -45,13 +46,14 @@
       "required_value": 1,
       "stat_multiplier": 1.1,
       "defense": 0,
-      "weapon_damage": 10,
+      "weapon_damage": 4,
       "description": "A worn wooden staff.",
       "defense_min": 0,
       "defense_max": 0,
-      "weapon_damage_min": 10,
-      "weapon_damage_max": 10,
-      "desc": "A worn wooden staff."
+      "weapon_damage_min": 4,
+      "weapon_damage_max": 4,
+      "desc": "A worn wooden staff.",
+      "magic_attack": 10
     },
     {
       "item_id": "rusty_dagger",
@@ -253,13 +255,14 @@
       "required_value": 5,
       "stat_multiplier": 1.25,
       "defense": 0,
-      "weapon_damage": 19,
+      "weapon_damage": 8,
       "description": "A well-forged steel staff.",
       "defense_min": 0,
       "defense_max": 0,
-      "weapon_damage_min": 17,
-      "weapon_damage_max": 21,
-      "desc": "A well-forged steel staff."
+      "weapon_damage_min": 7,
+      "weapon_damage_max": 8,
+      "desc": "A well-forged steel staff.",
+      "magic_attack": 19
     },
     {
       "item_id": "steel_dagger",
@@ -302,13 +305,14 @@
       "required_value": 3,
       "stat_multiplier": 1.15,
       "defense": 0,
-      "weapon_damage": 14,
+      "weapon_damage": 6,
       "description": "A staff cut from a grove tree.",
       "defense_min": 0,
       "defense_max": 0,
-      "weapon_damage_min": 13,
-      "weapon_damage_max": 16,
-      "desc": "A staff cut from a grove tree."
+      "weapon_damage_min": 5,
+      "weapon_damage_max": 6,
+      "desc": "A staff cut from a grove tree.",
+      "magic_attack": 14
     },
     {
       "item_id": "bone_knife",
@@ -750,18 +754,19 @@
       "required_value": 3,
       "stat_multiplier": 1.15,
       "defense": 0,
-      "weapon_damage": 16,
+      "weapon_damage": 6,
       "description": "A staff capped with a humming sprite-stone.",
       "defense_min": 0,
       "defense_max": 0,
-      "weapon_damage_min": 15,
-      "weapon_damage_max": 17,
+      "weapon_damage_min": 6,
+      "weapon_damage_max": 7,
       "desc": "A staff capped with a humming sprite-stone.",
       "unique": true,
       "bonuses": {
         "elemental": 10
       },
-      "family": "elemental"
+      "family": "elemental",
+      "magic_attack": 16
     },
     {
       "item_id": "ember_carapace",
@@ -793,19 +798,20 @@
       "required_value": 3,
       "stat_multiplier": 1.15,
       "defense": 0,
-      "weapon_damage": 15,
+      "weapon_damage": 6,
       "description": "A wand that crackles when held.",
       "defense_min": 0,
       "defense_max": 0,
-      "weapon_damage_min": 14,
-      "weapon_damage_max": 16,
+      "weapon_damage_min": 6,
+      "weapon_damage_max": 6,
       "desc": "A wand that crackles when held.",
       "unique": true,
       "bonuses": {
         "elemental": 8,
         "mpRegen": 0.3
       },
-      "family": "elemental"
+      "family": "elemental",
+      "magic_attack": 15
     },
     {
       "item_id": "moss_woven_mantle",
@@ -913,6 +919,92 @@
         "hp": 15
       },
       "family": "nature"
+    },
+    {
+      "item_id": "oak_wand",
+      "slot": "weapon",
+      "class_id": "any",
+      "required_stat": "INT",
+      "required_value": 3,
+      "stat_multiplier": 1.1,
+      "defense": 0,
+      "weapon_damage": 7,
+      "description": "A slim wand of pale oak.",
+      "defense_min": 0,
+      "defense_max": 0,
+      "weapon_damage_min": 6,
+      "weapon_damage_max": 8,
+      "desc": "A slim wand of pale oak.",
+      "magic_attack": 12,
+      "family": "nature"
+    },
+    {
+      "item_id": "ember_wand",
+      "slot": "weapon",
+      "class_id": "any",
+      "required_stat": "INT",
+      "required_value": 3,
+      "stat_multiplier": 1.15,
+      "defense": 0,
+      "weapon_damage": 8,
+      "description": "A wand with a faintly glowing tip.",
+      "defense_min": 0,
+      "defense_max": 0,
+      "weapon_damage_min": 7,
+      "weapon_damage_max": 9,
+      "desc": "A wand with a faintly glowing tip.",
+      "magic_attack": 16,
+      "family": "elemental"
+    },
+    {
+      "item_id": "elder_staff",
+      "slot": "weapon",
+      "class_id": "any",
+      "required_stat": "INT",
+      "required_value": 5,
+      "stat_multiplier": 1.2,
+      "defense": 0,
+      "weapon_damage": 9,
+      "description": "A tall staff of old elder wood.",
+      "defense_min": 0,
+      "defense_max": 0,
+      "weapon_damage_min": 8,
+      "weapon_damage_max": 10,
+      "desc": "A tall staff of old elder wood.",
+      "magic_attack": 18,
+      "family": "nature"
+    },
+    {
+      "item_id": "greatsword",
+      "slot": "weapon",
+      "class_id": "any",
+      "required_stat": "STR",
+      "required_value": 5,
+      "stat_multiplier": 1.2,
+      "defense": 0,
+      "weapon_damage": 24,
+      "description": "A broad blade, slow but heavy.",
+      "defense_min": 0,
+      "defense_max": 0,
+      "weapon_damage_min": 22,
+      "weapon_damage_max": 26,
+      "desc": "A broad blade, slow but heavy."
+    },
+    {
+      "item_id": "double_axe",
+      "slot": "weapon",
+      "class_id": "any",
+      "required_stat": "STR",
+      "required_value": 7,
+      "stat_multiplier": 1.2,
+      "defense": 0,
+      "weapon_damage": 26,
+      "description": "Two heads on one haft. It hits hard.",
+      "defense_min": 0,
+      "defense_max": 0,
+      "weapon_damage_min": 24,
+      "weapon_damage_max": 28,
+      "desc": "Two heads on one haft. It hits hard."
     }
   ]
 }

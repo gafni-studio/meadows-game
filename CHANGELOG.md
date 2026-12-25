@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.27
+- Climb step-off and Meadow East grove platform/rope fixes; help panel bottom-left with `H`; Magic Attack split from Weapon Attack; Oak Wand, Ember Wand, Elder Staff, Greatsword, Double Axe; per-class attack rates and in-hand sprites; skill materials -25%; gear upgrades use specific materials + Essence; Ila's Exchange at level 5 with Calden as the early guide. See `docs/v0.5.27.md`.
+
 ## v0.5.26
 - Dash plays the `crouch` pose. WASD movement removed. Keybindings menu (Esc): basic attack, 3 attack skills, 2 buffs, 2 consumables, dash; saved separately. Bar is 7 slots. See `docs/v0.5.26.md`.
 

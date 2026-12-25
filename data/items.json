@@ -1,6 +1,6 @@
 {
   "tab": "items",
-  "note": "NOTE: General item table. item_type = material | gear | currency | misc | consumable. subtype_id is used for materials only. Currencies: Nature / Elemental / Spirit Essence (category upgrades) and Monster Essence (basic skills only); Copper Coin is money. Consumables are meadow-flavored (Meadow Dew, Clear Dew, Spring Draught, Mint Draught, Barley Cake, Wild Apple, Mint Sprig). They can be bought from the Meadows vendor (npc_shop). Healing and MP drinks drop only from some thematically related monsters, not from every mob. Misc includes common junk, a few mid curios (found objects, hoarded things, byproducts — not a body-part trophy on every monster), and rare high-sell junk that only some monsters share. Crafting is deferred. Meadows leans earth. v0.1.2-descs: `desc` is the short player-facing line shown in tooltips (flavor only, no design notes). `notes` is design-only and is never shown in game. Mechanical consumable effects (\"Restores 40 HP\") live in notes and are shown as stats. `description` is kept in sync with `desc` for older exports.  v0.2.3: Wild Apple retired from shop and drops (kept so old bags still work). Strawberry restores HP, Blueberry restores MP; mouse and sheep each drop one, slightly above the old apple rate. Short Sword is a plain shop weapon at 30 Copper.  v0.2.4: Spark Shell (Spark Bug unique junk) and Pale Wing (Frost Moth unique junk).  v0.2.5: no new item ids (Stone Chunk, Branch, Earth Shard, Clay already existed). Drop and recipe changes only.  v0.3.0: Whisperwood materials Wisp Dust, Moss Fiber, Toad Gland and the Hollow Antler trophy.  v0.4.9: five Starter gear items (Bandana, vest, pants, boots, gloves).",
+  "note": "NOTE: General item table. item_type = material | gear | currency | misc | consumable. subtype_id is used for materials only. Currencies: Nature / Elemental / Spirit Essence (category upgrades) and Monster Essence (basic skills only); Copper Coin is money. Consumables are meadow-flavored (Meadow Dew, Clear Dew, Spring Draught, Mint Draught, Barley Cake, Wild Apple, Mint Sprig). They can be bought from the Meadows vendor (npc_shop). Healing and MP drinks drop only from some thematically related monsters, not from every mob. Misc includes common junk, a few mid curios (found objects, hoarded things, byproducts — not a body-part trophy on every monster), and rare high-sell junk that only some monsters share. Crafting is deferred. Meadows leans earth. v0.1.2-descs: `desc` is the short player-facing line shown in tooltips (flavor only, no design notes). `notes` is design-only and is never shown in game. Mechanical consumable effects (\"Restores 40 HP\") live in notes and are shown as stats. `description` is kept in sync with `desc` for older exports.  v0.2.3: Wild Apple retired from shop and drops (kept so old bags still work). Strawberry restores HP, Blueberry restores MP; mouse and sheep each drop one, slightly above the old apple rate. Short Sword is a plain shop weapon at 30 Copper.  v0.2.4: Spark Shell (Spark Bug unique junk) and Pale Wing (Frost Moth unique junk).  v0.2.5: no new item ids (Stone Chunk, Branch, Earth Shard, Clay already existed). Drop and recipe changes only.  v0.3.0: Whisperwood materials Wisp Dust, Moss Fiber, Toad Gland and the Hollow Antler trophy.  v0.4.9: five Starter gear items (Bandana, vest, pants, boots, gloves).  v0.5.27: Oak Wand, Ember Wand, Elder Staff, Greatsword, Double Axe.",
   "columns": [
     "id",
     "name",
@@ -1652,6 +1652,71 @@
       "description": "A club of heavy antler. The Stag will not miss it.",
       "notes": "v0.5.12 unique: one named monster drops it; fixed bonuses, no magic roll.",
       "desc": "A club of heavy antler. The Stag will not miss it."
+    },
+    {
+      "id": "oak_wand",
+      "name": "Oak Wand",
+      "item_type": "gear",
+      "subtype_id": "weapon",
+      "native_zone": "meadows",
+      "passively_gatherable": false,
+      "sellable_only": false,
+      "sell_price": 50,
+      "description": "A slim wand of pale oak.",
+      "notes": "v0.5.27: new weapon. Stats are rolled per instance (see gear tab ranges). Does not stack.",
+      "desc": "A slim wand of pale oak."
+    },
+    {
+      "id": "ember_wand",
+      "name": "Ember Wand",
+      "item_type": "gear",
+      "subtype_id": "weapon",
+      "native_zone": "meadows",
+      "passively_gatherable": false,
+      "sellable_only": false,
+      "sell_price": 80,
+      "description": "A wand with a faintly glowing tip.",
+      "notes": "v0.5.27: new weapon. Stats are rolled per instance (see gear tab ranges). Does not stack.",
+      "desc": "A wand with a faintly glowing tip."
+    },
+    {
+      "id": "elder_staff",
+      "name": "Elder Staff",
+      "item_type": "gear",
+      "subtype_id": "weapon",
+      "native_zone": "whisperwood",
+      "passively_gatherable": false,
+      "sellable_only": false,
+      "sell_price": 110,
+      "description": "A tall staff of old elder wood.",
+      "notes": "v0.5.27: new weapon. Stats are rolled per instance (see gear tab ranges). Does not stack.",
+      "desc": "A tall staff of old elder wood."
+    },
+    {
+      "id": "greatsword",
+      "name": "Greatsword",
+      "item_type": "gear",
+      "subtype_id": "weapon",
+      "native_zone": "higher area (TBD)",
+      "passively_gatherable": false,
+      "sellable_only": false,
+      "sell_price": 140,
+      "description": "A broad blade, slow but heavy.",
+      "notes": "v0.5.27: new weapon. Stats are rolled per instance (see gear tab ranges). Does not stack.",
+      "desc": "A broad blade, slow but heavy."
+    },
+    {
+      "id": "double_axe",
+      "name": "Double Axe",
+      "item_type": "gear",
+      "subtype_id": "weapon",
+      "native_zone": "higher area (TBD)",
+      "passively_gatherable": false,
+      "sellable_only": false,
+      "sell_price": 150,
+      "description": "Two heads on one haft. It hits hard.",
+      "notes": "v0.5.27: new weapon. Stats are rolled per instance (see gear tab ranges). Does not stack.",
+      "desc": "Two heads on one haft. It hits hard."
     }
   ]
 }

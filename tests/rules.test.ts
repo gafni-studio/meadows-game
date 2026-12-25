@@ -105,7 +105,7 @@ describe('Paths', () => {
     expect(Sk.unlockStatus(p, Sk.skill('root_lash')!).ok).toBe(true);
   });
   it('recipes are explicit per rank (no 1.6× scaling)', () => {
-    expect(Sk.nextCost('power_strike', 2)).toEqual(expect.arrayContaining([{ itemId: 'monster_essence', qty: 24 }, { itemId: 'fur', qty: 14 }]));
+    expect(Sk.nextCost('power_strike', 2)).toEqual(expect.arrayContaining([{ itemId: 'monster_essence', qty: 24 }, { itemId: 'fur', qty: 10 }]));
     expect(Pa.nextCost('nature_prod', 1)).toEqual(expect.arrayContaining([{ itemId: 'nature_essence', qty: 5 }, { itemId: 'pebble', qty: 10 }]));
   });
   it('passive production is a whole-number table', () => {

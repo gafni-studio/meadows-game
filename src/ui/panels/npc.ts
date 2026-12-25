@@ -22,6 +22,8 @@ export function routeNpc(hud: Hud, id: string, role: string, name: string): void
     hud.shopTab = 'buy'; hud.open('shop'); return;
   }
   if (role === 'exchange') {
+    // v0.5.27: Ila's bench opens at level 5 (a quest talk she has ready still goes first)
+    if (Game.player.level < Q.EXCHANGE_LEVEL && !Q.wantsTalk(Game.player, id)) { hud.openTalk(Q.greeting(id)); return; }
     if (Q.wantsTalk(Game.player, id)) { talkThen(hud, id, () => hud.open('exchange')); return; }
     hud.open('exchange'); return;
   }

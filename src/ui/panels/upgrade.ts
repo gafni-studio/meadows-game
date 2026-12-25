@@ -36,7 +36,7 @@ export function renderUpgradePreview(box: HTMLElement, el: HTMLElement): void {
   const gain = (to: number) => {
     const s = U.stepTo(to)!;
     const bits: string[] = [];
-    if (d.slot === 'weapon' && s.weapon_damage) bits.push(`+${s.weapon_damage} weapon damage`);
+    if (d.slot === 'weapon' && s.weapon_damage) bits.push(`+${s.weapon_damage} weapon damage${d.magic_attack ? ' and magic attack' : ''}`);
     if (d.slot !== 'weapon' && s.defense) bits.push(`+${s.defense} defense`);
     return bits.join(', ') || 'no new stat (materials only)';
   };

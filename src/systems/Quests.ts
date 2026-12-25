@@ -532,7 +532,13 @@ function talkLine(p: P.PlayerData, npc: string, line: string): TalkResult | null
 }
 
 /** A few lore lines when an NPC has no quest to advance. */
+/** v0.5.27: Ila's Exchange (and her lessons) open at this level; Calden is the early guide until then. */
+export const EXCHANGE_LEVEL = 5;
+
 export function greeting(npc: string): TalkResult | null {
+  if (npc === 'ila') {
+    return say('ila', ['Not yet. My bench is for those who have seen a little more of the world.', `Come back at level ${EXCHANGE_LEVEL}. Calden will see to you until then.`]);
+  }
   if (npc === 'tamsin') {
     return say('tamsin', [
       'Mm. One, two, three. Sorry, counting. It helps.',

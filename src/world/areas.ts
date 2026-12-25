@@ -139,7 +139,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     platforms: [
       // v0.4.2: widths snapped to the kit rule 128 + 256n px (1.25 + 2.5n tiles)
       { x: 18, y: 6, w: 16.25 }, { x: 54, y: 6, w: 21.25 }, { x: 94, y: 6, w: 18.75 },
-      { x: 66, y: 11, w: 28.75 },
+      { x: 66, y: 11, w: 31.25 },
     ],
     climbs: [
       { x: 24, y0: 1.5, y1: 6, kind: 'ladder' },
@@ -148,7 +148,7 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 72, y0: 6, y1: 11, kind: 'rope' },
       // v0.5.24: a second way up at the far end of each long ledge
       { x: 32, y0: 1, y1: 6, kind: 'ladder' }, { x: 74, y0: 1, y1: 6, kind: 'ladder' }, { x: 97, y0: 1, y1: 6, kind: 'ladder' },
-      { x: 94.3, y0: 6, y1: 11, kind: 'rope' },
+      { x: 95.5, y0: 6, y1: 11, kind: 'rope' },
     ],
     decor: [
       { slot: 'deco.sign', x: 4 }, { slot: 'deco.bush', x: 9 }, { slot: 'deco.tree_round', x: 24, y: 1.5 }, { slot: 'deco.bush', x: 40 },

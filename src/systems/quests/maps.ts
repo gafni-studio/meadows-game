@@ -89,9 +89,9 @@ export interface Gift { coins?: number; items?: Record<string, number>; flavor?:
 export const GIFT: Record<string, Gift> = {
   'ql_intro:1': { coins: 5 },
   'ql_intro:2': { items: { blueberry: 2 }, flavor: 'Two blueberries, on the house.' }, // v0.5.19: not her shop line
-  'ql_intro:5': { items: { meadow_dew: 1 }, flavor: 'Go see Ila. She deals in things that grow.' },
+  'ql_intro:5': { items: { meadow_dew: 1 }, flavor: 'Go see Calden. He teaches what a swing is worth.' },
   'ql_intro:6': { items: { clear_dew: 1 } },
-  'ql_intro:7': { items: { strawberry: 2 }, flavor: 'Calden is waiting. He doesn’t like waiting.' },
+  'ql_intro:7': { items: { strawberry: 2 }, flavor: 'Calden is waiting for you again. He doesn’t like waiting.' },
 };
 
 /** Quests that start by themselves once their condition holds. */
@@ -102,7 +102,7 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   ql_warm_coat: (p) => p.level >= 3 && isDone(p, 'ql_warrior'),
   ql_dirt_path: (p) => p.level >= 3 && isDone(p, 'ql_warrior'),
   ql_blood: (p) => p.level >= 4 && isDone(p, 'ql_warrior'),
-  ql_quiet_work: (p) => p.level >= 4 && isDone(p, 'ql_dirt_path'),
+  ql_quiet_work: (p) => p.level >= 5 && isDone(p, 'ql_dirt_path'),
   ql_dirt_keeps: (p) => p.level >= 5 && isDone(p, 'ql_dirt_path'),
   // v0.3.0 Whisperwood chain: Pell opens it at level 5, Wren gives the rest by level.
   ql_mist: (p) => p.level >= 5 && isDone(p, 'ql_dirt_path'),
