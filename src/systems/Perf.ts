@@ -68,7 +68,7 @@ export function perfSummary(): PerfSummary {
   const short = sorted.filter((v) => v < 20);
   const refreshHz = short.length ? Math.round(1000 / short[Math.floor(short.length / 2)]) : 0;
   return {
-    version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : undefined, refreshHz, histogram,
+    version: (globalThis as { __APP_VERSION__?: string }).__APP_VERSION__, refreshHz, histogram,
     frames: n, seconds: Math.round(total / 100) / 10, avgFps: sum > 0 ? r((n * 1000) / sum) : 0,
     p50: r(percentile(sorted, 0.5)), p95: r(percentile(sorted, 0.95)), p99: r(percentile(sorted, 0.99)), max: r(sorted[sorted.length - 1] ?? 0),
     over33, over50, lastLong: [...longs],
