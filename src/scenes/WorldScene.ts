@@ -25,7 +25,7 @@ import { Game } from '../systems/GameState';
 import * as P from '../systems/Player';
 import { computeHit, incomingDamage, rollHit, rollMonsterAttack, affinityOf, weakDamage } from '../systems/Combat';
 import * as Sk from '../systems/Skills';
-import { playSfx } from '../systems/Sfx';
+import { playSfx, playMusic } from '../systems/Sfx';
 import { rollDrops } from '../systems/Loot';
 import { registerKill, bonusPct } from '../systems/Streak';
 import { GearInstance, displayName, isUnique } from '../systems/Gear';
@@ -254,6 +254,7 @@ export class WorldScene extends Phaser.Scene {
     backgroundRigs(this.areaId, AREA_ORDER).forEach((ids, i) => this.time.delayedCall(1500 + i * 900, () => { void ensureRigs(this, ids); }));
 
     Game.areaId = this.areaId;
+    playMusic(this.areaId); // v0.5.20
     Game.events.emit('area', DB.areas[this.areaId]?.name ?? this.areaId);
     Game.changed();
     Game.save();
@@ -366,8 +367,11 @@ export class WorldScene extends Phaser.Scene {
         clip = step === COMBAT.chainLength - 1 ? 'smash_v2' : 'slash';
         if (step === COMBAT.chainLength - 1) kbMul = COMBAT.finisherKb;
         recovery = chainRecoveryMs(step, interval);
+        playSfx(step === 0 ? 'swing_1' : step === 1 ? 'swing_2' : 'swing_finisher');
       }
     }
+    if (kind === 'power_strike') playSfx('swing_finisher');
+    else if (kind === 'basic' && (o.dir || classic || !o.chain)) playSfx('swing_1'); // v0.5.20: up/down attacks, classic and non-chain swings
     this.swingReadyAt = now + recovery;
     if (kind === 'basic') {
       if (classic) this.swingLockUntil = now + SWING_LOCK_MS; // v0.5.17: grounded, he stands still for the swing
@@ -406,17 +410,20 @@ export class WorldScene extends Phaser.Scene {
       if (dx < bestD) { bestD = dx; best = m; }
     }
     if (!best) {
-      if (this.postInMelee()) this.hitPost(mult, kind);
+      if (this.postInMelee()) { this.hitPost(mult, kind); playSfx('hit'); }
+      else playSfx('miss');
       return;
     }
     const hitX = best.x, hitY = best.y - best.displayHeight * 0.45;
     if (!rollHit(P.accuracy(p), best.feel.eva, p.level, best.def.level)) {
       this.floatText(...this.hitXY(best), 'MISS', '#c8c8c8', 11);
+      playSfx('miss');
       return;
     }
     const rage = this.buffActive('rage') ? Sk.rageNumbers(p).dealtPct : 0;
     const { dmg, crit } = computeHit(P.attack(p), mult, best.def.defense, P.critChance(p), rage);
     this.floatText(...this.hitXY(best), `${dmg}`, crit ? '#ffcf33' : '#ffffff', crit ? 15 : 12);
+    playSfx(crit ? 'crit' : 'hit');
     const feel = ATTACK_FEEL[kind];
     if (best.hurt(dmg, this.player.x, feel.kb * (o.kbMul ?? 1), feel.hitstunMs)) this.onKill(best);
     Fx.hitSparks(this, hitX, hitY, crit);
@@ -543,7 +550,7 @@ export class WorldScene extends Phaser.Scene {
 
     const kind = (['power_strike', 'earthbreaker', 'flame_cleave'].includes(id) ? id : 'basic') as keyof typeof ATTACK_FEEL;
     const mul = Sk.damageMul(id, Sk.rankOf(p, id));
-    let ok = false;
+    let ok = false, melee = false;
     if (id === 'rage') {
       p.mp -= s.mp_cost;
       this.lastCombatAt = Game.now;
@@ -584,8 +591,10 @@ export class WorldScene extends Phaser.Scene {
       Fx.digStamp(this, this.player.x, this.groundY);
       ok = true;
     } else {
+      melee = true;
       ok = this.trySwing(mul, s.mp_cost, kind === 'power_strike' ? 'power_strike' : 'basic');
     }
+    if (ok && !melee) playSfx('cast'); // v0.5.20: buffs, bolts and strikes (melee swings play their own swing sound)
     // A press while a swing is still recovering is "not ready": ignored (classic) or, v0.5.18, kept if it is within 150 ms of ready.
     if (ok) Game.cooldowns[id] = now + Sk.cooldownOf(id);
     else if (!buffered && !classicCombat() && bufferable(this.swingReadyAt - Game.now)) this.bufSkill = { id, until: now + (this.swingReadyAt - Game.now) + 60 };
@@ -661,6 +670,7 @@ export class WorldScene extends Phaser.Scene {
       if (gone) {
         // out of range: the bolt fizzles into a few motes
         Fx.boltImpact(this, b.kind === 'fire_bolt' ? 'magic_bolt' : b.kind, b.head.x, b.head.y, false);
+        playSfx('miss');
         b.head.destroy();
         return false;
       }
@@ -720,6 +730,7 @@ export class WorldScene extends Phaser.Scene {
     dmg = Math.round(dmg * (1 + P.schoolDamagePct(p, SKILL_SCHOOL[kind]) / 100)); // v0.5.12 Unique gear
     const color = crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : ({ magic_bolt: '#cfe6ff', fire_bolt: '#ffb070', thorn_volley: '#b6ee86', chain_spark: '#a6ecff' } as Record<string, string>)[kind] ?? '#ffffff';
     this.floatText(...this.hitXY(m), `${dmg}`, color, crit ? 15 : aff === 'weak' ? 14 : 12);
+    playSfx(crit ? 'crit' : 'hit');
     const feel = ATTACK_FEEL[kind];
     if (m.hurt(dmg, fromX, feel.kb, feel.hitstunMs)) this.onKill(m);
     else if (opt.burnS && m.alive) this.applyBurn(m, Math.max(1, Math.floor(dmg * 0.35)), opt.burnS);
@@ -871,6 +882,7 @@ export class WorldScene extends Phaser.Scene {
     Game.invulnUntil = Game.now + ASSUME.hurtInvulnMs;
     this.knockUntil = Game.now + 200;
     heroHurt(this, contact);
+    if (dmg > 0) playSfx('hurt');
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     const nudge = contact ? CONTACT.kbScale : 1;
     body.setVelocity(Math.sign(this.player.x - fromX || 1) * PLAYER_HIT_KB.vx * nudge, PLAYER_HIT_KB.vy * nudge);
@@ -880,6 +892,7 @@ export class WorldScene extends Phaser.Scene {
 
   onKill(m: Monster) {
     const p = Game.player;
+    playSfx('mob_death');
     // v0.5.10: chained kills build a streak with a small bonus XP% (systems/Streak.ts)
     const streak = registerKill(Date.now());
     const pct = bonusPct(streak);
@@ -894,6 +907,7 @@ export class WorldScene extends Phaser.Scene {
     if (m.def.id === 'wool_shoulder') {
       const n = 5 + Math.floor(Math.random() * 11);
       p.coins += n;
+      playSfx('coin_pickup');
       Game.toast(`${n} Copper`, 'loot', 'copper_coin');
     }
     const rolled = rollDrops(m.def.id, p.cheats.dropMul, p);
@@ -1003,6 +1017,7 @@ export class WorldScene extends Phaser.Scene {
     P.applyConsumable(p, eff);
     if (eff.buff) Game.buffs[id] = Date.now() + eff.buff.durationS * 1000;
     Game.cooldowns.potion = Date.now() + ASSUME.potionCooldownMs;
+    playSfx('potion');
     const parts = [eff.hp && `+${eff.hp} HP`, eff.mp && `+${eff.mp} MP`, eff.buff && `+${eff.buff.speedPct}% speed`].filter(Boolean);
     this.floatText(this.player.x, this.player.y - 60, parts.join(' '), '#7dff9b', 14);
     Game.changed();
@@ -1044,7 +1059,8 @@ export class WorldScene extends Phaser.Scene {
             const name = d.inst ? displayName(d.inst) : (DB.items[d.itemId].name === 'Copper Coin' ? 'Copper' : DB.items[d.itemId].name);
             const suffix = d.inst ? (isUnique(d.inst.itemId) ? '  (Unique)' : d.inst.magic ? '  (magic)' : '') : ` ×${d.qty}`;
             Game.toast(`${name}${suffix}`, d.inst?.magic || d.rare || (d.inst && isUnique(d.inst.itemId)) ? 'rare' : 'loot', d.itemId);
-            playSfx('pickup');            d.destroy();
+            playSfx(d.itemId === 'copper_coin' ? 'coin_pickup' : 'loot_pickup');
+            d.destroy();
             Game.changed();
           },
         });
@@ -1123,6 +1139,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   travel(area: string, x?: number, y?: number) {
+    playSfx('portal');
     Game.events.emit('close-all');
     this.scene.restart({ area, x: x ?? AREAS[area]?.spawnX, y });
   }

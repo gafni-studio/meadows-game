@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { playSfx } from '../../systems/Sfx';
 import { consumableEffect } from '../../data/db';
 import { ANIM, ASSUME, REGEN } from '../../data/assumptions';
 import { AREAS } from '../../world/areas';
@@ -48,7 +49,7 @@ export function playerInput(scene: WorldScene, time: number, delta: number, menu
     if (jump && body.blocked.down) {
       // down + jump on a one-way ledge drops through it
       if (scene.controls.down('down') && onLedge(scene)) { scene.dropUntil = time + 260; body.setVelocityY(80); }
-      else body.setVelocityY(-ASSUME.jumpVelocity);
+      else { body.setVelocityY(-ASSUME.jumpVelocity); playSfx('jump'); }
     }
     if (vx !== 0 && !crouch && body.blocked.down && (vx < 0 ? body.blocked.left : body.blocked.right)) {
       const top = stepUpTo(scene.geo, scene.groundY + 4, scene.player.x + vx * (body.halfWidth + 3), body.bottom);
@@ -96,6 +97,7 @@ function startDash(scene: WorldScene, body: Phaser.Physics.Arcade.Body, vx: numb
   scene.facing = dir;
   scene.player.setFlipX(dir < 0);
   scene.dashUntil = now + d.ms;
+  playSfx('dash');
   scene.dashReadyAt = now + d.cooldownMs;
   scene.faceLockUntil = 0;
   scene.knockUntil = 0;

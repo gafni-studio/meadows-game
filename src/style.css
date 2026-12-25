@@ -344,3 +344,6 @@ img[src*="icons-chibi/"] { image-rendering: auto !important; }
 /* v0.5.16: fallbacks for the non-skinned rules (skin.css carries the final look) */
 #help { color: #f2ead4; font-weight: bold; background: #000a; }
 .hint { color: #f2ead4; font-weight: bold; font-size: 11px; }
+
+/* v0.5.20: Menu volume rows */
+.aud-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
