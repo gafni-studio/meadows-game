@@ -24,7 +24,7 @@ export function itemsInfo(query: string): string {
   const cats = new Map<string, string[]>();
   for (const it of Object.values(DB.items)) {
     const list = cats.get(it.item_type) ?? [];
-    list.push(it.name);
+    list.push(`${it.name} (${it.id})`);
     cats.set(it.item_type, list);
   }
   const q = query.trim().toLowerCase();

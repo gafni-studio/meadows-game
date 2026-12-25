@@ -253,17 +253,20 @@ export function introAction(p: P.PlayerData): string | undefined {
 }
 /** v0.3.1: Mara's slap after the strawberry purchase (HP). */
 export const MARA_SLAP = 18;
+/** v0.3.1 / v0.5.24: Mara slaps the Hero so the berry has something to heal; fired by the dialog page with her line. Never lethal, once. */
+export function maraSlap(p: P.PlayerData): void {
+  if (p.questFlags.mara_slapped) return;
+  p.questFlags.mara_slapped = true;
+  const dmg = Math.min(MARA_SLAP, Math.max(0, p.hp - 1));
+  p.hp -= dmg;
+  Game.events.emit('mara-slap', dmg);
+}
 export function onAction(p: P.PlayerData, action: string, arg?: string | number): void {
   if (!isActive(p, 'ql_intro')) return;
   const s = state(p, 'ql_intro');
   const key = `ql_intro:${s.step}`;
   if (ACTION[key] === 'buy_strawberry' && action === 'buy' && arg === 'strawberry') {
-    // v0.3.1: Mara slaps the Hero so the berry has something to heal. Never lethal.
-    const dmg = Math.min(MARA_SLAP, Math.max(0, p.hp - 1));
-    p.hp -= dmg;
-    Game.events.emit('mara-slap', dmg);
-    Game.toast('Mara: “That’s for walking in without wiping your boots.”', 'rare');
-    advance(p, 'ql_intro');
+    advance(p, 'ql_intro'); // v0.5.24: the slap now lands with her line when you talk to her (maraSlap)
   } else if (ACTION[key] === 'eat_berry_q' && action === 'eat_berry' && arg === 6) {
     advance(p, 'ql_intro');
     giveGift(p, 'ql_intro', key, ''); // v0.5.10: Mara's Meadow Dew now comes with the berry
@@ -412,6 +415,8 @@ export interface TalkResult {
   speaker: string;
   pages: string[];
   onFinish?: () => void;
+  /** v0.5.24: runs the first time page `i` is shown. */
+  onPage?: (i: number) => void;
 }
 function speakerOf(npc: string): string {
   return DB.npcs[npc === 'chest' ? 'mara' : npc]?.name ?? npc;
@@ -479,7 +484,10 @@ function talkLine(p: P.PlayerData, npc: string, line: string): TalkResult | null
 
     if (TALKSTEP.has(key)) {
       const pages = linesFor(line, s.step);
-      return say(npc, pages, () => finishTalkStep(p, line, s.step, pages));
+      const r = say(npc, pages, () => finishTalkStep(p, line, s.step, pages));
+      const slapAt = line === 'ql_intro' ? pages.findIndex((t) => /wiping your boots/.test(t)) : -1;
+      if (slapAt >= 0) r.onPage = (i) => { if (i === slapAt) maraSlap(p); };
+      return r;
     }
 
     // The talk-started quests' first step: bring the item (consumed) once the gate is met.

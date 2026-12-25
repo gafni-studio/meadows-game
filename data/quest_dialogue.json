@@ -137,15 +137,15 @@
     {
       "key": "ql_dirt_path:4:wait",
       "lines": [
-        "Moles and beetles, Hero. The Banks don’t hurry, and neither should you.",
-        "Five moles, three beetles. Then come and tell me what you saw."
+        "Moles and sprites, Hero. The Banks don’t hurry, and neither should you.",
+        "Five moles, five earth sprites. Then come and tell me what you saw."
       ]
     },
     {
       "key": "ql_dirt_path:4:done",
       "lines": [
         "You came back with the Banks on your boots. Good.",
-        "Root and stone, and a little warmth in the beetles. That’s what the ground keeps out there.",
+        "Root and stone, and a little magic in the sprites. That’s what the ground keeps out there.",
         "I may have another question for the dirt before long."
       ]
     },

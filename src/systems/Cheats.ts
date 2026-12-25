@@ -140,6 +140,17 @@ export const COMMANDS: Record<string, Cmd> = {
     usage: 'def <n>', help: 'Bonus defense (0 to clear)', cheat: true,
     run: ([n]) => { const p = Game.player; p.cheats.def = Math.floor(num(n, 'n')); return `Defense ${P.defense(p)} (bonus ${p.cheats.def})`; },
   },
+  attr: {
+    usage: 'attr <str|agi|int|vit> <n>', help: 'Set a base attribute (vit = SPI)', cheat: true,
+    run: ([k, n]) => {
+      const key = ({ str: 'STR', agi: 'AGI', int: 'INT', vit: 'SPI', spi: 'SPI' } as Record<string, P.Stat>)[(k ?? '').toLowerCase()];
+      if (!key) throw new Error('Usage: attr <str|agi|int|vit> <n>');
+      const p = Game.player;
+      p.stats[key] = Math.max(0, Math.floor(num(n, 'n')));
+      p.hp = Math.min(p.hp, P.maxHp(p));
+      return `${k.toLowerCase()} (${key}) = ${p.stats[key]}`;
+    },
+  },
   god: {
     usage: 'god', help: 'Toggle invulnerability', cheat: true,
     run: () => { const c = Game.player.cheats; c.god = !c.god; return `God mode ${c.god ? 'ON' : 'OFF'}`; },

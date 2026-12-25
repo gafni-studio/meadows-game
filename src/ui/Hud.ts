@@ -248,7 +248,7 @@ export class Hud {
     if (k === 'Tab' && top === 'shop') { e.preventDefault(); this.shopTab = this.shopTab === 'buy' ? 'sell' : 'buy'; this.sel.shop = undefined; this.renderPanels(); }
     if (k === 'Tab' && top === 'skills') {
       e.preventDefault();
-      const ids = Sk.PATHS.filter((x) => Q.pathRevealed(Game.player, x.id)).map((x) => x.id);
+      const ids = Sk.PATHS.filter((x) => Q.pathRevealed(Game.player, x.id) && !(this.atCalden && x.id === 'magician')).map((x) => x.id);
       if (ids.length < 2) return;
       this.pathTab = ids[(ids.indexOf(this.pathTab) + 1) % ids.length];
       this.sel.skills = undefined;
@@ -610,6 +610,7 @@ export class Hud {
     if (!talk || !talk.pages.length) return;
     this.dialogTalk = talk;
     this.dialogPage = 0;
+    talk.onPage?.(0);
     this.paintTalk();
     this.sel.dialog = undefined;
     this.open('dialog');
@@ -642,6 +643,7 @@ export class Hud {
     if (!talk) { this.close('dialog'); return; }
     if (this.dialogPage < talk.pages.length - 1) {
       this.dialogPage += 1;
+      talk.onPage?.(this.dialogPage);
       this.paintTalk();
       this.renderPanels();
       return;
@@ -1136,7 +1138,7 @@ export class Hud {
         <tr><td>MP regen</td><td>${P.mpRegenPerSec(p).toFixed(2)}/s</td></tr>
         <tr><td>Crit chance</td><td>${P.critChance(p).toFixed(1)}%</td></tr>
         <tr><td>Attack interval</td><td>${(P.attackIntervalMs(p) / 1000).toFixed(2)}s</td></tr>
-        ${(Game.buffs.rage ?? 0) > Date.now() ? `<tr><td>Rage</td><td>+${rage.dealtPct}% dealt / +${rage.takenPct}% taken <em>(active)</em></td></tr>` : ''}
+        ${(Game.buffs.rage ?? 0) > Date.now() ? `<tr><td>Rage</td><td>+${rage.atk} attack / -${rage.def} defense <em>(active)</em></td></tr>` : ''}
       </table>${equipHtml}${hint('↑↓ select · Enter +1 point · Esc close')}`;
   }
 

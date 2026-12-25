@@ -50,7 +50,7 @@ for (const [k, id] of Object.entries(KILL)) {
 export const HUNT: Record<string, Record<string, number>> = {
   'ql_warrior:4': { field_mouse: 5 },
   'ql_dirt_path:2': { crow: 4 },
-  'ql_dirt_path:4': { burrow_mole: 5, ember_beetle: 3 },
+  'ql_dirt_path:4': { burrow_mole: 5, earth_sprite: 5 },
   'ql_lanterns:2': { wisp: 6 },
   'ql_branches:2': { moss_lurker: 5, thornling: 3 },
 };

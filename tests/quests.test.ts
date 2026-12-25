@@ -59,12 +59,15 @@ describe('a fresh Hero', () => {
     talk(p, 'mara');
     const hp = p.hp;
     Q.onAction(p, 'buy', 'strawberry');
+    expect(p.hp).toBe(hp); // v0.5.24: no slap on the purchase, it lands with her line
+    Q.talk(p, 'mara')!.onPage!(0);
     expect(p.hp).toBe(hp - Q.MARA_SLAP);
     expect(Q.MARA_SLAP).toBe(18);
     const low = freshHero().p;
     talk(low, 'pell'); talk(low, 'mara');
     low.hp = 5;
     Q.onAction(low, 'buy', 'strawberry');
+    Q.talk(low, 'mara')!.onPage!(0);
     expect(low.hp).toBe(1);
     for (const r of tab<{ line_id: string; objective: string }>('skill_quests').filter((q) => q.line_id === 'ql_intro')) expect(r.objective).not.toMatch(/chest/i);
   });

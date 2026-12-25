@@ -397,4 +397,7 @@ describe('v0.5.21c economy', () => {
     expect(vendorBuyPrice('meadow_blade', mk({ magic: true, affixes: [1, 2], upgrade: 1 }))).toBe(Math.max(base, 200) + 30);
     expect(vendorBuyPrice('moss_woven_mantle', mk({}))).toBe(800);
   });
+  it('v0.5.24: Rage is flat, +3/-2 at rank 1 and +11/-6 at rank 5', () => {
+    expect([1, 2, 3, 4, 5].map((r) => { const n = Sk.rageFlat(r); return [n.atk, n.def]; })).toEqual([[3, 2], [5, 3], [7, 4], [9, 5], [11, 6]]);
+  });
 });

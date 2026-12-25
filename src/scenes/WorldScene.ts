@@ -464,8 +464,8 @@ export class WorldScene extends Phaser.Scene {
       playSfx('miss');
       return;
     }
-    const rage = this.buffActive('rage') ? Sk.rageNumbers(p).dealtPct : 0;
-    const { dmg, crit } = computeHit(P.attack(p), mult, best.def.defense, P.critChance(p), rage);
+    const rageAtk = this.buffActive('rage') ? Sk.rageNumbers(p).atk : 0; // v0.5.24: flat
+    const { dmg, crit } = computeHit(P.attack(p) + rageAtk, mult, best.def.defense, P.critChance(p));
     this.floatText(...this.hitXY(best), `${dmg}`, crit ? '#ffcf33' : '#ffffff', crit ? 15 : 12);
     playSfx(crit ? 'crit' : 'hit');
     const feel = ATTACK_FEEL[kind];
@@ -599,8 +599,8 @@ export class WorldScene extends Phaser.Scene {
       p.mp -= s.mp_cost;
       this.lastCombatAt = Game.now;
       Game.buffs.rage = now + (s.duration_s ?? 60) * 1000;
-      const { dealtPct, takenPct } = Sk.rageNumbers(p);
-      Game.toast(`Rage! +${dealtPct}% dealt, +${takenPct}% taken for ${s.duration_s}s`, 'info');
+      const { atk, def } = Sk.rageNumbers(p);
+      Game.toast(`Rage! +${atk} attack, -${def} defense for ${s.duration_s}s`, 'info');
       Fx.rageBurst(this, this.player.x, this.player.y - 22);
       ok = true;
     } else if (id === 'soul_guard') {
@@ -768,8 +768,8 @@ export class WorldScene extends Phaser.Scene {
     if (!rollHit(P.accuracy(p), m.feel.eva, p.level, m.def.level)) { this.floatText(...this.hitXY(m), 'MISS', '#c8c8c8', 11); return { landed: false, crit: false }; }
     const aff = affinityOf(m.def.id, SKILL_SCHOOL[kind]);
     if (aff === 'immune') { this.floatText(...this.hitXY(m), 'Immune', '#9fd8ff', 11); m.provoke(); return { landed: false, crit: false }; }
-    const rage = this.buffActive('rage') ? Sk.rageNumbers(p).dealtPct : 0;
-    let { dmg, crit } = computeHit(P.magicAttack(p), mul, m.def.defense, P.critChance(p), rage);
+    const rageAtk = this.buffActive('rage') ? Sk.rageNumbers(p).atk : 0; // v0.5.24: flat
+    let { dmg, crit } = computeHit(P.magicAttack(p) + rageAtk, mul, m.def.defense, P.critChance(p));
     if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 9); }
     dmg = Math.round(dmg * (1 + P.schoolDamagePct(p, SKILL_SCHOOL[kind]) / 100)); // v0.5.12 Unique gear
     const color = crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : ({ magic_bolt: '#cfe6ff', fire_bolt: '#ffb070', thorn_volley: '#b6ee86', chain_spark: '#a6ecff' } as Record<string, string>)[kind] ?? '#ffffff';
@@ -831,7 +831,7 @@ export class WorldScene extends Phaser.Scene {
     if (Game.dead || !this.player) return;
     const p = Game.player;
     const feel = ATTACK_FEEL[kind] ?? ATTACK_FEEL.basic;
-    const rage = this.buffActive('rage') ? Sk.rageNumbers(p).dealtPct : 0;
+    const rageAtk = this.buffActive('rage') ? Sk.rageNumbers(p).atk : 0; // v0.5.24: flat
     let any = false;
     let anyCrit = false;
     for (const m of only ? only.targets : this.monsters) {
@@ -851,7 +851,7 @@ export class WorldScene extends Phaser.Scene {
         if (kind === 'flame_cleave') Fx.impactFlash(this, hitX, hitY, 0x9fd8ff, 14);
         continue;
       }
-      let { dmg, crit } = computeHit(P.attack(p), mul, m.def.defense, P.critChance(p), rage);
+      let { dmg, crit } = computeHit(P.attack(p) + rageAtk, mul, m.def.defense, P.critChance(p));
       if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 9); }
       dmg = Math.round(dmg * (1 + P.schoolDamagePct(p, SKILL_SCHOOL[kind]) / 100)); // v0.5.12 Unique gear
       this.floatText(...this.hitXY(m), `${dmg}`, crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : '#ffb070', crit ? 15 : aff === 'weak' ? 14 : 12);
@@ -906,10 +906,10 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     this.lastCombatAt = Game.now;
-    const taken = this.buffActive('rage') ? Sk.rageNumbers(p).takenPct : 0;
+    const rageDef = this.buffActive('rage') ? Sk.rageNumbers(p).def : 0; // v0.5.24: flat
     const digging = this.buffActive('dig_in');
     const matk = rollMonsterAttack(m.def.attack, m.def.attack_min, m.def.attack_max) * (contact ? CONTACT.fraction : 1) * mult;
-    let dmg = p.cheats.god ? 0 : incomingDamage(matk, P.defense(p) * (digging ? 1.5 : 1), taken, m.def.level, p.level);
+    let dmg = p.cheats.god ? 0 : incomingDamage(matk, Math.max(0, P.defense(p) * (digging ? 1.5 : 1) - rageDef), 0, m.def.level, p.level);
     // v0.2.8 Mana Shield: a ward that dulls every incoming hit (swings, pebbles and bumps alike).
     if (this.buffActive('mana_shield') && dmg > 0) {
       dmg = Math.max(1, dmg - Math.floor((dmg * Sk.manaShieldPct(p)) / 100));
@@ -1138,8 +1138,8 @@ export class WorldScene extends Phaser.Scene {
   /** Roll a real hit against the post (defense 0) and count a dummy swing if the quest needs one. */
   private hitPost(mult: number, kind: string) {
     const p = Game.player;
-    const rage = this.buffActive('rage') ? Sk.rageNumbers(p).dealtPct : 0;
-    const { dmg, crit } = computeHit(P.attack(p), mult, 0, P.critChance(p), rage);
+    const rageAtk = this.buffActive('rage') ? Sk.rageNumbers(p).atk : 0; // v0.5.24: flat
+    const { dmg, crit } = computeHit(P.attack(p) + rageAtk, mult, 0, P.critChance(p));
     const x = this.postX ?? this.player.x;
     wobblePost(this, this.player.x);
     const weak = kind === 'basic' && Q.dummyNeeded(p) && dmg < DUMMY_MIN_DMG;

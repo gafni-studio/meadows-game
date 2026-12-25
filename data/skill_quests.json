@@ -404,7 +404,7 @@
       "step": 4,
       "name": "Beyond the Pasture Gate",
       "desc": "Pell wants the crows cleared from the east meadow, and someone brave enough to walk on into the Banks.",
-      "objective": "Defeat moles by the river in Dirt Banks West and beetles in the Dirt Banks East cave, then return to Pell.",
+      "objective": "Defeat 5 Burrow Moles and 5 Earth Sprites in Dirt Banks West, then return to Pell.",
       "notes": null,
       "trigger": null,
       "gate_level": null,
