@@ -26,7 +26,7 @@ import * as P from '../systems/Player';
 import { computeHit, incomingDamage, rollHit, rollMonsterAttack, affinityOf, weakDamage } from '../systems/Combat';
 import * as Sk from '../systems/Skills';
 import { playSfx, playMusic } from '../systems/Sfx';
-import { perfFrame } from '../systems/Perf';
+import { perfFrame, perfEvent } from '../systems/Perf';
 import { rollDrops } from '../systems/Loot';
 import { registerKill, bonusPct } from '../systems/Streak';
 import { GearInstance, displayName, isUnique } from '../systems/Gear';
@@ -1155,6 +1155,7 @@ export class WorldScene extends Phaser.Scene {
 
   travel(area: string, x?: number, y?: number) {
     playSfx('portal');
+    perfEvent('area-change');
     Game.events.emit('close-all');
     this.scene.restart({ area, x: x ?? AREAS[area]?.spawnX, y });
   }

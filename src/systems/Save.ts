@@ -4,6 +4,7 @@ import { migrateQuests } from './Quests';
 import { settle, migratePassives } from './Passives';
 import { DB } from '../data/db';
 import { AREA_ALIAS } from '../world/areas';
+import { perfEvent } from './Perf';
 
 const KEY = 'meadows.save.v1';
 const KEY_PREFIX = 'meadows';
@@ -60,6 +61,7 @@ export function writeSave(p: PlayerData): void {
   if (wiping || !p) return;
   p.savedAt = Date.now();
   localStorage.setItem(KEY, JSON.stringify(p));
+  perfEvent('save');
 }
 
 /** Clear every meadows.* key (current and any leftover versioned keys) and arm the wipe flag. */

@@ -1,3 +1,4 @@
+import { perfEvent } from './Perf';
 /**
  * v0.5.20: audio. Area music (one loop per area, crossfaded) and sound effects, both from the files in
  * `public/art/audio/` (relative paths so they load on the itch subpath). Plain HTMLAudio, no dependencies.
@@ -65,6 +66,35 @@ const tracks = new Map<string, Track>();
 let ticker: number | undefined;
 let lastTick = 0;
 
+/** v0.5.22: one HTMLAudio element per area, created once (at the first gesture when possible) and kept. */
+const musicEls = new Map<string, HTMLAudioElement>();
+function musicEl(area: string): HTMLAudioElement {
+  let el = musicEls.get(area);
+  if (!el) {
+    perfEvent(`music-new:${area}`);
+    el = new Audio(url('music', area));
+    el.loop = true;
+    el.preload = 'auto';
+    el.volume = 0;
+    musicEls.set(area, el);
+  }
+  return el;
+}
+const MUSIC_AREAS = ['meadow_town', 'meadow_west', 'meadow_east', 'sunny_pasture', 'whisperwood', 'dirt_banks_west', 'dirt_banks_east'];
+const SFX_ALL: SfxName[] = ['swing_1', 'swing_2', 'swing_finisher', 'hit', 'crit', 'miss', 'hurt', 'mob_death', 'jump', 'dash', 'cast',
+  'loot_pickup', 'coin_pickup', 'sell', 'buy', 'add_attribute', 'ui_open', 'ui_close', 'ui_click', 'levelup', 'quest_accept', 'quest_complete', 'potion', 'upgrade_success', 'portal'];
+
+/**
+ * v0.5.22: warm audio after the first gesture, spread out: decode every SFX into its Web Audio buffer (the first play of a
+ * sound used to fetch + decode it and, until the decode finished, build a 3-element HTMLAudio fallback pool mid-frame),
+ * and create every area's music element so a zone entry does not create/load one.
+ */
+function prewarmAudio(): void {
+  const c = audioCtx();
+  SFX_ALL.forEach((n, i) => window.setTimeout(() => { if (c && buffers.get(n) === undefined) loadBuffer(n, c); }, 300 + i * 120));
+  MUSIC_AREAS.forEach((a, i) => window.setTimeout(() => { musicEl(a); }, 400 + i * 250));
+}
+
 const musicGain = () => (settings.muted ? 0 : settings.music);
 function applyMusicVolume() { for (const t of tracks.values()) t.el.volume = clamp01(t.level * musicGain()); }
 
@@ -95,9 +125,9 @@ export function playMusic(area: string): void {
   const cur = tracks.get(area);
   if (cur) cur.target = 1; // coming back within the fade: same element, no restart
   else {
-    const el = new Audio(url('music', area));
-    el.loop = true;
-    el.preload = 'auto';
+    // v0.5.22: reuse the area's element (kept after it faded out) instead of creating + loading a new one on every zone entry.
+    const el = musicEl(area);
+    try { el.currentTime = 0; } catch { /* not seekable yet */ }
     el.volume = 0;
     tracks.set(area, { el, level: 0, target: 1 });
     el.play().catch(() => { /* missing file or blocked: stay silent */ });
@@ -134,6 +164,7 @@ function loadBuffer(name: string, c: AudioContext): void {
 function playPooled(name: string): void {
   let p = pools.get(name);
   if (!p) {
+    perfEvent(`sfx-pool:${name}`);
     const els = Array.from({ length: POOL_SIZE }, () => { const a = new Audio(url('sfx', name)); a.preload = 'auto'; return a; });
     p = { els, next: 0 };
     pools.set(name, p);
@@ -177,6 +208,7 @@ if (hasDom) {
     window.removeEventListener('pointerdown', unlock, true);
     window.removeEventListener('keydown', unlock, true);
     if (wantArea) playMusic(wantArea);
+    prewarmAudio();
   };
   window.addEventListener('pointerdown', unlock, true);
   window.addEventListener('keydown', unlock, true);
