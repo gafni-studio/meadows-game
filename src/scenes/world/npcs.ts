@@ -35,8 +35,8 @@ export function buildNpcs(scene: WorldScene, groundY: number): void {
       .setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(4);
     scene.worldLabels.push(label);
     // v0.2.6: a gold ! (quest available) or ? (turn-in ready) bobs above the name.
-    // v0.5.19: placed from the nameplate's top edge, so it never sits on the name (it did on Tamsin).
-    const marker = scene.add.text(n.x * TILE, label.getBounds().top - 2, '!', { fontFamily: 'monospace', fontSize: '26px', color: '#ffd23a', stroke: '#3a2400', strokeThickness: 5, fontStyle: 'bold' })
+    // v0.5.19: placed from the nameplate's top edge; 6 units clears the text box's bottom padding + stroke so glyphs never touch the name (2 did not).
+    const marker = scene.add.text(n.x * TILE, label.getBounds().top - 6, '!', { fontFamily: 'monospace', fontSize: '26px', color: '#ffd23a', stroke: '#3a2400', strokeThickness: 5, fontStyle: 'bold' })
       .setOrigin(0.5, 1).setDepth(6).setVisible(false);
     marker.setScale(0.42); // v0.5.14: the world is drawn at 3.2x; 26 px read as a sign, not a marker
     marker.setData('y0', marker.y); // v0.5.9: resting y, so the E prompt can ride above the whole bob
