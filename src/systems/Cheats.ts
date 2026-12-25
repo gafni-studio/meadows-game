@@ -12,6 +12,7 @@ import { resetAndReload } from './Save';
 import * as P from './Player';
 import * as Q from './Quests';
 import * as Pa from './Passives';
+import { setPerf, resetPerf, perfSummary, perfText } from './Perf';
 
 type Cmd = { usage: string; help: string; run: (args: string[]) => string; cheat?: boolean };
 
@@ -215,6 +216,21 @@ export const COMMANDS: Record<string, Cmd> = {
       if (op === 'step') return Q.cheatComplete(p, line, true);
       if (op === 'complete') return Q.cheatComplete(p, line);
       throw new Error('Usage: quest [list|start|step|complete] [line]');
+    },
+  },
+  perf: {
+    usage: 'perf on|off|report|copy|reset', help: 'Frame-time collector (off by default; ?perf=1 starts it on). copy puts the JSON summary on the clipboard',
+    run: ([op]) => {
+      if (op === 'on') { setPerf(true); return 'perf on'; }
+      if (op === 'off') { setPerf(false); return 'perf off'; }
+      if (op === 'reset') { resetPerf(); return 'perf reset'; }
+      if (op === 'report' || !op) return perfText();
+      if (op === 'copy') {
+        const json = JSON.stringify(perfSummary(), null, 2);
+        void navigator.clipboard?.writeText(json).catch(() => { /* blocked: the JSON is printed below */ });
+        return `copied (if the browser allowed it):\n${json}`;
+      }
+      throw new Error('Usage: perf on|off|report|copy|reset');
     },
   },
   reset: {

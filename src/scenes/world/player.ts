@@ -10,6 +10,7 @@ import * as P from '../../systems/Player';
 import * as Fx from '../../systems/CombatFx';
 import { toggleSit } from './puppets';
 import { COMBAT, classicCombat } from '../../systems/combatFeel';
+import { HERO_CLIPS, HERO_MORE } from '../../anim/clipMap';
 import type { WorldScene } from '../WorldScene';
 
 /** v0.5.2: walking pace in towns, running pace elsewhere (px/s). */
@@ -42,8 +43,8 @@ export function playerInput(scene: WorldScene, time: number, delta: number, menu
     const rooted = classic && grounded && Game.now < scene.swingLockUntil;
     const faceLocked = !classic && Game.now < scene.faceLockUntil;
     if (dashing) body.setVelocityX(scene.dashDir * COMBAT.dash.speed);
-    else if (time >= scene.knockUntil) body.setVelocityX(crouch || rooted ? 0 : vx * moveSpeed(scene) * speedMul);
-    if (vx !== 0 && !crouch && !rooted && !faceLocked && !dashing) { scene.facing = vx; scene.player.setFlipX(vx < 0); }
+    else if (time >= scene.knockUntil) body.setVelocityX(rooted ? 0 : vx * moveSpeed(scene) * speedMul * (crouch ? 0.45 : 1)); // v0.5.21a: crouch-walk
+    if (vx !== 0 && !rooted && !faceLocked && !dashing) { scene.facing = vx; scene.player.setFlipX(vx < 0); }
     // v0.5.18: Up only climbs (Space jumps); classic keeps Up as a jump
     const jump = scene.controls.pressed('jump') || (classic && scene.controls.pressed('up') && !climbAt(scene, 'up'));
     if (jump && body.blocked.down) {
@@ -104,6 +105,9 @@ function startDash(scene: WorldScene, body: Phaser.Physics.Arcade.Body, vx: numb
   scene.swingReadyAt = Math.min(scene.swingReadyAt, now); // cancels attack recovery
   Game.invulnUntil = Math.max(Game.invulnUntil, now + d.iframesMs);
   scene.heroState.sitting = false;
+  // v0.5.21a: drop an attack clip that is already playing; one started during / after the dash is left alone (see updatePuppets)
+  const h = scene.heroPuppet;
+  if (h?.busy && (HERO_MORE.attacks.includes(h.name) || h.name === HERO_MORE.cast)) h.play(HERO_CLIPS.stand, { restart: true });
   body.setVelocityX(dir * d.speed);
 }
 
@@ -198,7 +202,7 @@ function climb(scene: WorldScene, time: number, delta: number, vx: number): bool
   const body = scene.player.body as Phaser.Physics.Arcade.Body;
     const up = scene.controls.down('up'), down = scene.controls.down('down');
   if (!scene.climbing) {
-    if (time < scene.knockUntil) return false;
+    if (time < scene.knockUntil || time < scene.climbCooldownUntil) return false; // v0.5.21a: no instant re-grab after a jump-off
     // v0.5.17: a brief tap of Up still grabs (the key can be up again before the next frame)
     const c = up || scene.controls.recent('up') ? climbAt(scene, 'up') : down && body.blocked.down && !scene.controls.down('jump') ? climbAt(scene, 'down') : undefined;
     if (!c) return false;
@@ -213,6 +217,7 @@ function climb(scene: WorldScene, time: number, delta: number, vx: number): bool
   if (scene.controls.pressed('jump')) {
     // jump off, sideways if a direction is held
     letGo(scene);
+    scene.climbCooldownUntil = time + 260;
     body.setVelocity(vx * moveSpeed(scene), vx ? -260 : 0);
     if (vx) { scene.facing = vx; scene.player.setFlipX(vx < 0); }
     return false;

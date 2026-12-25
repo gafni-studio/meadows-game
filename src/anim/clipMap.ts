@@ -33,6 +33,8 @@ export const HERO_MORE = {
   sit: 'sit',
   /** v0.5.17: Down held on the ground */
   crouch: 'crouch',
+  /** v0.5.21a: Down held while moving on the ground (played only if the rig has the clip) */
+  crouchWalk: 'crouch_walk',
   cheer: 'cheer',
   /** v0.4.4: magician skills and anything that launches a bolt or spell; the bolt appears on the clip's `cast` event */
   cast: 'cast',

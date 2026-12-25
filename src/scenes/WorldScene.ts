@@ -26,6 +26,7 @@ import * as P from '../systems/Player';
 import { computeHit, incomingDamage, rollHit, rollMonsterAttack, affinityOf, weakDamage } from '../systems/Combat';
 import * as Sk from '../systems/Skills';
 import { playSfx, playMusic } from '../systems/Sfx';
+import { perfFrame } from '../systems/Perf';
 import { rollDrops } from '../systems/Loot';
 import { registerKill, bonusPct } from '../systems/Streak';
 import { GearInstance, displayName, isUnique } from '../systems/Gear';
@@ -87,6 +88,9 @@ export class WorldScene extends Phaser.Scene {
   /** v0.5.18: facing is locked until this time (Game.now); dash state; basic chain; kept skill press */
   faceLockUntil = 0;
   dashUntil = 0;
+  /** v0.5.21a: the hurt blink ends here (Game.now); climb re-grab is blocked until here (scene time) */
+  hurtFlashUntil = 0;
+  climbCooldownUntil = 0;
   dashReadyAt = 0;
   dashDir = 1;
   chainStep = -1;
@@ -289,6 +293,11 @@ export class WorldScene extends Phaser.Scene {
   // ───────────────────────────── loop ─────────────────────────────
   update(time: number, delta: number) {
     Game.now = time;
+    // v0.5.21a: opt-in frame-time collector (no-op unless `?perf=1` / `perf on`)
+    perfFrame(delta, () => ({
+      area: this.areaId, moving: Math.abs((this.player?.body as Phaser.Physics.Arcade.Body | undefined)?.velocity.x ?? 0) > 8,
+      climbing: !!this.climbing, combat: time - this.lastCombatAt < 3000, mobs: this.monsters.filter((m) => m.alive).length,
+    }));
     const p = Game.player;
     const menu = Game.menuOpen || Game.consoleOpen || Game.debugOpen;
     // v0.2.7: a key that closed a window (E) must not also act in the world on the next frame.
@@ -311,7 +320,7 @@ export class WorldScene extends Phaser.Scene {
       regen(this, time, delta);
     }
 
-    this.player.setAlpha(time < Game.invulnUntil && !Game.dead ? (Math.floor(time / 80) % 2 ? 0.35 : 1) : 1);
+    this.player.setAlpha(Game.now < this.hurtFlashUntil && !Game.dead ? (Math.floor(time / 80) % 2 ? 0.35 : 1) : 1);
 
     const target = { x: this.player.x, y: this.player.y, halfW: SPRITES['player.warrior'].w * 0.4, targetable: !Game.dead };
     for (const m of this.monsters) {
@@ -880,6 +889,7 @@ export class WorldScene extends Phaser.Scene {
     }
     p.hp -= dmg;
     Game.invulnUntil = Game.now + ASSUME.hurtInvulnMs;
+    this.hurtFlashUntil = Game.now + ASSUME.hurtInvulnMs; // v0.5.21a: only a real hit blinks (dash i-frames stay invisible)
     this.knockUntil = Game.now + 200;
     heroHurt(this, contact);
     if (dmg > 0) playSfx('hurt');
