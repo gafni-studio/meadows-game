@@ -54,9 +54,9 @@ export const HUNT: Record<string, Record<string, number>> = {
   'ql_lanterns:2': { wisp: 6 },
   'ql_branches:2': { moss_lurker: 5, thornling: 3 },
   // v0.5.29: the Hunting chain (Wren) and the Shrine Camp hunt
-  'ql_hunt_1:2': { wisp: 20 },
+  'ql_hunt_1:2': { wisp: 30 },
   'ql_hunt_2:2': { thornling: 30 },
-  'ql_hunt_3:2': { moss_lurker: 40 },
+  'ql_hunt_3:2': { moss_lurker: 30 },
   'ql_shrine_hunt:2': { shrine_wisp: 8, moss_wolf: 6 },
 };
 
