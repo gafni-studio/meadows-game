@@ -1,3 +1,4 @@
+import { textBox } from './labels';
 import { fitSlot } from '../../art/SpriteFactory';
 import { Puppet } from '../../anim/Puppet';
 import { NPC_RIGS } from '../../anim/clipMap';
@@ -31,12 +32,16 @@ export function buildNpcs(scene: WorldScene, groundY: number): void {
       if (flip) img.setFlipX(true);
       h = img.displayHeight;
     }
-    scene.worldLabels.push(scene.add.text(n.x * TILE, gy - h - 4, n.name, { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 })
-      .setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(4));
+    const label = scene.add.text(n.x * TILE, gy - h - 4, n.name, { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 })
+      .setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(4);
+    scene.worldLabels.push(label);
     // v0.2.6: a gold ! (quest available) or ? (turn-in ready) bobs above the name.
-    const marker = scene.add.text(n.x * TILE, gy - h - 22, '!', { fontFamily: 'monospace', fontSize: '26px', color: '#ffd23a', stroke: '#3a2400', strokeThickness: 5, fontStyle: 'bold' })
+    const marker = scene.add.text(n.x * TILE, 0, '!', { fontFamily: 'monospace', fontSize: '26px', color: '#ffd23a', stroke: '#3a2400', strokeThickness: 5, fontStyle: 'bold' })
       .setOrigin(0.5, 1).setDepth(6).setVisible(false);
     marker.setScale(0.42); // v0.5.14: the world is drawn at 3.2x; 26 px read as a sign, not a marker
+    // v0.5.19: in-world text draws ZOOM x its display size from the pivot (see textBox), so place by the real drawn boxes:
+    // the marker's drawn bottom (y + (ZOOM - 1) * displayHeight) sits 2 units above the name's drawn top.
+    marker.y = textBox(label).y - 2 - (ZOOM - 1) * marker.displayHeight;
     marker.setData('y0', marker.y); // v0.5.9: resting y, so the E prompt can ride above the whole bob
     scene.tweens.add({ targets: marker, y: marker.y - 6, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     scene.npcs.push({ x: n.x * TILE, lift, id: n.id, role: n.role, name: n.name, marker, puppet, clips: spec?.clips ?? { stand: 'idle' } });

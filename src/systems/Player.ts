@@ -61,6 +61,8 @@ export interface PlayerData {
   starterGear?: boolean;
   /** v0.5.15: the first-play Welcome notice was dismissed. Saves from before 0.5.15 count as welcomed. */
   welcomed?: boolean;
+  /** v0.5.19: an open quest reward card, kept until claimed so a reload brings it back. */
+  pendingReward?: { line?: string; name: string; flavor: string; rows: string[]; title?: string; final?: boolean } | null;
 }
 
 export function newPlayer(): PlayerData {

@@ -1,3 +1,4 @@
+import { classicCombat } from '../systems/combatFeel'; // v0.5.19: classic help line
 import { DB, xpToNext, shopPrice, vendorBuyPrice, consumableEffect, descOf } from '../data/db';
 import { ASSUME } from '../data/assumptions';
 import { DEV_CONSOLE } from '../config';
@@ -100,7 +101,7 @@ export class Hud {
       <div id="levelup" hidden></div>
       <div id="questup" hidden></div>
       <div id="quest-track" hidden></div>
-      <div id="help">Space jump · ↑↓ climb · ↓+Space drop · F/Z attack (↑ up, air ↓ down-strike; ↑↓ aim spells) · Shift dash · 1–4 attacks · 5–6 buffs · Q/G potions · E talk · I bag · C hero · K paths · J journal · L objectives · T Meditation/Hunting · Esc${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}</div>
+      <div id="help">${classicCombat() ? 'Space/↑ jump · ↑↓ climb ladders · ↓+Space drop · F/Z attack' : 'Space jump · ↑↓ climb · ↓+Space drop · F/Z attack (↑ up, air ↓ down-strike; ↑↓ aim spells) · Shift dash'} · 1–4 attacks · 5–6 buffs · Q/G potions · E talk · I bag · C hero · K paths · J journal · L objectives · T Meditation/Hunting · Esc${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}</div>
       <div id="dead" hidden>Defeated…</div>
       ${PANELS.map((p) => `<div class="panel" id="p-${p}" hidden></div>`).join('')}
       <div id="console" hidden><div id="console-out"></div><input id="console-in" autocomplete="off" spellcheck="false" placeholder="type help, Enter to run, Esc to close" /></div>`;
@@ -325,7 +326,8 @@ export class Hud {
     set('#hud .xp', p.xp, nx, `XP ${p.xp} / ${nx} (${((p.xp / nx) * 100).toFixed(1)}%)`);
     // v0.5.10: unspent points get their own gold pill with the key hint
     // v0.5.15: bigger pulsing badge; names the key so a new player can find the stat screen
-    if (!p.welcomed && !Game.titleOpen && !this.stack.length) this.open('welcome');
+    if (p.pendingReward && !this.rewards && !Game.titleOpen && !this.stack.length) { this.rewards = p.pendingReward; this.rewardsPending = true; this.open('rewards'); } // v0.5.19: card survives a reload
+    else if (!p.welcomed && !Game.titleOpen && !this.stack.length) this.open('welcome');
     $('#lvl').innerHTML = `Lv ${p.level} Hero${p.unspent ? ` <span class="pts">▲ ${p.unspent} point${p.unspent > 1 ? 's' : ''} · press C</span>` : ''}${p.cheated ? ' ⚑' : ''}`;
     $('#lvl').title = p.cheated ? 'Test console used on this save' : '';
     $('#area').textContent = this.areaName;
@@ -397,7 +399,7 @@ export class Hud {
 
   /** v0.2.9: every quest completion plays the banner and sound first, then the rewards screen. */
   private showRewards(r: RewardPayload) {
-    const open = () => { this.rewards = r; this.sel.rewards = undefined; if (this.stack.includes('shop')) this.rewardsHeld = true; else this.open('rewards'); };
+    const open = () => { Game.player.pendingReward = r; Game.save(); this.rewards = r; this.sel.rewards = undefined; if (this.stack.includes('shop')) this.rewardsHeld = true; else this.open('rewards'); };
     this.rewardsPending = true;
     if (r.final) { this.questBanner(r.name); window.setTimeout(open, 1100); } else open();
   }
@@ -553,7 +555,7 @@ export class Hud {
     if (p === 'welcome' && !Game.player.welcomed) { Game.player.welcomed = true; Game.save(); } // v0.5.15
     if (p === 'dialog') { this.dialogTalk = null; this.enterGuardUntil = performance.now() + 350; }
     if (p === 'skills') this.highlightSkill = null;
-    if (p === 'rewards') { const r = this.rewards; this.rewards = null; this.rewardsPending = false; if (r) this.afterRewards(r); }
+    if (p === 'rewards') { const r = this.rewards; this.rewards = null; Game.player.pendingReward = null; Game.save(); this.rewardsPending = false; if (r) this.afterRewards(r); }
     this.stack = this.stack.filter((x) => x !== p);
     if (p === 'shop' && this.rewardsHeld && this.rewards) { this.rewardsHeld = false; this.stack.push('rewards'); }
     this.renderPanels(); }

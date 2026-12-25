@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.19
+Audit UI fixes. Journal rows are plain list rows (the v0.5.16 rules lost to `.panel button:not(...)`; now scoped under `#p-journal`); an open reward card survives a reload (`pendingReward` in the save); Mara's gift card shows its own line; shop key hint no longer clipped; quest markers sit above the nameplate; classic help line. See `docs/v0.5.19.md`.
+
 ## v0.5.18
 Combat feel & controls. No swing root (facing lock 260 ms); basic attack is a 3-hit chain (slash, slash, smash_v2 finisher, 1.8x knockback); no-expiry attack buffer and 150 ms skill buffer; Up no longer jumps, Up attack, air down-strike with bounce, Up/Down aims bolts 38 degrees; contact bumps keep the attack pose; Z attacks, Shift dashes (i-frames); `?combat=classic` for the old feel; Phaser delta smoothing fixed. No new art. See `docs/v0.5.18.md`.
 

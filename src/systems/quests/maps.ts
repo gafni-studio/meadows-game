@@ -88,7 +88,7 @@ export const ACTION: Record<string, string> = {
 export interface Gift { coins?: number; items?: Record<string, number>; flavor?: string }
 export const GIFT: Record<string, Gift> = {
   'ql_intro:1': { coins: 5 },
-  'ql_intro:2': { items: { blueberry: 2 } },
+  'ql_intro:2': { items: { blueberry: 2 }, flavor: 'Two blueberries, on the house.' }, // v0.5.19: not her shop line
   'ql_intro:5': { items: { meadow_dew: 1 }, flavor: 'Go see Ila. She deals in things that grow.' },
   'ql_intro:6': { items: { clear_dew: 1 } },
   'ql_intro:7': { items: { strawberry: 2 }, flavor: 'Calden is waiting. He doesn’t like waiting.' },
