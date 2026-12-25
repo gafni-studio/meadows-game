@@ -19,7 +19,7 @@ export function showTitle(start: () => void): void {
   const bg = document.createElement('div');
   bg.id = 'title-bg';
   const logo = document.createElement('img'); // v0.5.8: painted logo replaces the plain heading
-  logo.id = 'title-logo'; logo.src = '/art/title/title_logo.png'; logo.alt = 'Meadows';
+  logo.id = 'title-logo'; logo.src = `${import.meta.env.BASE_URL}art/title/title_logo.png`; logo.alt = 'Meadows';
   ui.append(bg, logo, el);
   Game.titleOpen = true;
   let confirming = false, sel = 0;
