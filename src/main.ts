@@ -58,6 +58,11 @@ const game = new Phaser.Game({
   scene: [BootScene, WorldScene],
 });
 
+// v0.5.18: Phaser's delta smoothing averaged 10 frames and, for ~120 frames after load or a focus change (and on frames over 200 ms),
+// pinned the delta to the target, so the world ran slow while our timers (Date.now) ran in real time. Use the raw delta, capped at
+// 100 ms so one long frame cannot make physics jump. (`smoothDelta` is only called while `smoothStep` is on.)
+game.loop.smoothDelta = (delta: number) => Math.min(delta, 100);
+
 new Hud();
 new DebugMenu();
 fitUi();

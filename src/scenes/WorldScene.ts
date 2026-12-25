@@ -11,6 +11,7 @@ import { queueRigs, ensureRigs } from '../anim/assets';
 import { rigsForArea, rigsForMob, backgroundRigs } from '../anim/areaRigs';
 import { DB, f, consumableEffect } from '../data/db';
 import { ASSUME, TILE, ATTACK_FEEL, PLAYER_HIT_KB, HIT_MONSTER, CONTACT, SKILL_SCHOOL, BOLT, STAGGER, SWING_LOCK_MS } from '../data/assumptions';
+import { COMBAT, classicCombat, nextChainStep, chainRecoveryMs, aimDeg, bufferable } from '../systems/combatFeel';
 import { AREAS, AREA_ALIAS, AreaGeometry } from '../world/areas';
 import { maraSlap } from './world/slap';
 import { groundAt, zoneBounds, splitCount, spawnHeight } from '../world/surface';
@@ -83,6 +84,14 @@ export class WorldScene extends Phaser.Scene {
   knockUntil = 0;
   /** v0.5.17: on the ground the Hero stands still for a basic swing until this time (Game.now) */
   swingLockUntil = 0;
+  /** v0.5.18: facing is locked until this time (Game.now); dash state; basic chain; kept skill press */
+  faceLockUntil = 0;
+  dashUntil = 0;
+  dashReadyAt = 0;
+  dashDir = 1;
+  chainStep = -1;
+  lastBasicAt = 0;
+  bufSkill: { id: string; until: number } | null = null;
   walkT = 0;
   playerBaseScale = { x: 1, y: 1 };
   burns: { m: Monster; perTick: number; next: number; until: number }[] = [];
@@ -316,6 +325,7 @@ export class WorldScene extends Phaser.Scene {
     updateShots(this, time, delta);
     this.updateBolts(delta);
     this.tickBurns(time);
+    this.tickSkillBuffer();
 
     for (const d of this.drops.getChildren() as Drop[]) if (time > d.expireAt) d.destroy();
     if (!Game.dead && !menu && time - this.lastQuestAt > 350) {
@@ -334,34 +344,65 @@ export class WorldScene extends Phaser.Scene {
   // ─────────────────────────── combat ───────────────────────────
   buffActive(id: string) { return (Game.buffs[id] ?? 0) > Date.now(); }
 
-  trySwing(mult: number, mpCost: number, kind: 'basic' | 'power_strike'): boolean {
+  /**
+   * v0.5.18: `o.chain` = the F / Z attack (3-hit chain: slash, slash, smash_v2 finisher); `o.dir` = an up attack, or a down-strike in the air.
+   * No swing root any more (`?combat=classic` brings it back): he keeps his momentum and only his facing is locked for a moment.
+   */
+  trySwing(mult: number, mpCost: number, kind: 'basic' | 'power_strike', o: { chain?: boolean; dir?: 'up' | 'down' } = {}): boolean {
     const p = Game.player;
     const now = Game.now;
+    const classic = classicCombat();
     const atkSpeed = this.buffActive('mint_sprig') ? 1 + (consumableEffect('mint_sprig').buff?.speedPct ?? 0) / 100 : 1;
     if (now < this.swingReadyAt) return false;
     if (p.mp < mpCost) { Game.toast('Not enough MP', 'warn'); this.swingReadyAt = now + 300; return false; }
     p.mp -= mpCost;
-    this.swingReadyAt = now + P.attackIntervalMs(p) / atkSpeed;
-    if (kind === 'basic') this.swingLockUntil = now + SWING_LOCK_MS; // v0.5.17: grounded, he stands still for the swing
+    const interval = P.attackIntervalMs(p) / atkSpeed;
+    let recovery = interval, clip: string | undefined, kbMul = 1;
+    if (kind === 'basic' && !classic) {
+      if (o.dir) { clip = o.dir === 'up' ? 'slash' : 'smash_v2'; this.chainStep = -1; }
+      else if (o.chain) {
+        const step = nextChainStep(this.chainStep, now - this.lastBasicAt, interval);
+        this.chainStep = step; this.lastBasicAt = now;
+        clip = step === COMBAT.chainLength - 1 ? 'smash_v2' : 'slash';
+        if (step === COMBAT.chainLength - 1) kbMul = COMBAT.finisherKb;
+        recovery = chainRecoveryMs(step, interval);
+      }
+    }
+    this.swingReadyAt = now + recovery;
+    if (kind === 'basic') {
+      if (classic) this.swingLockUntil = now + SWING_LOCK_MS; // v0.5.17: grounded, he stands still for the swing
+      else this.faceLockUntil = now + COMBAT.faceLockMs;
+    } else if (!classic) this.faceLockUntil = now + COMBAT.faceLockMs;
     this.lastCombatAt = now;
     const facing = this.facing;
     // Damage lands on the impact frame, called from inside the animation: the basic smash coming down,
     // or the axe cut going level, so the visual and the hit cannot disagree.
-    this.swingFx(kind, () => this.resolveSwing(mult, kind, facing));
+    this.swingFx(kind, () => this.resolveSwing(mult, kind, facing, { dir: o.dir, kbMul }), clip);
     return true;
   }
 
   /** Hit detection at the moment the slash/smash connects. */
-  private resolveSwing(mult: number, kind: 'basic' | 'power_strike', facing: number): void {
+  private resolveSwing(mult: number, kind: 'basic' | 'power_strike', facing: number, o: { dir?: 'up' | 'down'; kbMul?: number } = {}): void {
     if (Game.dead || !this.player) return;
     const p = Game.player;
     let best: Monster | null = null;
     let bestD = Infinity;
     for (const m of this.monsters) {
       if (!m.alive) continue;
-      const dx = (m.x - this.player.x) * facing;
-      const reach = ASSUME.meleeReach + m.halfW;
-      if (dx < -18 || dx > reach || Math.abs(m.y - this.player.y) > 60) continue;
+      const py = this.player.y; // feet (mobs too: m.y is their feet)
+      let dx = (m.x - this.player.x) * facing;
+      if (o.dir === 'up') { // v0.5.18: a box overhead
+        const r = COMBAT.upReach;
+        if (Math.abs(dx) > r.dx + m.halfW || m.y < py - r.dyMax || m.y - m.displayHeight > py - r.dyMin) continue;
+        dx = Math.abs(dx);
+      } else if (o.dir === 'down') { // a box under his feet
+        const r = COMBAT.downReach;
+        if (Math.abs(dx) > r.dx + m.halfW || m.y < py - 20 || m.y - m.displayHeight > py + r.below) continue;
+        dx = Math.abs(dx);
+      } else {
+        const reach = ASSUME.meleeReach + m.halfW;
+        if (dx < -18 || dx > reach || Math.abs(m.y - this.player.y) > 60) continue;
+      }
       if (dx < bestD) { bestD = dx; best = m; }
     }
     if (!best) {
@@ -377,8 +418,10 @@ export class WorldScene extends Phaser.Scene {
     const { dmg, crit } = computeHit(P.attack(p), mult, best.def.defense, P.critChance(p), rage);
     this.floatText(...this.hitXY(best), `${dmg}`, crit ? '#ffcf33' : '#ffffff', crit ? 15 : 12);
     const feel = ATTACK_FEEL[kind];
-    if (best.hurt(dmg, this.player.x, feel.kb, feel.hitstunMs)) this.onKill(best);
+    if (best.hurt(dmg, this.player.x, feel.kb * (o.kbMul ?? 1), feel.hitstunMs)) this.onKill(best);
     Fx.hitSparks(this, hitX, hitY, crit);
+    // v0.5.18: a down-strike that lands bounces him up (0.8x a jump)
+    if (o.dir === 'down') (this.player.body as Phaser.Physics.Arcade.Body).setVelocityY(-ASSUME.jumpVelocity * COMBAT.downBounce);
     if (kind === 'power_strike') {
       Fx.impactFlash(this, hitX, hitY, 0xffe066, 34);
       Fx.hitStop(this, crit ? Fx.FX.hitstopSmash + 20 : Fx.FX.hitstopSmash);
@@ -391,8 +434,8 @@ export class WorldScene extends Phaser.Scene {
   /** v0.5.2: y of the Hero's feet (the skill sheets' pivot), on the ground or a ledge. */
   feetY(): number { return (this.player.body as Phaser.Physics.Arcade.Body).bottom; }
 
-  private swingFx(kind: string, onImpact?: () => void) {
-    const clip = heroAttack(this, Math.max(0, this.swingReadyAt - Game.now), kind === 'power_strike' ? 'smash_v2' : undefined); // trySwing has just set the ready time = this attack's interval
+  private swingFx(kind: string, onImpact?: () => void, force?: string) {
+    const clip = heroAttack(this, Math.max(0, this.swingReadyAt - Game.now), kind === 'power_strike' ? 'smash_v2' : force); // trySwing has just set the ready time = this attack's interval
     const s = this.sword;
     this.tweens.killTweensOf(s);
     this.tweens.killTweensOf(this.player);
@@ -409,8 +452,11 @@ export class WorldScene extends Phaser.Scene {
         playSkillSheet(this, 'power_strike', ox, this.feetY(), this.facing, Math.max(0, hitAt - hitMs('power_strike')));
       } else Fx.axeSwing(this, ox, oy, this.facing, reach, this.groundY + 4, onImpact);
       const pb = this.player.body as Phaser.Physics.Arcade.Body;
-      this.knockUntil = Game.now + 110;
-      pb.setVelocityX(this.facing * 150);
+      // v0.5.18: the step into the blow only when standing; a running Hero keeps his run speed
+      if (classicCombat() || (pb.blocked.down && Math.abs(pb.velocity.x) < 8)) {
+        this.knockUntil = Game.now + 110;
+        pb.setVelocityX(this.facing * 150);
+      }
       this.tweens.add({
         targets: this.player,
         scaleX: this.playerBaseScale.x * 1.1,
@@ -432,6 +478,9 @@ export class WorldScene extends Phaser.Scene {
       if (!started) {
         Fx.sideSlash(this, ox, oy, this.facing, { reach, duration: Fx.FX.basicMs, onImpact });
       }
+      // v0.5.18: a small forward step, only when standing
+      const bb = this.player.body as Phaser.Physics.Arcade.Body;
+      if (!classicCombat() && bb.blocked.down && Math.abs(bb.velocity.x) < 8) { this.knockUntil = Game.now + COMBAT.stepMs; bb.setVelocityX(this.facing * COMBAT.stepVx); }
       this.tweens.add({
         targets: this.player,
         scaleX: this.playerBaseScale.x * 1.06,
@@ -470,24 +519,26 @@ export class WorldScene extends Phaser.Scene {
     else Game.toast('Empty slot', 'info');
   }
 
-  useSkill(id: string) {
+  /** v0.5.18: a skill press up to 150 ms early is kept and fires the moment it is ready (`buffered` = this is that retry). */
+  useSkill(id: string, buffered = false): boolean {
     const s = Sk.skill(id);
     const p = Game.player;
     const now = Date.now();
-    if (!s || !Sk.known(p, id)) { Game.toast('Skill not learned yet — visit Calden', 'warn'); return; }
+    if (!s || !Sk.known(p, id)) { Game.toast('Skill not learned yet — visit Calden', 'warn'); return false; }
     const readyAt = Game.cooldowns[id] ?? 0;
     if (readyAt > now) {
+      if (!buffered && !classicCombat() && bufferable(readyAt - now)) { this.bufSkill = { id, until: now + (readyAt - now) + 60 }; return false; }
       // v0.2.6: no queue. A press on cooldown is ignored and silent, except one banner per cooldown
       // when more than 5 seconds remain (Rage's 60 s, Soul Guard's 30 s).
       if (readyAt - now > 5000 && this.cdBanner[id] !== readyAt) {
         this.cdBanner[id] = readyAt;
         Game.toast(`${s.name} is on cooldown`, 'warn');
       }
-      return;
+      return false;
     }
     if (p.mp < s.mp_cost) {
       Game.toast('Not enough MP', 'warn');
-      return;
+      return false;
     }
 
     const kind = (['power_strike', 'earthbreaker', 'flame_cleave'].includes(id) ? id : 'basic') as keyof typeof ATTACK_FEEL;
@@ -535,9 +586,19 @@ export class WorldScene extends Phaser.Scene {
     } else {
       ok = this.trySwing(mul, s.mp_cost, kind === 'power_strike' ? 'power_strike' : 'basic');
     }
-    // A press while a swing is still recovering is "not ready": ignored, never queued.
+    // A press while a swing is still recovering is "not ready": ignored (classic) or, v0.5.18, kept if it is within 150 ms of ready.
     if (ok) Game.cooldowns[id] = now + Sk.cooldownOf(id);
+    else if (!buffered && !classicCombat() && bufferable(this.swingReadyAt - Game.now)) this.bufSkill = { id, until: now + (this.swingReadyAt - Game.now) + 60 };
     Game.changed();
+    return ok;
+  }
+
+  /** v0.5.18: per frame, fire a kept skill press once its cooldown and the swing recovery are over. */
+  tickSkillBuffer(): void {
+    const b = this.bufSkill;
+    if (!b) return;
+    if (Date.now() > b.until || Game.dead) { this.bufSkill = null; return; }
+    if (Game.now >= this.swingReadyAt && (Game.cooldowns[b.id] ?? 0) <= Date.now()) { this.bufSkill = null; this.useSkill(b.id, true); }
   }
 
   // ───────────── Magician Path projectiles (v0.2.8) ─────────────
@@ -551,7 +612,9 @@ export class WorldScene extends Phaser.Scene {
     this.swingReadyAt = now + 300;
     this.lastCombatAt = now;
     const facing = this.facing;
-    const angles = kind === 'thorn_volley' ? [-BOLT.thornFanDeg, 0, BOLT.thornFanDeg] : [0];
+    // v0.5.18: Up / Down held while casting tilts the whole volley (Down only in the air: on the ground it crouches)
+    const aim = classicCombat() ? 0 : aimDeg(this.controls.down('up'), this.controls.down('down'), (this.player.body as Phaser.Physics.Arcade.Body).blocked.down);
+    const angles = (kind === 'thorn_volley' ? [-BOLT.thornFanDeg, 0, BOLT.thornFanDeg] : [0]).map((a) => a + aim);
     // v0.4.4: the Hero plays his cast clip; the spell appears at the sword tip on the clip's `cast` event
     const release = () => {
       if (Game.dead || !this.player) return;
@@ -807,7 +870,7 @@ export class WorldScene extends Phaser.Scene {
     p.hp -= dmg;
     Game.invulnUntil = Game.now + ASSUME.hurtInvulnMs;
     this.knockUntil = Game.now + 200;
-    heroHurt(this);
+    heroHurt(this, contact);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     const nudge = contact ? CONTACT.kbScale : 1;
     body.setVelocity(Math.sign(this.player.x - fromX || 1) * PLAYER_HIT_KB.vx * nudge, PLAYER_HIT_KB.vy * nudge);

@@ -1,18 +1,19 @@
 import Phaser from 'phaser';
 
 /**
- * Keyboard bindings. ATTACK is F (hold to keep swinging). No modifier keys are
+ * Keyboard bindings. ATTACK is F or Z (hold to keep swinging). No modifier keys are
  * used, so browser shortcuts (Ctrl+W/T/N, ...) can't be triggered by gameplay.
  */
 export const BINDINGS = {
   left: ['A', 'LEFT'],
   right: ['D', 'RIGHT'],
-  // v0.3.0: up / down climb ladders and ropes; UP still jumps when there is nothing to climb; down + jump drops
+  // v0.3.0: up / down climb ladders and ropes; v0.5.18: Up no longer jumps (Space does); down + jump drops
   // through a one-way ledge.
   jump: ['SPACE'],
   up: ['W', 'UP'],
   down: ['S', 'DOWN'],
-  attack: ['F'],
+  attack: ['F', 'Z'], // v0.5.18: Z too
+  dash: ['SHIFT'], // v0.5.18: no Ctrl / Alt (browser shortcuts)
   interact: ['E'],
   sit: ['X'], // v0.4.3: toggles the sit pose
   skill1: ['ONE'],
@@ -68,7 +69,7 @@ export class Controls {
  * are already defaultPrevented.
  */
 export function installCtrlGuard(): void {
-  const phaserKeys = new Set(['a', 'd', 'e', 'f', 'g', 'x', 'i', 'c', 'k', 'j', 't', ' ', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'escape', '1', '2', '3', '4', '5', '6']);
+  const phaserKeys = new Set(['a', 'd', 'e', 'f', 'g', 'x', 'z', 'w', 's', 'i', 'c', 'k', 'j', 't', ' ', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'escape', '1', '2', '3', '4', '5', '6']);
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey && !phaserKeys.has(e.key.toLowerCase())) e.preventDefault();
   });

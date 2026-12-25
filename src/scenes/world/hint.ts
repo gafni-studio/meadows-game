@@ -1,4 +1,4 @@
-/** v0.5.3: the one-time "Move ←→ · Jump Space · E talk" hint over the Hero after New game. Gone after ~10 s or the first move. */
+/** v0.5.3: the one-time "Move ←→ · Jump Space · Attack F/Z · Dash Shift · E talk" hint over the Hero after New game. Gone after ~10 s or the first move. */
 import Phaser from 'phaser';
 import { Game } from '../../systems/GameState';
 import { NAME_K, ZOOM } from '../../view';
@@ -10,7 +10,7 @@ let live: { t: Phaser.GameObjects.Text; until: number; x0: number } | null = nul
 export function updateHint(scene: WorldScene): void {
   if (Game.newGameHint && !live) {
     Game.newGameHint = false; // armed once; a scene restart (area change) never re-shows it
-    const t = scene.add.text(scene.player.x, scene.player.y, 'Move ←→ · Jump Space · E talk', { fontFamily: 'monospace', fontSize: '12px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 })
+    const t = scene.add.text(scene.player.x, scene.player.y, 'Move ←→ · Jump Space · Attack F/Z · Dash Shift · E talk', { fontFamily: 'monospace', fontSize: '12px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 })
       .setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(40); // v0.5.3: name-label size
     live = { t, until: Date.now() + HINT_MS, x0: scene.player.x };
   }

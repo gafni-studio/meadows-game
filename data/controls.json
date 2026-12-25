@@ -1,6 +1,6 @@
 {
   "tab": "controls",
-  "note": "DRAFT — Keyboard layout for a browser side-scroller (keyboard primary, mouse used for the basic attack and UI clicks). Keys can be remapped later; these are the v0 defaults. Number-row skill and potion hotkeys stay visible on a simple hotbar. Do not capture browser-reserved keys (Ctrl+T, Ctrl+W, F5). Placeholders. v0.1.3: hotbar slots 1–6 each hold a skill or a consumable; 5 and 6 default to Meadow Dew and Clear Dew. v0.2.1: quest journal is on J. v0.5.10: basic attack is F (matches the HUD and quest text).  v0.3.0: climb (Up/Down at ladders, ropes, vines), drop through ledges (Down + Space).",
+  "note": "DRAFT — Keyboard layout for a browser side-scroller (keyboard primary, mouse used for the basic attack and UI clicks). Keys can be remapped later; these are the v0 defaults. Number-row skill and potion hotkeys stay visible on a simple hotbar. Do not capture browser-reserved keys (Ctrl+T, Ctrl+W, F5). Placeholders. v0.1.3: hotbar slots 1–6 each hold a skill or a consumable; 5 and 6 default to Meadow Dew and Clear Dew. v0.2.1: quest journal is on J. v0.5.10: basic attack is F (matches the HUD and quest text).  v0.3.0: climb (Up/Down at ladders, ropes, vines), drop through ledges (Down + Space). v0.5.18: Up no longer jumps (Space jumps; Up still climbs); Z attacks too; Shift dashes; Up/Down + attack and Up/Down while casting aim. `?combat=classic` restores the v0.5.17 controls (Up jumps, no dash).",
   "columns": [
     "action",
     "keys",
@@ -22,9 +22,9 @@
     },
     {
       "action": "jump",
-      "keys": "Space (Up / W when there is nothing to climb)",
+      "keys": "Space",
       "context": "world",
-      "notes": "Variable jump in v0 is not required; a single fixed jump is fine for the prototype. W also jumps so WASD stays complete. v0.3.0: Space jumps; Up still jumps when not at a ladder."
+      "notes": "v0.5.18: Space only. Up / W no longer jump (they climb, and aim up attacks and spells)."
     },
     {
       "action": "climb",
@@ -40,9 +40,27 @@
     },
     {
       "action": "basic_attack",
-      "keys": "F / Left Mouse Button",
+      "keys": "F / Z / Left Mouse Button",
       "context": "combat",
-      "notes": "The default swing (skill multiplier 1.0). Does not spend MP."
+      "notes": "The default swing (skill multiplier 1.0), a 3-hit chain: slash, slash, smash finisher (1.8x knockback). Does not spend MP. Hold to keep swinging; a tap during recovery is kept until the swing is ready. v0.5.18."
+    },
+    {
+      "action": "up_attack",
+      "keys": "Up / W + F / Z",
+      "context": "combat",
+      "notes": "v0.5.18: a swing at foes overhead. Up or Down while casting a bolt tilts it about 38 degrees."
+    },
+    {
+      "action": "down_strike",
+      "keys": "Down / S + F / Z (in the air)",
+      "context": "combat",
+      "notes": "v0.5.18: a downward strike; a hit bounces the Hero about 0.8x a jump. Down on the ground still crouches."
+    },
+    {
+      "action": "dash",
+      "keys": "Shift",
+      "context": "combat",
+      "notes": "v0.5.18: about 330 px/s for 170 ms, cancels attack recovery, 220 ms of invulnerability, 550 ms cooldown. No Ctrl or Alt defaults."
     },
     {
       "action": "pickup_interact",

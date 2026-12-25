@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.18** (branch `claude/issue-58-20261225-0033`): combat feel & controls (no swing root, 3-hit chain, buffers, Up/Down attacks and aim, Z + Shift dash, `?combat=classic`, delta smoothing fix). Only `npm run verify`; not checked by eye. See `docs/v0.5.18.md`.
 - **v0.5.17** (branch `claude/issue-49-20261224-2146`): combat feel & movement (stagger, AI jitter, crouch, swing lock, walk-jitter fix, climb tap, random attacks). Only `npm run verify`; not checked by eye. See `docs/v0.5.17.md`.
 - **v0.5.16** (branch `claude/issue-48-20261224-1910`): menus & UI (shared list selection, Train button, shop Buy/Sell buttons, journal sections, objectives headers/position, hint contrast, hotbar key pills, stat sheet width). Only `npm run verify`; not checked by eye. See `docs/v0.5.16.md`.
 - **v0.5.15** (branch `claude/issue-47-20261224-1814`): title screen scale, Welcome notice, unspent-points badge, stable stat rows. Only `npm run verify`; not checked by eye. See `docs/v0.5.15.md`.
