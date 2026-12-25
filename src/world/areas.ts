@@ -38,7 +38,7 @@ export interface AreaGeometry {
   /** Water drawn over the base ground (purely visual). */
   water?: { x: number; w: number; kind: 'river' | 'bog' }[];
   decor: { slot: string; x: number; y?: number }[];
-  npcs: { id: 'mara' | 'pell' | 'calden' | 'ila' | 'tamsin' | 'wren'; name: string; x: number; role: 'shop' | 'hint' | 'soon' | 'trainer' | 'exchange' | 'path' }[];
+  npcs: { id: 'mara' | 'pell' | 'calden' | 'ila' | 'tamsin' | 'wren' | 'bramble' | 'shrine_keeper'; name: string; x: number; role: 'shop' | 'hint' | 'soon' | 'trainer' | 'exchange' | 'path' | 'travel' }[];
   portals: { x: number; dir: 'east' | 'west' | 'north' | 'south'; arriveX: number; y?: number; arriveY?: number }[];
   /** Where each monster type spawns. */
   spawnZones: Record<string, SpawnZone[]>;
@@ -282,8 +282,9 @@ export const AREAS: Record<string, AreaGeometry> = {
       { slot: 'deco.dead_tree', x: 153 }, { slot: 'deco.dead_tree', x: 160 }, { slot: 'deco.dead_tree', x: 172 }, { slot: 'deco.dead_tree', x: 179 },
       { slot: 'deco.mushroom', x: 30, y: 9 }, { slot: 'deco.fern', x: 66, y: 9 }, { slot: 'deco.mushroom', x: 58, y: 13 },
     ],
-    npcs: [{ id: 'wren', name: 'Wren (Woodwarden)', x: 9, role: 'hint' }],
-    portals: [{ x: 1, y: 1, dir: 'south', arriveX: 90, arriveY: 11 }],
+    npcs: [], // v0.5.29: Wren moved to Whisperwood Camp
+    // v0.5.29: the east exit sits on the ground right before the Hollow (the Stag's arena starts at tile 152), so the camp is reached through the bog but not through the boss.
+    portals: [{ x: 1, y: 1, dir: 'south', arriveX: 90, arriveY: 11 }, { x: 150.5, dir: 'east', arriveX: 3 }],
     spawnZones: {
       wisp: [{ x: [18, 80], y: 1, n: 6, fly: 2.2 }, { x: [45, 59], y: 9, n: 1, fly: 1.6 }, { x: [37, 49], y: 13, n: 1, fly: 1.6 }, { x: [71, 83], y: 13, n: 1, fly: 1.6 }],
       thornling: [{ x: [56, 108], y: 1 }],
@@ -291,6 +292,75 @@ export const AREAS: Record<string, AreaGeometry> = {
       moss_lurker: [{ x: [57, 71], y: 5, n: 1 }, { x: [75, 89], y: 5, n: 1 }, { x: [27, 41], y: 9, n: 1 }, { x: [63, 77], y: 9, n: 1 }, { x: [53, 67], y: 13, n: 1 }],
       hollow_stag: [{ x: [158, 174] }],
     },
+  },
+
+  // v0.5.29: Wren's camp east of Whisperwood. Safe, flat, on the Whisperwood kit; props sit on the walking line (no `y`).
+  whisperwood_camp: {
+    widthTiles: 44,
+    sky: 0x5f7f78,
+    ground: 'moss',
+    hills: [0x4c6a5e, 0x3e5a4c],
+    ambient: 'forest',
+    kit: 'whisperwood',
+    safe: true,
+    spawnX: 4 * 32,
+    platforms: [],
+    decor: [
+      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 6 }, { slot: 'deco.tent', x: 9 }, { slot: 'deco.fern', x: 13 }, { slot: 'deco.campfire', x: 16.5 },
+      { slot: 'deco.mushroom', x: 19 }, { slot: 'deco.market', x: 26.5 }, { slot: 'deco.fern', x: 31 }, { slot: 'deco.old_tree', x: 35 }, { slot: 'deco.mushroom', x: 38 }, { slot: 'deco.sign', x: 40 },
+    ],
+    npcs: [
+      { id: 'wren', name: 'Wren (Woodwarden)', x: 12, role: 'hint' },
+      { id: 'bramble', name: 'Bramble (Trader)', x: 24, role: 'shop' },
+    ],
+    portals: [{ x: 1, dir: 'west', arriveX: 148 }, { x: 42.5, dir: 'east', arriveX: 3 }],
+    spawnZones: {},
+  },
+
+  // v0.5.29: the Lv7-10 trail between the camp and the shrine: three new mobs plus the Shrine Wisps.
+  briar_trail: {
+    widthTiles: 130,
+    sky: 0x5f7f78,
+    ground: 'moss',
+    hills: [0x4c6a5e, 0x3e5a4c],
+    ambient: 'forest',
+    kit: 'whisperwood',
+    safe: false,
+    spawnX: 3 * 32,
+    platforms: [{ x: 34, y: 1.5, w: 10 }, { x: 72, y: 1.5, w: 12 }],
+    decor: [
+      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 12 }, { slot: 'deco.fern', x: 22 }, { slot: 'deco.mushroom', x: 29 }, { slot: 'deco.old_tree', x: 48 },
+      { slot: 'deco.fern', x: 58 }, { slot: 'deco.old_tree', x: 66 }, { slot: 'deco.mushroom', x: 90 }, { slot: 'deco.old_tree', x: 98 }, { slot: 'deco.fern', x: 108 },
+      { slot: 'deco.dead_tree', x: 118 }, { slot: 'deco.sign', x: 126 },
+    ],
+    npcs: [],
+    portals: [{ x: 1, dir: 'west', arriveX: 40 }, { x: 128, dir: 'east', arriveX: 3 }],
+    spawnZones: {
+      moss_wolf: [{ x: [8, 60] }],
+      bark_crawler: [{ x: [30, 90] }],
+      briar_boar: [{ x: [68, 118] }],
+      shrine_wisp: [{ x: [86, 124] }],
+    },
+  },
+
+  // v0.5.29: a small shrine clearing with a camp. Safe; reached only from the Briar Trail.
+  shrine_camp: {
+    widthTiles: 40,
+    sky: 0x5f7f78,
+    ground: 'moss',
+    hills: [0x4c6a5e, 0x3e5a4c],
+    ambient: 'forest',
+    kit: 'whisperwood',
+    safe: true,
+    spawnX: 4 * 32,
+    platforms: [],
+    decor: [
+      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.fern', x: 8 }, { slot: 'deco.tent', x: 11 }, { slot: 'deco.campfire', x: 15 }, { slot: 'deco.rocks', x: 22 },
+      { slot: 'deco.rock', x: 24.5 }, { slot: 'deco.rocks', x: 27 }, { slot: 'deco.old_tree', x: 31 }, { slot: 'deco.mushroom', x: 34 }, { slot: 'deco.fern', x: 36.5 },
+    ],
+    npcs: [{ id: 'shrine_keeper', name: 'Shrine Keeper', x: 19, role: 'travel' }],
+    portals: [{ x: 1, dir: 'west', arriveX: 126 }],
+    spawnZones: {},
   },
 };
 

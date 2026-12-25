@@ -76,10 +76,17 @@ export function windup(m: Monster, ms: number): boolean {
     case 'mire_toad': // cheeks puff
       sc.tweens.add({ targets: m, scaleX: m.baseSX * 1.14, scaleY: m.baseSY * 1.1, duration: ms * 0.8 });
       return true;
+    case 'moss_wolf': // v0.5.29: crouches low, ready to spring
+      sc.tweens.add({ targets: m, scaleY: m.baseSY * 0.88, scaleX: m.baseSX * 1.07, duration: ms * 0.7 });
+      return true;
+    case 'bark_crawler': // v0.5.29: rears up and back
+      sc.tweens.add({ targets: m, angle: m.flipX ? 8 : -8, scaleY: m.baseSY * 1.06, duration: ms * 0.8 });
+      return true;
     case 'moss_lurker': // a short, still pause, a shiver, then the lunge
       sc.tweens.add({ targets: m, x: m.x + 1.5, duration: 40, yoyo: true, repeat: Math.floor(ms / 90) });
       sc.tweens.add({ targets: m, scaleY: m.baseSY * 0.88, scaleX: m.baseSX * 1.06, duration: ms * 0.6 });
       return true;
+    case 'briar_boar':
     case 'boar': { // v0.3.1: head down, a little lean back
       sc.tweens.add({ targets: m, angle: m.flipX ? -10 : 10, scaleX: m.baseSX * 1.06, duration: ms * 0.7 });
       return true;
@@ -114,10 +121,10 @@ export function strike(m: Monster): void {
     sc.tweens.add({ targets: tip, x: tongue.x + fx * len, duration: 90, yoyo: true, hold: 60, onComplete: () => tip.destroy() });
   } else if (m.def.id === 'moss_lurker') {
     burst(sc, m.x + fx * m.halfW, y, 6, 0x6a9a40, { size: 2.5, spread: 24, ms: 380, rect: true });
-  } else if (m.def.id === 'boar' || m.def.id === 'angry_bull') {
+  } else if (m.def.id === 'boar' || m.def.id === 'briar_boar' || m.def.id === 'angry_bull') {
     // v0.3.1: a short charge kicks up a dust puff behind it
     m.setAngle(0);
-    burst(sc, m.x - fx * m.halfW, m.y - 4, m.def.id === 'boar' ? 6 : 9, 0xc8a878, { size: 3, spread: 18, up: 8, ms: 420, rect: true });
+    burst(sc, m.x - fx * m.halfW, m.y - 4, m.def.id === 'angry_bull' ? 9 : 6, 0xc8a878, { size: 3, spread: 18, up: 8, ms: 420, rect: true });
   } else if (m.def.id === 'thornling' && !m.ranged) {
     burst(sc, m.x + fx * m.halfW, y, 4, 0xa8d070, { size: 2, spread: 18, ms: 260 });
   }
@@ -151,6 +158,7 @@ export function death(m: Monster): boolean {
       if (e?.glow) sc.tweens.add({ targets: e.glow, alpha: 0, radius: 40, duration: 400 });
       sc.tweens.add({ targets: m, alpha: 0, scale: m.scale * 1.4, duration: 260, onComplete: done });
       return true;
+    case 'briar_boar':
     case 'boar': // v0.3.1: tips over onto its side
       sc.tweens.add({ targets: m, angle: m.flipX ? -90 : 90, y: m.y - 4, duration: 260, ease: 'Quad.easeIn' });
       burst(sc, cx, m.y - 4, 6, 0xc8a878, { size: 3, spread: 24, ms: 500, rect: true });

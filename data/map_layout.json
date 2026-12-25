@@ -87,8 +87,41 @@
       "level_range": "5-10",
       "monster_ids": "wisp, thornling, mire_toad, moss_lurker, hollow_stag",
       "spawn_counts": "wisp 9, thornling 5, mire_toad 4, moss_lurker 5, hollow_stag 1",
-      "connections": "south: meadow_east",
-      "notes": "v0.3.0: misty forest north of Meadow East. Wren’s camp at the edge. Forest floor (Wisps at the entrance, Thornlings, Mire Toads in the bog), canopy in tiers (Moss Lurkers, Wisps), and the Hollow past the bog (Hollow Stag). Opens with Mist on the North Road."
+      "connections": "south: meadow_east; east: whisperwood_camp",
+      "notes": "v0.3.0: misty forest north of Meadow East. Wren’s camp at the edge. Forest floor (Wisps at the entrance, Thornlings, Mire Toads in the bog), canopy in tiers (Moss Lurkers, Wisps), and the Hollow past the bog (Hollow Stag). Opens with Mist on the North Road. v0.5.29: the east exit past the bog leads to Whisperwood Camp."
+    },
+    {
+      "id": "whisperwood_camp",
+      "name": "Whisperwood Camp",
+      "zone_id": "whisperwood",
+      "order": 7,
+      "level_range": "safe",
+      "monster_ids": "(none)",
+      "spawn_counts": "—",
+      "connections": "west: whisperwood; east: briar_trail",
+      "notes": "v0.5.29: a safe camp east of Whisperwood. Wren (moved here), Bramble's stall (Leather set), a tent and a fire. Reached only through Whisperwood."
+    },
+    {
+      "id": "briar_trail",
+      "name": "Briar Trail",
+      "zone_id": "whisperwood",
+      "order": 8,
+      "level_range": "7-10",
+      "monster_ids": "moss_wolf, bark_crawler, briar_boar, shrine_wisp",
+      "spawn_counts": "moss_wolf 6, bark_crawler 5, briar_boar 4, shrine_wisp 3",
+      "connections": "west: whisperwood_camp; east: shrine_camp",
+      "notes": "v0.5.29: the Lv7-10 trail past the camp. Moss Wolves first, Bark Crawlers in the middle, Briar Boars and Shrine Wisps toward the shrine."
+    },
+    {
+      "id": "shrine_camp",
+      "name": "Shrine Camp",
+      "zone_id": "whisperwood",
+      "order": 9,
+      "level_range": "safe",
+      "monster_ids": "(none)",
+      "spawn_counts": "—",
+      "connections": "west: briar_trail",
+      "notes": "v0.5.29: a small shrine clearing with a camp and the Shrine Keeper. Two short quests; fast travel. Reached only from the Briar Trail."
     },
     {
       "id": "meadow_shrine",

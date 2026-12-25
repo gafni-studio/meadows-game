@@ -53,6 +53,11 @@ export const HUNT: Record<string, Record<string, number>> = {
   'ql_dirt_path:4': { burrow_mole: 5, earth_sprite: 5 },
   'ql_lanterns:2': { wisp: 6 },
   'ql_branches:2': { moss_lurker: 5, thornling: 3 },
+  // v0.5.29: the Hunting chain (Wren) and the Shrine Camp hunt
+  'ql_hunt_1:2': { wisp: 20 },
+  'ql_hunt_2:2': { thornling: 30 },
+  'ql_hunt_3:2': { moss_lurker: 40 },
+  'ql_shrine_hunt:2': { shrine_wisp: 8, moss_wolf: 6 },
 };
 
 /** Place to reach: area and optional x-range in tiles. */
@@ -61,7 +66,7 @@ export const REACH: Record<string, { area: string; xMin?: number; xMax?: number 
   'ql_blood:2': { area: 'meadow_east', xMin: 118 },
   'ql_crack:2': { area: 'dirt_banks_west' },
   'ql_dirt_path:3': { area: 'dirt_banks_west' },
-  'ql_mist:2': { area: 'whisperwood' },
+  'ql_mist:2': { area: 'whisperwood_camp' }, // v0.5.29: Wren moved to the camp past the bog
   'ql_hollow:3': { area: 'whisperwood', xMin: 146 },
 };
 
@@ -75,6 +80,7 @@ export const TALKSTEP = new Set([
   'ql_warrior:1', 'ql_warrior:3', 'ql_magician:1', 'ql_quiet_work:1', 'ql_quiet_work:3',
   'ql_warm_coat:1', 'ql_dirt_path:1', 'ql_blood:1', 'ql_dirt_keeps:1',
   'ql_mist:1', 'ql_mist:3', 'ql_lanterns:1', 'ql_branches:1', 'ql_hollow:1', 'ql_antlers:1',
+  'ql_hunt_1:1', 'ql_hunt_2:1', 'ql_hunt_3:1', 'ql_shrine_hunt:1', 'ql_shrine_word:1', 'ql_shrine_word:2', 'ql_shrine_word:3', // v0.5.29
 ]);
 /** Steps where the NPC only answers "not yet" (the player is doing something). */
 export const WAIT_ONLY = new Set(['ql_quiet_work:2', 'ql_magician:2', 'ql_mist:2', 'ql_hollow:2', 'ql_hollow:3']);
@@ -110,6 +116,12 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   ql_branches: (p) => p.level >= 7 && isDone(p, 'ql_lanterns'),
   ql_hollow: (p) => p.level >= 8 && isDone(p, 'ql_branches'),
   ql_antlers: (p) => p.level >= 9 && isDone(p, 'ql_hollow'),
+  // v0.5.29: Wren's Hunting chain, and the Shrine Camp quests
+  ql_hunt_1: (p) => isDone(p, 'ql_lanterns'),
+  ql_hunt_2: (p) => isDone(p, 'ql_hunt_1'),
+  ql_hunt_3: (p) => isDone(p, 'ql_hunt_2'),
+  ql_shrine_hunt: (p) => p.level >= 7 && isDone(p, 'ql_lanterns'),
+  ql_shrine_word: (p) => isDone(p, 'ql_shrine_hunt'),
 };
 /** Quests Calden starts by talking (marker `!`), once the condition holds. */
 export const TALK_START: Record<string, (p: P.PlayerData) => boolean> = {

@@ -13,6 +13,7 @@ import { DB, f, consumableEffect } from '../data/db';
 import { ASSUME, TILE, ATTACK_FEEL, PLAYER_HIT_KB, HIT_MONSTER, CONTACT, SKILL_SCHOOL, BOLT, STAGGER, SWING_LOCK_MS } from '../data/assumptions';
 import { COMBAT, classicCombat, nextChainStep, chainRecoveryMs, aimDeg, bufferable } from '../systems/combatFeel';
 import { AREAS, AREA_ALIAS, AreaGeometry } from '../world/areas';
+import { markVisited } from '../systems/travel';
 import { maraSlap } from './world/slap';
 import { groundAt, zoneBounds, splitCount, spawnHeight } from '../world/surface';
 import { createMonster } from '../entities/mobs';
@@ -52,7 +53,7 @@ interface Shot { img: Phaser.GameObjects.Image; vx: number; vy: number; dieAt: n
 interface Bolt { kind: Fx.BoltKind; head: Phaser.GameObjects.Container; vx: number; vy: number; dir: number; mul: number; travelled: number }
 
 /** Areas left to right: the order background loading follows. */
-const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood'];
+const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'shrine_camp'];
 
 export class WorldScene extends Phaser.Scene {
   areaId = 'meadow_town';
@@ -141,6 +142,7 @@ export class WorldScene extends Phaser.Scene {
     this.climbing = null;
     this.geo = AREAS[this.areaId];
     Game.player.area = this.areaId;
+    markVisited(Game.player, this.areaId); // v0.5.29: fast travel stops
     if (data.x !== undefined) Game.player.x = data.x;
     this.monsters = [];
     this.npcs = [];

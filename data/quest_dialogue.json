@@ -451,6 +451,113 @@
         "Listen. The mist is lifting.",
         "Tell Pell the road is a road again. And come back. The wood has more paths than that one."
       ]
+    },
+    {
+      "key": "ql_hunt_1:1:ok",
+      "lines": [
+        "You want to hunt? Then learn to read what you hunt.",
+        "Start with the lights. Twenty Wisps. Not six, twenty. Enough to learn how they drift and where they turn.",
+        "Come back when it is done."
+      ]
+    },
+    {
+      "key": "ql_hunt_1:2:wait",
+      "lines": [
+        "Still drifting. Count them as they fall."
+      ]
+    },
+    {
+      "key": "ql_hunt_1:2:done",
+      "lines": [
+        "Twenty. You stopped flinching around the sixth.",
+        "Next the Thornlings. They hop, and they throw."
+      ]
+    },
+    {
+      "key": "ql_hunt_2:1:ok",
+      "lines": [
+        "Thornlings. Thirty of them.",
+        "Watch the legs. They jump before they throw, and they land where you were.",
+        "Go on."
+      ]
+    },
+    {
+      "key": "ql_hunt_2:2:wait",
+      "lines": [
+        "Thirty. Not twenty-nine."
+      ]
+    },
+    {
+      "key": "ql_hunt_2:2:done",
+      "lines": [
+        "Good. You move like you are listening now.",
+        "The last one is the hardest. The Moss Lurkers, up in the branches."
+      ]
+    },
+    {
+      "key": "ql_hunt_3:1:ok",
+      "lines": [
+        "Moss Lurkers. Forty.",
+        "They do not chase. They wait, and then they do not wait. Come close, step back, and strike when they commit.",
+        "When you finish, I will teach you what I know about hunting."
+      ]
+    },
+    {
+      "key": "ql_hunt_3:2:wait",
+      "lines": [
+        "The branches are still full. Forty."
+      ]
+    },
+    {
+      "key": "ql_hunt_3:2:done",
+      "lines": [
+        "Forty. That is a hunter's count.",
+        "Hunting is a trade, not a trick. Tracking sharpens what the wood gives you.",
+        "Hunter's Luck rolls a second chance on every kill. Spend copper and materials, and it grows while you are away.",
+        "Open it with T. I will point you at it when you come by."
+      ]
+    },
+    {
+      "key": "ql_shrine_hunt:1:ok",
+      "lines": [
+        "You came the long way. Good. Most do not.",
+        "The wisps by the shrine have been restless, and the wolves on the trail have started coming too close.",
+        "Eight Shrine Wisps. Six Moss Wolves. The trail is east of here, back the way you came."
+      ]
+    },
+    {
+      "key": "ql_shrine_hunt:2:wait",
+      "lines": [
+        "The lights are still restless. So are the wolves."
+      ]
+    },
+    {
+      "key": "ql_shrine_hunt:2:done",
+      "lines": [
+        "The shrine is quiet again. Thank you.",
+        "Take this, and sit by the fire a while."
+      ]
+    },
+    {
+      "key": "ql_shrine_word:1:ok",
+      "lines": [
+        "One more favour, if you are heading back west.",
+        "The shrine is low on lamp oil. Bramble at Whisperwood Camp keeps a stall. Tell Bramble the Keeper asks, and the Keeper will wait."
+      ]
+    },
+    {
+      "key": "ql_shrine_word:2:ok",
+      "lines": [
+        "Lamp oil. Of course. Yes, I have it. Tell the Keeper it is on its way.",
+        "Tell them I said the road is shorter going downhill."
+      ]
+    },
+    {
+      "key": "ql_shrine_word:3:done",
+      "lines": [
+        "Bramble said that? Ha. The road is not shorter going anywhere.",
+        "Thank you. The lamps will burn tonight."
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "tab": "npcs",
-  "note": "NOTE: Player-facing NPC lines. `desc` is shown in the talk dialog (or kept for later if the role opens a window directly). `notes` is design-only and is never shown in game. v0.1.2-descs.  v0.2.8: Tamsin, the Magician Path tutorial giver in Meadow Town.  v0.3.0: Wren, the woodwarden, at the Whisperwood camp.",
+  "note": "NOTE: Player-facing NPC lines. `desc` is shown in the talk dialog (or kept for later if the role opens a window directly). `notes` is design-only and is never shown in game. v0.1.2-descs.  v0.2.8: Tamsin, the Magician Path tutorial giver in Meadow Town.  v0.3.0: Wren, the woodwarden, at the Whisperwood camp.  v0.5.29: Wren moved to Whisperwood Camp; Bramble (Leather trader) and the Shrine Keeper (travel, two quests).",
   "columns": [
     "id",
     "name",
@@ -49,7 +49,21 @@
       "name": "Wren",
       "role": "hint",
       "desc": "The woodwarden. Reads tracks and weather.",
-      "notes": "v0.3.0. Stands at the camp at the Whisperwood edge (no shop). Quiet, watchful, practical; talks in tracks and weather. Gives the Whisperwood chain."
+      "notes": "v0.3.0. Stands at the camp at the Whisperwood edge (no shop). Quiet, watchful, practical; talks in tracks and weather. Gives the Whisperwood chain. v0.5.29: now stands in Whisperwood Camp, east of the bog. Gives the Hunting quest (A Hunter's Start)."
+    },
+    {
+      "id": "bramble",
+      "name": "Bramble",
+      "role": "shop",
+      "desc": "Leathers cut to fit, and a few things for the road.",
+      "notes": "v0.5.29. Trader at Whisperwood Camp. Sells the Leather set at 200c and a few consumables. Static sprite (art/camp/npc_bramble.png)."
+    },
+    {
+      "id": "shrine_keeper",
+      "name": "Shrine Keeper",
+      "role": "travel",
+      "desc": "The shrine keeps its own counsel. I keep the path.",
+      "notes": "v0.5.29. Keeper of the Shrine Camp. Two short quests; offers fast travel. Static sprite (art/camp/npc_shrine_keeper.png)."
     }
   ]
 }

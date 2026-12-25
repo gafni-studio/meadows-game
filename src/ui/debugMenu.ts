@@ -17,7 +17,7 @@ import { clampVitals } from '../systems/Player';
 
 type Tab = 'areas' | 'mobs' | 'quests' | 'clips';
 const TABS: [Tab, string][] = [['areas', 'Areas'], ['mobs', 'Mobs'], ['quests', 'Quests'], ['clips', 'Clips']];
-const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood'];
+const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'shrine_camp'];
 
 /** Characters the viewer can show: rig id and display name. */
 export function viewerCharacters(): { id: string; name: string }[] {

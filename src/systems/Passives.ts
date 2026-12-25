@@ -71,11 +71,12 @@ export const HUNTING_MINUTES = [10, 20, 40, 75, 120, 180, 300, 480, 720, 1080];
 
 /** The quest lines that open each feature. */
 const MED_LINE = 'ql_quiet_work';
-const HUNT_LINE = 'ql_mist';
+/** v0.5.29: Hunting opens when Wren finishes the three-step hunt (it used to open with ql_mist). */
+const HUNT_LINE = 'ql_hunt_3';
 
 export interface Unlocks { meditation?: boolean; elemental?: boolean; hunting?: boolean }
 
-/** Meditation opens with Ila's lesson (from the planting step); Elemental when it is turned in; Hunting once Wren is met. */
+/** Meditation opens with Ila's lesson (from the planting step); Elemental when it is turned in; Hunting once Wren's hunt (ql_hunt_3) is done. */
 export function unlockedFlags(p: P.PlayerData): Required<Unlocks> {
   const u = p.passiveUnlock ?? {};
   const med = Q.isDone(p, MED_LINE) || (Q.isActive(p, MED_LINE) && Q.state(p, MED_LINE).step >= 2);
@@ -100,7 +101,7 @@ export function nodeUnlocked(p: P.PlayerData, id: string): boolean {
 export function lockReason(p: P.PlayerData, id: string): string | null {
   if (nodeUnlocked(p, id)) return null;
   const f = featureOf(id);
-  if (f === 'hunting') return 'Meet Wren in Whisperwood (finish Mist on the North Road).';
+  if (f === 'hunting') return "Finish Wren's hunt at Whisperwood Camp (A Hunter's Start).";
   if (id === 'elemental_prod' && featureUnlocked(p, 'meditation')) return "Finish Ila's lesson (Roots That Grow).";
   return 'Ila will teach this (Roots That Grow).';
 }
@@ -125,6 +126,9 @@ export function migratePassives(p: P.PlayerData): void {
   if (any) u.meditation = true;
   if (has('elemental_prod') || has('elemental_eff_drops')) u.elemental = true;
   if (has('nature_eff_drops') || has('elemental_eff_drops') || has('hunters_luck') || Q.isDone(p, HUNT_LINE)) u.hunting = true;
+  // v0.5.29: saves from before the Hunting chain that already met Wren (ql_mist done) keep Hunting. New games carry `hunt_gate` from the start.
+  p.questFlags ??= {};
+  if (!p.questFlags.hunt_gate) { if (Q.isDone(p, 'ql_mist')) u.hunting = true; p.questFlags.hunt_gate = true; }
   p.passiveUnlock = u;
   // An in-progress upgrade of a Hunting node moves to the Hunting slot so Meditation is free.
   if (p.passiveUpgrade && featureOf(p.passiveUpgrade.nodeId) === 'hunting' && !p.huntUpgrade) {

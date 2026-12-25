@@ -301,7 +301,7 @@ describe('v0.5.11 Meditation and Hunting', () => {
     expect(Pa.startUpgrade(p, 'nature_eff_drops')).toBeNull(); // not blocked by Meditation
     expect(Pa.startUpgrade(p, 'hunters_luck')).toMatch(/Already upgrading/);
   });
-  it('locks: Hunting needs ql_mist, Elemental needs the lesson done; the bonuses are +4% and +2% per rank', () => {
+  it('locks: Hunting needs ql_hunt_3, Elemental needs the lesson done; the bonuses are +4% and +2% per rank', () => {
     const p = hero();
     expect(Pa.nodeUnlocked(p, 'nature_prod')).toBe(false);
     expect(Pa.nodeUnlocked(p, 'hunters_luck')).toBe(false);
@@ -310,6 +310,8 @@ describe('v0.5.11 Meditation and Hunting', () => {
     expect(Pa.nodeUnlocked(p, 'elemental_prod')).toBe(false);
     p.questLog = { ql_quiet_work: { step: 3, done: true }, ql_mist: { step: 3, done: true } };
     expect(Pa.nodeUnlocked(p, 'elemental_prod')).toBe(true);
+    expect(Pa.nodeUnlocked(p, 'hunters_luck')).toBe(false); // v0.5.29: Wren's hunt, not ql_mist, opens Hunting
+    p.questLog.ql_hunt_3 = { step: 2, done: true };
     expect(Pa.nodeUnlocked(p, 'hunters_luck')).toBe(true);
     p.passiveRanks = { nature_eff_drops: 10, hunters_luck: 10 };
     expect(Pa.dropMulFor(p, 'nature_essence')).toBeCloseTo(1.4);
@@ -417,5 +419,43 @@ describe('v0.5.21c economy', () => {
   });
   it('v0.5.24: Rage is flat, +3/-2 at rank 1 and +11/-6 at rank 5', () => {
     expect([1, 2, 3, 4, 5].map((r) => { const n = Sk.rageFlat(r); return [n.atk, n.def]; })).toEqual([[3, 2], [5, 3], [7, 4], [9, 5], [11, 6]]);
+  });
+});
+
+describe('v0.5.29 Whisperwood Camp, Briar Trail, Shrine Camp', () => {
+  it('the camps are reached on foot in a chain, and the camps are safe', async () => {
+    const { destinations } = await import('../src/systems/travel');
+    expect(DB.areas.whisperwood.links.east).toBe('whisperwood_camp');
+    expect(DB.areas.whisperwood_camp.links).toMatchObject({ west: 'whisperwood', east: 'briar_trail' });
+    expect(DB.areas.briar_trail.links).toMatchObject({ west: 'whisperwood_camp', east: 'shrine_camp' });
+    expect(DB.areas.shrine_camp.links).toEqual({ west: 'briar_trail' });
+    expect(AREAS.whisperwood_camp.safe && AREAS.shrine_camp.safe && !AREAS.briar_trail.safe).toBe(true);
+    for (const id of ['whisperwood', 'whisperwood_camp', 'briar_trail', 'shrine_camp']) for (const pt of AREAS[id].portals) expect(DB.areas[id].links[pt.dir], `${id} ${pt.dir}`).toBeTruthy();
+    expect(AREAS.whisperwood_camp.npcs.map((n) => n.id).sort()).toEqual(['bramble', 'wren']);
+    expect(AREAS.whisperwood.npcs).toEqual([]);
+    expect(Object.keys(DB.areas.briar_trail.spawns).sort()).toEqual(['bark_crawler', 'briar_boar', 'moss_wolf', 'shrine_wisp']);
+    for (const m of Object.keys(DB.areas.briar_trail.spawns)) expect(AREAS.briar_trail.spawnZones[m]?.length, m).toBeGreaterThan(0);
+    // fast travel: only to places already visited
+    const p = P.newPlayer();
+    expect(destinations(p, 'meadow_town').map((d) => d.id)).toEqual([]);
+    p.questFlags.visited_shrine_camp = true;
+    expect(destinations(p, 'meadow_town').map((d) => d.id)).toEqual(['shrine_camp']);
+    expect(destinations(p, 'shrine_camp').map((d) => d.id)).toEqual(['meadow_town']);
+  });
+  it('Bramble sells the Leather set at about 200c; Mara never does, and buy-back ignores Bramble', async () => {
+    const { shopPrice, vendorBuyPrice } = await import('../src/data/db');
+    for (const id of ['leather_cap', 'leather_vest', 'leather_pants', 'leather_gloves', 'leather_boots']) {
+      expect(shopPrice(id, 'bramble'), id).toBe(200);
+      expect(shopPrice(id), id).toBeNull();
+      expect(vendorBuyPrice(id), id).toBeLessThan(20);
+    }
+  });
+  it('the new mobs follow the level curve', () => {
+    for (const [id, lv] of [['moss_wolf', 7], ['bark_crawler', 8], ['briar_boar', 9]] as const) {
+      const m = DB.monsters[id];
+      expect(m.level).toBe(lv);
+      expect(m.hp).toBeGreaterThanOrEqual(40 + 12 * lv);
+      expect(m.attack).toBeGreaterThanOrEqual(6 + 4 * lv);
+    }
   });
 });

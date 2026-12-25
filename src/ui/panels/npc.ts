@@ -17,6 +17,7 @@ function talkThen(hud: Hud, id: string, then: () => void): void {
 
 export function routeNpc(hud: Hud, id: string, role: string, name: string): void {
   if (role === 'shop') {
+    hud.shopVendor = id === 'bramble' ? 'bramble' : 'mara'; // v0.5.29
     // v0.5.14: quest talk first, then the shop opens (the shop stays reachable while a quest is active).
     if (Q.wantsTalk(Game.player, id)) { talkThen(hud, id, () => { hud.shopTab = 'buy'; hud.open('shop'); }); return; }
     hud.shopTab = 'buy'; hud.open('shop'); return;
@@ -26,6 +27,10 @@ export function routeNpc(hud: Hud, id: string, role: string, name: string): void
     if (Game.player.level < Q.EXCHANGE_LEVEL && !Q.wantsTalk(Game.player, id)) { hud.openTalk(Q.greeting(id)); return; }
     if (Q.wantsTalk(Game.player, id)) { talkThen(hud, id, () => hud.open('exchange')); return; }
     hud.open('exchange'); return;
+  }
+  if (role === 'travel') { // v0.5.29: the Shrine Keeper: quest talk first, then the travel list
+    if (Q.wantsTalk(Game.player, id)) { talkThen(hud, id, () => hud.openTravel()); return; }
+    hud.openTravel(); return;
   }
   if (role === 'path') {
     // v0.2.8 Tamsin: her tutorial first; once it is done, E opens the Paths window on the Magician tab.
