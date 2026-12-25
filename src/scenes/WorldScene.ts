@@ -75,6 +75,11 @@ export class WorldScene extends Phaser.Scene {
   heroState: HeroState = newHeroState();
   lastMarkerAt = 0;
   wasMenu = false;
+  /** v0.5.23: brief fade/hold on zone entry so GPU texture uploads settle before input unlocks. */
+  entryHoldUntil = 0;
+  private floatPool: Phaser.GameObjects.Text[] = [];
+  private saveTimer?: Phaser.Time.TimerEvent;
+  private savePending = false;
   portals: { x: number; y: number; dir: string; arriveX: number; arriveY?: number; target?: string }[] = [];
   prompt!: Phaser.GameObjects.Text;
   promptBg!: Phaser.GameObjects.Graphics;
@@ -250,13 +255,37 @@ export class WorldScene extends Phaser.Scene {
       Game.events.off('use-item', onUse);
       Game.events.off('keyboard', onKb);
       Game.events.off('mara-slap', onSlap);
+      if (this.savePending) { this.savePending = false; Game.save(); }
+      this.saveTimer?.remove(false);
+      this.saveTimer = undefined;
+      this.floatPool = [];
       this.monsters.forEach((m) => m.destroy());
       this.monsters = [];
     });
     if (Game.consoleOpen) onKb(false);
 
-    // v0.4.3: warm the other areas' rigs one area at a time, nearest first, so a trip or the F2 spawner never waits.
-    backgroundRigs(this.areaId, AREA_ORDER).forEach((ids, i) => this.time.delayedCall(1500 + i * 900, () => { void ensureRigs(this, ids); }));
+    // v0.5.23: pre-allocate floating combat text pool so combat hits never create/destroy Text textures.
+    this.floatPool = [];
+    for (let i = 0; i < 16; i++) {
+      this.floatPool.push(this.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: '12px', color: '#ffffff', stroke: '#000', strokeThickness: 4, fontStyle: 'bold' }).setOrigin(0.5).setDepth(40).setVisible(false));
+    }
+    // v0.5.23: short fade-in + input hold on zone entry so first-frame GPU uploads finish before the player acts.
+    this.entryHoldUntil = this.time.now + 240;
+    this.cameras.main.fadeIn(220, 0, 0, 0);
+    // v0.5.23: warm only immediate neighboring areas' rigs once the player has stood idle (not walking or fighting), one rig at a time.
+    const neighborRigs = [...new Set(backgroundRigs(this.areaId, AREA_ORDER).slice(0, 2).flat())];
+    let lastActiveAt = this.time.now;
+    const warmNext = (idx: number) => {
+      if (!this.sys?.isActive() || idx >= neighborRigs.length) return;
+      const moving = Math.abs((this.player?.body as Phaser.Physics.Arcade.Body | undefined)?.velocity.x ?? 0) > 8;
+      const inCombat = this.time.now - this.lastCombatAt < 4000;
+      if (moving || inCombat) { lastActiveAt = this.time.now; this.time.delayedCall(1000, () => warmNext(idx)); return; }
+      if (this.time.now - lastActiveAt < 4000) { this.time.delayedCall(1000, () => warmNext(idx)); return; }
+      void ensureRigs(this, [neighborRigs[idx]]).then(() => {
+        if (this.sys?.isActive()) this.time.delayedCall(1200, () => warmNext(idx + 1));
+      });
+    };
+    this.time.delayedCall(4000, () => warmNext(0));
 
     Game.areaId = this.areaId;
     playMusic(this.areaId); // v0.5.20
@@ -271,7 +300,8 @@ export class WorldScene extends Phaser.Scene {
     if (!def) return null;
     const cx = Phaser.Math.Clamp(x, 40, this.geo.widthTiles * TILE - 40);
     const yt = spawnHeight(this.geo, cx / TILE, opts.y);
-    const m = createMonster(this, def, cx, this.groundY + 4 - yt * TILE, patrol, { ledge: opts.ledge, fly: opts.fly, arena: this.geo.arena, camp: this.geo.camp, terrain: { geo: this.geo, groundY: this.groundY + 4 } });
+    const sy = opts.y != null ? this.groundY - yt * TILE - 2 : this.groundY + 4 - yt * TILE;
+    const m = createMonster(this, def, cx, sy, patrol, { ledge: opts.ledge, fly: opts.fly, arena: this.geo.arena, camp: this.geo.camp, terrain: { geo: this.geo, groundY: this.groundY + 4 } });
     m.strikePlayer = (mult, fromX) => this.monsterSwings(m, fromX, false, mult);
     m.setDepth(8);
     this.physics.add.collider(m, this.ground);
@@ -280,7 +310,7 @@ export class WorldScene extends Phaser.Scene {
     this.physics.add.collider(m, this.platformGroup, undefined, (mob, plat) => {
       const b = (mob as Phaser.Physics.Arcade.Sprite).body as Phaser.Physics.Arcade.Body;
       const pb = (plat as Phaser.GameObjects.TileSprite).body as Phaser.Physics.Arcade.StaticBody;
-      return b.velocity.y >= 0 && b.bottom <= pb.top + 10;
+      return b.velocity.y >= 0 && b.bottom <= pb.top + 16;
     });
     this.monsters.push(m);
     return m;
@@ -300,7 +330,7 @@ export class WorldScene extends Phaser.Scene {
       climbing: !!this.climbing, combat: time - this.lastCombatAt < 3000, mobs: this.monsters.filter((m) => m.alive).length,
     }));
     const p = Game.player;
-    const menu = Game.menuOpen || Game.consoleOpen || Game.debugOpen;
+    const menu = Game.menuOpen || Game.consoleOpen || Game.debugOpen || time < this.entryHoldUntil;
     // v0.2.7: a key that closed a window (E) must not also act in the world on the next frame.
     if (menu) this.wasMenu = true;
     else if (this.wasMenu) { this.wasMenu = false; this.controls.clear(); }
@@ -353,7 +383,7 @@ export class WorldScene extends Phaser.Scene {
       if (this.chestImg.texture.key !== ck) this.chestImg.setTexture(ck); // v0.5.21d
     }
     p.x = this.player.x;
-    if (time - this.lastSave > ASSUME.autosaveMs) { this.lastSave = time; Game.save(); }
+    if (time - this.lastSave > ASSUME.autosaveMs) { this.lastSave = time; this.saveLater(); }
   }
 
   // ─────────────────────────── combat ───────────────────────────
@@ -1229,9 +1259,30 @@ export class WorldScene extends Phaser.Scene {
     return [m.x + (Math.random() - 0.5) * 10, m.y - m.visH - 46 + dy + (Math.random() - 0.5) * 4];
   }
 
+  /** v0.5.23: defer localStorage writes during active combat so saves never hitch a swing frame. */
+  saveLater() {
+    if (this.time.now - this.lastCombatAt >= 2500) { this.savePending = false; Game.save(); return; }
+    this.savePending = true;
+    this.saveTimer?.remove(false);
+    this.saveTimer = this.time.delayedCall(2500, () => {
+      this.saveTimer = undefined;
+      if (this.savePending) { this.savePending = false; Game.save(); }
+    });
+  }
+
   floatText(x: number, y: number, text: string, color: string, size: number) {
-    const t = this.add.text(x, y, text, { fontFamily: 'monospace', fontSize: `${size}px`, color, stroke: '#000', strokeThickness: 4, fontStyle: 'bold' })
-      .setOrigin(0.5).setDepth(40);
-    this.tweens.add({ targets: t, y: y - 36, alpha: 0, duration: 900, ease: 'Cubic.easeOut', onComplete: () => t.destroy() });
+    if (!text) return;
+    const pooled = this.floatPool.pop();
+    const t = pooled
+      ? pooled.setPosition(x, y).setText(text).setColor(color).setFontSize(size).setAlpha(1).setVisible(true)
+      : this.add.text(x, y, text, { fontFamily: 'monospace', fontSize: `${size}px`, color, stroke: '#000', strokeThickness: 4, fontStyle: 'bold' }).setOrigin(0.5).setDepth(40);
+    this.tweens.add({
+      targets: t, y: y - 36, alpha: 0, duration: 900, ease: 'Cubic.easeOut',
+      onComplete: () => {
+        if (!this.sys?.isActive()) return;
+        if (this.floatPool.length < 24) { t.setVisible(false); this.floatPool.push(t); }
+        else t.destroy();
+      },
+    });
   }
 }

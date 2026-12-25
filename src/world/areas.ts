@@ -183,7 +183,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnX: 3 * 32,
     water: [{ x: 7, w: 98, kind: 'river' }],
     platforms: [
-      { x: 4, y: 1.5, w: 3 }, { x: 33, y: 1.5, w: 3 }, { x: 67, y: 1.5, w: 3 },
+      { x: 4, y: 1.5, w: 3 }, { x: 33, y: 1.5, w: 3 }, { x: 67, y: 1.5, w: 3 }, { x: 102, y: 1.5, w: 3 },
       { x: 8, y: 3, w: 22 }, { x: 37, y: 3, w: 26 }, { x: 71, y: 3, w: 30 },
       { x: 14, y: 8, w: 18 }, { x: 48, y: 8, w: 20 }, { x: 84, y: 8, w: 20 },
     ],
