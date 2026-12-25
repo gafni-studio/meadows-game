@@ -25,6 +25,8 @@ export const HERO_CLIPS: ClipSet = { stand: 'idle_1', move: 'run_v2', attack: 's
 /** v0.5.2: in towns he walks (`walk` at ~78 px/s, played 1.33x so the feet keep pace); elsewhere he runs `run_v2` at normal playback. */
 export const HERO_TOWN_WALK = { clip: 'walk', playback: 1.33 };
 export const HERO_MORE = {
+  /** v0.5.28: the up-attack plays this clip (slash_up_1 on main) */
+  attackUp: 'slash_up_1',
   attacks: ['slash', 'smash_v2'], // v0.4.5: smash_v2 (painted smear); the original `smash` clip stays in the repo
   comboResetMul: 1.5,
   air: { jump: 'jump', fall: 'fall', land: 'land' },
@@ -70,3 +72,6 @@ export const MOB_RIGS: Record<string, { rig: string; clips: ClipSet; size: numbe
   'burrow_mole', 'bank_cracker', 'earth_sprite', 'ember_beetle', 'cinderback', 'frost_moth', 'spark_bug', 'shrine_wisp',
   'dusk_wisp', 'wisp', 'old_stump', 'night_stump', 'thornling', 'moss_lurker', 'mire_toad', 'hollow_stag',
 ].map((id) => [id, { rig: id, clips: MOB, size: 0.85 }]));
+
+/** v0.5.28: every clip that counts as a swing in progress (random basics + the up-attack); the down strike reuses smash_v2. */
+export const isAttackClip = (name: string): boolean => HERO_MORE.attacks.includes(name) || name === HERO_MORE.attackUp;

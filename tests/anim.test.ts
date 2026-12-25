@@ -102,6 +102,15 @@ describe('v0.4.9 hero outfit', () => {
     expect(of('upperarm_b', worn(...STARTER))).toBe('upperarm_b_starter_vest');
     expect(of('head', worn(...STARTER), 'head_blink')).toBe('head_blink');
   });
+  it('v0.5.28: unique armor uses its own atlas frames', () => {
+    expect(of('vest', worn('ember_carapace'))).toBe('vest_ember_carapace_noscarf');
+    expect(of('upperarm_f', worn('moss_woven_mantle'))).toBe('upperarm_f_moss_vest');
+    expect(of('thigh_b', worn('bullhide_girdle'))).toBe('thigh_b_bullhide_girdle');
+    expect(of('shin_f', worn('bullhide_girdle'))).toBe('shin_f_bullhide_pants_barefoot');
+    expect(of('shin_b', worn('mire_hide_boots'))).toBe('shin_b_mire_boots_barelegs');
+    expect(of('head', worn('wisp_thread_cowl'), 'head_hurt')).toBe('head_wisp_cowl_hurt');
+    expect(of('head', worn('shrine_light_charm'), 'head_blink')).toBe('head_shrine_charm_blink');
+  });
   it('everything off: bare look, no scarf', () => {
     const w = worn();
     expect(of('head', w, 'head_hurt')).toBe('head_bare_hurt');

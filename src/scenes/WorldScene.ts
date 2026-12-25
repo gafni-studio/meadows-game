@@ -4,7 +4,7 @@ import { twigBonus } from '../systems/quests/wants';
 import Phaser from 'phaser';
 import { NAME_K, VIEW_H, ZOOM, restScrollY } from '../view';
 import type { Puppet } from '../anim/Puppet';
-import type { ClipSet } from '../anim/clipMap';
+import { HERO_MORE, type ClipSet } from '../anim/clipMap';
 import { wobblePost } from './world/kitProps';
 import { buildHero, updatePuppets, heroAttack, heroCast, heroSwordTip, heroHurt, newHeroState, type HeroState } from './world/puppets';
 import { queueRigs, ensureRigs } from '../anim/assets';
@@ -269,23 +269,41 @@ export class WorldScene extends Phaser.Scene {
     for (let i = 0; i < 16; i++) {
       this.floatPool.push(this.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: '12px', color: '#ffffff', stroke: '#000', strokeThickness: 4, fontStyle: 'bold' }).setOrigin(0.5).setDepth(40).setVisible(false));
     }
-    // v0.5.23: short fade-in + input hold on zone entry so first-frame GPU uploads finish before the player acts.
-    this.entryHoldUntil = this.time.now + 240;
-    this.cameras.main.fadeIn(220, 0, 0, 0);
-    // v0.5.23: warm only immediate neighboring areas' rigs once the player has stood idle (not walking or fighting), one rig at a time.
+    // v0.5.28: keep the screen black and input held until the area's own rigs have been drawn and frames are smooth again
+    // (the first draws are where the multi-second GPU upload stalls land), then fade in. Capped at ENTRY_CAP_MS.
+    const ENTRY_CAP_MS = 4000, MIN_HOLD_MS = 300, SMOOTH_FRAMES = 6;
+    const entryAt = this.time.now;
+    this.entryHoldUntil = entryAt + ENTRY_CAP_MS;
+    this.cameras.main.fadeOut(1, 0, 0, 0);
+    let smooth = 0, revealed = false, lastActiveAt = entryAt;
+    const reveal = () => {
+      if (revealed || !this.sys?.isActive()) return;
+      revealed = true;
+      this.events.off('update', warmFrames);
+      this.entryHoldUntil = this.time.now + 240;
+      this.cameras.main.fadeIn(220, 0, 0, 0);
+      lastActiveAt = this.time.now;
+    };
+    const warmFrames = (_t: number, dt: number) => {
+      // the stall frames (> 80 ms) reset the count: only a run of quick frames means the uploads are done
+      smooth = dt < 80 ? smooth + 1 : 0;
+      if (smooth >= SMOOTH_FRAMES && this.time.now - entryAt >= MIN_HOLD_MS) reveal();
+    };
+    this.events.on('update', warmFrames);
+    this.time.delayedCall(ENTRY_CAP_MS, reveal);
+    // v0.5.28: neighbouring areas' rigs load only after the player has stood idle a good while after entry, one rig at a time.
     const neighborRigs = [...new Set(backgroundRigs(this.areaId, AREA_ORDER).slice(0, 2).flat())];
-    let lastActiveAt = this.time.now;
     const warmNext = (idx: number) => {
       if (!this.sys?.isActive() || idx >= neighborRigs.length) return;
       const moving = Math.abs((this.player?.body as Phaser.Physics.Arcade.Body | undefined)?.velocity.x ?? 0) > 8;
       const inCombat = this.time.now - this.lastCombatAt < 4000;
-      if (moving || inCombat) { lastActiveAt = this.time.now; this.time.delayedCall(1000, () => warmNext(idx)); return; }
-      if (this.time.now - lastActiveAt < 4000) { this.time.delayedCall(1000, () => warmNext(idx)); return; }
+      if (!revealed || moving || inCombat || Game.menuOpen) { lastActiveAt = this.time.now; this.time.delayedCall(1000, () => warmNext(idx)); return; }
+      if (this.time.now - lastActiveAt < 6000) { this.time.delayedCall(1000, () => warmNext(idx)); return; }
       void ensureRigs(this, [neighborRigs[idx]]).then(() => {
         if (this.sys?.isActive()) this.time.delayedCall(1200, () => warmNext(idx + 1));
       });
     };
-    this.time.delayedCall(4000, () => warmNext(0));
+    this.time.delayedCall(8000, () => warmNext(0));
 
     Game.areaId = this.areaId;
     playMusic(this.areaId); // v0.5.20
@@ -404,7 +422,7 @@ export class WorldScene extends Phaser.Scene {
     const interval = P.attackIntervalMs(p) / atkSpeed;
     let recovery = interval, clip: string | undefined, kbMul = 1;
     if (kind === 'basic' && !classic) {
-      if (o.dir) { clip = o.dir === 'up' ? 'slash' : 'smash_v2'; this.chainStep = -1; }
+      if (o.dir) { clip = o.dir === 'up' ? HERO_MORE.attackUp : 'smash_v2'; this.chainStep = -1; }
       else if (o.chain) {
         const step = nextChainStep(this.chainStep, now - this.lastBasicAt, interval);
         this.chainStep = step; this.lastBasicAt = now;
@@ -525,7 +543,7 @@ export class WorldScene extends Phaser.Scene {
       // v0.4.4 r2: the arc is a trail built from the drawn blade (bladeFx), and the impact fires on the clip's hit event as drawn
       const pup = this.heroPuppet;
       // v0.4.5: smash_v2 has its smear painted in; only the impact (spark, dust, damage) is timed on its hit event
-      const started = pup && (clip === 'slash' ? bladeTrail(this, pup, clip, onImpact) : clip === 'smash_v2' && smashImpact(this, pup, clip, onImpact));
+      const started = pup && (clip === 'slash' || clip === HERO_MORE.attackUp ? bladeTrail(this, pup, clip, onImpact) : clip === 'smash_v2' && smashImpact(this, pup, clip, onImpact));
       if (!started) {
         Fx.sideSlash(this, ox, oy, this.facing, { reach, duration: Fx.FX.basicMs, onImpact });
       }

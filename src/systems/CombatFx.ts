@@ -707,18 +707,14 @@ export function wardBurst(scene: SC, x: number, y: number): void {
   }
 }
 
-/** The lingering ward while Mana Shield lasts, redrawn each frame by the scene (ends cleanly with the buff). */
+/** v0.5.28: Mana Shield is a soft blue glow around the Hero (no ring or circle edge), redrawn each frame while the buff lasts. */
 export function wardGlow(gfx: Phaser.GameObjects.Graphics, x: number, y: number, wall: number): void {
-  const a = 0.32 + 0.14 * Math.sin(wall / 220);
-  gfx.fillStyle(0x8fc8ff, 0.1 + 0.05 * Math.sin(wall / 220));
-  gfx.fillEllipse(x, y, 58, 68);
-  gfx.lineStyle(3, 0xcfe8ff, a);
-  gfx.strokeEllipse(x, y, 58, 68);
-  // two slowly turning sparkle points on the ward
-  for (let i = 0; i < 2; i++) {
-    const t = wall / 700 + i * Math.PI;
-    gfx.fillStyle(0xffffff, 0.85);
-    gfx.fillRect(x + Math.cos(t) * 29 - 1.5, y + Math.sin(t) * 34 - 1.5, 3, 3);
+  const pulse = 0.5 + 0.5 * Math.sin(wall / 260);
+  // stacked, very faint ellipses read as a blurred halo
+  for (let i = 0; i < 5; i++) {
+    const k = 1 - i * 0.16;
+    gfx.fillStyle(0x6fb4ff, (0.035 + 0.015 * pulse) * (i + 1) * 0.6);
+    gfx.fillEllipse(x, y, 62 * k, 74 * k);
   }
 }
 

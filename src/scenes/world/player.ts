@@ -10,7 +10,7 @@ import * as P from '../../systems/Player';
 import * as Fx from '../../systems/CombatFx';
 import { toggleSit } from './puppets';
 import { COMBAT, classicCombat } from '../../systems/combatFeel';
-import { HERO_CLIPS, HERO_MORE } from '../../anim/clipMap';
+import { isAttackClip, HERO_CLIPS, HERO_MORE } from '../../anim/clipMap';
 import { slotAction } from '../../systems/Keybinds';
 import type { WorldScene } from '../WorldScene';
 
@@ -101,7 +101,7 @@ function startDash(scene: WorldScene, body: Phaser.Physics.Arcade.Body, vx: numb
   scene.heroState.sitting = false;
   // v0.5.21a: drop an attack clip that is already playing; one started during / after the dash is left alone (see updatePuppets)
   const h = scene.heroPuppet;
-  if (h?.busy && (HERO_MORE.attacks.includes(h.name) || h.name === HERO_MORE.cast)) h.play(HERO_CLIPS.stand, { restart: true });
+  if (h?.busy && (isAttackClip(h.name) || h.name === HERO_MORE.cast)) h.play(HERO_CLIPS.stand, { restart: true });
   body.setVelocityX(dir * d.speed);
 }
 
