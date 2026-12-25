@@ -181,7 +181,7 @@ export class WorldScene extends Phaser.Scene {
     // Player.
     const px = Phaser.Math.Clamp(Game.player.x, 40, W - 40);
     // Arrive on the portal's ledge, else on top of whatever solid ground is under x.
-    const py = this.arriveY != null ? groundY - this.arriveY * TILE - 2 : groundY - groundAt(this.geo, px / TILE) * TILE - 2;
+    const py = this.arriveY != null ? this.groundY - this.arriveY * TILE - 2 : groundY - groundAt(this.geo, px / TILE) * TILE - 2;
     this.player = this.physics.add.sprite(px, py, 'player.warrior').setOrigin(0.5, 1).setDepth(10);
     fitSlot(this, this.player, 'player.warrior');
     this.playerBaseScale = { x: this.player.scaleX, y: this.player.scaleY };
@@ -195,7 +195,7 @@ export class WorldScene extends Phaser.Scene {
       if (this.climbing || Game.now < this.dropUntil) return false;
       const b = (pl as Phaser.Physics.Arcade.Sprite).body as Phaser.Physics.Arcade.Body;
       const pb = (plat as Phaser.GameObjects.TileSprite).body as Phaser.Physics.Arcade.StaticBody;
-      return b.velocity.y >= 0 && b.bottom <= pb.top + 10;
+      return b.velocity.y >= 0 && (b.bottom <= pb.top + 12 || b.prev.y + b.height <= pb.top + 6);
     });
     // v0.5.17: roundPixels false. `true` floored the scroll to whole world units (3.2 screen px) while the Hero is drawn
     // at sub-unit positions, so he vibrated against the parallax while walking and looked smooth once the camera clamped at the edge.
@@ -310,7 +310,7 @@ export class WorldScene extends Phaser.Scene {
     this.physics.add.collider(m, this.platformGroup, undefined, (mob, plat) => {
       const b = (mob as Phaser.Physics.Arcade.Sprite).body as Phaser.Physics.Arcade.Body;
       const pb = (plat as Phaser.GameObjects.TileSprite).body as Phaser.Physics.Arcade.StaticBody;
-      return b.velocity.y >= 0 && b.bottom <= pb.top + 16;
+      return b.velocity.y >= 0 && (b.bottom <= pb.top + 16 || b.prev.y + b.height <= pb.top + 6);
     });
     this.monsters.push(m);
     return m;
