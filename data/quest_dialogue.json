@@ -456,7 +456,7 @@
       "key": "ql_hunt_1:1:ok",
       "lines": [
         "You want to hunt? Then learn to read what you hunt.",
-        "Start with the lights. Twenty Wisps. Not six, twenty. Enough to learn how they drift and where they turn.",
+        "Start with the lights. Thirty Wisps. Not six, thirty. Enough to learn how they drift and where they turn.",
         "Come back when it is done."
       ]
     },
@@ -469,7 +469,7 @@
     {
       "key": "ql_hunt_1:2:done",
       "lines": [
-        "Twenty. You stopped flinching around the sixth.",
+        "Thirty. You stopped flinching around the sixth.",
         "Next the Thornlings. They hop, and they throw."
       ]
     },
@@ -497,7 +497,7 @@
     {
       "key": "ql_hunt_3:1:ok",
       "lines": [
-        "Moss Lurkers. Forty.",
+        "Moss Lurkers. Thirty.",
         "They do not chase. They wait, and then they do not wait. Come close, step back, and strike when they commit.",
         "When you finish, I will teach you what I know about hunting."
       ]
@@ -505,13 +505,13 @@
     {
       "key": "ql_hunt_3:2:wait",
       "lines": [
-        "The branches are still full. Forty."
+        "The branches are still full. Thirty."
       ]
     },
     {
       "key": "ql_hunt_3:2:done",
       "lines": [
-        "Forty. That is a hunter's count.",
+        "Thirty. That is a hunter's count.",
         "Hunting is a trade, not a trick. Tracking sharpens what the wood gives you.",
         "Hunter's Luck rolls a second chance on every kill. Spend copper and materials, and it grows while you are away.",
         "Open it with T. I will point you at it when you come by."

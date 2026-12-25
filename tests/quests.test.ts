@@ -364,7 +364,7 @@ describe('v0.5.29 Hunting chain and the Shrine Camp', () => {
     p.questLog = { ql_intro: { step: 11, done: true }, ql_mist: { step: 3, done: true }, ql_lanterns: { step: 2, done: true }, ql_branches: { step: 2, done: true }, ql_hollow: { step: 4, done: true }, ql_antlers: { step: 2, done: true } };
     Q.offerAll(p, true);
     expect(Pa.featureUnlocked(p, 'hunting')).toBe(false);
-    for (const [line, mob, n] of [['ql_hunt_1', 'wisp', 20], ['ql_hunt_2', 'thornling', 30], ['ql_hunt_3', 'moss_lurker', 40]] as const) {
+    for (const [line, mob, n] of [['ql_hunt_1', 'wisp', 30], ['ql_hunt_2', 'thornling', 30], ['ql_hunt_3', 'moss_lurker', 30]] as const) {
       talk(p, 'wren');
       for (let i = 0; i < n - 1; i++) Q.onKill(p, mob);
       expect(Q.isDone(p, line)).toBe(false);
