@@ -183,10 +183,13 @@ export function effectScale(id: string, rank: number): number {
   return 1 + ((RANK_PCT[s.branch] ?? 5) / 100) * scalingRanks(s, rank);
 }
 
-export function rageNumbers(p: P.PlayerData): { dealtPct: number; takenPct: number } {
-  const base = { dealtPct: 15, takenPct: 10 }; // skills.effect for Rage
-  const k = effectScale('rage', rankOf(p, 'rage'));
-  return { dealtPct: Math.round(base.dealtPct * k), takenPct: Math.round(base.takenPct * k) };
+/** v0.5.24: Rage is flat. Rank 1 is +3 attack / -2 defense; each rank adds +2 / -1 (rank 5 = +11 / -6). */
+export function rageFlat(rank: number): { atk: number; def: number } {
+  const r = Math.max(1, rank);
+  return { atk: 1 + 2 * r, def: 1 + r };
+}
+export function rageNumbers(p: P.PlayerData): { atk: number; def: number } {
+  return rageFlat(rankOf(p, 'rage'));
 }
 
 /** v0.2.8 Mana Shield: percent less damage taken, 30% + 5% per rank beyond 1 (basic scaling), capped at 60%. */
@@ -224,12 +227,8 @@ export function rankPreview(id: string, rank: number): string {
     return id === 'thorn_volley' ? `${a}% → ${b}% damage per thorn (×3)` : `${a}% → ${b}% damage`;
   }
   if (id === 'rage') {
-    const n = (rk: number) => {
-      const k = effectScale('rage', rk);
-      return { d: Math.round(15 * k), t: Math.round(10 * k) };
-    };
-    const a = n(rank), b = n(next);
-    return `+${a.d}% dealt / +${a.t}% taken → +${b.d}% / +${b.t}%`;
+    const a = rageFlat(Math.max(1, rank)), b = rageFlat(next);
+    return `+${a.atk} attack / -${a.def} defense → +${b.atk} / -${b.def}`;
   }
   if (id === 'soul_guard') {
     const k = (hp: number) => Math.round(18 * effectScale('soul_guard', hp));

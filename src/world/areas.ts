@@ -146,6 +146,9 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 60, y0: 1.5, y1: 6, kind: 'ladder' },
       { x: 104, y0: 1.5, y1: 6, kind: 'ladder' },
       { x: 72, y0: 6, y1: 11, kind: 'rope' },
+      // v0.5.24: a second way up at the far end of each long ledge
+      { x: 32, y0: 1, y1: 6, kind: 'ladder' }, { x: 74, y0: 1, y1: 6, kind: 'ladder' }, { x: 97, y0: 1, y1: 6, kind: 'ladder' },
+      { x: 94.3, y0: 6, y1: 11, kind: 'rope' },
     ],
     decor: [
       { slot: 'deco.sign', x: 4 }, { slot: 'deco.bush', x: 9 }, { slot: 'deco.tree_round', x: 24, y: 1.5 }, { slot: 'deco.bush', x: 40 },
@@ -191,6 +194,9 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 20, y0: 3, y1: 8, kind: 'root' },
       { x: 56, y0: 3, y1: 8, kind: 'root' },
       { x: 92, y0: 3, y1: 8, kind: 'root' },
+      // v0.5.24: second roots at the far end of each long ledge
+      { x: 29.5, y0: 3, y1: 8, kind: 'root' }, { x: 62.5, y0: 3, y1: 8, kind: 'root' }, { x: 99, y0: 3, y1: 8, kind: 'root' },
+      { x: 27, y0: 0, y1: 3, kind: 'root' }, { x: 59.5, y0: 0, y1: 3, kind: 'root' },
     ],
     decor: [
       { slot: 'deco.sign', x: 4 }, { slot: 'deco.rock', x: 12, y: 3 }, { slot: 'deco.clod', x: 26, y: 3 }, { slot: 'deco.bush', x: 18, y: 8 },
@@ -225,6 +231,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     climbs: [
       { x: 61.5, y0: 0, y1: 4, kind: 'rope' }, { x: 78.5, y0: 0, y1: 4, kind: 'rope' },
       { x: 18, y0: 4, y1: 9, kind: 'rope' }, { x: 50, y0: 4, y1: 9, kind: 'rope' }, { x: 96, y0: 4, y1: 9, kind: 'rope' },
+      { x: 28, y0: 4, y1: 9, kind: 'rope' }, { x: 88, y0: 4, y1: 9, kind: 'rope' }, // v0.5.24: far-end ropes
     ],
     decor: [
       { slot: 'deco.sign', x: 4, y: 4 }, { slot: 'deco.rock', x: 12, y: 4 }, { slot: 'deco.clod', x: 30, y: 4 }, { slot: 'deco.rock', x: 44, y: 4 },
