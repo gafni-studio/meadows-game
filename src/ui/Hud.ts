@@ -9,7 +9,8 @@ import * as P from '../systems/Player';
 import { iconUrl, skillIconUrl } from '../art/sprites';
 import { displayName, formatAffix, instanceQuality, isGear, isUnique, uniqueLines, makeGear, GearInstance } from '../systems/Gear';
 import * as Sk from '../systems/Skills';
-import { SLOT_KEYS, GROUP_SLOTS } from '../systems/Bar';
+import { GROUP_SLOTS } from '../systems/Bar';
+import { slotKey, bindOf, keyLabel, keyNameOf, isReserved, setBind, resetBinds, onBindsChange, slotOfKey, BIND_ROWS, type BindAction } from '../systems/Keybinds';
 import * as Q from '../systems/Quests';
 import * as Pa from '../systems/Passives';
 import * as Ex from '../systems/Exchange';
@@ -45,8 +46,8 @@ const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySe
 export const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 /** The rewards screen: a quest's name, one flavor line and the rows. `final` = the quest is complete (banner first). */
 interface RewardPayload { line?: string; name: string; flavor: string; rows: string[]; title?: string; final?: boolean }
-type Panel = 'inventory' | 'stats' | 'shop' | 'storage' | 'skills' | 'journal' | 'passives' | 'exchange' | 'upgrade' | 'dialog' | 'rewards' | 'pause' | 'confirm' | 'drop' | 'welcome';
-const PANELS: Panel[] = ['inventory', 'stats', 'shop', 'storage', 'skills', 'journal', 'passives', 'exchange', 'upgrade', 'dialog', 'rewards', 'pause', 'confirm', 'drop', 'welcome'];
+type Panel = 'inventory' | 'stats' | 'shop' | 'storage' | 'skills' | 'journal' | 'passives' | 'exchange' | 'upgrade' | 'dialog' | 'rewards' | 'pause' | 'keys' | 'confirm' | 'drop' | 'welcome';
+const PANELS: Panel[] = ['inventory', 'stats', 'shop', 'storage', 'skills', 'journal', 'passives', 'exchange', 'upgrade', 'dialog', 'rewards', 'pause', 'keys', 'confirm', 'drop', 'welcome'];
 const TYPE_ORDER = ['consumable', 'gear', 'currency', 'material', 'misc'];
 const TYPE_LABEL: Record<string, string> = { consumable: 'Consumable', gear: 'Gear', currency: 'Currency', material: 'Material', misc: 'Junk' };
 
@@ -79,6 +80,8 @@ export class Hud {
   private historyIdx = -1;
   /** Stack picked up for moving (keyboard M or mouse drag). */
   private held: { c: P.Container; idx: number } | null = null;
+  /** v0.5.26: the action waiting for a key in the Keybindings window. */
+  private rebinding: BindAction | null = null;
   private dropItem: string | null = null;
   private dropUid: string | null = null;
   private invTab: 'all' | 'gear' | 'consumable' | 'material' | 'misc' = 'all';
@@ -100,11 +103,13 @@ export class Hud {
       <div id="levelup" hidden></div>
       <div id="questup" hidden></div>
       <div id="quest-track" hidden></div>
-      <div id="help">${classicCombat() ? 'Space/↑ jump · ↑↓ climb ladders · ↓+Space drop · F/Z attack' : 'Space jump · ↑↓ climb · ↓+Space drop · F/Z attack (↑ up, air ↓ down-strike; ↑↓ aim spells) · Shift dash'} · 1–4 attacks · 5–6 buffs · Q/G potions · E talk · I bag · C hero · K paths · J journal · L objectives · T Meditation/Hunting · Esc${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}</div>
+      <div id="help"></div> · I bag · C hero · K paths · J journal · L objectives · T Meditation/Hunting · Esc${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}</div>
       <div id="dead" hidden>Defeated…</div>
       ${PANELS.map((p) => `<div class="panel" id="p-${p}" hidden></div>`).join('')}
       <div id="console" hidden><div id="console-out"></div><input id="console-in" autocomplete="off" spellcheck="false" placeholder="type help, Enter to run, Esc to close" /></div>`;
 
+    this.paintHelp();
+    onBindsChange(() => { this.paintHelp(); this.renderPanels(); });
     Game.events.on('changed', () => this.renderPanels());
     Game.events.on('toast', (m: string, k: string, icon?: string) => this.toast(m, k, icon));
     initStreakBadge();
@@ -142,6 +147,28 @@ export class Hud {
     requestAnimationFrame(tick);
   }
 
+  /** v0.5.26: the top-right help strip, built from the live bindings. */
+  private paintHelp(): void {
+    const b = (a: BindAction) => keyLabel(bindOf(a));
+    const atk = [1, 2, 3].map((n) => b(`skill${n}` as BindAction)).join('/');
+    const move = classicCombat() ? '↑ jump · ↑↓ climb ladders · ↓+Space drop' : '←→ move · Space jump · ↑↓ climb · ↓+Space drop';
+    const fight = classicCombat() ? `${b('attack')} attack` : `${b('attack')} attack (↑ up, air ↓ down-strike; ↑↓ aim spells) · ${b('dash')} dash`;
+    $('#help').innerHTML = `${move} · ${fight} · ${atk} attacks · ${b('skill4')}/${b('skill5')} buffs · ${b('skill6')}/${b('skill7')} consumables · E talk · I bag · C hero · K paths · J journal · L objectives · T Meditation/Hunting · Esc menu${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}`;
+  }
+
+  /** The key the Keybindings window is waiting for (Esc cancels). */
+  private captureKey(e: KeyboardEvent): void {
+    e.preventDefault();
+    const action = this.rebinding!;
+    if (e.key === 'Escape') { this.rebinding = null; this.renderPanels(); return; }
+    if (e.repeat) return;
+    const name = keyNameOf(e);
+    if (!name) { this.toast(isReserved(e) ? 'That key is used by a menu' : 'Use a letter, a digit or Shift', 'warn'); return; }
+    this.rebinding = null;
+    setBind(action, name); // onBindsChange repaints
+    this.renderPanels();
+  }
+
   // ───────────────────────── keyboard ─────────────────────────
   private onKey(e: KeyboardEvent) {
     if (Game.titleOpen) return; // v0.5.3: the title screen owns the keyboard
@@ -157,6 +184,8 @@ export class Hud {
     }
     const k = e.key;
     const top = this.stack[this.stack.length - 1];
+    // v0.5.26: the Keybindings window is waiting for the key to bind
+    if (this.rebinding && top === 'keys') { this.captureKey(e); return; }
     if (k === 'Escape') {
       e.preventDefault();
       if (this.held) { this.held = null; this.renderPanels(); return; }
@@ -203,27 +232,28 @@ export class Hud {
     if (top === 'dialog' && this.dialogTalk && (k === 'Backspace' || k === 'ArrowLeft')) { e.preventDefault(); this.backTalk(); return; }
     const dirs: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     if (dirs[k]) { e.preventDefault(); this.move(top, dirs[k]); return; }
-    if (top === 'skills' && ['1', '2', '3', '4', '5', '6'].includes(k)) {
+    // v0.5.26: the hotbar keys (as bound) equip the selected skill / consumable
+    const hbSlot = e.ctrlKey || e.altKey || e.metaKey ? -1 : (() => { const n = keyNameOf(e); return n ? slotOfKey(n) : -1; })();
+    if (top === 'skills' && hbSlot >= 0 && hbSlot < 5) {
       e.preventDefault();
       const cur = this.selectedEl('skills');
       if (cur?.dataset.skill && Sk.known(Game.player, cur.dataset.skill)) {
-        const err = Sk.assignBar(Game.player, Number(k) - 1, cur.dataset.skill);
+        const err = Sk.assignBar(Game.player, hbSlot, cur.dataset.skill);
         if (err) this.toast(err, 'warn');
-        else { this.toast(`Equipped ${DB.skills[cur.dataset.skill].name} in slot ${k}`, 'info'); Game.save(); Game.changed(); }
+        else { this.toast(`Equipped ${DB.skills[cur.dataset.skill].name} in slot ${slotKey(hbSlot)}`, 'info'); Game.save(); Game.changed(); }
       } else if (cur?.dataset.skill) this.toast('Train it first', 'warn');
       return;
     }
-    if (top === 'inventory' && ['q', 'Q', 'g', 'G'].includes(k) && !this.held) {
+    if (top === 'inventory' && hbSlot >= 5 && !this.held) {
       e.preventDefault();
       const cur = this.selectedEl('inventory');
       const id = cur?.dataset.item;
       if (id && DB.items[id]?.item_type === 'consumable') {
-        const slot = k.toLowerCase() === 'q' ? 6 : 7;
-        Sk.assignBar(Game.player, slot, id);
-        this.toast(`Bound ${DB.items[id].name} to ${SLOT_KEYS[slot]}`, 'info');
+        Sk.assignBar(Game.player, hbSlot, id);
+        this.toast(`Bound ${DB.items[id].name} to ${slotKey(hbSlot)}`, 'info');
         Game.save(); Game.changed();
       } else if (id) {
-        this.toast('Only potions and food can be bound to Q or G', 'warn');
+        this.toast('Only potions and food can be bound to a consumable key', 'warn');
       }
       return;
     }
@@ -380,7 +410,7 @@ export class Hud {
     if (c.prod !== prodHtml) { c.prod = prodHtml; const line = $('#prod-line'); if (line) line.innerHTML = prodHtml; }
 
     const cd = (id: string) => Math.max(0, (Game.cooldowns[id] ?? 0) - now);
-    // v0.2.7: grouped slots (attack 1-4, buff 5-6, potions Q/G). Icon boxed and centred, one-line names.
+    // v0.2.7: grouped slots (attacks, buffs, consumables; v0.5.26 keys from Keybinds). Icon boxed and centred, one-line names.
     // v0.5.21a: the markup carries no cooldown overlay; cooldown fractions are collected in slot order and applied to the live <em>s
     const cds: number[] = [];
     const slot = (key: string, name: string, sub: string, cdMs: number, total: number, icon = '') => {
@@ -389,7 +419,7 @@ export class Hud {
     };
     const bar = Sk.barOf(p);
     const barSlot = (i: number) => {
-      const key = SLOT_KEYS[i];
+      const key = slotKey(i);
       const id = bar[i];
       if (!id) return slot(key, '', 'empty', 0, 1);
       if (Sk.isHotbarSkill(id)) {
@@ -406,8 +436,8 @@ export class Hud {
     };
     const grp = (label: string, idx: number[]) => `<div class="hb-group"><div class="hb-label">${label}</div><div class="hb-slots">${idx.map(barSlot).join('')}</div></div>`;
     const html =
-      `<div class="hb-group"><div class="hb-label">Basic</div><div class="hb-slots">${slot('F/Z', 'Attack', 'hold', 0, 1)}</div></div>` +
-      grp('Attacks', GROUP_SLOTS.attack) + grp('Buffs', GROUP_SLOTS.buff) + grp('Potions', GROUP_SLOTS.potion);
+      `<div class="hb-group"><div class="hb-label">Basic</div><div class="hb-slots">${slot(keyLabel(bindOf('attack')), 'Attack', 'hold', 0, 1)}</div></div>` +
+      grp('Attacks', GROUP_SLOTS.attack) + grp('Buffs', GROUP_SLOTS.buff) + grp('Consumables', GROUP_SLOTS.potion);
     const hb = $('#hotbar');
     if (hb.dataset.last !== html) { hb.innerHTML = html; hb.dataset.last = html; c.cds = ''; }
     const cdKey = cds.map((v) => Math.round(v)).join(',');
@@ -710,10 +740,16 @@ export class Hud {
       $('#p-pause').innerHTML = `<h3>Menu</h3><p>Last saved: ${saved}${p.cheated ? ' · <span class="warn">test console used</span>' : ''}</p>
         <div class="btns col"><button data-nav data-key="resume" data-close="pause">Resume</button>
         <button data-nav data-key="save" data-act="save">Save now</button>
+        <button data-nav data-key="keys" data-act="openkeys">Keybindings</button>
         <button data-nav data-key="mute" data-aud="mute">Sound: ${au.muted ? 'Off' : 'On'}</button>
         <div class="aud-row"><button data-nav data-key="mdn" data-aud="music" data-step="-0.05">−</button> Music ${Math.round(au.music * 100)}% <button data-nav data-key="mup" data-aud="music" data-step="0.05">+</button></div>
         <div class="aud-row"><button data-nav data-key="sdn" data-aud="sfx" data-step="-0.05">−</button> Effects ${Math.round(au.sfx * 100)}% <button data-nav data-key="sup" data-aud="sfx" data-step="0.05">+</button></div>
         <button data-nav data-key="reset" data-act="reset">New game (erase save)</button></div>${hint('↑↓←→ select · Enter choose · Esc close')}`;
+    }
+    if (this.stack.includes('keys')) {
+      const rows = BIND_ROWS.map((r) => `<div class="aud-row">${r.label}: <button data-nav data-key="bind:${r.action}" data-act="rebind" data-bind="${r.action}">${this.rebinding === r.action ? 'press a key…' : keyLabel(bindOf(r.action))}</button></div>`).join('');
+      $('#p-keys').innerHTML = `<h3>Keybindings</h3><p>Move and aim: arrow keys · Jump: Space. Pick a row, press Enter, then the new key (letters, 0–9, Shift).</p>
+        <div class="btns col">${rows}<button data-nav data-key="kreset" data-act="resetkeys">Reset defaults</button><button data-nav data-key="kback" data-close="keys">Back</button></div>${hint(this.rebinding ? 'Press the new key · Esc cancel' : '↑↓ select · Enter rebind · Esc close')}`;
     }
     if (this.stack.includes('confirm')) {
       $('#p-confirm').innerHTML = `<h3>Erase save?</h3><p>This deletes your character and starts over.</p>
@@ -786,7 +822,7 @@ export class Hud {
         ${tabBtn('all', 'All')}${tabBtn('gear', 'Gear')}${tabBtn('consumable', 'Consumables')}${tabBtn('material', 'Materials')}${tabBtn('misc', 'Junk')}
       </div>
       <div class="split"><div class="grid bag">${items}</div><div class="preview" id="inv-preview"></div></div>
-      ${hint(this.held ? 'Moving: ←↑↓→ pick a slot · Enter / M place · Esc cancel' : '←↑↓→ select · Enter use/equip · 2× click use · Tab filter · 1-6 hotbar · M move · X drop · Esc close')}`;
+      ${hint(this.held ? 'Moving: ←↑↓→ pick a slot · Enter / M place · Esc cancel' : '←↑↓→ select · Enter use/equip · 2× click use · Tab filter · consumable key binds · M move · X drop · Esc close')}`;
   }
 
   /** Bag tiles for the current inventory tab. Empty slots only appear on All. Click selects — no instant use/equip. */
@@ -909,7 +945,7 @@ export class Hud {
     if (mode === 'inv') {
       btns.push(`<button data-act="askdrop" data-item="${id}"${piece ? ` data-uid="${piece.uid}"` : ''}>Drop</button>`);
       if (it.item_type === 'consumable') {
-        for (const i of GROUP_SLOTS.potion) btns.push(`<button data-act="bind" data-item="${id}" data-slot="${i + 1}">${SLOT_KEYS[i]}</button>`);
+        for (const i of GROUP_SLOTS.potion) btns.push(`<button data-act="bind" data-item="${id}" data-slot="${i + 1}">${slotKey(i)}</button>`);
       }
     }
     const action: Record<string, string> = {
@@ -1170,6 +1206,9 @@ export class Hud {
       else { this.toast(`${g ? displayName(g) : 'Gear'} upgraded`, 'rare'); playSfx('upgrade_success'); Game.changed(); Game.save(); }
     }
     else if (d.act === 'openupgrade') { this.open('upgrade'); }
+    else if (d.act === 'openkeys') { this.rebinding = null; this.open('keys'); }
+    else if (d.act === 'rebind' && d.bind) { this.rebinding = d.bind as BindAction; this.renderPanels(); }
+    else if (d.act === 'resetkeys') { resetBinds(); this.toast('Keybindings reset', 'info'); }
     else if (d.trade) {
       const err = Ex.trade(p, d.trade, 1);
       if (err) this.toast(err, 'warn');
@@ -1191,7 +1230,7 @@ export class Hud {
     else if (d.act === 'bind' && d.item && d.slot) {
       if (DB.items[d.item]?.item_type === 'consumable') {
         Sk.assignBar(p, Number(d.slot) - 1, d.item);
-        this.toast(`Bound ${DB.items[d.item].name} to ${SLOT_KEYS[Number(d.slot) - 1]}`, 'info');
+        this.toast(`Bound ${DB.items[d.item].name} to ${slotKey(Number(d.slot) - 1)}`, 'info');
         Game.save();
       }
     }

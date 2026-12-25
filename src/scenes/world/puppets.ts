@@ -149,7 +149,9 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
         st.airSince = 0;
         if (landed && !dashing && !(h.busy && HARD.has(h.name)) && !Game.dead) h.play(HERO_MORE.air.land, { restart: true, once: true });
         else if (!busy && !(h.busy && h.name === HERO_MORE.air.land && vx <= 8)) {
-          if (st.crouching) h.play(vx > 8 && h.has(HERO_MORE.crouchWalk) ? HERO_MORE.crouchWalk : HERO_MORE.crouch); // v0.5.17, v0.5.21a
+          // v0.5.26: a dash shows the low, forward-leaning `crouch` pose; a swing started in the dash is `busy` and keeps its attack clip
+          if (dashing) h.play(HERO_MORE.crouch);
+          else if (st.crouching) h.play(vx > 8 && h.has(HERO_MORE.crouchWalk) ? HERO_MORE.crouchWalk : HERO_MORE.crouch); // v0.5.17, v0.5.21a
           else if (st.sitting && vx < 8) h.play(HERO_MORE.sit);
           else if (vx > 8 && HERO_CLIPS.move) {
             // v0.5.2: towns walk (`walk`, 78 px/s, 1.33x playback); the field runs `run_v2` at normal playback

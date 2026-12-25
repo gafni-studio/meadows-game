@@ -11,6 +11,7 @@ import * as Fx from '../../systems/CombatFx';
 import { toggleSit } from './puppets';
 import { COMBAT, classicCombat } from '../../systems/combatFeel';
 import { HERO_CLIPS, HERO_MORE } from '../../anim/clipMap';
+import { slotAction } from '../../systems/Keybinds';
 import type { WorldScene } from '../WorldScene';
 
 /** v0.5.2: walking pace in towns, running pace elsewhere (px/s). */
@@ -68,14 +69,7 @@ export function playerInput(scene: WorldScene, time: number, delta: number, menu
     } else if (scene.controls.down('attack')) {
       swing();
     }
-    if (scene.controls.pressed('skill1')) scene.useHotbar(0);
-    if (scene.controls.pressed('skill2')) scene.useHotbar(1);
-    if (scene.controls.pressed('skill3')) scene.useHotbar(2);
-    if (scene.controls.pressed('skill4')) scene.useHotbar(3);
-    if (scene.controls.pressed('skill5')) scene.useHotbar(4);
-    if (scene.controls.pressed('skill6')) scene.useHotbar(5);
-    if (scene.controls.pressed('skill7')) scene.useHotbar(6);
-    if (scene.controls.pressed('skill8')) scene.useHotbar(7);
+    for (let i = 0; i < 7; i++) if (scene.controls.pressed(slotAction(i))) scene.useHotbar(i);
     if (scene.controls.pressed('interact')) scene.interact();
     // Walk wobble: ~35% slower than v0.1.2 (period 95 vs 70) and tied to actual move speed.
     const spd = Math.abs(body.velocity.x);

@@ -6,6 +6,7 @@ import { splitCount, surfaceSpan, zoneBounds, spawnHeight } from '../src/world/s
 import * as P from '../src/systems/Player';
 import * as Sk from '../src/systems/Skills';
 import * as Bar from '../src/systems/Bar';
+import * as Kb from '../src/systems/Keybinds';
 import { rollDrops, MAX_STACK_PER_KILL } from '../src/systems/Loot';
 import * as Pa from '../src/systems/Passives';
 import { affinityOf, incomingDamage } from '../src/systems/Combat';
@@ -55,13 +56,14 @@ describe('Hero stats', () => {
 });
 
 describe('equip slots (v0.2.7 / v0.2.9)', () => {
-  it('attacks 1-4, buffs 5-6, potions Q/G; the wrong slot is refused with a hint', () => {
+  it('attacks 0-2, buffs 3-4, consumables 5-6; the wrong slot is refused with a hint', () => {
     const { p } = freshHero();
     expect(Bar.assignBar(p, 0, 'rage')).toMatch(/Buffs go in the buff slots/);
     expect(Bar.assignBar(p, 4, 'power_strike')).toMatch(/Attacks go in the attack slots/);
-    expect(Bar.assignBar(p, 0, 'meadow_dew')).toMatch(/Potions go in the Q and G slots/);
+    expect(Bar.assignBar(p, 0, 'meadow_dew')).toMatch(/Potions go in the consumable slots/);
     expect(Bar.assignBar(p, 4, 'rage')).toBeNull();
-    expect(Bar.assignBar(p, 5, 'mana_shield')).toBeNull();
+    expect(Bar.assignBar(p, 3, 'mana_shield')).toBeNull();
+    expect(Bar.assignBar(p, 3, 'power_strike')).toMatch(/Attacks go in/); // v0.5.26: slot 3 is a buff now
     expect(Bar.assignBar(p, 1, 'magic_bolt')).toBeNull();
   });
   it('a saved bar with skills in the wrong slots is sorted on load', () => {
@@ -70,11 +72,27 @@ describe('equip slots (v0.2.7 / v0.2.9)', () => {
     Bar.migrateBar(p);
     p.skillBar.forEach((id, i) => { if (id) expect(Bar.idGroup(id), `${id} in slot ${i}`).toBe(Bar.slotGroup(i)); });
   });
-  it('an old six-slot bar becomes the grouped eight-slot bar', () => {
+  it('an old six-slot bar becomes the grouped seven-slot bar', () => {
     const { p } = freshHero();
     p.skillBar = ['power_strike', 'rage', null, null, 'meadow_dew', 'clear_dew'];
     Bar.migrateBar(p);
-    expect(p.skillBar).toEqual(['power_strike', null, null, null, 'rage', null, 'meadow_dew', 'clear_dew']);
+    expect(p.skillBar).toEqual(['power_strike', null, null, 'rage', null, 'meadow_dew', 'clear_dew']);
+  });
+  it('v0.5.26: an eight-slot bar drops its 4th attack slot (that skill is unslotted)', () => {
+    const { p } = freshHero();
+    p.skillBar = ['power_strike', null, null, 'magic_bolt', 'rage', 'mana_shield', 'meadow_dew', 'clear_dew'];
+    Bar.migrateBar(p);
+    expect(p.skillBar).toEqual(['power_strike', null, null, 'rage', 'mana_shield', 'meadow_dew', 'clear_dew']);
+  });
+  it('v0.5.26: keybinds default to F / A S D / 1 2 / Q W / Shift; a taken key is swapped', () => {
+    const b = Kb.getBinds();
+    expect([b.attack, b.skill1, b.skill2, b.skill3, b.skill4, b.skill5, b.skill6, b.skill7, b.dash]).toEqual(['F', 'A', 'S', 'D', 'ONE', 'TWO', 'Q', 'W', 'SHIFT']);
+    Kb.setBind('skill1', 'S');
+    expect([Kb.bindOf('skill1'), Kb.bindOf('skill2')]).toEqual(['S', 'A']);
+    Kb.resetBinds();
+    expect(Kb.bindOf('skill1')).toBe('A');
+    expect(Kb.keyNameOf({ code: 'KeyE' })).toBeNull(); // menu key
+    expect(Kb.keyNameOf({ code: 'Digit3' })).toBe('THREE');
   });
 });
 

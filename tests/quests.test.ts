@@ -16,7 +16,7 @@ function playIntro(p: P.PlayerData) {
   talk(p, 'mara');
   Q.onAction(p, 'buy', 'strawberry');
   talk(p, 'mara');
-  Q.onAction(p, 'eat_berry', 6);
+  Q.onAction(p, 'eat_berry', 5);
   talk(p, 'ila');
   Q.onAction(p, 'spend_point');
   talk(p, 'calden');
@@ -341,7 +341,7 @@ describe('v0.5.14 playtest fixes', () => {
     talk(p, 'pell'); talk(p, 'mara');
     Q.onAction(p, 'buy', 'strawberry');
     talk(p, 'mara');
-    Q.onAction(p, 'eat_berry', 6);
+    Q.onAction(p, 'eat_berry', 5);
     talk(p, 'ila');
     expect(Q.isDone(p, 'ql_intro') || step(p, 'ql_intro').step > 7).toBe(true);
     const q = freshHero().p;
