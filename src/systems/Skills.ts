@@ -111,7 +111,7 @@ export function unlockStatus(p: P.PlayerData, s: SkillDef): { ok: boolean; reaso
 /** v0.2.6: a skill whose every rank 1-10 lists its own recipe (a Copper row at each rank). No 1.6× scaling. */
 const EXPLICIT = new Set(
   [...new Set(COSTS.map((r) => r.skill_id))].filter((id) =>
-    Array.from({ length: 10 }, (_, i) => i + 1).every((rk) => COSTS.some((r) => r.skill_id === id && r.rank === rk && r.material_id === 'copper_coin'))),
+    Array.from({ length: 10 }, (_, i) => i + 1).every((rk) => COSTS.some((r) => r.skill_id === id && r.rank === rk))),
 );
 
 export function nextCost(id: string, nextRank: number): Cost[] {
