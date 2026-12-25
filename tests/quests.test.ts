@@ -218,7 +218,7 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     expect(Q.roadOpen(p)).toBe(false);
     talk(p, 'pell'); // its "not yet" does not block the road
     expect(Q.roadOpen(p)).toBe(true);
-    Q.checkPlace(p, 'whisperwood', 4);
+    Q.checkPlace(p, 'whisperwood_camp', 4); // v0.5.29: Wren stands in the camp past the bog
     expect(Q.markerFor(p, 'wren')).toBe('?');
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_mist')).toBe(true);
@@ -353,5 +353,44 @@ describe('v0.5.14 playtest fixes', () => {
     expect(COLLECT['ql_warm_coat:2']).toEqual({ wool: 8, fur: 12 });
     const { p } = freshHero();
     expect(Q.questNeedsItem(p, 'twig')).toBe(false);
+  });
+});
+
+describe('v0.5.29 Hunting chain and the Shrine Camp', () => {
+  it('Wren hunts: 20 Wisps, 30 Thornlings, 40 Moss Lurkers; Hunting opens only after step 3 (old saves keep it)', async () => {
+    const Pa = await import('../src/systems/Passives');
+    const { p, rewards } = freshHero();
+    p.level = 8;
+    p.questLog = { ql_intro: { step: 11, done: true }, ql_mist: { step: 3, done: true }, ql_lanterns: { step: 2, done: true }, ql_branches: { step: 2, done: true }, ql_hollow: { step: 4, done: true }, ql_antlers: { step: 2, done: true } };
+    Q.offerAll(p, true);
+    expect(Pa.featureUnlocked(p, 'hunting')).toBe(false);
+    for (const [line, mob, n] of [['ql_hunt_1', 'wisp', 20], ['ql_hunt_2', 'thornling', 30], ['ql_hunt_3', 'moss_lurker', 40]] as const) {
+      talk(p, 'wren');
+      for (let i = 0; i < n - 1; i++) Q.onKill(p, mob);
+      expect(Q.isDone(p, line)).toBe(false);
+      Q.onKill(p, mob);
+      talk(p, 'wren');
+      expect(Q.isDone(p, line), line).toBe(true);
+      expect(rewards.at(-1)!.rows.length, line).toBeGreaterThanOrEqual(3); // XP, Copper, a consumable
+    }
+    expect(Pa.featureUnlocked(p, 'hunting')).toBe(true);
+    const old = freshHero().p;
+    old.questFlags = {}; // a save from before the chain
+    old.questLog = { ql_mist: { step: 3, done: true } };
+    Pa.migratePassives(old);
+    expect(Pa.featureUnlocked(old, 'hunting')).toBe(true);
+  });
+  it('Shrine Keeper: a hunt, then a word for Bramble and back', () => {
+    const { p } = freshHero();
+    p.level = 7;
+    p.questLog = { ql_intro: { step: 11, done: true }, ql_mist: { step: 3, done: true }, ql_lanterns: { step: 2, done: true } };
+    Q.offerAll(p, true);
+    talk(p, 'shrine_keeper');
+    for (let i = 0; i < 8; i++) Q.onKill(p, 'shrine_wisp');
+    for (let i = 0; i < 6; i++) Q.onKill(p, 'moss_wolf');
+    talk(p, 'shrine_keeper');
+    expect(Q.isDone(p, 'ql_shrine_hunt')).toBe(true);
+    talk(p, 'shrine_keeper'); talk(p, 'bramble'); talk(p, 'shrine_keeper');
+    expect(Q.isDone(p, 'ql_shrine_word')).toBe(true);
   });
 });

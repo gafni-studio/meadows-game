@@ -1,4 +1,5 @@
 import { classicCombat } from '../systems/combatFeel'; // v0.5.19: classic help line
+import * as Tr from '../systems/travel';
 import { DB, xpToNext, shopPrice, vendorBuyPrice, consumableEffect, descOf } from '../data/db';
 import { ASSUME } from '../data/assumptions';
 import { DEV_CONSOLE } from '../config';
@@ -58,6 +59,8 @@ export class Hud {
   /** v0.5.16: last inventory tile click; two quick clicks on the same tile = Enter (a re-render swaps the element, so no dblclick event). */
   sel: Partial<Record<Panel, string>> = {}; // selected data-key per panel
   shopTab: 'buy' | 'sell' = 'buy';
+  /** v0.5.29: whose stall the shop window shows (Mara in town, Bramble at the camp). */
+  shopVendor = 'mara';
   private treeTab: Pa.Feature = 'meditation';
   pathTab = 'warrior';
   /** v0.3.1: the skill pulsing in the Paths window after its Path quest (cleared on the first click or close). */
@@ -288,7 +291,7 @@ export class Hud {
       this.renderPanels();
       return;
     }
-    if (k === 'Tab' && top === 'passives') { e.preventDefault(); this.treeTab = this.treeTab === 'meditation' ? 'hunting' : 'meditation'; this.sel.passives = undefined; this.renderPanels(); }
+    if (k === 'Tab' && top === 'passives') { e.preventDefault(); if (!Pa.featureUnlocked(Game.player, 'hunting')) return; this.treeTab = this.treeTab === 'meditation' ? 'hunting' : 'meditation'; this.sel.passives = undefined; this.renderPanels(); }
   }
 
   private navEls(panel: Panel): HTMLElement[] {
@@ -771,8 +774,8 @@ export class Hud {
     const p = Game.player;
     let tiles = '';
     if (this.shopTab === 'buy') {
-      for (const s of DB.shop.filter((s) => s.role === 'sell' && DB.items[s.item_id])) {
-        const price = shopPrice(s.item_id)!;
+      for (const s of DB.shop.filter((s) => s.role === 'sell' && DB.items[s.item_id] && (s.vendor ?? 'mara') === this.shopVendor)) {
+        const price = shopPrice(s.item_id, this.shopVendor)!;
         tiles += this.tile(`buy:${s.item_id}`, s.item_id, 'buy', '', `${price}c`, p.coins < price, `data-buy="${s.item_id}"`);
       }
     } else {
@@ -786,8 +789,8 @@ export class Hud {
       }
       if (!tiles) tiles = '<p class="muted">Nothing to sell yet.</p>';
     }
-    $('#p-shop').innerHTML = `<div class="frame-title">Mara's Shop<button class="x" data-close="shop">×</button></div>
-      <div class="tabs"><button data-nav data-key="tab:buy" data-tab="buy" class="${this.shopTab === 'buy' ? 'on' : ''}">Buy</button><button data-nav data-key="tab:sell" data-tab="sell" class="${this.shopTab === 'sell' ? 'on' : ''}">Sell</button>
+    $('#p-shop').innerHTML = `<div class="frame-title">${this.shopVendor === 'bramble' ? "Bramble's Stall" : "Mara's Shop"}<button class="x" data-close="shop">×</button></div>
+      <div class="tabs"><button data-nav data-key="tab:buy" data-tab="buy" class="${this.shopTab === 'buy' ? 'on' : ''}">Buy</button><button data-nav data-key="tab:sell" data-tab="sell" class="${this.shopTab === 'sell' ? 'on' : ''}">Sell</button>${Tr.destinations(p, Game.areaId).length ? '<button data-nav data-key="travel" data-act="opentravel">Travel</button>' : ''}
       <span class="coins"><img src="${iconUrl('copper_coin')}"> ${p.coins}</span></div>
       <div class="split"><div class="grid">${tiles}</div><div class="preview" id="shop-preview"></div></div>
       ${hint(`←↑↓→ select · Enter ${this.shopTab === 'buy' ? 'buy' : 'sell'} · Tab Buy/Sell · Esc close`)}`;
@@ -930,7 +933,7 @@ export class Hud {
       const chk = P.canEquip(p, id);
       if (!chk.ok && el.dataset.mode !== 'equipped') lines.push(`<span class="warn">${esc(chk.reason ?? '')}</span>`);
     }
-    const buy = shopPrice(id);
+    const buy = shopPrice(id, this.shopVendor);
     const mode = el.dataset.mode ?? '';
     const usable = it.item_type === 'consumable' && !!(eff.hp || eff.mp || eff.buff);
     const btns: string[] = [];
@@ -948,7 +951,7 @@ export class Hud {
     }
     const action: Record<string, string> = {
       buy: buy !== null ? (p.coins >= buy ? 'Enter: buy 1' : '<span class="warn">Not enough copper</span>') : '',
-      sell: vendorBuyPrice(id, piece) !== null ? 'Enter: sell 1' : '<span class="warn">Mara does not buy this</span>',
+      sell: vendorBuyPrice(id, piece) !== null ? 'Enter: sell 1' : `<span class="warn">${this.shopVendor === 'bramble' ? 'Bramble' : 'Mara'} does not buy this</span>`,
       inv: (usable ? 'Enter: use' : g ? 'Enter: equip' : '') + (mode === 'inv' ? ' · M: move · X: drop' : ''),
       equipped: 'Enter: unequip',
       storage: 'Enter: take the stack · 1: take one',
@@ -995,6 +998,18 @@ export class Hud {
     }
   }
 
+  /** v0.5.29: the free fast-travel list (camps and town the Hero has already walked to). */
+  openTravel() {
+    const dests = Tr.destinations(Game.player, Game.areaId);
+    const list = dests.length
+      ? dests.map((x) => `<button data-nav data-key="to:${x.id}" data-act="travel" data-to="${x.id}">${esc(x.name)}</button>`).join('')
+      : '<p class="muted">You have not been anywhere else yet.</p>';
+    this.dialogHtml = `<h3>Travel</h3><p>Free. Only to places you have walked to before.</p><div class="btns">${list}</div>`;
+    this.dialogTalk = null;
+    this.sel.dialog = undefined;
+    this.open('dialog');
+  }
+
   /** Open the Meditation / Hunting window on a tab (Wren and Ila point here). */
   openPassives(tab: Pa.Feature) {
     this.treeTab = tab;
@@ -1005,6 +1020,8 @@ export class Hud {
   private renderPassives() {
     const p = Game.player;
     Pa.settle(p, Date.now(), true);
+    // v0.5.29: Hunting stays off the screen until Wren has taught it (no locked tab)
+    if (this.treeTab === 'hunting' && !Pa.featureUnlocked(p, 'hunting')) this.treeTab = 'meditation';
     const tree = this.treeTab;
     const info = Pa.FEATURE_INFO[tree];
     const busy = Pa.upgradeOf(p, tree);
@@ -1037,7 +1054,7 @@ export class Hud {
     }
     const tab = (f: Pa.Feature) => `<button data-nav data-key="tab:${f}" data-tree="${f}" class="${tree === f ? 'on' : ''}">${Pa.FEATURE_INFO[f].name}${Pa.featureUnlocked(p, f) ? '' : ' 🔒'}</button>`;
     $('#p-passives').innerHTML = `<div class="frame-title">${info.name} <small>(T) · taught by ${info.npcName}</small><button class="x" data-close="passives">×</button></div>
-      <div class="tabs">${tab('meditation')}${tab('hunting')}</div>
+      <div class="tabs">${tab('meditation')}${Pa.featureUnlocked(p, 'hunting') ? tab('hunting') : ''}</div>
       <p class="muted">${esc(lead)}</p>
       <div class="split"><div class="grid sk">${tiles}</div><div class="preview" id="passives-preview"></div></div>
       ${hint('←↑↓→ select · Enter upgrade · Tab switch · Esc close')}`;
@@ -1205,6 +1222,8 @@ export class Hud {
       else { this.toast(`${g ? displayName(g) : 'Gear'} upgraded`, 'rare'); playSfx('upgrade_success'); Game.changed(); Game.save(); }
     }
     else if (d.act === 'openupgrade') { this.open('upgrade'); }
+    else if (d.act === 'opentravel') { this.close('shop'); this.openTravel(); }
+    else if (d.act === 'travel' && d.to) { const dest = Tr.destinations(p, Game.areaId).find((x) => x.id === d.to); if (dest) Game.scene?.travel(dest.id, dest.x); }
     else if (d.act === 'openkeys') { this.rebinding = null; this.open('keys'); }
     else if (d.act === 'rebind' && d.bind) { this.rebinding = d.bind as BindAction; this.renderPanels(); }
     else if (d.act === 'resetkeys') { resetBinds(); this.toast('Keybindings reset', 'info'); }
@@ -1246,7 +1265,7 @@ export class Hud {
     }
     else if (d.unequip) P.unequip(p, d.unequip as P.EquipSlot);
     else if (d.buy) {
-      const price = shopPrice(d.buy);
+      const price = shopPrice(d.buy, this.shopVendor);
       if (price !== null && p.coins >= price) { p.coins -= price; if (isGear(d.buy)) P.addGear(p, makeGear(d.buy, { mode: 'typical', magic: false })); else P.addItem(p, d.buy, 1); this.toast(`Bought ${DB.items[d.buy].name}`, 'loot'); playSfx('buy'); Q.onAction(p, 'buy', d.buy); Game.save(); }
       else this.toast('Not enough copper', 'warn');
     } else if (d.sell) {

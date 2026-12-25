@@ -56,7 +56,8 @@ export const kitX = (px: number) => px * ART;
 const BANKS_SLOT: Record<string, string> = { 'deco.rock': 'bank_rock', 'deco.clod': 'clod', 'deco.sign': 'signpost', 'deco.bush': 'bush_round', 'deco.tree_round': 'tree_round' };
 /** v0.5.6: Whisperwood's slot mapping (whisperwood/KIT.md). */
 const WOOD_SLOT: Record<string, string> = { 'deco.tent': 'camp_tent', 'deco.campfire': 'campfire', 'deco.sign': 'signpost', 'deco.old_tree': 'oak_dark', 'deco.fern': 'fern',
-  'deco.mushroom': 'mushrooms', 'deco.reeds': 'reeds', 'deco.dead_tree': 'dead_tree' };
+  'deco.mushroom': 'mushrooms', 'deco.reeds': 'reeds', 'deco.dead_tree': 'dead_tree',
+  'deco.market': 'shop_market', 'deco.rock': 'rock_large', 'deco.rocks': 'rocks_small' }; // v0.5.29: the camps
 /** A few stones along the river (West only; optional in the spec). x in tiles. */
 const RIVER_STONES = [22, 47, 75, 98];
 

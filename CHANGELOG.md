@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.29
+Whisperwood Camp (Wren moved here, Bramble sells the Leather set), Wren's three-step Hunting chain (Hunting tab hidden until it is done), Briar Trail with Moss Wolf / Bark Crawler / Briar Boar, Shrine Camp with two quests, free fast travel between town and the camps. See `docs/v0.5.29.md`.
+
 ## v0.5.28
 Zone-entry hold until rigs are drawn, level-scaled monster HP/attack, Ember Beetle drops Cracked Bank Stone (1%), Whisperwood props seated, `slash_up_1` up-swing, soft blue Mana Shield glow, `(+N)` attribute text, Calden stone needs level 5 only, unique item icons and worn frames. See `docs/v0.5.28.md`.
 

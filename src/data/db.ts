@@ -59,7 +59,7 @@ export interface MonsterDef {
   anim_speed?: number | null;
 }
 export interface DropRow { monster_id: string; item_id: string; drop_rate: number; min_qty: number; max_qty: number; unlock_requirement_id: string | null }
-export interface ShopRow { id: string; item_id: string; role: 'sell' | 'buy'; price: number | null; currency: string; stock: string; notes: string }
+export interface ShopRow { id: string; vendor?: string; item_id: string; role: 'sell' | 'buy'; price: number | null; currency: string; stock: string; notes: string }
 export interface GearDef { item_id: string; slot: string; class_id: string; required_stat: string | null; required_value: number; stat_multiplier: number; defense: number; weapon_damage: number; /** v0.5.27: fixed Magic Attack of wands and staffs (spells only); missing = 0 */ magic_attack?: number; defense_min?: number; defense_max?: number; weapon_damage_min?: number; weapon_damage_max?: number; description?: string; desc?: string; /** v0.5.12: named monster gear, fixed bonuses, never magic. */ unique?: boolean; bonuses?: Partial<Record<UniqueBonus, number>>; /** v0.5.13: synergy + upgrade-material family. */ family?: GearFamily }
 export type GearFamily = 'nature' | 'elemental' | 'spiritual'
 export type UniqueBonus = 'crit' | 'hp' | 'mp' | 'mpRegen' | 'def' | 'nature' | 'elemental';
@@ -123,8 +123,9 @@ export function buffNumbers(skillId: string): { dealtPct: number; takenPct: numb
 }
 
 /** Shop price of an item if Mara sells it. */
-export function shopPrice(itemId: string): number | null {
-  const r = DB.shop.find((s) => s.role === 'sell' && s.item_id === itemId);
+/** v0.5.29: `vendor` picks one shop's row (Mara by default; Bramble has her own rows). Buy-back always uses Mara's prices. */
+export function shopPrice(itemId: string, vendor = 'mara'): number | null {
+  const r = DB.shop.find((s) => s.role === 'sell' && s.item_id === itemId && (s.vendor ?? 'mara') === vendor);
   return r?.price ?? null;
 }
 

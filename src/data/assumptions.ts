@@ -29,7 +29,9 @@ export const ASSUME = {
   // Chase is still 1.6× walk speed; the player stays at 148.
   monsterSpeed: { field_mouse: 42, wool_sheep: 30, crow: 55, burrow_mole: 32, earth_sprite: 40, ember_beetle: 32, wool_shoulder: 28, bank_cracker: 30, cinderback: 32, spark_bug: 36, frost_moth: 34, boar: 40, angry_bull: 36, old_stump: 20,
     // v0.3.0 Whisperwood: Wisp and Thornling about the Crow's speed; the Lurker is slow (its lunge is not); the Toad hops.
-    wisp: 52, thornling: 54, moss_lurker: 22, mire_toad: 34, hollow_stag: 40, default: 36 } as Record<string, number>,
+    wisp: 52, thornling: 54, moss_lurker: 22, mire_toad: 34, hollow_stag: 40,
+    // v0.5.29: the wolf is fast, the crawler slow, the Briar Boar walks like a Boar
+    moss_wolf: 62, bark_crawler: 20, briar_boar: 42, default: 36 } as Record<string, number>,
   // Player movement (px/s, px/s², px/s). v0.1.3: 148 (was 190, ≈−22%).
   playerSpeed: 111, // v0.5.0: 25% slower (was 148)
   townSpeed: 78, // v0.5.2: walking pace in towns (areas with `town: true`)
@@ -85,6 +87,10 @@ export const MONSTER_FEEL: Record<string, MonsterFeel> = {
   angry_bull: { acc: 11, eva: 7, kbRes: 0.55, range: 44, windupMs: [420, 640] }, // v0.3.1: longer, for the snort and paw
   boar: { acc: 10, eva: 7, kbRes: 0.45, range: 34, windupMs: [400, 500] }, // v0.3.1: clear head-down wind-up
   old_stump: { acc: 13, eva: 5, kbRes: 0.9, range: 40, windupMs: [500, 800] },
+  // v0.5.29: Moss Wolf quick and short wind-up; Bark Crawler heavy (knockback resistant); Briar Boar like the Boar with a longer head-down
+  moss_wolf: { acc: 13, eva: 12, kbRes: 0.2, range: 30, windupMs: [260, 400] },
+  bark_crawler: { acc: 12, eva: 4, kbRes: 0.85, range: 28, windupMs: [420, 620] },
+  briar_boar: { acc: 12, eva: 7, kbRes: 0.55, range: 38, windupMs: [420, 540] },
   // v0.3.0 Whisperwood. Lurker: short pause, then a heavy lunge-bite (range ~30). Toad: tongue lash (range ~44).
   wisp: { acc: 11, eva: 12, kbRes: 0.1, range: 18, windupMs: [420, 620] },
   thornling: { acc: 12, eva: 12, kbRes: 0.2, range: 22, windupMs: [300, 480] },
@@ -134,6 +140,8 @@ export const MOB_KIND: Record<string, MobKind> = {
   mire_toad: { hop: { vy: 330, vxMul: 2.6, everyMs: [700, 1200] } },
   // v0.3.1: short charges
   boar: { lungeVx: 220 },
+  moss_wolf: { lungeVx: 200 }, // v0.5.29
+  briar_boar: { lungeVx: 250 },
   angry_bull: { lungeVx: 260 },
 };
 
@@ -261,7 +269,7 @@ export const MAGIC = {
 
 /** v0.2.6: contact damage — a bump from a mob that is in combat is this fraction of a normal swing. */
 /** v0.5.4: `noBump` mobs only hurt through a telegraphed swing (the Boar), never by body contact. */
-export const CONTACT = { fraction: 0.4, kbScale: 0.45, noBump: ['boar'] };
+export const CONTACT = { fraction: 0.4, kbScale: 0.45, noBump: ['boar', 'briar_boar'] };
 
 /** v0.2.6: how long (ms) an aggroed mob that cannot reach the player tries before giving up. */
 export const GIVE_UP_MS = 2750;
@@ -284,6 +292,7 @@ export const AFFINITY: Record<string, { weak?: School; immune?: School }> = {
   frost_moth: { weak: 'nature', immune: 'elemental' },
   shrine_wisp: { weak: 'nature' }, dusk_wisp: { weak: 'nature' }, night_stump: { weak: 'nature' },
   // v0.3.0 Whisperwood: nature mobs are weak to Elemental, the (spiritual) Wisp to Nature. Nothing is immune.
+  moss_wolf: { weak: 'elemental' }, bark_crawler: { weak: 'elemental' }, briar_boar: { weak: 'elemental' }, // v0.5.29
   wisp: { weak: 'nature' }, thornling: { weak: 'elemental' }, moss_lurker: { weak: 'elemental' }, mire_toad: { weak: 'elemental' }, hollow_stag: { weak: 'elemental' },
 };
 export const WEAK_MUL = 1.5;

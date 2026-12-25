@@ -560,6 +560,9 @@ export function greeting(npc: string): TalkResult | null {
       'Stay off the moss that breathes. Watch the lights. Come back before dark.',
     ]);
   }
+  if (npc === 'shrine_keeper') {
+    return say('shrine_keeper', ['The shrine keeps its own counsel. I keep the path.', 'I can send you back to a place you have already walked to. No charge.']);
+  }
   if (npc === 'calden') {
     return say('calden', [
       'A swing is a conversation. The post doesn’t lie, and neither do I.',

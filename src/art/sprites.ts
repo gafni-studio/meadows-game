@@ -39,6 +39,9 @@ export const SPRITES: Record<string, SpriteSlot> = {
   'npc.calden': char('npc_calden', 48, 48, 0x8e7cc3, [10, 14, 3, 2]),
   'npc.ila': char('npc_ila', 48, 48, 0x45a5a5, [10, 14, 3, 2]),
   'npc.tamsin': char('npc_tamsin', 48, 48, 0x4a6ad0, [10, 14, 3, 2]),
+  // v0.5.29: static camp NPCs (320 px painted sprites, ~49 world units tall like the rigged NPCs)
+  'npc.bramble': { w: 25, h: 49, color: 0x8a6a3a, shape: 'roundrect', file: `${A}camp/npc_bramble.png` },
+  'npc.shrine_keeper': { w: 31, h: 49, color: 0x9fc0d8, shape: 'roundrect', file: `${A}camp/npc_shrine_keeper.png` },
   'npc.wren': char('npc_wren', 48, 48, 0x4a7a40, [10, 14, 3, 2]), // v0.3.0 (Pell's sprite in woodwarden green)
 
   // Monsters (one slot per monsters.id)
@@ -62,6 +65,10 @@ export const SPRITES: Record<string, SpriteSlot> = {
   'monster.moss_lurker': char('monster_moss_lurker', 60, 48, 0x4a7a30, [15, 11, 2, 4], { frameW: 20, frameH: 16 }),
   'monster.mire_toad': char('monster_mire_toad', 60, 48, 0x6a8a3a, [17, 11, 1, 4], { frameW: 20, frameH: 16 }),
   'monster.hollow_stag': char('monster_hollow_stag', 128, 128, 0x8a8478, [20, 18, 4, 13], { frameW: 32, frameH: 32 }),
+  // v0.5.29: static painted mobs (no frames; Monster's wobble and the wind-up tweens are their only animation). Body in source px.
+  'monster.moss_wolf': { w: 46, h: 42, color: 0x5a6a4a, shape: 'roundrect', file: `${A}camp/mob_moss_wolf.png`, body: [260, 200, 45, 120] },
+  'monster.bark_crawler': { w: 34, h: 40, color: 0x6a5238, shape: 'roundrect', file: `${A}camp/mob_bark_crawler.png`, body: [200, 170, 37, 150] },
+  'monster.briar_boar': { w: 54, h: 42, color: 0x6a4a3a, shape: 'roundrect', file: `${A}camp/mob_briar_boar.png`, body: [310, 210, 50, 110] },
   'monster.default': { w: 32, h: 32, color: 0xcc3355, shape: 'roundrect' },
 
   // World
