@@ -862,7 +862,7 @@ export class Hud {
         lines.push(`Attack ${this.delta(cmp.atk, cmp.atkDelta)}`);
         lines.push(`Defense ${this.delta(cmp.def, cmp.defDelta)}`);
       }
-      lines.push(`Slot: ${g.slot}${g.class_id !== 'any' ? ` · ${g.class_id}` : ''}`);
+      lines.push(`Slot: ${g.slot}`);
       if (g.required_stat && g.required_value > 0) lines.push(`Requires ${g.required_value} ${g.required_stat === 'any' ? 'total points' : g.required_stat}`);
       const chk = P.canEquip(p, id);
       if (!chk.ok && el.dataset.mode !== 'equipped') lines.push(`<span class="warn">${esc(chk.reason ?? '')}</span>`);
