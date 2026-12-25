@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { ASSUME } from '../../data/assumptions';
 import { Game } from '../../systems/GameState';
 import { Puppet, hideHost, mirror } from '../../anim/Puppet';
-import { HERO_CLIPS, HERO_CLIMB, HERO_HEIGHT, HERO_MORE, HERO_TOWN_WALK } from '../../anim/clipMap';
+import { isAttackClip, HERO_CLIPS, HERO_CLIMB, HERO_HEIGHT, HERO_MORE, HERO_TOWN_WALK } from '../../anim/clipMap';
 import { rigReady } from '../../anim/assets';
 import { outfitWorn } from '../../anim/outfit';
 import { classicCombat } from '../../systems/combatFeel';
@@ -95,7 +95,7 @@ export function heroHurt(scene: WorldScene, contact = false): void {
   scene.heroState.sitting = false;
   // v0.5.18: a contact bump never replaces the swing or cast pose (a real hit still does); classic keeps the old behaviour
   const h = scene.heroPuppet;
-  if (contact && !classicCombat() && h?.busy && (HERO_MORE.attacks.includes(h.name) || h.name === HERO_MORE.cast)) return;
+  if (contact && !classicCombat() && h?.busy && (isAttackClip(h.name) || h.name === HERO_MORE.cast)) return;
   scene.heroPuppet?.play(HERO_CLIPS.hurt, { restart: true, once: true });
 }
 /** v0.4.3: the X key. Sitting is only for a Hero standing on the ground. */
@@ -114,7 +114,7 @@ function heroCheer(scene: WorldScene): void {
 
 /** v0.5.4: world units (19 px of the 160 px Hero) the death2 lying frames are raised. */
 const DEATH_LIFT = 5.9;
-const HARD = new Set<string>([...HERO_MORE.attacks, HERO_MORE.cast, HERO_CLIPS.hurt!]);
+const HARD = new Set<string>([...HERO_MORE.attacks, HERO_MORE.attackUp, HERO_MORE.cast, HERO_CLIPS.hurt!]);
 /** Clips that stop as soon as he moves or leaves the ground. */
 const SOFT = new Set<string>([HERO_MORE.air.land, HERO_MORE.cheer]);
 

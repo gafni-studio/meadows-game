@@ -72,3 +72,6 @@ export const MOB_RIGS: Record<string, { rig: string; clips: ClipSet; size: numbe
   'burrow_mole', 'bank_cracker', 'earth_sprite', 'ember_beetle', 'cinderback', 'frost_moth', 'spark_bug', 'shrine_wisp',
   'dusk_wisp', 'wisp', 'old_stump', 'night_stump', 'thornling', 'moss_lurker', 'mire_toad', 'hollow_stag',
 ].map((id) => [id, { rig: id, clips: MOB, size: 0.85 }]));
+
+/** v0.5.28: every clip that counts as a swing in progress (random basics + the up-attack); the down strike reuses smash_v2. */
+export const isAttackClip = (name: string): boolean => HERO_MORE.attacks.includes(name) || name === HERO_MORE.attackUp;

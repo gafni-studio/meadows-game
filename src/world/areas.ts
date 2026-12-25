@@ -275,9 +275,9 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 46, y0: 9, y1: 13, kind: 'vine' }, { x: 74, y0: 9, y1: 13, kind: 'rope' },
     ],
     decor: [
-      { slot: 'deco.tent', x: 5 }, { slot: 'deco.campfire', x: 12 }, { slot: 'deco.sign', x: 15 },
-      { slot: 'deco.old_tree', x: 30 }, { slot: 'deco.fern', x: 36 }, { slot: 'deco.mushroom', x: 48 }, { slot: 'deco.old_tree', x: 64 },
-      { slot: 'deco.fern', x: 72 }, { slot: 'deco.mushroom', x: 86 }, { slot: 'deco.old_tree', x: 96 }, { slot: 'deco.fern', x: 106 },
+      { slot: 'deco.tent', x: 5, y: 1 }, { slot: 'deco.campfire', x: 12, y: 1 }, { slot: 'deco.sign', x: 15, y: 1 },
+      { slot: 'deco.old_tree', x: 30, y: 1 }, { slot: 'deco.fern', x: 36, y: 1 }, { slot: 'deco.mushroom', x: 48, y: 1 }, { slot: 'deco.old_tree', x: 64, y: 1 },
+      { slot: 'deco.fern', x: 72, y: 1 }, { slot: 'deco.mushroom', x: 86, y: 1 }, { slot: 'deco.old_tree', x: 96, y: 1 }, { slot: 'deco.fern', x: 106, y: 1 },
       { slot: 'deco.reeds', x: 116 }, { slot: 'deco.reeds', x: 128 }, { slot: 'deco.dead_tree', x: 138 }, { slot: 'deco.reeds', x: 146 },
       { slot: 'deco.dead_tree', x: 153 }, { slot: 'deco.dead_tree', x: 160 }, { slot: 'deco.dead_tree', x: 172 }, { slot: 'deco.dead_tree', x: 179 },
       { slot: 'deco.mushroom', x: 30, y: 9 }, { slot: 'deco.fern', x: 66, y: 9 }, { slot: 'deco.mushroom', x: 58, y: 13 },
