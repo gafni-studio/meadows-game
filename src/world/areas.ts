@@ -234,8 +234,9 @@ export const AREAS: Record<string, AreaGeometry> = {
     npcs: [],
     portals: [{ x: 2, y: 4, dir: 'west', arriveX: 108 }, { x: 110, y: 4, dir: 'east', arriveX: 3 }],
     spawnZones: {
-      ember_beetle: [{ x: [6, 56], y: 4, n: 2 }, { x: [84, 106], y: 4, n: 1 }, { x: [9, 29], y: 9, n: 1 }, { x: [43, 57], y: 9, n: 1 }],
-      spark_bug: [{ x: [20, 56], y: 4, n: 2 }, { x: [82, 106], y: 4, n: 1 }, { x: [87, 105], y: 9, n: 1 }],
+      ember_beetle: [{ x: [6, 56], y: 4, n: 3 }, { x: [84, 106], y: 4, n: 1 }, { x: [9, 29], y: 9, n: 1 }, { x: [43, 57], y: 9, n: 1 }],
+      spark_bug: [{ x: [20, 56], y: 4, n: 2 }, { x: [82, 106], y: 4, n: 1 }, { x: [87, 105], y: 9, n: 2 }],
+      earth_sprite: [{ x: [12, 54], y: 4, n: 2 }, { x: [10, 28], y: 9, n: 1 }, { x: [88, 104], y: 9, n: 1 }],
     },
     namedSpawns: [{ id: 'bank_cracker', x: 70 }, { id: 'cinderback', x: 100, y: 9 }],
   },

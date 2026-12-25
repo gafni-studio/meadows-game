@@ -312,9 +312,13 @@ export class Hud {
     const p = Game.player;
     if (!p) return;
     const set = (sel: string, cur: number, max: number, label: string) => {
+      // v0.5.21d: per-bar cache of label + fill permille, so the DOM is only written when something changed
+      const frac = Math.max(0, Math.min(1, cur / max));
+      const key = `${Math.round(frac * 1000)}|${label}`;
+      if (this.hudCache.bars[sel] === key) return;
+      this.hudCache.bars[sel] = key;
       const el = $(sel);
       const fill = el.firstElementChild as HTMLElement;
-      const frac = Math.max(0, Math.min(1, cur / max));
       fill.style.width = `${frac * 100}%`;
       fill.style.visibility = frac > 0 ? '' : 'hidden'; // v0.4.6: the skinned fill has a 16 px minimum (rounded ends)
       (el.lastElementChild as HTMLElement).textContent = label;
@@ -421,7 +425,7 @@ export class Hud {
     }
   }
   /** v0.5.21a: last values written to the HUD DOM */
-  private hudCache: { lvl?: string; area?: string; coins?: string; buffs?: string; prod?: string; layout?: string; cds?: string } = {};
+  private hudCache: { lvl?: string; area?: string; coins?: string; buffs?: string; prod?: string; layout?: string; cds?: string; bars: Record<string, string> } = { bars: {} };
 
   /** v0.2.9: every quest completion plays the banner and sound first, then the rewards screen. */
   private showRewards(r: RewardPayload) {

@@ -74,8 +74,8 @@
       "zone_id": "meadows",
       "order": 5,
       "level_range": "4-6",
-      "monster_ids": "ember_beetle, spark_bug",
-      "spawn_counts": "ember_beetle 5, spark_bug 4",
+      "monster_ids": "ember_beetle, spark_bug, earth_sprite",
+      "spawn_counts": "ember_beetle 6, spark_bug 5, earth_sprite 4",
       "connections": "west: dirt_banks_west; east: meadow_shrine",
       "notes": "v0.3.0: a cave. Cave floor, upper galleries by rope (Cinderback), and a lower pit you drop into (Bank-Cracker’s den). The Meadow Shrine past it stays closed."
     },
