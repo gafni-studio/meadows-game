@@ -58,7 +58,8 @@ function ext(): 'ogg' | 'mp3' {
   return a.canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3';
 }
 let fileExt: 'ogg' | 'mp3' | null = null;
-const url = (kind: 'music' | 'sfx', name: string) => `${BASE}/${kind}/${kind === 'music' ? 'music_' : 'sfx_'}${name}.${(fileExt ??= ext())}`;
+const MUSIC_FILE: Record<string, string> = { meadow_east: 'meadow_east_v2' };
+const url = (kind: 'music' | 'sfx', name: string) => `${BASE}/${kind}/${kind === 'music' ? 'music_' : 'sfx_'}${kind === 'music' ? (MUSIC_FILE[name] ?? name) : name}.${(fileExt ??= ext())}`;
 
 // ───────────────────────────── music ─────────────────────────────
 interface Track { el: HTMLAudioElement; level: number; target: 0 | 1 }
