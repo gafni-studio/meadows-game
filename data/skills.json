@@ -78,7 +78,7 @@
       "effect": "150% AoE ground slam + short stun",
       "description": "Slam the ground and stagger nearby foes.",
       "desc": "Slam the ground and stagger nearby foes.",
-      "notes": "v0.2.1 / B-004: unlocked at rank 1 by completing A Crack in the Dirt, which starts when you pick up a Cracked Bank Stone. Calden finishes the line only at level 3 + STR 5. Further ranks at Calden (v0.2.1 mixes Dry Root from rank 2). Nature AoE slam, slightly above Power Strike.  v0.2.5 cooldown 2.4s (was 3.0s, −20%). Recipe rank 1: Earth Shard replaces Branch, Clay replaces Bark.",
+      "notes": "v0.2.1 / B-004: unlocked at rank 1 by completing A Crack in the Dirt, which starts when you pick up a Cracked Bank Stone. Calden finishes the line only at level 3 + STR 5. Further ranks at Calden (v0.2.1 mixes Dry Root from rank 2). Nature AoE slam, slightly above Power Strike.  v0.2.5 cooldown 2.4s (was 3.0s, −20%). Recipe rank 1: Earth Shard replaces Branch, Stone replaces Bark.",
       "path_id": "warrior",
       "prev_skill_id": "power_strike"
     },

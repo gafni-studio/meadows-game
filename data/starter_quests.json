@@ -1,6 +1,6 @@
 {
   "tab": "starter_quests",
-  "note": "DRAFT — First-30-minute quest chain for Meadows. Teaches movement, combat, looting, the shop, spending ability points, ranking the first basic skill with Monster Essence, exchanging commons for category essence, and the first passive-tree point. Quest rewards cover most of the rank-1 basic-skill cost (30 Monster Essence, 5 Training Scrolls, 20 coins) and most of the rank-1 Nature Production cost (50 Pebble, 40 Bark, 5 Earth Shard, 50 Nature Essence, 30 coins), with a short hunt still required so the grind is not skipped. Total quest XP is 440; most leveling still comes from kills (level 2 during the early fights, around level 4 by the end). NPC names are original and plain: Pell (greeter), Mara (vendor), Calden (trainer), Ila (exchange). Placeholders, to be tuned. v0.1.2-descs: `desc` is the short player-facing quest blurb. `notes` and tuning remarks stay design-only and are never shown in game.",
+  "note": "DRAFT — First-30-minute quest chain for Meadows. Teaches movement, combat, looting, the shop, spending ability points, ranking the first basic skill with Monster Essence, exchanging commons for category essence, and the first passive-tree point. Quest rewards cover most of the rank-1 basic-skill cost (30 Monster Essence, 5 Training Scrolls, 20 coins) and most of the rank-1 Nature Production cost (50 Stone, 40 Feather, 5 Earth Shard, 50 Nature Essence, 30 coins), with a short hunt still required so the grind is not skipped. Total quest XP is 440; most leveling still comes from kills (level 2 during the early fights, around level 4 by the end). NPC names are original and plain: Pell (greeter), Mara (vendor), Calden (trainer), Ila (exchange). Placeholders, to be tuned. v0.1.2-descs: `desc` is the short player-facing quest blurb. `notes` and tuning remarks stay design-only and are never shown in game.",
   "columns": [
     "id",
     "name",
@@ -111,12 +111,12 @@
       "name": "Ten for One",
       "giver": "Ila",
       "area_id": "meadow_town",
-      "objective": "Bring 10 Nature commons (Twig, Bark, Pebble, Clay, Wool, Feather, or Fur, in any mix) to Ila and exchange them for 1 Nature Essence.",
+      "objective": "Bring 10 Nature commons (Bark, Stone, Root, Wool, Feather, or Fur, in any mix) to Ila and exchange them for 1 Nature Essence.",
       "reward_xp": 120,
       "reward_coins": 20,
-      "reward_items": "nature_essence x35; pebble x40; bark x30; earth_shard x5",
+      "reward_items": "nature_essence x35; stone x40; feather x30; earth_shard x5",
       "prerequisite": "sq_rank_skill",
-      "notes": "Teaches the 10:1 commons-to-category-essence exchange (see the exchange tab). Ila minds the exchange bench in town. The reward is most of a rank-1 Nature Production passive (50 Pebble, 40 Bark, 5 Earth Shard, 50 Nature Essence, 30 coins). Earth Shards are ~3% on Earth Sprite and are not realistically farmed in the first 30 minutes, so they are granted here. The player still needs about 15 Nature Essence and 10 Pebble / 10 Bark from inventory, a short hunt, or one more exchange.",
+      "notes": "Teaches the 10:1 commons-to-category-essence exchange (see the exchange tab). Ila minds the exchange bench in town. The reward is most of a rank-1 Nature Production passive (50 Stone, 40 Feather, 5 Earth Shard, 50 Nature Essence, 30 coins). Earth Shards are ~3% on Earth Sprite and are not realistically farmed in the first 30 minutes, so they are granted here. The player still needs about 15 Nature Essence and 10 Stone / 10 Feather from inventory, a short hunt, or one more exchange.",
       "desc": "Bring Ila 10 Nature commons and exchange them for 1 Nature Essence."
     },
     {

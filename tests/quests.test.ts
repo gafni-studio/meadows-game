@@ -8,7 +8,7 @@ import * as P from '../src/systems/Player';
 import { freshHero, talk, step, MATERIALS, bagOf } from './helpers';
 import { tab } from '../src/data/db';
 import { COLLECT } from '../src/systems/quests/maps';
-import { twigBonus, questWants } from '../src/systems/quests/wants';
+import { furBonus, questWants } from '../src/systems/quests/wants';
 
 /** Play Welcome to Meadow Town to the end the way a player would. */
 function playIntro(p: P.PlayerData) {
@@ -27,7 +27,7 @@ function playWarrior(p: P.PlayerData) {
   for (let i = 0; i < 3; i++) Q.onDummyHit(p);
   talk(p, 'calden');
   for (let i = 0; i < 5; i++) Q.onKill(p, 'field_mouse');
-  P.addItem(p, 'twig', 10);
+  P.addItem(p, 'fur', 10);
   talk(p, 'calden');
 }
 
@@ -108,11 +108,11 @@ describe('Path of the Warrior and Path of the Magician', () => {
     for (let i = 0; i < 5; i++) Q.onKill(p, 'field_mouse');
     expect(step(p, 'ql_warrior').step).toBe(5);
     expect(Q.markerFor(p, 'calden')).toBe(null); // no Twig yet
-    P.addItem(p, 'twig', 10);
+    P.addItem(p, 'fur', 10);
     expect(Q.markerFor(p, 'calden')).toBe('?');
     talk(p, 'calden');
     expect(step(p, 'ql_warrior').done).toBe(true);
-    expect(p.inventory.twig ?? 0).toBe(0);
+    expect(p.inventory.fur ?? 0).toBe(0);
     expect(p.skillRanks.power_strike ?? 0).toBe(0);
     expect(Q.pathRevealed(p, 'warrior')).toBe(true);
     expect(rewards.at(-1)!.rows).toEqual(['75 XP', '5 Copper', 'Warrior Path revealed', 'Power Strike training is now open']);
@@ -249,7 +249,7 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     // The Drowned Hollow: glands, then the tracks, then back to Wren
     p.level = 8; Q.offerAll(p, true);
     talk(p, 'wren');
-    P.addItem(p, 'toad_gland', 3);
+    P.addItem(p, 'moss_fiber', 3);
     Q.tick(p);
     expect(step(p, 'ql_hollow').step).toBe(3);
     Q.checkPlace(p, 'whisperwood', 120);
@@ -258,7 +258,7 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     expect(Q.markerFor(p, 'wren')).toBe('?');
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_hollow')).toBe(true);
-    expect(p.inventory.toad_gland ?? 0).toBe(0);
+    expect(p.inventory.moss_fiber ?? 0).toBe(0);
 
     // Antlers in the Mist: the first Stag kill always gives the antler
     p.level = 9; Q.offerAll(p, true);
@@ -274,15 +274,15 @@ describe('the Whisperwood chain (v0.3.0)', () => {
 });
 
 describe('v0.3.1 objectives and the farm list', () => {
-  it('Path of the Warrior shows one line with Twig and Field Mouse counts, gold-ready once both are full', () => {
+  it('Path of the Warrior shows one line with Fur and Field Mouse counts, gold-ready once both are full', () => {
     const { p } = freshHero();
     playIntro(p);
     talk(p, 'calden');
     for (let i = 0; i < 3; i++) Q.onDummyHit(p);
     talk(p, 'calden');
     const o = Q.currentObjectives(p).find((x) => x.line === 'ql_warrior')!;
-    expect(o.objective).toBe('Defeat mice and gather twigs outside the west gate.');
-    expect(o.counts.map((c) => `${c.label}: ${c.have}/${c.need}`)).toEqual(['Twig: 0/10', 'Field Mouse: 0/5']);
+    expect(o.objective).toBe('Defeat mice and gather fur outside the west gate.');
+    expect(o.counts.map((c) => `${c.label}: ${c.have}/${c.need}`)).toEqual(['Fur: 0/10', 'Field Mouse: 0/5']);
     expect(o.ready).toBe(false);
   });
   it('a farm entry lists the next rank recipe and goes away once that rank is trained', async () => {
@@ -299,27 +299,27 @@ describe('v0.3.1 objectives and the farm list', () => {
   });
 });
 
-describe('v0.5.3 twig errand and auto-pickup', () => {
+describe('v0.5.3 fur errand and auto-pickup', () => {
   it('each Field Mouse drops a Twig while the step is active and the bag has fewer than 10; Twigs in the bag count', () => {
     const { p } = freshHero();
     playIntro(p);
     talk(p, 'calden');
     for (let i = 0; i < 3; i++) Q.onDummyHit(p);
-    talk(p, 'calden'); // step 4: mice and twigs
-    expect(twigBonus(p, 'field_mouse', 0)).toBe(1);
-    expect(twigBonus(p, 'wool_sheep', 0)).toBe(0);
-    expect(questWants(p, 'twig')).toBe(true);
+    talk(p, 'calden'); // step 4: mice and fur
+    expect(furBonus(p, 'field_mouse', 0)).toBe(1);
+    expect(furBonus(p, 'wool_sheep', 0)).toBe(0);
+    expect(questWants(p, 'fur')).toBe(true);
     expect(questWants(p, 'wool')).toBe(false);
-    P.addItem(p, 'twig', 9);
-    expect(twigBonus(p, 'field_mouse', 0)).toBe(1);
-    expect(twigBonus(p, 'field_mouse', 1)).toBe(0); // a rolled Twig counts too
-    P.addItem(p, 'twig', 1);
-    expect(twigBonus(p, 'field_mouse', 0)).toBe(0);
+    P.addItem(p, 'fur', 9);
+    expect(furBonus(p, 'field_mouse', 0)).toBe(1);
+    expect(furBonus(p, 'field_mouse', 1)).toBe(0); // a rolled Twig counts too
+    P.addItem(p, 'fur', 1);
+    expect(furBonus(p, 'field_mouse', 0)).toBe(0);
   });
   it('no Twig bonus and no auto-pickup before or after the step', () => {
     const { p } = freshHero();
-    expect(twigBonus(p, 'field_mouse', 0)).toBe(0);
-    expect(questWants(p, 'twig')).toBe(false);
+    expect(furBonus(p, 'field_mouse', 0)).toBe(0);
+    expect(questWants(p, 'fur')).toBe(false);
   });
 });
 
@@ -352,7 +352,7 @@ describe('v0.5.14 playtest fixes', () => {
   it('Wool Before Winter needs 8 wool and 12 fur; the shop marks quest items', () => {
     expect(COLLECT['ql_warm_coat:2']).toEqual({ wool: 8, fur: 12 });
     const { p } = freshHero();
-    expect(Q.questNeedsItem(p, 'twig')).toBe(false);
+    expect(Q.questNeedsItem(p, 'fur')).toBe(false);
   });
 });
 

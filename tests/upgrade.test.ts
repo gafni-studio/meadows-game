@@ -25,11 +25,11 @@ describe('Gear upgrades', () => {
     const { p } = freshHero();
     const w = give(p, 'meadow_blade');
     const before = P.attack(p);
-    stock(p, { copper_nail: 3, nature_essence: 2 }); // v0.5.27: the piece's own material + family Essence
+    stock(p, { metal_scrap: 3, nature_essence: 2 }); // v0.5.27: the piece's own material + family Essence
     expect(U.upgrade(p, w.uid)).toBeNull();
     expect(w.upgrade).toBe(1);
     expect(p.coins).toBe(985);
-    expect(p.inventory.copper_nail ?? 0).toBe(0);
+    expect(p.inventory.metal_scrap ?? 0).toBe(0);
     expect(displayName(w)).toBe('Meadow Blade +1');
     expect(P.attack(p)).toBeGreaterThan(before);
     expect(U.weaponBonus({ ...w, upgrade: 5 })).toBe(5);
@@ -46,21 +46,21 @@ describe('Gear upgrades', () => {
   it('needs Copper, the piece\'s own materials and Essence', () => {
     const { p } = freshHero();
     const w = give(p, 'meadow_blade');
-    stock(p, { copper_nail: 3, nature_essence: 2 }, 5);
+    stock(p, { metal_scrap: 3, nature_essence: 2 }, 5);
     expect(U.upgrade(p, w.uid)).toMatch(/Copper/);
     p.coins = 100;
     expect(U.upgrade(p, w.uid)).toBeNull();
     w.upgrade = 2; // +3 needs 8 Copper Nail + 3 Stone Chunk + 6 Nature Essence
-    stock(p, { copper_nail: 8, nature_essence: 6 }, 100);
-    expect(U.upgrade(p, w.uid)).toMatch(/Stone Chunk/);
-    stock(p, { stone_chunk: 3 }, 100);
+    stock(p, { metal_scrap: 8, nature_essence: 6 }, 100);
+    expect(U.upgrade(p, w.uid)).toMatch(/Stone/);
+    stock(p, { stone: 3 }, 100);
     expect(U.upgrade(p, w.uid)).toBeNull();
     expect(w.upgrade).toBe(3);
   });
   it('v0.5.27: non-family gear takes Monster Essence; every upgradeable piece has two real materials', () => {
     const { p } = freshHero();
     const g = give(p, 'club');
-    expect(U.planFor(p, g)!.lines.map((l) => l.id)).toEqual(['twig', 'monster_essence']);
+    expect(U.planFor(p, g)!.lines.map((l) => l.id)).toEqual(['fur', 'monster_essence']);
     for (const id of Object.keys(DB.gear)) {
       if (id.startsWith('starter_')) continue;
       const lines = U.planFor(p, makeGear(id, { mode: 'mid', magic: false }));

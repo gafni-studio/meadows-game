@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.31
+Materials consolidated into reusable families: Wood = Bark + Heartwood, Plants = Root + Moss Fiber, Stone = Stone, Earth = Earth Shard + Earth Crystal, new Metal Scrap. Twig, Branch, Log, Dry/Tough Root, Pebble, Clay, Stone Chunk, Earth Grit, Copper Nail, Toad Gland, Iron Ore, Fire Crystal and five junk misc removed; drops, recipes, exchange and quests moved over; old saves migrate. See `docs/v0.5.31.md`.
+
 ## v0.5.29
 Whisperwood Camp (Wren moved here, Bramble sells the Leather set), Wren's three-step Hunting chain (Hunting tab hidden until it is done), Briar Trail with Moss Wolf / Bark Crawler / Briar Boar, Shrine Camp with two quests, free fast travel between town and the camps. See `docs/v0.5.29.md`.
 

@@ -1,6 +1,6 @@
 {
   "tab": "items",
-  "note": "NOTE: General item table. item_type = material | gear | currency | misc | consumable. subtype_id is used for materials only. Currencies: Nature / Elemental / Spirit Essence (category upgrades) and Monster Essence (basic skills only); Copper Coin is money. Consumables are meadow-flavored (Meadow Dew, Clear Dew, Spring Draught, Mint Draught, Barley Cake, Wild Apple, Mint Sprig). They can be bought from the Meadows vendor (npc_shop). Healing and MP drinks drop only from some thematically related monsters, not from every mob. Misc includes common junk, a few mid curios (found objects, hoarded things, byproducts — not a body-part trophy on every monster), and rare high-sell junk that only some monsters share. Crafting is deferred. Meadows leans earth. v0.1.2-descs: `desc` is the short player-facing line shown in tooltips (flavor only, no design notes). `notes` is design-only and is never shown in game. Mechanical consumable effects (\"Restores 40 HP\") live in notes and are shown as stats. `description` is kept in sync with `desc` for older exports.  v0.2.3: Wild Apple retired from shop and drops (kept so old bags still work). Strawberry restores HP, Blueberry restores MP; mouse and sheep each drop one, slightly above the old apple rate. Short Sword is a plain shop weapon at 30 Copper.  v0.2.4: Spark Shell (Spark Bug unique junk) and Pale Wing (Frost Moth unique junk).  v0.2.5: no new item ids (Stone Chunk, Branch, Earth Shard, Clay already existed). Drop and recipe changes only.  v0.3.0: Whisperwood materials Wisp Dust, Moss Fiber, Toad Gland and the Hollow Antler trophy.  v0.4.9: five Starter gear items (Bandana, vest, pants, boots, gloves).  v0.5.27: Oak Wand, Ember Wand, Elder Staff, Greatsword, Double Axe.",
+  "note": "v0.5.31: removed Twig, Branch, Log, Dry/Tough Root, Pebble, Clay, Stone Chunk, Earth Grit, Copper Nail, Toad Gland, Iron Ore, Fire Crystal and five junk misc; added Root, Stone, Metal Scrap. NOTE: General item table. item_type = material | gear | currency | misc | consumable. subtype_id is used for materials only. Currencies: Nature / Elemental / Spirit Essence (category upgrades) and Monster Essence (basic skills only); Copper Coin is money. Consumables are meadow-flavored (Meadow Dew, Clear Dew, Spring Draught, Mint Draught, Barley Cake, Wild Apple, Mint Sprig). They can be bought from the Meadows vendor (npc_shop). Healing and MP drinks drop only from some thematically related monsters, not from every mob. Misc includes common junk, a few mid curios (found objects, hoarded things, byproducts — not a body-part trophy on every monster), and rare high-sell junk that only some monsters share. Crafting is deferred. Meadows leans earth. v0.1.2-descs: `desc` is the short player-facing line shown in tooltips (flavor only, no design notes). `notes` is design-only and is never shown in game. Mechanical consumable effects (\"Restores 40 HP\") live in notes and are shown as stats. `description` is kept in sync with `desc` for older exports.  v0.2.3: Wild Apple retired from shop and drops (kept so old bags still work). Strawberry restores HP, Blueberry restores MP; mouse and sheep each drop one, slightly above the old apple rate. Short Sword is a plain shop weapon at 30 Copper.  v0.2.4: Spark Shell (Spark Bug unique junk) and Pale Wing (Frost Moth unique junk).  v0.2.5: no new item ids (Stone Chunk, Branch, Earth Shard, Clay already existed). Drop and recipe changes only.  v0.3.0: Whisperwood materials Wisp Dust, Moss Fiber, Toad Gland and the Hollow Antler trophy.  v0.4.9: five Starter gear items (Bandana, vest, pants, boots, gloves).  v0.5.27: Oak Wand, Ember Wand, Elder Staff, Greatsword, Double Axe.",
   "columns": [
     "id",
     "name",
@@ -16,19 +16,6 @@
   ],
   "rows": [
     {
-      "id": "twig",
-      "name": "Twig",
-      "item_type": "material",
-      "subtype_id": "wood",
-      "native_zone": "meadows",
-      "passively_gatherable": true,
-      "sellable_only": false,
-      "sell_price": 2,
-      "description": "A small dry twig.",
-      "notes": "DRAFT. Common Nature-passive fodder. Dropped by natural creatures / plants.",
-      "desc": "A small dry twig."
-    },
-    {
       "id": "bark",
       "name": "Bark",
       "item_type": "material",
@@ -38,34 +25,8 @@
       "sellable_only": false,
       "sell_price": 2,
       "description": "A strip of bark from a meadow tree.",
-      "notes": "DRAFT. Common Nature-passive fodder.",
+      "notes": "v0.5.31: general wood; tree and forest mobs only.",
       "desc": "A strip of bark from a meadow tree."
-    },
-    {
-      "id": "branch",
-      "name": "Branch",
-      "item_type": "material",
-      "subtype_id": "wood",
-      "native_zone": "meadows",
-      "passively_gatherable": true,
-      "sellable_only": false,
-      "sell_price": 4,
-      "description": "A sturdy branch.",
-      "notes": "DRAFT. Mid Nature material; can be gathered passively.  v0.2.5: Crow 4% ×1 (new); Meadow Boar 8% ×1–2; Old Stump 10% ×1–2. No longer an Earthbreaker rank-1 cost (replaced by Earth Shard).",
-      "desc": "A sturdy branch."
-    },
-    {
-      "id": "log",
-      "name": "Log",
-      "item_type": "material",
-      "subtype_id": "wood",
-      "native_zone": "meadows",
-      "passively_gatherable": true,
-      "sellable_only": false,
-      "sell_price": 5,
-      "description": "A plain cut of meadow wood.",
-      "notes": "DRAFT. Mid Nature material.",
-      "desc": "A plain cut of meadow wood."
     },
     {
       "id": "heartwood",
@@ -79,58 +40,6 @@
       "description": "Dense wood from the heart of an ancient tree.",
       "notes": "DRAFT. Rare boss drop from Old Stump only (~2-5% drop_rate). Rarity is via drop_rate only.",
       "desc": "Dense wood from the heart of an ancient tree."
-    },
-    {
-      "id": "pebble",
-      "name": "Pebble",
-      "item_type": "material",
-      "subtype_id": "stone",
-      "native_zone": "meadows",
-      "passively_gatherable": true,
-      "sellable_only": false,
-      "sell_price": 2,
-      "description": "A small smooth pebble.",
-      "notes": "DRAFT. Common Nature-passive stone.",
-      "desc": "A small smooth pebble."
-    },
-    {
-      "id": "clay",
-      "name": "Clay",
-      "item_type": "material",
-      "subtype_id": "stone",
-      "native_zone": "meadows",
-      "passively_gatherable": true,
-      "sellable_only": false,
-      "sell_price": 2,
-      "description": "A lump of soft meadow clay.",
-      "notes": "DRAFT. Common Nature-passive fodder.  v0.2.5: used in the Earthbreaker rank-1 recipe (replaces Bark). Already a common Burrow Mole drop (36%).",
-      "desc": "A lump of soft meadow clay."
-    },
-    {
-      "id": "stone_chunk",
-      "name": "Stone Chunk",
-      "item_type": "material",
-      "subtype_id": "stone",
-      "native_zone": "meadows",
-      "passively_gatherable": true,
-      "sellable_only": false,
-      "sell_price": 5,
-      "description": "A rough chunk of stone.",
-      "notes": "DRAFT. Mid Nature stone; burrowing natural creatures and some passive.  v0.2.5: Earth Sprite 8% ×1–3 (new). Already a rare Burrow Mole drop.",
-      "desc": "A rough chunk of stone."
-    },
-    {
-      "id": "copper_nail",
-      "name": "Copper Nail",
-      "item_type": "material",
-      "subtype_id": "iron",
-      "native_zone": "meadows",
-      "passively_gatherable": false,
-      "sellable_only": false,
-      "sell_price": 5,
-      "description": "A bent copper nail from old fences.",
-      "notes": "DRAFT. Only iron source in Meadows. Intentional scarcity; not passively gathered.",
-      "desc": "A bent copper nail from old fences."
     },
     {
       "id": "wool",
@@ -185,19 +94,6 @@
       "desc": "A small piece of tough leather."
     },
     {
-      "id": "earth_grit",
-      "name": "Earth Grit",
-      "item_type": "material",
-      "subtype_id": "earth",
-      "native_zone": "meadows",
-      "passively_gatherable": true,
-      "sellable_only": false,
-      "sell_price": 2,
-      "description": "A pinch of common elemental earth grit.",
-      "notes": "DRAFT. Early common earth material, distinct from Nature stone and from Earth Shard. Drops from Earth Sprite (~20%) and other elemental creatures (~15-16%). Also produced on Earth Patch.",
-      "desc": "A pinch of common elemental earth grit."
-    },
-    {
       "id": "earth_shard",
       "name": "Earth Shard",
       "item_type": "material",
@@ -207,7 +103,7 @@
       "sellable_only": false,
       "sell_price": 2,
       "description": "A small shard of elemental earth energy.",
-      "notes": "DRAFT. Uncommon earth material (1-3%) from earth elemental creatures. Plain shard/crystal pattern — not the same as Nature stone, and not as common as Earth Grit. Used as the 1-3% ingredient in Elemental (and some general) passive costs.  v0.2.5: also drops from Burrow Mole (8% ×1–2) so the Earthbreaker rank-1 recipe is farmable in the Dirt Banks. Already on Earth Sprite.",
+      "notes": "v0.5.31: also replaces Earth Grit. DRAFT. Uncommon earth material (1-3%) from earth elemental creatures. Plain shard/crystal pattern — not the same as Nature stone, and not as common as Earth Grit. Used as the 1-3% ingredient in Elemental (and some general) passive costs.  v0.2.5: also drops from Burrow Mole (8% ×1–2) so the Earthbreaker rank-1 recipe is farmable in the Dirt Banks. Already on Earth Sprite.",
       "desc": "A small shard of elemental earth energy."
     },
     {
@@ -497,32 +393,6 @@
       "desc": "A sprig of fresh mint."
     },
     {
-      "id": "broken_twig",
-      "name": "Broken Twig",
-      "item_type": "misc",
-      "subtype_id": null,
-      "native_zone": "meadows",
-      "passively_gatherable": false,
-      "sellable_only": true,
-      "sell_price": 3,
-      "description": "A snapped twig, too broken to use as material.",
-      "notes": "DRAFT. Sellable junk drop. sellable_only can be flipped later if this becomes useful content.",
-      "desc": "A snapped twig, too broken to use as material."
-    },
-    {
-      "id": "lost_button",
-      "name": "Lost Button",
-      "item_type": "misc",
-      "subtype_id": null,
-      "native_zone": "meadows",
-      "passively_gatherable": false,
-      "sellable_only": true,
-      "sell_price": 3,
-      "description": "A plain lost button.",
-      "notes": "DRAFT. Sellable junk drop.",
-      "desc": "A plain lost button."
-    },
-    {
       "id": "old_bone",
       "name": "Old Bone",
       "item_type": "misc",
@@ -534,32 +404,6 @@
       "description": "An old dry bone.",
       "notes": "DRAFT. Sellable junk drop.",
       "desc": "An old dry bone."
-    },
-    {
-      "id": "torn_cloth",
-      "name": "Torn Cloth",
-      "item_type": "misc",
-      "subtype_id": null,
-      "native_zone": "meadows",
-      "passively_gatherable": false,
-      "sellable_only": true,
-      "sell_price": 2,
-      "description": "A scrap of torn cloth.",
-      "notes": "DRAFT. Sellable junk drop.",
-      "desc": "A scrap of torn cloth."
-    },
-    {
-      "id": "cracked_shell",
-      "name": "Cracked Shell",
-      "item_type": "misc",
-      "subtype_id": null,
-      "native_zone": "meadows",
-      "passively_gatherable": false,
-      "sellable_only": true,
-      "sell_price": 3,
-      "description": "A cracked, empty shell.",
-      "notes": "DRAFT. Sellable junk drop.",
-      "desc": "A cracked, empty shell."
     },
     {
       "id": "wooden_sword",
@@ -731,32 +575,6 @@
       "desc": "A simple pair of leather gloves."
     },
     {
-      "id": "iron_ore",
-      "name": "Iron Ore",
-      "item_type": "material",
-      "subtype_id": "iron",
-      "native_zone": "higher area (TBD)",
-      "passively_gatherable": false,
-      "sellable_only": false,
-      "sell_price": 50,
-      "description": "A chunk of raw iron ore.",
-      "notes": "DRAFT. Out-of-zone ultra-rare; native to higher areas; intended drop rate ~0.01-0.05%. Can appear in Meadows only at a tiny rate. Rarity is via drop_rate only. Higher-area iron source (Meadows normally only has Copper Nail).",
-      "desc": "A chunk of raw iron ore."
-    },
-    {
-      "id": "fire_crystal",
-      "name": "Fire Crystal",
-      "item_type": "material",
-      "subtype_id": "fire",
-      "native_zone": "higher area (TBD)",
-      "passively_gatherable": false,
-      "sellable_only": false,
-      "sell_price": 60,
-      "description": "A crystal of elemental fire.",
-      "notes": "DRAFT. Out-of-zone ultra-rare; native to higher areas; intended drop rate ~0.01-0.05%. Can appear in Meadows only at a tiny rate. Rarity is via drop_rate only. Higher-area fire material (Meadows normally only has Fire Shard; Earth Crystal is the local crystal).",
-      "desc": "A crystal of elemental fire."
-    },
-    {
       "id": "steel_sword",
       "name": "Steel Sword",
       "item_type": "gear",
@@ -794,19 +612,6 @@
       "description": "A well-forged steel dagger.",
       "notes": "DRAFT. Out-of-zone ultra-rare; native to higher areas; intended drop rate ~0.01-0.05%. Can appear in Meadows only at a tiny rate. Rarity is via drop_rate only. Higher-area rogue weapon. See gear tab.",
       "desc": "A well-forged steel dagger."
-    },
-    {
-      "id": "pasture_bell",
-      "name": "Pasture Bell",
-      "item_type": "misc",
-      "subtype_id": null,
-      "native_zone": "meadows",
-      "passively_gatherable": false,
-      "sellable_only": true,
-      "sell_price": 8,
-      "description": "A small dull bell, the kind some sheep wear.",
-      "notes": "DRAFT. Mid curiosity. Wool Sheep, and sometimes a Crow that stole one. Sellable to the Meadows vendor.",
-      "desc": "A small dull bell, the kind some sheep wear."
     },
     {
       "id": "bright_bead",
@@ -1238,32 +1043,6 @@
       "desc": "Thin gloves that keep a firm grip."
     },
     {
-      "id": "dry_root",
-      "name": "Dry Root",
-      "item_type": "material",
-      "subtype_id": "wood",
-      "native_zone": "meadows",
-      "passively_gatherable": true,
-      "sellable_only": false,
-      "sell_price": 2,
-      "description": "A dry root, tougher than a twig.",
-      "notes": "v0.2.0 / B-001. Next Nature wood common after Twig and Bark. Same sell and 10:1 essence value; used in later-rank recipes, not a better vendor price. Shared across areas; best rates in the Dirt Banks, already visible in the east pasture.",
-      "desc": "A dry root, tougher than a twig."
-    },
-    {
-      "id": "tough_root",
-      "name": "Tough Root",
-      "item_type": "material",
-      "subtype_id": "wood",
-      "native_zone": "meadows",
-      "passively_gatherable": false,
-      "sellable_only": false,
-      "sell_price": 5,
-      "description": "A thick, stubborn root.",
-      "notes": "v0.2.0 / B-001. Uncommon of the Dry Root family (the way Branch sits above Twig). Small recipe counts at higher ranks. Banks-weighted, not exclusive. Not on the 10:1 exchange.",
-      "desc": "A thick, stubborn root."
-    },
-    {
       "id": "warm_stone",
       "name": "Warm Stone",
       "item_type": "misc",
@@ -1431,19 +1210,6 @@
       "description": "Damp green fiber, strong as twine.",
       "notes": "v0.3.0 Whisperwood material (Moss Lurker, a little from Thornling). Nature and physical ranks 5-10; Ila 10:1 → Nature Essence.",
       "desc": "Damp green fiber, strong as twine."
-    },
-    {
-      "id": "toad_gland",
-      "name": "Toad Gland",
-      "item_type": "material",
-      "subtype_id": "hide",
-      "native_zone": "whisperwood",
-      "passively_gatherable": false,
-      "sellable_only": false,
-      "sell_price": 6,
-      "description": "Slick, warm and faintly glowing.",
-      "notes": "v0.3.0 Whisperwood material (Mire Toad). Fire and physical ranks 5-10; Ila 10:1 → Nature Essence.",
-      "desc": "Slick, warm and faintly glowing."
     },
     {
       "id": "hollow_antler",
@@ -1717,6 +1483,45 @@
       "description": "Two heads on one haft. It hits hard.",
       "notes": "v0.5.27: new weapon. Stats are rolled per instance (see gear tab ranges). Does not stack.",
       "desc": "Two heads on one haft. It hits hard."
+    },
+    {
+      "id": "root",
+      "name": "Root",
+      "item_type": "material",
+      "subtype_id": "wood",
+      "native_zone": "meadows",
+      "passively_gatherable": true,
+      "sellable_only": false,
+      "sell_price": 3,
+      "description": "A tough, twisted root.",
+      "notes": "v0.5.31: merges Dry Root and Tough Root. Burrowing, earth and forest mobs.",
+      "desc": "A tough, twisted root."
+    },
+    {
+      "id": "stone",
+      "name": "Stone",
+      "item_type": "material",
+      "subtype_id": "stone",
+      "native_zone": "meadows",
+      "passively_gatherable": true,
+      "sellable_only": false,
+      "sell_price": 3,
+      "description": "A good, solid stone.",
+      "notes": "v0.5.31: merges Pebble, Clay and Stone Chunk.",
+      "desc": "A good, solid stone."
+    },
+    {
+      "id": "metal_scrap",
+      "name": "Metal Scrap",
+      "item_type": "material",
+      "subtype_id": "iron",
+      "native_zone": "meadows",
+      "passively_gatherable": true,
+      "sellable_only": false,
+      "sell_price": 5,
+      "description": "A bent bit of scrap metal.",
+      "notes": "v0.5.31: replaces Copper Nail.",
+      "desc": "A bent bit of scrap metal."
     }
   ]
 }

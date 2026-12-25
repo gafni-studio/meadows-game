@@ -1,5 +1,6 @@
 import { PlayerData, newPlayer, maxHp, maxMp, migrateGear, giveStarterGear } from './Player';
 import { migrateBar } from './Bar';
+import { migrateMaterials } from './migrateMaterials';
 import { migrateQuests } from './Quests';
 import { settle, migratePassives } from './Passives';
 import { DB } from '../data/db';
@@ -36,6 +37,7 @@ export function loadSave(): PlayerData {
     p.questLog ??= {};
     p.passiveRanks ??= {};
     p.passiveFrac ??= {};
+    migrateMaterials(p); // v0.5.31: Twig/Pebble/... become the merged families
     migrateGear(p);
     giveStarterGear(p); // v0.4.9: once, into empty armour slots
     migrateBar(p);
