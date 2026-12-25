@@ -18,14 +18,14 @@ const stock = (p: P.PlayerData, items: Record<string, number>, coins = 1000) => 
 describe('Gear upgrades', () => {
   it('cost steps match the spec and cap at +5', () => {
     expect([1, 2, 3, 4, 5].map((l) => U.stepTo(l)!.copper)).toEqual([15, 30, 60, 110, 180]);
-    expect(U.stepTo(5)).toMatchObject({ common: 10, uncommon: 4, rare: 1 });
+    expect(U.stepTo(5)).toMatchObject({ common: 30, uncommon: 12, rare: 3 });
     expect(U.stepTo(6)).toBeUndefined();
   });
   it('weapon +1 damage per level; name shows the level; always succeeds', () => {
     const { p } = freshHero();
     const w = give(p, 'meadow_blade');
     const before = P.attack(p);
-    stock(p, { fur: 3 });
+    stock(p, { fur: 6 });
     expect(U.upgrade(p, w.uid)).toBeNull();
     expect(w.upgrade).toBe(1);
     expect(p.coins).toBe(985);
@@ -46,14 +46,14 @@ describe('Gear upgrades', () => {
   it('needs Copper and materials; commons mix, family uncommons', () => {
     const { p } = freshHero();
     const w = give(p, 'meadow_blade');
-    stock(p, { fur: 1, bark: 1, twig: 1 }, 5);
+    stock(p, { fur: 2, bark: 2, twig: 2 }, 5);
     expect(U.upgrade(p, w.uid)).toMatch(/Copper/);
     p.coins = 100;
-    expect(U.upgrade(p, w.uid)).toBeNull(); // 3 mixed commons (nature + neutral)
-    w.upgrade = 2; // +3 needs 6 common + 2 tough root
-    stock(p, { fur: 6 }, 100);
+    expect(U.upgrade(p, w.uid)).toBeNull(); // 6 mixed commons (nature + neutral)
+    w.upgrade = 2; // +3 needs 18 common + 6 tough root
+    stock(p, { fur: 18 }, 100);
     expect(U.upgrade(p, w.uid)).toMatch(/materials/);
-    stock(p, { tough_root: 2 }, 100);
+    stock(p, { tough_root: 6 }, 100);
     expect(U.upgrade(p, w.uid)).toBeNull();
     expect(w.upgrade).toBe(3);
   });
@@ -61,8 +61,8 @@ describe('Gear upgrades', () => {
     const { p } = freshHero();
     const g = give(p, 'shrine_light_charm');
     g.upgrade = 2;
-    stock(p, { holy_dust: 6, wisp_dust: 1 }, 100);
-    expect(U.planFor(p, g)!.ok).toBe(true); // 1 wisp = 2 uncommon
+    stock(p, { holy_dust: 18, wisp_dust: 3 }, 100);
+    expect(U.planFor(p, g)!.ok).toBe(true); // 3 wisp = 6 uncommon
   });
   it('level persists in the save; old saves load as +0', () => {
     const { p } = freshHero();

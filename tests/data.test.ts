@@ -20,7 +20,7 @@ describe('recipes (v0.2.6 rules)', () => {
   const check = (rows: { rank: number; material_id: string; quantity: number }[], id: string) => {
     for (let rk = 1; rk <= 10; rk++) {
       const r = rows.filter((x) => x.rank === rk);
-      expect(r.some((x) => x.material_id === 'copper_coin'), `${id} rank ${rk} has a recipe`).toBe(true);
+      expect(r.length > 0, `${id} rank ${rk} has a recipe`).toBe(true);
       for (const x of r) {
         expect(x.quantity, `${id} r${rk} ${x.material_id}`).toBeLessThanOrEqual(40);
         expect(['heartwood', 'log'], `${id} r${rk}`).not.toContain(x.material_id);
@@ -144,8 +144,8 @@ describe('art exists for what the data references', () => {
     for (const id of LIVE_SKILLS) expect(existsSync(`public/art/icons/skill_${id}.png`), id).toBe(true);
     for (const id of Object.keys(DB.npcs)) expect(existsSync(`public/art/chars/npc_${id}.png`), id).toBe(true);
   });
-  it('v0.5.3: Power Strike rank 1 costs 5 Monster Essence, 2 Training Scrolls, 20 Copper', () => {
+  it('v0.5.3: Power Strike rank 1 costs 5 Monster Essence, 2 Training Scrolls (no Copper, v0.5.21c)', () => {
     const r1 = Object.fromEntries(skillCosts.filter((r) => r.skill_id === 'power_strike' && r.rank === 1).map((r) => [r.material_id, r.quantity]));
-    expect(r1).toEqual({ monster_essence: 5, training_scroll: 2, copper_coin: 20 });
+    expect(r1).toEqual({ monster_essence: 5, training_scroll: 2 });
   });
 });

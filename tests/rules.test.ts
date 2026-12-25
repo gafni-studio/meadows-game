@@ -364,3 +364,19 @@ describe('v0.5.14 tuning and console', async () => {
     expect(itemsInfo('material')).toMatch(/Twig/);
   });
 });
+
+describe('v0.5.21c economy', () => {
+  it('skill training never costs copper_coin', () => {
+    for (const id of Object.keys(DB.skills)) for (let r = 1; r <= 10; r++) expect(Sk.nextCost(id, r).some((c) => c.itemId === 'copper_coin')).toBe(false);
+  });
+  it('gear sell price: +30c per upgrade, magic and unique tiers', async () => {
+    const { vendorBuyPrice } = await import('../src/data/db');
+    const base = vendorBuyPrice('meadow_blade')!;
+    const mk = (o: object) => ({ upgrade: 0, magic: false, affixes: [] as unknown[], ...o });
+    expect(vendorBuyPrice('meadow_blade')).toBe(base);
+    expect(vendorBuyPrice('meadow_blade', mk({ upgrade: 3 }))).toBe(base + 90);
+    expect(vendorBuyPrice('meadow_blade', mk({ magic: true, affixes: [1] }))).toBe(Math.max(base, 120));
+    expect(vendorBuyPrice('meadow_blade', mk({ magic: true, affixes: [1, 2], upgrade: 1 }))).toBe(Math.max(base, 200) + 30);
+    expect(vendorBuyPrice('moss_woven_mantle', mk({}))).toBe(800);
+  });
+});
