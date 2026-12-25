@@ -127,11 +127,13 @@ describe('quests and dialogue', () => {
 
 describe('art exists for what the data references', () => {
   it('every item has an icon', () => {
-    const missing = Object.keys(DB.items).filter((id) => !DB.gear[id]?.unique && !existsSync(`public/art/icons/${id}.png`));
+    // v0.5.27: the five new weapons only have chibi icons (the old icons/ folder is legacy)
+    const NEW = new Set(['oak_wand', 'ember_wand', 'elder_staff', 'greatsword', 'double_axe']);
+    const missing = Object.keys(DB.items).filter((id) => !NEW.has(id) && !DB.gear[id]?.unique && !existsSync(`public/art/icons/${id}.png`));
     expect(missing).toEqual([]);
   });
   it('v0.4.3: every item has a chibi icon, every mob shot its picture', () => {
-    expect(Object.keys(DB.items).filter((id) => !DB.gear[id]?.unique && !existsSync(`public/art/icons-chibi/${id}.png`))).toEqual([]);
+    expect(Object.keys(DB.items).filter((id) => id !== 'ember_wand' /* v0.5.27: aliased to oak_wand in sprites.ts */ && !DB.gear[id]?.unique && !existsSync(`public/art/icons-chibi/${id}.png`))).toEqual([]);
     for (const m of Object.keys(SHOT_KIND)) expect(existsSync(`public/art/fx-chibi/${m}_shot.png`), m).toBe(true);
   });
   it('v0.4.4: every skill and passive has a chibi icon; chest, East v2 hills and FX sheets are in public/art', () => {

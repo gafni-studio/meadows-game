@@ -1,4 +1,5 @@
 import { DB, f, xpToNext, ConsumableEffect, UniqueBonus } from '../data/db';
+import { attackRateOf } from './weaponClass';
 import { ASSUME, PLAYER_ACC, PLAYER_EVA, REGEN } from '../data/assumptions';
 import { GearInstance, isGear, makeGear, AffixStat } from './Gear';
 import { weaponBonus, defenseBonus, synergyBonus } from './Upgrade';
@@ -151,13 +152,13 @@ export function attack(p: PlayerData): number {
   const mult = w ? w.statMultiplier : ASSUME.unarmedMultiplier;
   return Math.floor(dmg * mult) + Math.floor(mainStat(p) / 2) + (p.cheats?.atk ?? 0);
 }
-/** v0.2.9: Magician Path skills scale with INT exactly as the basic attack and Warrior Path skills scale with STR
- *  (weapon part + floor(INT / 2)). STR does nothing for them and INT nothing for Warrior skills. */
+/** v0.5.27: Magic Attack (spell damage) is split from Weapon Attack. It comes only from the weapon's own `magic_attack`
+ *  (wands and staffs; physical weapons give 0) + floor(INT / 2); bare hands count as unarmed so spells never fall below that. */
 export function magicAttack(p: PlayerData): number {
   const w = inst(p, p.equipment.weapon);
-  const dmg = w ? w.weaponDamage + weaponBonus(w) : ASSUME.unarmedDamage;
-  const mult = w ? w.statMultiplier : ASSUME.unarmedMultiplier;
-  return Math.floor(dmg * mult) + Math.floor(statOf(p, 'INT') / 2) + (p.cheats?.atk ?? 0);
+  const m = w ? DB.gear[w.itemId]?.magic_attack ?? 0 : 0;
+  const base = Math.max(ASSUME.unarmedDamage, m > 0 && w ? (m + weaponBonus(w)) * w.statMultiplier : 0);
+  return Math.floor(base) + Math.floor(statOf(p, 'INT') / 2) + (p.cheats?.atk ?? 0);
 }
 export function defense(p: PlayerData): number {
   let d = p.cheats?.def ?? 0;
@@ -170,7 +171,8 @@ export function critChance(p: PlayerData): number {
 }
 /** attack_interval = 0.83 / (1 + AGI × 0.005) seconds (v0.2.5: 17% faster base). */
 export function attackIntervalMs(p: PlayerData): number {
-  return 830 / (1 + statOf(p, 'AGI') * 0.005);
+  // v0.5.27: the weapon class sets the swing rate (knife 0.75x ... greatsword 1.35x)
+  return (830 * attackRateOf(p.equipment.weapon ? inst(p, p.equipment.weapon)?.itemId : undefined)) / (1 + statOf(p, 'AGI') * 0.005);
 }
 
 export function addItem(p: PlayerData, id: string, qty: number, opts?: { magic?: boolean }): void {

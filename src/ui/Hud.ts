@@ -85,6 +85,7 @@ export class Hud {
   private dropItem: string | null = null;
   private dropUid: string | null = null;
   private invTab: 'all' | 'gear' | 'consumable' | 'material' | 'misc' = 'all';
+  private helpOpen = false;
   private trackHidden = (typeof localStorage !== 'undefined' && localStorage.getItem('meadows.trackHidden') === '1');
 
   constructor() {
@@ -103,7 +104,7 @@ export class Hud {
       <div id="levelup" hidden></div>
       <div id="questup" hidden></div>
       <div id="quest-track" hidden></div>
-      <div id="help"></div> · I bag · C hero · K paths · J journal · L objectives · T Meditation/Hunting · Esc${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}</div>
+      <div id="help"></div>
       <div id="dead" hidden>Defeated…</div>
       ${PANELS.map((p) => `<div class="panel" id="p-${p}" hidden></div>`).join('')}
       <div id="console" hidden><div id="console-out"></div><input id="console-in" autocomplete="off" spellcheck="false" placeholder="type help, Enter to run, Esc to close" /></div>`;
@@ -149,11 +150,13 @@ export class Hud {
 
   /** v0.5.26: the top-right help strip, built from the live bindings. */
   private paintHelp(): void {
+    // v0.5.27: closed = a small "H help" tag, open = the full list; H toggles it
+    if (!this.helpOpen) { $('#help').textContent = 'H help'; return; }
     const b = (a: BindAction) => keyLabel(bindOf(a));
     const atk = [1, 2, 3].map((n) => b(`skill${n}` as BindAction)).join('/');
     const move = classicCombat() ? '↑ jump · ↑↓ climb ladders · ↓+Space drop' : '←→ move · Space jump · ↑↓ climb · ↓+Space drop';
     const fight = classicCombat() ? `${b('attack')} attack` : `${b('attack')} attack (↑ up, air ↓ down-strike; ↑↓ aim spells) · ${b('dash')} dash`;
-    $('#help').innerHTML = `${move} · ${fight} · ${atk} attacks · ${b('skill4')}/${b('skill5')} buffs · ${b('skill6')}/${b('skill7')} consumables · E talk · I bag · C hero · K paths · J journal · L objectives · T Meditation/Hunting · Esc menu${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}`;
+    $('#help').innerHTML = `${move} · ${fight} · ${atk} attacks · ${b('skill4')}/${b('skill5')} buffs · ${b('skill6')}/${b('skill7')} consumables · E talk · I bag · C hero · K paths · J journal · L objectives · T Meditation/Hunting · H close help · Esc menu${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}`;
   }
 
   /** The key the Keybindings window is waiting for (Esc cancels). */
@@ -215,6 +218,7 @@ export class Hud {
       return;
     }
     if (!e.ctrlKey && !e.altKey && !e.metaKey) {
+      if ((k === 'h' || k === 'H') && !top && !e.repeat) { this.helpOpen = !this.helpOpen; this.paintHelp(); return; }
       if (k === 'i' || k === 'I') { this.toggle('inventory'); return; }
       if (k === 'c' || k === 'C') { this.toggle('stats'); return; }
       if (k === 'k' || k === 'K') { this.toggle('skills'); return; }
@@ -381,14 +385,7 @@ export class Hud {
       // v0.3.1: count lines, ready quests and farm entries (panels/tracker.ts). Repaint only on change so ✕ clicks land.
       const html = this.trackHidden ? '' : trackerHtml(p, Game.areaId);
       if (track.hidden !== !html) track.hidden = !html;
-      // v0.5.16: sit just under the (wrapping) hints box so the two never overlap.
-      // v0.5.21a: offsetTop / offsetHeight force a reflow, so only when the window size changes (the hint text is fixed)
-      const layout = `${window.innerWidth}x${window.innerHeight}`;
-      if (c.layout !== layout) {
-        c.layout = layout;
-        const help = document.getElementById('help');
-        if (help) track.style.top = `${help.offsetTop + help.offsetHeight + 8}px`;
-      }
+      // v0.5.27: the help moved bottom-left, so the tracker sits at the top right (CSS)
       if (html && track.dataset.last !== html) { track.innerHTML = html; track.dataset.last = html; }
     }
     const wall = Date.now();
@@ -922,6 +919,7 @@ export class Hud {
         lines.push(`${label} <span class="q-${q}">${label === 'Defense' ? '+' : ''}${v}</span>${extra}${dl}`);
       };
       stat('Weapon damage', wd, wornG?.weaponDamage ?? 0, ` ×${piece?.statMultiplier ?? g.stat_multiplier}`);
+      stat('Magic attack', g.magic_attack ?? 0, wornG ? (DB.gear[wornG.itemId]?.magic_attack ?? 0) : 0);
       stat('Defense', df, wornG?.defense ?? 0);
       if (piece && U.levelOf(piece) > 0) lines.push(`Upgrade: +${U.levelOf(piece)} / +${U.MAX_UPGRADE}`);
       if (g.family) lines.push(`Family: ${U.FAMILY_NAME[g.family]}`);
@@ -1132,6 +1130,7 @@ export class Hud {
     const gearBits: string[] = [];
     if (gearDef) gearBits.push(`Defense +${gearDef}`);
     if (wpn) gearBits.push(`Attack from weapon ${Math.floor((wpn.weaponDamage + U.weaponBonus(wpn)) * wpn.statMultiplier)}`);
+    if (wpn && DB.gear[wpn.itemId]?.magic_attack) gearBits.push(`Magic attack from weapon ${Math.floor((DB.gear[wpn.itemId].magic_attack! + U.weaponBonus(wpn)) * wpn.statMultiplier)}`);
     for (const s of P.STATS) if (P.affixBonus(p, s)) gearBits.push(`+${P.affixBonus(p, s)} ${s}`);
     for (const a of ['hp', 'mp', 'acc', 'crit', 'hpRegen', 'mpRegen'] as const) {
       const v = P.affixBonus(p, a);

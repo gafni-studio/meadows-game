@@ -42,7 +42,7 @@ img { image-rendering: pixelated; }
 .toast.loot { border-left-color: #7dce5a; } .toast.rare { border-left-color: #ffb347; box-shadow: 0 0 12px #ffb34755; }
 .toast.warn { border-left-color: #e05a5a; } .toast.loot { color: #d8f5c4; } .toast.rare { color: #ffb347; font-weight: bold; }
 .toast.warn { color: #ff9b9b; } .toast.level { color: #ffe066; font-weight: bold; font-size: 15px; }
-#help { position: absolute; top: 10px; right: 10px; background: #0005; padding: 3px 7px; border-radius: 6px; font-size: 9px; color: #c8c0b088; max-width: 380px; letter-spacing: 0.2px; }
+#help { position: absolute; bottom: 10px; left: 10px; background: #0005; padding: 3px 7px; border-radius: 6px; font-size: 9px; color: #c8c0b088; max-width: 380px; letter-spacing: 0.2px; }
 #dead { position: absolute; top: 40%; width: 100%; text-align: center; font-size: 32px; color: #ff8080; text-shadow: 0 2px 6px #000; }
 
 /* Windows: wooden frame + parchment-dark interior */
@@ -166,7 +166,7 @@ img { image-rendering: pixelated; }
 .range { color: #c9b48a; font-size: 11px; }
 
 /* v0.4.0: objectives sit in the top-right corner, off the field (they used to cover the left of the play area) */
-#quest-track { position: absolute; top: 62px; right: 10px; max-width: 300px; min-width: 200px; opacity: .9; background: linear-gradient(#2c2418f0, #1a1510f0); padding: 8px 12px 10px; border-radius: 8px; border: 2px solid #c9a46a99; color: #fff6dc; font-size: 12px; line-height: 1.4; box-shadow: 0 2px 14px #0008, inset 0 1px 0 #ffe8b022; }
+#quest-track { position: absolute; top: 10px; right: 10px; max-width: 300px; min-width: 200px; opacity: .9; background: linear-gradient(#2c2418f0, #1a1510f0); padding: 8px 12px 10px; border-radius: 8px; border: 2px solid #c9a46a99; color: #fff6dc; font-size: 12px; line-height: 1.4; box-shadow: 0 2px 14px #0008, inset 0 1px 0 #ffe8b022; }
 #quest-track .qt-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
 #quest-track .qt-title { font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: #c9b48a; }
 #quest-track .qt-key { font-size: 9px; color: #a89c8666; }

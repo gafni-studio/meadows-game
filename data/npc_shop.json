@@ -172,6 +172,33 @@
       "currency": "copper_coin",
       "stock": "unlimited",
       "notes": "v0.2.3: a plain step up from the starter Wooden Sword, 30 Copper."
+    },
+    {
+      "id": "shop_oak_wand",
+      "item_id": "oak_wand",
+      "role": "sell",
+      "price": 45,
+      "currency": "copper_coin",
+      "stock": "unlimited",
+      "notes": "v0.5.27: a wand for Magicians."
+    },
+    {
+      "id": "shop_greatsword",
+      "item_id": "greatsword",
+      "role": "sell",
+      "price": 400,
+      "currency": "copper_coin",
+      "stock": "unlimited",
+      "notes": "v0.5.27: slow, heavy; needs STR 5."
+    },
+    {
+      "id": "shop_double_axe",
+      "item_id": "double_axe",
+      "role": "sell",
+      "price": 450,
+      "currency": "copper_coin",
+      "stock": "unlimited",
+      "notes": "v0.5.27: slow, heavy; needs STR 7."
     }
   ]
 }

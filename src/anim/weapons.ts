@@ -10,6 +10,7 @@ export interface WeaponArt { key: string; file: string; pivot: { x: number; y: n
 const W = 'art/weapons/';
 const SWORD_PIVOT = { x: 0.4662, y: 0.8306 };
 const CLUB_PIVOT = { x: 0.5, y: 0.8282 };
+const GRIP_V2 = { x: 0.5, y: 0.83 };
 const SMEAR_PIVOT = { x: 0.715, y: 0.695 };
 
 export const WEAPON_ART: WeaponArt[] = [
@@ -19,14 +20,25 @@ export const WEAPON_ART: WeaponArt[] = [
   { key: 'weapon.club_v2', file: W + 'club_v2.png', pivot: CLUB_PIVOT },
   { key: 'weapon.club_v2_smear_a', file: W + 'club_v2_smear_a.png', pivot: SMEAR_PIVOT },
   { key: 'weapon.club_v2_smear_b', file: W + 'club_v2_smear_b.png', pivot: SMEAR_PIVOT },
+  // v0.5.27: one picture per weapon class; the smear frames are reused from the sword (slashing) or club (heavy) set
+  ...['knife', 'wand', 'staff', 'steel_sword', 'greatsword', 'double_axe'].map((n) => ({ key: `weapon.${n}_v2`, file: `${W}${n}_v2.png`, pivot: GRIP_V2 })),
 ];
 
-const CLUBS = new Set(['club', 'stone_club', 'antler_greatclub']);
+const ART_OF: Record<string, string> = {
+  rusty_dagger: 'knife', bone_knife: 'knife', steel_dagger: 'knife', mole_claw_knife: 'knife',
+  oak_wand: 'wand', ember_wand: 'wand', spark_touched_wand: 'wand',
+  worn_staff: 'staff', grove_staff: 'staff', steel_staff: 'staff', sprite_stone_staff: 'staff', elder_staff: 'staff',
+  steel_sword: 'steel_sword', greatsword: 'greatsword', double_axe: 'double_axe',
+  club: 'club', stone_club: 'club', antler_greatclub: 'club',
+};
+/** Heavy weapons swing with the club's smear; the rest with the sword's. */
+const HEAVY = new Set(['club', 'greatsword', 'double_axe']);
 
 /** The replacement picture for the rig's `sword` part frame (`sword`, `sword_smear_a`, `sword_smear_b`), given the equipped weapon item id. */
 export function heldWeaponArt(weaponId: string | undefined, frame: string): WeaponArt | undefined {
   if (!frame.startsWith('sword')) return undefined;
-  const kind = weaponId && CLUBS.has(weaponId) ? 'club_v2' : 'sword_v2';
-  const key = 'weapon.' + frame.replace('sword', kind);
+  const art = (weaponId && ART_OF[weaponId]) || 'sword'; // wooden / practice / short swords and the Meadow Blade keep sword_v2
+  const smear = frame.replace('sword', HEAVY.has(art) ? 'club_v2' : 'sword_v2');
+  const key = frame === 'sword' ? `weapon.${art}_v2` : `weapon.${smear}`;
   return WEAPON_ART.find((a) => a.key === key);
 }

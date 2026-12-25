@@ -17,7 +17,7 @@ function playIntro(p: P.PlayerData) {
   Q.onAction(p, 'buy', 'strawberry');
   talk(p, 'mara');
   Q.onAction(p, 'eat_berry', 5);
-  talk(p, 'ila');
+  talk(p, 'calden'); // v0.5.27: step 6 is Calden, not Ila
   Q.onAction(p, 'spend_point');
   talk(p, 'calden');
 }
@@ -147,9 +147,9 @@ describe('quests appear gradually (v0.2.9)', () => {
     expect(at(p, 3)).toEqual(['ql_dirt_path', 'ql_warm_coat']);
     expect(at(p, 4)).toEqual(['ql_blood', 'ql_dirt_path', 'ql_warm_coat']);
     Q.markDone(p, 'ql_dirt_path');
-    expect(at(p, 4)).toContain('ql_quiet_work');
+    expect(at(p, 4)).not.toContain('ql_quiet_work'); // v0.5.27: Ila's lessons start at level 5
     expect(at(p, 4)).not.toContain('ql_dirt_keeps');
-    expect(at(p, 5)).toContain('ql_dirt_keeps');
+    expect(at(p, 5)).toEqual(expect.arrayContaining(['ql_dirt_keeps', 'ql_quiet_work']));
     expect(Q.markerFor(p, 'calden')).toBe('!'); // The Cracked Stone, by talk
     expect(Q.journal(p).find((e) => e.line === 'ql_crack')?.status).toBe('available');
     expect(Q.journal(p).some((e) => e.line === 'ql_hot')).toBe(false);
@@ -179,7 +179,7 @@ describe('Roots That Grow: Ila gives no kit', () => {
   it('the player gathers and plants the first root', () => {
     const { p } = freshHero();
     p.questLog = { ql_intro: { step: 11, done: true }, ql_warrior: { step: 5, done: true }, ql_dirt_path: { step: 4, done: true } };
-    p.level = 4;
+    p.level = 5;
     Q.offerAll(p, true);
     const before = bagOf(p);
     talk(p, 'ila');
@@ -342,7 +342,7 @@ describe('v0.5.14 playtest fixes', () => {
     Q.onAction(p, 'buy', 'strawberry');
     talk(p, 'mara');
     Q.onAction(p, 'eat_berry', 5);
-    talk(p, 'ila');
+    talk(p, 'calden');
     expect(Q.isDone(p, 'ql_intro') || step(p, 'ql_intro').step > 7).toBe(true);
     const q = freshHero().p;
     q.questFlags.intro_v031 = true; q.questFlags.intro_v0510 = true;

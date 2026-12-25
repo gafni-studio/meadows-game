@@ -1,12 +1,12 @@
 {
   "tab": "gear_upgrades",
-  "note": "v0.5.21c: material counts x2 (+1,+2) / x3 (+3..+5). v0.5.13: cost of each upgrade step (to_level). Commons are any family common (or neutral) mix; uncommon/rare follow gear_materials. Gains: weapon +1 damage per level; armor +1 defense at +2 and +5. Always succeeds.",
+  "note": "v0.5.27: each step needs Copper, mat_a / mat_b (the piece's own two materials, gear_upgrade_mats) and Essence (Nature / Elemental / Spirit for family pieces and Uniques, Monster Essence otherwise). Gains: weapon +1 damage per level; armor +1 defense at +2 and +5. Always succeeds.",
   "columns": [
     "to_level",
     "copper",
-    "common",
-    "uncommon",
-    "rare",
+    "mat_a",
+    "mat_b",
+    "essence",
     "weapon_damage",
     "defense"
   ],
@@ -14,45 +14,45 @@
     {
       "to_level": 1,
       "copper": 15,
-      "common": 6,
-      "uncommon": 0,
-      "rare": 0,
+      "mat_a": 3,
+      "mat_b": 0,
+      "essence": 2,
       "weapon_damage": 1,
       "defense": 0
     },
     {
       "to_level": 2,
       "copper": 30,
-      "common": 10,
-      "uncommon": 0,
-      "rare": 0,
+      "mat_a": 5,
+      "mat_b": 0,
+      "essence": 4,
       "weapon_damage": 1,
       "defense": 1
     },
     {
       "to_level": 3,
       "copper": 60,
-      "common": 18,
-      "uncommon": 6,
-      "rare": 0,
+      "mat_a": 8,
+      "mat_b": 3,
+      "essence": 6,
       "weapon_damage": 1,
       "defense": 0
     },
     {
       "to_level": 4,
       "copper": 110,
-      "common": 24,
-      "uncommon": 9,
-      "rare": 0,
+      "mat_a": 10,
+      "mat_b": 4,
+      "essence": 10,
       "weapon_damage": 1,
       "defense": 0
     },
     {
       "to_level": 5,
       "copper": 180,
-      "common": 30,
-      "uncommon": 12,
-      "rare": 3,
+      "mat_a": 12,
+      "mat_b": 6,
+      "essence": 15,
       "weapon_damage": 1,
       "defense": 1
     }
