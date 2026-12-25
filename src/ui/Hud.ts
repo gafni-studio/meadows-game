@@ -743,7 +743,7 @@ export class Hud {
         tiles += this.tile(`sell:${id}`, id, 'sell', `${p.inventory[id]}`, price !== null ? `${price}c` : '—', price === null, price !== null ? `data-sell="${id}"` : '');
       }
       for (const g of Object.values(p.gearItems).filter((g) => g.container === 'bag' && !Object.values(p.equipment).includes(g.uid))) {
-        const price = vendorBuyPrice(g.itemId);
+        const price = vendorBuyPrice(g.itemId, g);
         tiles += this.tile(`sell:${g.uid}`, g.itemId, 'sell', g.magic ? '✦' : '', price !== null ? `${price}c` : '—', price === null, price !== null ? `data-sell="${g.itemId}" data-uid="${g.uid}"` : `data-uid="${g.uid}"`, g);
       }
       if (!tiles) tiles = '<p class="muted">Nothing to sell yet.</p>';
@@ -898,7 +898,7 @@ export class Hud {
     const usable = it.item_type === 'consumable' && !!(eff.hp || eff.mp || eff.buff);
     const btns: string[] = [];
     if (mode === 'buy' && buy !== null) btns.push(`<button data-buy="${id}">Buy 1 (${buy}c)</button>`);
-    if (mode === 'sell' && vendorBuyPrice(id) !== null) btns.push(`<button data-sell="${id}"${piece ? ` data-uid="${piece.uid}"` : ''}>Sell 1 (${vendorBuyPrice(id)}c)</button>`);
+    if (mode === 'sell' && vendorBuyPrice(id, piece) !== null) btns.push(`<button data-sell="${id}"${piece ? ` data-uid="${piece.uid}"` : ''}>Sell 1 (${vendorBuyPrice(id, piece)}c)</button>`);
     if (mode === 'inv' && usable) btns.push(`<button data-use="${id}">Use</button>`);
     if (mode === 'inv' && g && piece) btns.push(`<button data-equip="${piece.uid}">Equip</button>`);
     if (mode === 'equipped' && el.dataset.slot) btns.push(`<button data-unequip="${el.dataset.slot}">Unequip</button>`);
@@ -910,7 +910,7 @@ export class Hud {
     }
     const action: Record<string, string> = {
       buy: buy !== null ? (p.coins >= buy ? 'Enter: buy 1' : '<span class="warn">Not enough copper</span>') : '',
-      sell: vendorBuyPrice(id) !== null ? 'Enter: sell 1' : '<span class="warn">Mara does not buy this</span>',
+      sell: vendorBuyPrice(id, piece) !== null ? 'Enter: sell 1' : '<span class="warn">Mara does not buy this</span>',
       inv: (usable ? 'Enter: use' : g ? 'Enter: equip' : '') + (mode === 'inv' ? ' · M: move · X: drop' : ''),
       equipped: 'Enter: unequip',
       storage: 'Enter: take the stack · 1: take one',
@@ -924,7 +924,7 @@ export class Hud {
       ${lines.length ? `<div class="pv-eff">${lines.join('<br>')}</div>` : ''}
       ${mode === 'buy' && buy !== null ? reqBox('Price', [{ ok: p.coins >= buy, name: 'Copper', have: p.coins, need: buy }]) : ''}
       <table class="pv-stats">
-        ${mode === 'sell' && vendorBuyPrice(id) !== null ? `<tr><td>Sells for</td><td>${vendorBuyPrice(id)}c</td></tr>` : ''}
+        ${mode === 'sell' && vendorBuyPrice(id, piece) !== null ? `<tr><td>Sells for</td><td>${vendorBuyPrice(id, piece)}c</td></tr>` : ''}
         <tr><td>Owned</td><td>${isGear(id) ? `${ownedGear} piece${ownedGear === 1 ? '' : 's'}${worn ? ' (this one equipped)' : ''}` : `${p.inventory[id] ?? 0}${p.storage[id] ? ` · ${p.storage[id]} in storage` : ''}`}</td></tr>
       </table>
       ${btns.length ? `<div class="pv-btns">${btns.join('')}</div>` : ''}
@@ -1233,8 +1233,8 @@ export class Hud {
       if (price !== null && p.coins >= price) { p.coins -= price; if (isGear(d.buy)) P.addGear(p, makeGear(d.buy, { mode: 'typical', magic: false })); else P.addItem(p, d.buy, 1); this.toast(`Bought ${DB.items[d.buy].name}`, 'loot'); playSfx('buy'); Q.onAction(p, 'buy', d.buy); Game.save(); }
       else this.toast('Not enough copper', 'warn');
     } else if (d.sell) {
-      const price = vendorBuyPrice(d.sell);
       const uid = d.uid;
+      const price = vendorBuyPrice(d.sell, uid ? P.inst(p, uid) : undefined);
       const ok = price !== null && (uid ? !!P.removeGear(p, uid) : P.removeItem(p, d.sell));
       if (ok && price !== null) { p.coins += price; this.toast(`Sold ${DB.items[d.sell].name} for ${price}c`, 'loot'); playSfx('sell'); Game.save(); }
     } else if (d.act === 'save') { Game.save(); this.toast('Saved', 'info'); }

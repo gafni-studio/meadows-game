@@ -133,7 +133,17 @@ export function shopPrice(itemId: string): number | null {
  * misc sellable_only → 100% sell_price; consumables → 50% of shop price (or 50% sell_price);
  * gear → 50% of shop price if listed, else 50% sell_price; materials/currency → not bought.
  */
-export function vendorBuyPrice(itemId: string): number | null {
+/** v0.5.21c: per-piece price (upgrade +30c/level, magic and unique tiers). */
+const UNIQUE_SELL: Record<string, number> = { moss_woven_mantle: 800, mire_hide_boots: 800, bullhide_girdle: 600, ember_carapace: 600, wisp_thread_cowl: 600, mole_claw_knife: 450, shrine_light_charm: 450 };
+export function vendorBuyPrice(itemId: string, piece?: { upgrade?: number; magic?: boolean; affixes?: unknown[] }): number | null {
+  const base0 = vendorBuyPrice0(itemId);
+  if (base0 === null || !piece || DB.items[itemId]?.item_type !== 'gear') return base0;
+  const up = (piece.upgrade ?? 0) * 30;
+  if (DB.gear[itemId]?.unique) return (UNIQUE_SELL[itemId] ?? 500) + up;
+  if (piece.magic) return Math.max(base0, (piece.affixes?.length ?? 0) >= 2 ? 200 : 120) + up;
+  return base0 + up;
+}
+function vendorBuyPrice0(itemId: string): number | null {
   const it = DB.items[itemId];
   if (!it) return null;
   if (it.item_type === 'misc' && it.sellable_only) return it.sell_price ?? 0;
