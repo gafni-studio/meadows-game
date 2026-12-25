@@ -272,14 +272,21 @@
 #hover-tip button { pointer-events: none; }
 .pv-btns button.train { font-weight: bold; } .pv-btns button.train.poor { filter: grayscale(.6) brightness(.9); }
 
-/* v0.5.16: journal entries are list rows (icon, full name, tag), not tiles */
-.jlist { display: flex !important; flex-direction: column; gap: 3px; width: 250px; }
-.jlist .sec-head { margin-top: 6px; }
-.jrow { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 8px; cursor: pointer;
-  font: 13px/1.2 inherit; font-family: inherit; color: var(--ink); background: #8454201a; border: 2px solid #84543455; border-radius: 4px; }
+/* v0.5.19: journal entries are list rows. The v0.5.16 rules lost to `.panel button:not(...)` (higher
+   specificity, green pill), so these are scoped under #p-journal to win. */
+#p-journal .jlist { display: flex !important; flex-direction: column; gap: 3px; width: 250px; }
+#p-journal .jlist .sec-head { margin-top: 6px; }
+#p-journal .jlist button.jrow { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 8px; cursor: pointer;
+  font: 13px/1.2 system-ui, sans-serif; color: var(--ink); background: #8454201a; border: 2px solid #84543455; border-radius: 4px; text-shadow: none; }
 .jrow img { width: 24px; height: 24px; flex: none; }
 .jrow .jname { flex: 1; min-width: 0; }
-.jrow .jtag { flex: none; font-size: 11px; font-weight: bold; color: var(--ink2); }
-.jrow:hover { border-color: var(--gold); background: #f2d36a44; }
-.jrow.sel { border-color: #c99a2a; background: #f2d36a66; filter: none; }
+.jrow .jtag { flex: none; font-size: 12px; font-weight: bold; color: var(--ink); background: #84543433; border-radius: 3px; padding: 0 5px; }
+#p-journal .jlist button.jrow:hover { border-color: var(--gold); background: #f2d36a44; }
+#p-journal .jlist button.jrow.sel { border-color: #7a4a14; background: #f2d36aaa; box-shadow: inset 4px 0 0 #7a4a14; filter: none; }
 .jrow.t-done { opacity: .75; }
+
+/* v0.5.19: the shop's key hint was cut off at the panel's bottom edge. Column layout: the item grid scrolls, the hint stays put. */
+#p-shop:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 40px; }
+#p-shop .split { flex: 1 1 auto; min-height: 0; }
+#p-shop .split .grid { overflow-y: auto; max-height: 560px; }
+#p-shop .hint { flex: none; }
