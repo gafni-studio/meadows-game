@@ -4535,6 +4535,630 @@
     "x": 0.4887,
     "y": 0.2109
    }
+  },
+  "vest_ember_carapace_noscarf": {
+   "frame": {
+    "x": 2,
+    "y": 3738,
+    "w": 117,
+    "h": 134
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 117,
+    "h": 134
+   },
+   "sourceSize": {
+    "w": 117,
+    "h": 134
+   },
+   "pivot": {
+    "x": 0.5129,
+    "y": 0.8209
+   }
+  },
+  "upperarm_f_ember_vest": {
+   "frame": {
+    "x": 121,
+    "y": 3738,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_b_ember_vest": {
+   "frame": {
+    "x": 166,
+    "y": 3738,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "vest_moss_mantle_noscarf": {
+   "frame": {
+    "x": 211,
+    "y": 3738,
+    "w": 117,
+    "h": 134
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 117,
+    "h": 134
+   },
+   "sourceSize": {
+    "w": 117,
+    "h": 134
+   },
+   "pivot": {
+    "x": 0.5129,
+    "y": 0.8209
+   }
+  },
+  "upperarm_f_moss_vest": {
+   "frame": {
+    "x": 330,
+    "y": 3738,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "upperarm_b_moss_vest": {
+   "frame": {
+    "x": 375,
+    "y": 3738,
+    "w": 43,
+    "h": 74
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 74
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 74
+   },
+   "pivot": {
+    "x": 0.5912,
+    "y": 0.2327
+   }
+  },
+  "shin_f_bullhide_pants": {
+   "frame": {
+    "x": 420,
+    "y": 3738,
+    "w": 69,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 92
+   },
+   "pivot": {
+    "x": 0.4475,
+    "y": 0.2104
+   }
+  },
+  "shin_f_bullhide_pants_boots": {
+   "frame": {
+    "x": 491,
+    "y": 3738,
+    "w": 69,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 92
+   },
+   "pivot": {
+    "x": 0.4475,
+    "y": 0.2104
+   }
+  },
+  "shin_f_bullhide_pants_barefoot": {
+   "frame": {
+    "x": 562,
+    "y": 3738,
+    "w": 69,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 92
+   },
+   "pivot": {
+    "x": 0.4475,
+    "y": 0.2104
+   }
+  },
+  "thigh_f_bullhide_girdle": {
+   "frame": {
+    "x": 633,
+    "y": 3738,
+    "w": 54,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 54,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 54,
+    "h": 78
+   },
+   "pivot": {
+    "x": 0.4793,
+    "y": 0.1805
+   }
+  },
+  "shin_f_mire_boots": {
+   "frame": {
+    "x": 689,
+    "y": 3738,
+    "w": 69,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 92
+   },
+   "pivot": {
+    "x": 0.4475,
+    "y": 0.2104
+   }
+  },
+  "shin_f_mire_pants_boots": {
+   "frame": {
+    "x": 760,
+    "y": 3738,
+    "w": 69,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 92
+   },
+   "pivot": {
+    "x": 0.4475,
+    "y": 0.2104
+   }
+  },
+  "shin_f_mire_boots_barelegs": {
+   "frame": {
+    "x": 831,
+    "y": 3738,
+    "w": 69,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 92
+   },
+   "pivot": {
+    "x": 0.4475,
+    "y": 0.2104
+   }
+  },
+  "shin_b_bullhide_pants": {
+   "frame": {
+    "x": 902,
+    "y": 3738,
+    "w": 69,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 92
+   },
+   "pivot": {
+    "x": 0.4475,
+    "y": 0.2104
+   }
+  },
+  "shin_b_bullhide_pants_boots": {
+   "frame": {
+    "x": 2,
+    "y": 3874,
+    "w": 69,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 92
+   },
+   "pivot": {
+    "x": 0.4475,
+    "y": 0.2104
+   }
+  },
+  "shin_b_bullhide_pants_barefoot": {
+   "frame": {
+    "x": 73,
+    "y": 3874,
+    "w": 69,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 92
+   },
+   "pivot": {
+    "x": 0.4475,
+    "y": 0.2104
+   }
+  },
+  "thigh_b_bullhide_girdle": {
+   "frame": {
+    "x": 144,
+    "y": 3874,
+    "w": 54,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 54,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 54,
+    "h": 78
+   },
+   "pivot": {
+    "x": 0.4793,
+    "y": 0.1805
+   }
+  },
+  "shin_b_mire_boots": {
+   "frame": {
+    "x": 200,
+    "y": 3874,
+    "w": 69,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 92
+   },
+   "pivot": {
+    "x": 0.4475,
+    "y": 0.2104
+   }
+  },
+  "shin_b_mire_pants_boots": {
+   "frame": {
+    "x": 271,
+    "y": 3874,
+    "w": 69,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 92
+   },
+   "pivot": {
+    "x": 0.4475,
+    "y": 0.2104
+   }
+  },
+  "shin_b_mire_boots_barelegs": {
+   "frame": {
+    "x": 342,
+    "y": 3874,
+    "w": 69,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 92
+   },
+   "pivot": {
+    "x": 0.4475,
+    "y": 0.2104
+   }
+  },
+  "head_wisp_cowl": {
+   "frame": {
+    "x": 413,
+    "y": 3874,
+    "w": 176,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 184
+   },
+   "pivot": {
+    "x": 0.5113,
+    "y": 0.9565
+   }
+  },
+  "head_shrine_charm": {
+   "frame": {
+    "x": 591,
+    "y": 3874,
+    "w": 176,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 184
+   },
+   "pivot": {
+    "x": 0.5113,
+    "y": 0.9565
+   }
+  },
+  "head_wisp_cowl_blink": {
+   "frame": {
+    "x": 769,
+    "y": 3874,
+    "w": 176,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 184
+   },
+   "pivot": {
+    "x": 0.5113,
+    "y": 0.9565
+   }
+  },
+  "head_shrine_charm_blink": {
+   "frame": {
+    "x": 2,
+    "y": 4060,
+    "w": 176,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 184
+   },
+   "pivot": {
+    "x": 0.5113,
+    "y": 0.9565
+   }
+  },
+  "head_wisp_cowl_hurt": {
+   "frame": {
+    "x": 180,
+    "y": 4060,
+    "w": 176,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 184
+   },
+   "pivot": {
+    "x": 0.5113,
+    "y": 0.9565
+   }
+  },
+  "head_shrine_charm_hurt": {
+   "frame": {
+    "x": 358,
+    "y": 4060,
+    "w": 176,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 184
+   },
+   "pivot": {
+    "x": 0.5113,
+    "y": 0.9565
+   }
   }
  },
  "meta": {
