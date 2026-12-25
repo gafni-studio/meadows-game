@@ -328,25 +328,34 @@ export class Hud {
     // v0.5.15: bigger pulsing badge; names the key so a new player can find the stat screen
     if (p.pendingReward && !this.rewards && !Game.titleOpen && !this.stack.length) { this.rewards = p.pendingReward; this.rewardsPending = true; this.open('rewards'); } // v0.5.19: card survives a reload
     else if (!p.welcomed && !Game.titleOpen && !this.stack.length) this.open('welcome');
-    $('#lvl').innerHTML = `Lv ${p.level} Hero${p.unspent ? ` <span class="pts">▲ ${p.unspent} point${p.unspent > 1 ? 's' : ''} · press C</span>` : ''}${p.cheated ? ' ⚑' : ''}`;
-    $('#lvl').title = p.cheated ? 'Test console used on this save' : '';
-    $('#area').textContent = this.areaName;
-    $('#coins').innerHTML = `<img src="${iconUrl('copper_coin')}"> ${p.coins} Copper${p.cheats.god ? ' · <b>GOD</b>' : ''}`;
+    // v0.5.21a: this runs every frame, so DOM is only written when the value changed (no innerHTML churn, no reflow)
+    const c = this.hudCache;
+    const lvlHtml = `Lv ${p.level} Hero${p.unspent ? ` <span class="pts">▲ ${p.unspent} point${p.unspent > 1 ? 's' : ''} · press C</span>` : ''}${p.cheated ? ' ⚑' : ''}`;
+    if (c.lvl !== lvlHtml) { c.lvl = lvlHtml; $('#lvl').innerHTML = lvlHtml; $('#lvl').title = p.cheated ? 'Test console used on this save' : ''; }
+    if (c.area !== this.areaName) { c.area = this.areaName; $('#area').textContent = this.areaName; }
+    const coinsHtml = `<img src="${iconUrl('copper_coin')}"> ${p.coins} Copper${p.cheats.god ? ' · <b>GOD</b>' : ''}`;
+    if (c.coins !== coinsHtml) { c.coins = coinsHtml; $('#coins').innerHTML = coinsHtml; }
 
     const now = Date.now();
     const buffs: string[] = [];
     for (const [id, until] of Object.entries(Game.buffs)) {
       if (until > now) buffs.push(`${DB.skills[id]?.name ?? DB.items[id]?.name ?? id} ${Math.ceil((until - now) / 1000)}s`);
     }
-    $('#buffs').textContent = buffs.join(' · ');
+    const buffTxt = buffs.join(' · ');
+    if (c.buffs !== buffTxt) { c.buffs = buffTxt; $('#buffs').textContent = buffTxt; }
     const track = $('#quest-track');
     if (track) {
       // v0.3.1: count lines, ready quests and farm entries (panels/tracker.ts). Repaint only on change so ✕ clicks land.
       const html = this.trackHidden ? '' : trackerHtml(p, Game.areaId);
-      track.hidden = !html;
+      if (track.hidden !== !html) track.hidden = !html;
       // v0.5.16: sit just under the (wrapping) hints box so the two never overlap.
-      const help = document.getElementById('help');
-      if (help) track.style.top = `${help.offsetTop + help.offsetHeight + 8}px`;
+      // v0.5.21a: offsetTop / offsetHeight force a reflow, so only when the window size changes (the hint text is fixed)
+      const layout = `${window.innerWidth}x${window.innerHeight}`;
+      if (c.layout !== layout) {
+        c.layout = layout;
+        const help = document.getElementById('help');
+        if (help) track.style.top = `${help.offsetTop + help.offsetHeight + 8}px`;
+      }
       if (html && track.dataset.last !== html) { track.innerHTML = html; track.dataset.last = html; }
     }
     const wall = Date.now();
@@ -365,13 +374,16 @@ export class Hud {
     for (const up of [p.passiveUpgrade, p.huntUpgrade]) {
       if (up) prodHtml += `<div id="prod-track">Upgrading ${esc(Pa.node(up.nodeId)?.name ?? '')} ${Pa.formatDur(Math.max(0, up.doneAt - wall))}</div>`;
     }
-    const line = $('#prod-line');
-    if (line) line.innerHTML = prodHtml;
+    if (c.prod !== prodHtml) { c.prod = prodHtml; const line = $('#prod-line'); if (line) line.innerHTML = prodHtml; }
 
     const cd = (id: string) => Math.max(0, (Game.cooldowns[id] ?? 0) - now);
     // v0.2.7: grouped slots (attack 1-4, buff 5-6, potions Q/G). Icon boxed and centred, one-line names.
-    const slot = (key: string, name: string, sub: string, cdMs: number, total: number, icon = '') =>
-      `<div class="slot${name ? '' : ' empty'}"><kbd>${key}</kbd><div class="s-ico">${icon ? `<img src="${icon}" alt="">` : ''}</div><div class="s-name">${esc(name || '—')}</div><small class="s-sub">${esc(sub)}</small>${cdMs > 0 ? `<em style="height:${(cdMs / total) * 100}%"></em>` : ''}</div>`;
+    // v0.5.21a: the markup carries no cooldown overlay; cooldown fractions are collected in slot order and applied to the live <em>s
+    const cds: number[] = [];
+    const slot = (key: string, name: string, sub: string, cdMs: number, total: number, icon = '') => {
+      cds.push(cdMs > 0 ? Math.min(100, (cdMs / total) * 100) : 0);
+      return `<div class="slot${name ? '' : ' empty'}"><kbd>${key}</kbd><div class="s-ico">${icon ? `<img src="${icon}" alt="">` : ''}</div><div class="s-name">${esc(name || '—')}</div><small class="s-sub">${esc(sub)}</small></div>`;
+    };
     const bar = Sk.barOf(p);
     const barSlot = (i: number) => {
       const key = SLOT_KEYS[i];
@@ -394,8 +406,22 @@ export class Hud {
       `<div class="hb-group"><div class="hb-label">Basic</div><div class="hb-slots">${slot('F/Z', 'Attack', 'hold', 0, 1)}</div></div>` +
       grp('Attacks', GROUP_SLOTS.attack) + grp('Buffs', GROUP_SLOTS.buff) + grp('Potions', GROUP_SLOTS.potion);
     const hb = $('#hotbar');
-    if (hb.dataset.last !== html) { hb.innerHTML = html; hb.dataset.last = html; }
+    if (hb.dataset.last !== html) { hb.innerHTML = html; hb.dataset.last = html; c.cds = ''; }
+    const cdKey = cds.map((v) => Math.round(v)).join(',');
+    if (c.cds !== cdKey) {
+      c.cds = cdKey;
+      const els = hb.querySelectorAll<HTMLElement>('.slot');
+      els.forEach((s, i) => {
+        let em = s.querySelector<HTMLElement>(':scope > em');
+        if (cds[i] > 0) {
+          if (!em) { em = document.createElement('em'); s.appendChild(em); }
+          em.style.height = `${cds[i]}%`;
+        } else if (em) em.remove();
+      });
+    }
   }
+  /** v0.5.21a: last values written to the HUD DOM */
+  private hudCache: { lvl?: string; area?: string; coins?: string; buffs?: string; prod?: string; layout?: string; cds?: string } = {};
 
   /** v0.2.9: every quest completion plays the banner and sound first, then the rewards screen. */
   private showRewards(r: RewardPayload) {
@@ -862,7 +888,7 @@ export class Hud {
         lines.push(`Attack ${this.delta(cmp.atk, cmp.atkDelta)}`);
         lines.push(`Defense ${this.delta(cmp.def, cmp.defDelta)}`);
       }
-      lines.push(`Slot: ${g.slot}${g.class_id !== 'any' ? ` · ${g.class_id}` : ''}`);
+      lines.push(`Slot: ${g.slot}`);
       if (g.required_stat && g.required_value > 0) lines.push(`Requires ${g.required_value} ${g.required_stat === 'any' ? 'total points' : g.required_stat}`);
       const chk = P.canEquip(p, id);
       if (!chk.ok && el.dataset.mode !== 'equipped') lines.push(`<span class="warn">${esc(chk.reason ?? '')}</span>`);

@@ -35,6 +35,7 @@ export function buildHero(scene: WorldScene): void {
   // v0.4.3: the back-view rig for ladders and ropes, same height, shown only while climbing
   if (rigReady(scene, HERO_CLIMB.rig)) {
     scene.heroClimb = new Puppet(scene, HERO_CLIMB.rig, HERO_HEIGHT, 10);
+    scene.heroClimb.setDepth(10.7); // v0.5.21: above DEPTH.front (10.5), so the grass overhang draws behind the climber
     scene.heroClimb.visible = false;
   }
   const cheer = () => heroCheer(scene);
@@ -117,6 +118,9 @@ const HARD = new Set<string>([...HERO_MORE.attacks, HERO_MORE.cast, HERO_CLIPS.h
 /** Clips that stop as soon as he moves or leaves the ground. */
 const SOFT = new Set<string>([HERO_MORE.air.land, HERO_MORE.cheer]);
 
+let wornKey = '';
+let wornCache: ReturnType<typeof outfitWorn> | undefined;
+
 /** Per frame: pick the Hero's clip from what he is doing, then draw him and the NPCs. */
 export function updatePuppets(scene: WorldScene, delta: number): void {
   const h = scene.heroPuppet;
@@ -130,8 +134,9 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     else if (climbing) {
       st.airSince = 0; st.sitting = false;
     } else {
-      const dashing = Game.now < scene.dashUntil; // v0.5.18: a dash cancels the attack pose (runs / jumps on)
-      const busy = !dashing && h.busy && (HARD.has(h.name) || (SOFT.has(h.name) && grounded && vx <= 8));
+      // v0.5.21a: startDash cancels a swing already playing; one begun during the dash is kept (so no `!dashing` here)
+      const dashing = Game.now < scene.dashUntil;
+      const busy = h.busy && (HARD.has(h.name) || (SOFT.has(h.name) && grounded && vx <= 8));
       if (!grounded) {
         st.sitting = false;
         if (!st.airSince) { // just left the ground: a jump if rising, else (walked off a ledge) fall
@@ -144,7 +149,7 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
         st.airSince = 0;
         if (landed && !dashing && !(h.busy && HARD.has(h.name)) && !Game.dead) h.play(HERO_MORE.air.land, { restart: true, once: true });
         else if (!busy && !(h.busy && h.name === HERO_MORE.air.land && vx <= 8)) {
-          if (st.crouching && vx < 8) h.play(HERO_MORE.crouch); // v0.5.17
+          if (st.crouching) h.play(vx > 8 && h.has(HERO_MORE.crouchWalk) ? HERO_MORE.crouchWalk : HERO_MORE.crouch); // v0.5.17, v0.5.21a
           else if (st.sitting && vx < 8) h.play(HERO_MORE.sit);
           else if (vx > 8 && HERO_CLIPS.move) {
             // v0.5.2: towns walk (`walk`, 78 px/s, 1.33x playback); the field runs `run_v2` at normal playback
@@ -172,7 +177,10 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     if (climbing) h.visible = false;
     // v0.4.7: read the worn gear every frame, so equip, unequip and load all show at once
     const eq = Game.player?.equipment, gi = Game.player?.gearItems;
-    h.worn = outfitWorn(eq ? Object.values(eq).map((u) => (u ? gi?.[u]?.itemId : undefined)) : []);
+    const ids = eq ? Object.values(eq).map((u) => (u ? gi?.[u]?.itemId : undefined)) : [];
+    const key = ids.join('|');
+    if (key !== wornKey || !wornCache) { wornKey = key; wornCache = outfitWorn(ids); } // v0.5.21a: only when the equipped ids change
+    h.worn = wornCache;
     h.weapon = eq?.weapon && gi ? gi[eq.weapon]?.itemId : undefined;
     // v0.5.4: lying on his back the body reaches ~19 px (of 160) below the feet line, into the dirt; lift it onto the walking surface
     const lie = Game.dead && h.name === HERO_CLIPS.death ? Math.min(1, Math.max(0, (h.time - 300) / 200)) * DEATH_LIFT : 0;

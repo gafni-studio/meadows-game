@@ -23,7 +23,7 @@ export const COMBAT = {
   /** up / down attack boxes (px) */
   upReach: { dx: 46, dyMin: 10, dyMax: 130 },
   downReach: { dx: 30, below: 90 },
-  dash: { speed: 330, ms: 170, iframesMs: 220, cooldownMs: 550 },
+  dash: { speed: 400, ms: 200, iframesMs: 240, cooldownMs: 550 },
 };
 
 /** `?combat=classic` (read once). Guarded so the logic tests, which run without a window, get the new behaviour. */

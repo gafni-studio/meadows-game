@@ -1,6 +1,6 @@
 {
   "tab": "gear",
-  "note": "NOTE: item_id is a foreign key to items.id (item_type = gear). v0.1.2-gear: defense and weapon_damage are the typical (mid) values; defense_min/max and weapon_damage_min/max are rolled per dropped or bought instance and stored on the item (gear does not stack). A magic roll (~1/12 of gear drops) adds a prefix and 1-2 extra bonuses \u2014 see assumptions.MAGIC. Category infusion is later (Pitch Book B-003). Balance: at level 1 with 0 points, a mid-roll Meadows drop set (Meadow Blade 14\u00d71.15 + Hide armor def 10) is about +45% attack and ~55% less damage taken from a Crow vs basic (Wooden Sword, no armor). Cloth is a weaker shop stepping-stone (mid def 6). Skill training remains the main power-up. Steel is ultra-rare. v0.1.2-descs: `desc` is player-facing flavor (no rolled ranges \u2014 those are shown as stats).  v0.2.6: shop gear is fixed (min = max): full cloth set is Defense 6, Short Sword weapon damage 13.  v0.4.9: Starter set (defense 0, any class).  v0.5.12: ten Unique gear rows (class_id any, unique: true, bonuses: {crit, hp, mp, mpRegen, def, nature, elemental}); no magic rolls.  v0.5.13: optional `family` (nature / elemental / spiritual) drives synergies and upgrade materials.",
+  "note": "v0.5.21: class_id is \"any\" on every row (no class locks). NOTE: item_id is a foreign key to items.id (item_type = gear). v0.1.2-gear: defense and weapon_damage are the typical (mid) values; defense_min/max and weapon_damage_min/max are rolled per dropped or bought instance and stored on the item (gear does not stack). A magic roll (~1/12 of gear drops) adds a prefix and 1-2 extra bonuses — see assumptions.MAGIC. Category infusion is later (Pitch Book B-003). Balance: at level 1 with 0 points, a mid-roll Meadows drop set (Meadow Blade 14×1.15 + Hide armor def 10) is about +45% attack and ~55% less damage taken from a Crow vs basic (Wooden Sword, no armor). Cloth is a weaker shop stepping-stone (mid def 6). Skill training remains the main power-up. Steel is ultra-rare. v0.1.2-descs: `desc` is player-facing flavor (no rolled ranges — those are shown as stats).  v0.2.6: shop gear is fixed (min = max): full cloth set is Defense 6, Short Sword weapon damage 13.  v0.4.9: Starter set (defense 0, any class).  v0.5.12: ten Unique gear rows (class_id any, unique: true, bonuses: {crit, hp, mp, mpRegen, def, nature, elemental}); no magic rolls.  v0.5.13: optional `family` (nature / elemental / spiritual) drives synergies and upgrade materials.",
   "columns": [
     "item_id",
     "slot",
@@ -24,7 +24,7 @@
     {
       "item_id": "wooden_sword",
       "slot": "weapon",
-      "class_id": "warrior",
+      "class_id": "any",
       "required_stat": "STR",
       "required_value": 1,
       "stat_multiplier": 1.1,
@@ -40,7 +40,7 @@
     {
       "item_id": "worn_staff",
       "slot": "weapon",
-      "class_id": "mage",
+      "class_id": "any",
       "required_stat": "INT",
       "required_value": 1,
       "stat_multiplier": 1.1,
@@ -56,7 +56,7 @@
     {
       "item_id": "rusty_dagger",
       "slot": "weapon",
-      "class_id": "rogue",
+      "class_id": "any",
       "required_stat": "AGI",
       "required_value": 1,
       "stat_multiplier": 1.1,
@@ -232,7 +232,7 @@
     {
       "item_id": "steel_sword",
       "slot": "weapon",
-      "class_id": "warrior",
+      "class_id": "any",
       "required_stat": "STR",
       "required_value": 5,
       "stat_multiplier": 1.25,
@@ -248,7 +248,7 @@
     {
       "item_id": "steel_staff",
       "slot": "weapon",
-      "class_id": "mage",
+      "class_id": "any",
       "required_stat": "INT",
       "required_value": 5,
       "stat_multiplier": 1.25,
@@ -264,7 +264,7 @@
     {
       "item_id": "steel_dagger",
       "slot": "weapon",
-      "class_id": "rogue",
+      "class_id": "any",
       "required_stat": "AGI",
       "required_value": 5,
       "stat_multiplier": 1.25,
@@ -280,7 +280,7 @@
     {
       "item_id": "meadow_blade",
       "slot": "weapon",
-      "class_id": "warrior",
+      "class_id": "any",
       "required_stat": "STR",
       "required_value": 3,
       "stat_multiplier": 1.15,
@@ -297,7 +297,7 @@
     {
       "item_id": "grove_staff",
       "slot": "weapon",
-      "class_id": "mage",
+      "class_id": "any",
       "required_stat": "INT",
       "required_value": 3,
       "stat_multiplier": 1.15,
@@ -313,7 +313,7 @@
     {
       "item_id": "bone_knife",
       "slot": "weapon",
-      "class_id": "rogue",
+      "class_id": "any",
       "required_stat": "AGI",
       "required_value": 3,
       "stat_multiplier": 1.15,
@@ -329,7 +329,7 @@
     {
       "item_id": "hide_cap",
       "slot": "head",
-      "class_id": "warrior",
+      "class_id": "any",
       "required_stat": "STR",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -346,7 +346,7 @@
     {
       "item_id": "hide_vest",
       "slot": "torso",
-      "class_id": "warrior",
+      "class_id": "any",
       "required_stat": "STR",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -363,7 +363,7 @@
     {
       "item_id": "hide_pants",
       "slot": "legs",
-      "class_id": "warrior",
+      "class_id": "any",
       "required_stat": "STR",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -380,7 +380,7 @@
     {
       "item_id": "hide_boots",
       "slot": "boots",
-      "class_id": "warrior",
+      "class_id": "any",
       "required_stat": "STR",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -397,7 +397,7 @@
     {
       "item_id": "hide_gloves",
       "slot": "gloves",
-      "class_id": "warrior",
+      "class_id": "any",
       "required_stat": "STR",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -414,7 +414,7 @@
     {
       "item_id": "linen_cap",
       "slot": "head",
-      "class_id": "mage",
+      "class_id": "any",
       "required_stat": "INT",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -430,7 +430,7 @@
     {
       "item_id": "linen_vest",
       "slot": "torso",
-      "class_id": "mage",
+      "class_id": "any",
       "required_stat": "INT",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -446,7 +446,7 @@
     {
       "item_id": "linen_pants",
       "slot": "legs",
-      "class_id": "mage",
+      "class_id": "any",
       "required_stat": "INT",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -462,7 +462,7 @@
     {
       "item_id": "linen_boots",
       "slot": "boots",
-      "class_id": "mage",
+      "class_id": "any",
       "required_stat": "INT",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -478,7 +478,7 @@
     {
       "item_id": "linen_gloves",
       "slot": "gloves",
-      "class_id": "mage",
+      "class_id": "any",
       "required_stat": "INT",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -494,7 +494,7 @@
     {
       "item_id": "trail_cap",
       "slot": "head",
-      "class_id": "rogue",
+      "class_id": "any",
       "required_stat": "AGI",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -510,7 +510,7 @@
     {
       "item_id": "trail_vest",
       "slot": "torso",
-      "class_id": "rogue",
+      "class_id": "any",
       "required_stat": "AGI",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -526,7 +526,7 @@
     {
       "item_id": "trail_pants",
       "slot": "legs",
-      "class_id": "rogue",
+      "class_id": "any",
       "required_stat": "AGI",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -542,7 +542,7 @@
     {
       "item_id": "trail_boots",
       "slot": "boots",
-      "class_id": "rogue",
+      "class_id": "any",
       "required_stat": "AGI",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -558,7 +558,7 @@
     {
       "item_id": "trail_gloves",
       "slot": "gloves",
-      "class_id": "rogue",
+      "class_id": "any",
       "required_stat": "AGI",
       "required_value": 3,
       "stat_multiplier": 1,
@@ -574,7 +574,7 @@
     {
       "item_id": "stone_club",
       "slot": "weapon",
-      "class_id": "warrior",
+      "class_id": "any",
       "required_stat": "STR",
       "required_value": 5,
       "stat_multiplier": 1.15,
@@ -591,7 +591,7 @@
     {
       "item_id": "short_sword",
       "slot": "weapon",
-      "class_id": "warrior",
+      "class_id": "any",
       "required_stat": "STR",
       "required_value": 1,
       "stat_multiplier": 1.1,
@@ -727,7 +727,7 @@
       "class_id": "any",
       "required_stat": "any",
       "required_value": 3,
-      "stat_multiplier": 1.0,
+      "stat_multiplier": 1,
       "defense": 3,
       "weapon_damage": 0,
       "description": "Thick hide, still smelling of the grove.",
@@ -769,7 +769,7 @@
       "class_id": "any",
       "required_stat": "any",
       "required_value": 3,
-      "stat_multiplier": 1.0,
+      "stat_multiplier": 1,
       "defense": 3,
       "weapon_damage": 0,
       "description": "A beetle shell, warm to the touch.",
@@ -813,7 +813,7 @@
       "class_id": "any",
       "required_stat": "any",
       "required_value": 3,
-      "stat_multiplier": 1.0,
+      "stat_multiplier": 1,
       "defense": 4,
       "weapon_damage": 0,
       "description": "Moss woven tight; it still grows a little.",
@@ -834,7 +834,7 @@
       "class_id": "any",
       "required_stat": "any",
       "required_value": 3,
-      "stat_multiplier": 1.0,
+      "stat_multiplier": 1,
       "defense": 3,
       "weapon_damage": 0,
       "description": "Boots cut from toad hide. They squelch.",
@@ -855,7 +855,7 @@
       "class_id": "any",
       "required_stat": "any",
       "required_value": 3,
-      "stat_multiplier": 1.0,
+      "stat_multiplier": 1,
       "defense": 2,
       "weapon_damage": 0,
       "description": "A cowl spun from wisp light.",
@@ -876,7 +876,7 @@
       "class_id": "any",
       "required_stat": "INT",
       "required_value": 3,
-      "stat_multiplier": 1.0,
+      "stat_multiplier": 1,
       "defense": 1,
       "weapon_damage": 0,
       "description": "A charm that holds a little shrine light.",

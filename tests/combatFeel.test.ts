@@ -33,7 +33,7 @@ describe('v0.5.18 combat feel', () => {
     expect(keys('dash')).toBe('Shift');
     expect(keys('jump')).toBe('Space');
     expect(controls.rows.map((r) => String(r.keys)).join(' ')).not.toMatch(/Ctrl|Alt/);
-    expect(COMBAT.dash).toMatchObject({ speed: 330, ms: 170, iframesMs: 220, cooldownMs: 550 });
+    expect(COMBAT.dash).toMatchObject({ speed: 400, ms: 200, iframesMs: 240, cooldownMs: 550 });
     expect(classicCombat()).toBe(false);
   });
 });

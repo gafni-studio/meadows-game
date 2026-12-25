@@ -8,7 +8,7 @@ import * as Sk from '../src/systems/Skills';
 import * as Bar from '../src/systems/Bar';
 import { rollDrops, MAX_STACK_PER_KILL } from '../src/systems/Loot';
 import * as Pa from '../src/systems/Passives';
-import { affinityOf } from '../src/systems/Combat';
+import { affinityOf, incomingDamage } from '../src/systems/Combat';
 import { makeGear } from '../src/systems/Gear';
 import { freshHero } from './helpers';
 import { writeSave, loadSave } from '../src/systems/Save';
@@ -362,6 +362,21 @@ describe('v0.5.14 tuning and console', async () => {
     expect(whatDrops('zzz')).toMatch(/No monster/);
     expect(itemsInfo('')).toMatch(/material/);
     expect(itemsInfo('material')).toMatch(/Twig/);
+  });
+});
+
+describe('Incoming damage by level difference (v0.5.21)', () => {
+  it('one level below: slightly less than normal, never 1', () => {
+    const same = incomingDamage(20, 2, 0, 5, 5), below = incomingDamage(20, 2, 0, 4, 5);
+    expect(below).toBeLessThan(same);
+    expect(below).toBeGreaterThan(1);
+  });
+  it('five or more levels below: large penalty, floor 1', () => {
+    expect(incomingDamage(20, 2, 0, 1, 6)).toBeLessThanOrEqual(Math.ceil(incomingDamage(20, 2, 0, 6, 6) * 0.2));
+    expect(incomingDamage(1, 50, 0, 1, 20)).toBe(1);
+  });
+  it('defense softens without a cliff to 1', () => {
+    expect(incomingDamage(10, 12)).toBeGreaterThan(1);
   });
 });
 

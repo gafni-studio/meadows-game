@@ -106,8 +106,44 @@ export function playMusic(area: string): void {
 }
 
 // ───────────────────────────── effects ─────────────────────────────
-const bank = new Map<string, HTMLAudioElement>();
+// v0.5.21a: no per-play cloneNode. Web Audio with a decoded-buffer cache; a small pre-allocated HTMLAudio pool is the fallback
+// (no AudioContext, or the buffer is still decoding / failed to load).
+const POOL_SIZE = 3;
+const pools = new Map<string, { els: HTMLAudioElement[]; next: number }>();
+const buffers = new Map<string, AudioBuffer | 'loading' | 'failed'>();
 const lastAt = new Map<string, number>();
+let ctx: AudioContext | null | undefined;
+
+function audioCtx(): AudioContext | null {
+  if (ctx !== undefined) return ctx;
+  const C = (window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext }).AudioContext
+    ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  try { ctx = C ? new C() : null; } catch { ctx = null; }
+  return ctx;
+}
+
+function loadBuffer(name: string, c: AudioContext): void {
+  buffers.set(name, 'loading');
+  fetch(url('sfx', name))
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('missing'))))
+    .then((data) => c.decodeAudioData(data))
+    .then((buf) => { buffers.set(name, buf); })
+    .catch(() => { buffers.set(name, 'failed'); });
+}
+
+function playPooled(name: string): void {
+  let p = pools.get(name);
+  if (!p) {
+    const els = Array.from({ length: POOL_SIZE }, () => { const a = new Audio(url('sfx', name)); a.preload = 'auto'; return a; });
+    p = { els, next: 0 };
+    pools.set(name, p);
+  }
+  const el = p.els[p.next];
+  p.next = (p.next + 1) % p.els.length;
+  el.currentTime = 0;
+  el.volume = clamp01(settings.sfx);
+  el.play().catch(() => { /* ignore */ });
+}
 
 export function playSfx(kind: SfxName | 'pickup' | 'train' | 'quest'): void {
   if (!hasDom || !unlocked || settings.muted || settings.sfx <= 0) return;
@@ -115,11 +151,22 @@ export function playSfx(kind: SfxName | 'pickup' | 'train' | 'quest'): void {
   const now = performance.now();
   if (tooSoon(lastAt.get(name), now)) return;
   lastAt.set(name, now);
-  let base = bank.get(name);
-  if (!base) { base = new Audio(url('sfx', name)); base.preload = 'auto'; bank.set(name, base); }
-  const el = base.cloneNode(true) as HTMLAudioElement;
-  el.volume = clamp01(settings.sfx);
-  el.play().catch(() => { /* ignore */ });
+  const c = audioCtx();
+  if (c) {
+    const b = buffers.get(name);
+    if (b === undefined) loadBuffer(name, c);
+    if (b && b !== 'loading' && b !== 'failed') {
+      if (c.state === 'suspended') void c.resume();
+      const src = c.createBufferSource(), gain = c.createGain();
+      src.buffer = b;
+      gain.gain.value = clamp01(settings.sfx);
+      src.connect(gain).connect(c.destination);
+      src.start();
+      return;
+    }
+    if (b === 'loading' || b === undefined) { playPooled(name); return; }
+  }
+  playPooled(name);
 }
 
 // ───────────────────────────── first gesture ─────────────────────────────

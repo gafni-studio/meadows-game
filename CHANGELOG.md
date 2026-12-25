@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.21
+Playtest fixes. Gear drops of level 1-5 mobs +0.5 points; quest marker scale divided by ZOOM; climbing Hero draws above the grass overhang; Dirt Banks water 8 px lower with animated end caps (`river_front_cap_{left,right}_f0..f3`, PNGs added separately) and a seamless middle run; no class locks on gear; smooth defense mitigation and a gradual level-difference damage factor.
+
 ## v0.5.20
 Audio. One music loop per area (`music_<area>.ogg`, mp3 fallback), 1.5 s crossfade, no restart when you return within the fade; 25 SFX from files replace the synth tones (50 ms cap per sound). Starts on the first click/key. Menu (Esc) has Sound on/off and Music / Effects volume, saved under `meadows.audio.v1`. See `docs/v0.5.20.md`.
 
