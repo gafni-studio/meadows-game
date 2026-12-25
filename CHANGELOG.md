@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.20
+Audio. One music loop per area (`music_<area>.ogg`, mp3 fallback), 1.5 s crossfade, no restart when you return within the fade; 25 SFX from files replace the synth tones (50 ms cap per sound). Starts on the first click/key. Menu (Esc) has Sound on/off and Music / Effects volume, saved under `meadows.audio.v1`. See `docs/v0.5.20.md`.
+
 ## v0.5.19
 Audit UI fixes. Journal rows are plain list rows (the v0.5.16 rules lost to `.panel button:not(...)`; now scoped under `#p-journal`); an open reward card survives a reload (`pendingReward` in the save); Mara's gift card shows its own line; shop key hint no longer clipped; quest markers sit above the nameplate; classic help line. See `docs/v0.5.19.md`.
 

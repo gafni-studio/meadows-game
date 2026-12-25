@@ -15,7 +15,7 @@ import * as Pa from '../systems/Passives';
 import * as Ex from '../systems/Exchange';
 import * as U from '../systems/Upgrade';
 import { renderUpgrade, renderUpgradePreview } from './panels/upgrade';
-import { playSfx } from '../systems/Sfx';
+import { playSfx, getAudio, setAudio } from '../systems/Sfx';
 import { routeNpc } from './panels/npc';
 import { renderSkills, renderSkillPreview } from './panels/skills';
 import { installListSelect, LIST_PANELS } from './select';
@@ -544,6 +544,7 @@ export class Hud {
     if (p === 'skills' && this.rewardsPending && !this.afterRewardsOpen) return; // v0.5.3: wait for Continue on the Quest Complete card
     if (p === 'shop' && this.rewards) { this.rewardsHeld = true; this.stack = this.stack.filter((x) => x !== 'rewards'); }
     if (p === 'shop') this.enterGuardUntil = performance.now() + 350;
+    if (!this.stack.includes(p)) playSfx('ui_open');
     this.stack = this.stack.filter((x) => x !== p);
     this.stack.push(p);
     this.renderPanels();
@@ -556,6 +557,7 @@ export class Hud {
     if (p === 'dialog') { this.dialogTalk = null; this.enterGuardUntil = performance.now() + 350; }
     if (p === 'skills') this.highlightSkill = null;
     if (p === 'rewards') { const r = this.rewards; this.rewards = null; Game.player.pendingReward = null; Game.save(); this.rewardsPending = false; if (r) this.afterRewards(r); }
+    if (this.stack.includes(p)) playSfx('ui_close');
     this.stack = this.stack.filter((x) => x !== p);
     if (p === 'shop' && this.rewardsHeld && this.rewards) { this.rewardsHeld = false; this.stack.push('rewards'); }
     this.renderPanels(); }
@@ -673,10 +675,14 @@ export class Hud {
     }
     if (this.stack.includes('pause')) {
       const saved = p.savedAt ? new Date(p.savedAt).toLocaleTimeString() : 'never';
+      const au = getAudio();
       $('#p-pause').innerHTML = `<h3>Menu</h3><p>Last saved: ${saved}${p.cheated ? ' · <span class="warn">test console used</span>' : ''}</p>
         <div class="btns col"><button data-nav data-key="resume" data-close="pause">Resume</button>
         <button data-nav data-key="save" data-act="save">Save now</button>
-        <button data-nav data-key="reset" data-act="reset">New game (erase save)</button></div>${hint('↑↓ select · Enter choose · Esc close')}`;
+        <button data-nav data-key="mute" data-aud="mute">Sound: ${au.muted ? 'Off' : 'On'}</button>
+        <div class="aud-row"><button data-nav data-key="mdn" data-aud="music" data-step="-0.05">−</button> Music ${Math.round(au.music * 100)}% <button data-nav data-key="mup" data-aud="music" data-step="0.05">+</button></div>
+        <div class="aud-row"><button data-nav data-key="sdn" data-aud="sfx" data-step="-0.05">−</button> Effects ${Math.round(au.sfx * 100)}% <button data-nav data-key="sup" data-aud="sfx" data-step="0.05">+</button></div>
+        <button data-nav data-key="reset" data-act="reset">New game (erase save)</button></div>${hint('↑↓←→ select · Enter choose · Esc close')}`;
     }
     if (this.stack.includes('confirm')) {
       $('#p-confirm').innerHTML = `<h3>Erase save?</h3><p>This deletes your character and starts over.</p>
@@ -1113,6 +1119,18 @@ export class Hud {
     const p = Game.player;
     const d = t.dataset;
     const panel = t.closest('.panel')?.id.replace('p-', '') as Panel | undefined;
+    // v0.5.20: audio settings in the Menu (buttons keep the window open)
+    if (d.aud) {
+      const a = getAudio();
+      if (d.aud === 'mute') setAudio({ muted: !a.muted });
+      else if (d.aud === 'music') setAudio({ music: Math.round((a.music + Number(d.step)) * 20) / 20 });
+      else if (d.aud === 'sfx') setAudio({ sfx: Math.round((a.sfx + Number(d.step)) * 20) / 20 });
+      playSfx('ui_click');
+      this.renderPanels();
+      return;
+    }
+    // a plain click sound; buttons with their own sound (close, buy, sell, train, upgrade, +stat) skip it
+    if (!d.close && !d.buy && !d.sell && !d.train && !d.trainable && !d.upg && !d.stat) playSfx('ui_click');
     if (panel === 'skills' && this.highlightSkill) this.highlightSkill = null; // v0.3.1: the pulse ends on the first click
     if (panel && d.key) this.sel[panel] = d.key;
     if (panel === 'inventory' && !this.viaKey && !this.held && t.classList.contains('tile') && d.key) {
@@ -1134,7 +1152,7 @@ export class Hud {
       const id = d.train ?? d.trainable!;
       const err = Sk.train(p, id);
       if (err) this.toast(err, 'warn');
-      else { this.toast(`Trained ${DB.skills[id].name} to rank ${Sk.rankOf(p, id)}`, 'rare'); playSfx('train'); Game.save(); }
+      else { this.toast(`Trained ${DB.skills[id].name} to rank ${Sk.rankOf(p, id)}`, 'rare'); playSfx('upgrade_success'); Game.save(); }
     }
     else if (d.upgrade) {
       const err = Pa.startUpgrade(p, d.upgrade);
@@ -1144,7 +1162,7 @@ export class Hud {
       const g = p.gearItems[d.upg];
       const err = U.upgrade(p, d.upg);
       if (err) this.toast(err, 'warn');
-      else { this.toast(`${g ? displayName(g) : 'Gear'} upgraded`, 'rare'); playSfx('train'); Game.changed(); Game.save(); }
+      else { this.toast(`${g ? displayName(g) : 'Gear'} upgraded`, 'rare'); playSfx('upgrade_success'); Game.changed(); Game.save(); }
     }
     else if (d.act === 'openupgrade') { this.open('upgrade'); }
     else if (d.trade) {
@@ -1173,7 +1191,7 @@ export class Hud {
       }
     }
     else if (d.tab) { this.shopTab = d.tab as 'buy' | 'sell'; }
-    else if (d.stat) { if (p.unspent > 0) { P.spendPoint(p, d.stat as P.Stat); Q.onAction(p, 'spend_point'); Game.save(); } }
+    else if (d.stat) { if (p.unspent > 0) { P.spendPoint(p, d.stat as P.Stat); playSfx('add_attribute'); Q.onAction(p, 'spend_point'); Game.save(); } }
     else if (d.use) Game.events.emit('use-item', d.use);
     else if (d.equip) {
       const err = P.equip(p, d.equip);
@@ -1186,13 +1204,13 @@ export class Hud {
     else if (d.unequip) P.unequip(p, d.unequip as P.EquipSlot);
     else if (d.buy) {
       const price = shopPrice(d.buy);
-      if (price !== null && p.coins >= price) { p.coins -= price; if (isGear(d.buy)) P.addGear(p, makeGear(d.buy, { mode: 'typical', magic: false })); else P.addItem(p, d.buy, 1); this.toast(`Bought ${DB.items[d.buy].name}`, 'loot'); Q.onAction(p, 'buy', d.buy); Game.save(); }
+      if (price !== null && p.coins >= price) { p.coins -= price; if (isGear(d.buy)) P.addGear(p, makeGear(d.buy, { mode: 'typical', magic: false })); else P.addItem(p, d.buy, 1); this.toast(`Bought ${DB.items[d.buy].name}`, 'loot'); playSfx('buy'); Q.onAction(p, 'buy', d.buy); Game.save(); }
       else this.toast('Not enough copper', 'warn');
     } else if (d.sell) {
       const price = vendorBuyPrice(d.sell);
       const uid = d.uid;
       const ok = price !== null && (uid ? !!P.removeGear(p, uid) : P.removeItem(p, d.sell));
-      if (ok && price !== null) { p.coins += price; this.toast(`Sold ${DB.items[d.sell].name} for ${price}c`, 'loot'); Game.save(); }
+      if (ok && price !== null) { p.coins += price; this.toast(`Sold ${DB.items[d.sell].name} for ${price}c`, 'loot'); playSfx('sell'); Game.save(); }
     } else if (d.act === 'save') { Game.save(); this.toast('Saved', 'info'); }
     else if (d.act === 'objectives') this.showTracker();
     else if (d.act === 'reset') { this.sel.confirm = 'yes'; this.open('confirm'); }

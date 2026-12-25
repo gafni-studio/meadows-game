@@ -111,6 +111,7 @@ export function start(p: P.PlayerData, line: string, silent = false): boolean {
   if (s.done || s.step >= 1) return false;
   setState(p, line, { step: 1, done: false });
   if (!silent) {
+    playSfx('quest_accept');
     Game.toast(`Journal: ${lineName(line)} — press J`, 'rare');
     Game.events.emit('quest', line);
     Game.changed();

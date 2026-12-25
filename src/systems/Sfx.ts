@@ -1,38 +1,136 @@
-/** Tiny synthesized sound effects (WebAudio, no audio files). Silent if audio is unavailable or blocked. */
-let ctx: AudioContext | null = null;
+/**
+ * v0.5.20: audio. Area music (one loop per area, crossfaded) and sound effects, both from the files in
+ * `public/art/audio/` (relative paths so they load on the itch subpath). Plain HTMLAudio, no dependencies.
+ * Nothing plays before the first click or key press (browsers block it); the wanted area is remembered and starts then.
+ * Settings (mute, music and SFX volume) live under their own localStorage key and survive a New game.
+ */
 
-function ac(): AudioContext | null {
+export type SfxName =
+  | 'swing_1' | 'swing_2' | 'swing_finisher' | 'hit' | 'crit' | 'miss' | 'hurt' | 'mob_death' | 'jump' | 'dash' | 'cast'
+  | 'loot_pickup' | 'coin_pickup' | 'sell' | 'buy' | 'add_attribute' | 'ui_open' | 'ui_close' | 'ui_click'
+  | 'levelup' | 'quest_accept' | 'quest_complete' | 'potion' | 'upgrade_success' | 'portal';
+/** The old synth names still work. */
+const LEGACY: Record<string, SfxName> = { pickup: 'loot_pickup', train: 'upgrade_success', quest: 'quest_complete' };
+
+const BASE = './art/audio';
+export const SETTINGS_KEY = 'meadows.audio.v1';
+export const FADE_MS = 1500;
+export const SFX_GAP_MS = 50;
+
+export interface AudioSettings { muted: boolean; music: number; sfx: number }
+export const DEFAULTS: AudioSettings = { muted: false, music: 0.35, sfx: 0.6 };
+
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+
+/** Pure: read settings from stored JSON, falling back to the defaults for anything missing or bad. */
+export function parseSettings(raw: string | null): AudioSettings {
   try {
-    ctx ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-    if (ctx.state === 'suspended') void ctx.resume();
-    return ctx;
-  } catch { return null; }
+    const o = raw ? JSON.parse(raw) : {};
+    const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? clamp01(v) : d);
+    return { muted: o.muted === true, music: num(o.music, DEFAULTS.music), sfx: num(o.sfx, DEFAULTS.sfx) };
+  } catch { return { ...DEFAULTS }; }
 }
 
-function tone(freq: number, start: number, dur: number, vol: number, type: OscillatorType = 'triangle') {
-  const c = ac();
-  if (!c) return;
-  const t0 = c.currentTime + start;
-  const o = c.createOscillator();
-  const g = c.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(freq, t0);
-  g.gain.setValueAtTime(0, t0);
-  g.gain.linearRampToValueAtTime(vol, t0 + 0.015);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  o.connect(g).connect(c.destination);
-  o.start(t0);
-  o.stop(t0 + dur + 0.05);
+/** Pure: one fade step. `level` moves toward `target` (0 or 1) so a full fade takes FADE_MS. */
+export function fadeStep(level: number, target: number, dtMs: number): number {
+  const d = dtMs / FADE_MS;
+  return target > level ? Math.min(target, level + d) : Math.max(target, level - d);
 }
 
-export function playSfx(kind: 'levelup' | 'pickup' | 'train' | 'quest') {
-  if (kind === 'levelup') [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.35, 0.08));
-  else if (kind === 'train') [392, 523, 784].forEach((f, i) => tone(f, i * 0.07, 0.3, 0.07, 'square'));
-  else if (kind === 'quest') [392, 523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.36, 0.055, 'sine'));
-  else {
-    // v0.2.3: a soft, short two-note chime — quiet on purpose (was a single 880Hz beep at 0.04).
-    tone(660, 0, 0.11, 0.022, 'sine');
-    tone(990, 0.035, 0.13, 0.016, 'sine');
-    tone(1320, 0.06, 0.09, 0.010, 'triangle');
+/** Pure: true when the same sound played less than SFX_GAP_MS ago. */
+export const tooSoon = (last: number | undefined, now: number) => last !== undefined && now - last < SFX_GAP_MS;
+
+const hasDom = typeof window !== 'undefined' && typeof Audio !== 'undefined';
+let settings: AudioSettings = hasDom ? parseSettings(localStorage.getItem(SETTINGS_KEY)) : { ...DEFAULTS };
+let unlocked = false;
+let wantArea: string | null = null;
+
+export const getAudio = (): AudioSettings => ({ ...settings });
+export function setAudio(patch: Partial<AudioSettings>): void {
+  settings = { ...settings, ...patch, music: clamp01(patch.music ?? settings.music), sfx: clamp01(patch.sfx ?? settings.sfx) };
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage blocked: keep going */ }
+  applyMusicVolume();
+}
+
+function ext(): 'ogg' | 'mp3' {
+  const a = document.createElement('audio');
+  return a.canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3';
+}
+let fileExt: 'ogg' | 'mp3' | null = null;
+const url = (kind: 'music' | 'sfx', name: string) => `${BASE}/${kind}/${kind === 'music' ? 'music_' : 'sfx_'}${name}.${(fileExt ??= ext())}`;
+
+// ───────────────────────────── music ─────────────────────────────
+interface Track { el: HTMLAudioElement; level: number; target: 0 | 1 }
+const tracks = new Map<string, Track>();
+let ticker: number | undefined;
+let lastTick = 0;
+
+const musicGain = () => (settings.muted ? 0 : settings.music);
+function applyMusicVolume() { for (const t of tracks.values()) t.el.volume = clamp01(t.level * musicGain()); }
+
+function tick() {
+  const now = performance.now();
+  const dt = now - lastTick;
+  lastTick = now;
+  let busy = false;
+  for (const [area, t] of tracks) {
+    t.level = fadeStep(t.level, t.target, dt);
+    t.el.volume = clamp01(t.level * musicGain());
+    if (t.level !== t.target) busy = true;
+    else if (t.target === 0) { t.el.pause(); tracks.delete(area); } // faded out: free it (a return later restarts it)
   }
+  if (!busy && ticker !== undefined) { window.clearInterval(ticker); ticker = undefined; }
+}
+function runTicker() {
+  if (ticker !== undefined) return;
+  lastTick = performance.now();
+  ticker = window.setInterval(tick, 50);
+}
+
+/** Tell the music which area the Hero is in. Safe to call before the first gesture. */
+export function playMusic(area: string): void {
+  wantArea = area;
+  if (!hasDom || !unlocked) return;
+  for (const [a, t] of tracks) if (a !== area) t.target = 0;
+  const cur = tracks.get(area);
+  if (cur) cur.target = 1; // coming back within the fade: same element, no restart
+  else {
+    const el = new Audio(url('music', area));
+    el.loop = true;
+    el.preload = 'auto';
+    el.volume = 0;
+    tracks.set(area, { el, level: 0, target: 1 });
+    el.play().catch(() => { /* missing file or blocked: stay silent */ });
+  }
+  runTicker();
+}
+
+// ───────────────────────────── effects ─────────────────────────────
+const bank = new Map<string, HTMLAudioElement>();
+const lastAt = new Map<string, number>();
+
+export function playSfx(kind: SfxName | 'pickup' | 'train' | 'quest'): void {
+  if (!hasDom || !unlocked || settings.muted || settings.sfx <= 0) return;
+  const name = LEGACY[kind] ?? kind;
+  const now = performance.now();
+  if (tooSoon(lastAt.get(name), now)) return;
+  lastAt.set(name, now);
+  let base = bank.get(name);
+  if (!base) { base = new Audio(url('sfx', name)); base.preload = 'auto'; bank.set(name, base); }
+  const el = base.cloneNode(true) as HTMLAudioElement;
+  el.volume = clamp01(settings.sfx);
+  el.play().catch(() => { /* ignore */ });
+}
+
+// ───────────────────────────── first gesture ─────────────────────────────
+if (hasDom) {
+  const unlock = () => {
+    if (unlocked) return;
+    unlocked = true;
+    window.removeEventListener('pointerdown', unlock, true);
+    window.removeEventListener('keydown', unlock, true);
+    if (wantArea) playMusic(wantArea);
+  };
+  window.addEventListener('pointerdown', unlock, true);
+  window.addEventListener('keydown', unlock, true);
 }

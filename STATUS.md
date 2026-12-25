@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.20** (branch `claude/issue-63-20261225-0516`): audio (area music + SFX, Menu volume). Only `npm run verify`; nobody has listened. See `docs/v0.5.20.md`.
 - **v0.5.19** (branch `claude/issue-61-20261225-0210`): audit UI fixes (journal rows, reward card persists, Mara's card, shop hint, marker above name, classic help line). Only `npm run verify`; not checked by eye. See `docs/v0.5.19.md`.
 - **v0.5.18** (branch `claude/issue-58-20261225-0033`): combat feel & controls (no swing root, 3-hit chain, buffers, Up/Down attacks and aim, Z + Shift dash, `?combat=classic`, delta smoothing fix). Only `npm run verify`; not checked by eye. See `docs/v0.5.18.md`.
 - **v0.5.17** (branch `claude/issue-49-20261224-2146`): combat feel & movement (stagger, AI jitter, crouch, swing lock, walk-jitter fix, climb tap, random attacks). Only `npm run verify`; not checked by eye. See `docs/v0.5.17.md`.
