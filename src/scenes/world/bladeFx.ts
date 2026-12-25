@@ -9,7 +9,7 @@ import type { Puppet } from '../../anim/Puppet';
 
 interface Look { trailMs: number; holdMs: number; inner: number; edge: number; core: number; edgeW: number }
 /** trailMs: how much of the swing is visible at once (~4 frames); holdMs: how long the head stays after the hit before the tail catches up. */
-const LOOKS: Record<'slash', Look> = {
+const LOOKS: Record<string, Look> = {
   slash: { trailMs: 120, holdMs: 40, inner: 0.3, edge: 0x4a9be0, core: 0xf2fbff, edgeW: 1.6 },
 };
 
@@ -31,10 +31,10 @@ function landingDust(scene: Phaser.Scene, x: number, y: number, facing: number):
  * Start the trail for the Hero's running `clip` ('slash'). `onLand` runs once, right after the frame in which the
  * clip reaches its `hit` event is drawn. Returns false (nothing started) if the puppet lacks the clip, event or sword.
  */
-export function bladeTrail(scene: Phaser.Scene, pup: Puppet, clip: 'slash', onLand?: () => void): boolean {
+export function bladeTrail(scene: Phaser.Scene, pup: Puppet, clip: string, onLand?: () => void): boolean {
   const hitT = pup.eventAt(clip, 'hit');
   if (hitT < 0 || !pup.pointAt(clip, 0, 'sword', 1)) return false;
-  const look = LOOKS[clip];
+  const look = LOOKS[clip] ?? LOOKS.slash; // v0.5.28: slash_up_1 shares the slash look
   const gfx = scene.add.graphics().setDepth(14);
   let landed = false;
   const frame = () => {

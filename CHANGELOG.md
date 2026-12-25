@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.28
+Zone-entry hold until rigs are drawn, level-scaled monster HP/attack, Ember Beetle drops Cracked Bank Stone (1%), Whisperwood props seated, `slash_up_1` up-swing, soft blue Mana Shield glow, `(+N)` attribute text, Calden stone needs level 5 only, unique item icons and worn frames. See `docs/v0.5.28.md`.
+
 ## v0.5.27
 - Climb step-off and Meadow East grove platform/rope fixes; help panel bottom-left with `H`; Magic Attack split from Weapon Attack; Oak Wand, Ember Wand, Elder Staff, Greatsword, Double Axe; per-class attack rates and in-hand sprites; skill materials -25%; gear upgrades use specific materials + Essence; Ila's Exchange at level 5 with Calden as the early guide. See `docs/v0.5.27.md`.
 

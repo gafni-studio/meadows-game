@@ -25,6 +25,8 @@ export const HERO_CLIPS: ClipSet = { stand: 'idle_1', move: 'run_v2', attack: 's
 /** v0.5.2: in towns he walks (`walk` at ~78 px/s, played 1.33x so the feet keep pace); elsewhere he runs `run_v2` at normal playback. */
 export const HERO_TOWN_WALK = { clip: 'walk', playback: 1.33 };
 export const HERO_MORE = {
+  /** v0.5.28: the up-attack plays this clip (slash_up_1 on main) */
+  attackUp: 'slash_up_1',
   attacks: ['slash', 'smash_v2'], // v0.4.5: smash_v2 (painted smear); the original `smash` clip stays in the repo
   comboResetMul: 1.5,
   air: { jump: 'jump', fall: 'fall', land: 'land' },

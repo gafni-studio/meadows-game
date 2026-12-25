@@ -157,7 +157,7 @@ describe('quests appear gradually (v0.2.9)', () => {
 });
 
 describe('talk-started quests', () => {
-  it('The Cracked Stone: Calden starts it; the stone (and 5 STR) turns it in', () => {
+  it('The Cracked Stone: Calden starts it; the stone turns it in at level 5 (v0.5.28: no STR gate)', () => {
     const { p } = freshHero();
     p.questLog = { ql_intro: { step: 11, done: true }, ql_warrior: { step: 5, done: true }, ql_dirt_path: { step: 4, done: true } };
     p.level = 5;
@@ -165,10 +165,8 @@ describe('talk-started quests', () => {
     expect(step(p, 'ql_crack').step).toBe(1);
     expect(Q.markerFor(p, 'calden')).toBe(null);
     P.addItem(p, 'cracked_bank_stone', 1);
-    p.stats.STR = 4;
-    expect(Q.markerFor(p, 'calden')).toBe(null); // gate on the turn-in
-    p.stats.STR = 5;
-    expect(Q.markerFor(p, 'calden')).toBe('?');
+    p.stats.STR = 1;
+    expect(Q.markerFor(p, 'calden')).toBe('?'); // level 5 is enough, whatever the STR
     talk(p, 'calden');
     expect(step(p, 'ql_crack').step).toBe(2);
     expect(p.inventory.cracked_bank_stone ?? 0).toBe(0);

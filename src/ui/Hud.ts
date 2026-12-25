@@ -1116,7 +1116,7 @@ export class Hud {
       const gearPts = P.affixBonus(p, s);
       // v0.5.15: fixed columns + an always-present plus box (greyed when no points) so a click never moves the row
       return `<button class="statrow${p.unspent ? ' can' : ''}" data-nav data-key="stat:${s}" data-stat="${s}" ${p.unspent ? '' : 'aria-disabled="true"'}>
-      <b>${s}</b><span class="v">${P.statOf(p, s)}${gearPts ? ` <em class="gear">(+${gearPts} from gear)</em>` : ''}</span><span class="plus">+</span><small>${desc[s]}</small></button>`;
+      <b>${s}</b><span class="v">${P.statOf(p, s)}${gearPts ? ` <em class="gear">(+${gearPts})</em>` : ''}</span><span class="plus">+</span><small>${desc[s]}</small></button>`;
     }).join('');
     const SLOT_NAME: Record<string, string> = { weapon: 'Weapon', head: 'Head', torso: 'Torso', legs: 'Legs', gloves: 'Gloves', boots: 'Boots' };
     const worn = P.EQUIP_SLOTS.map((slot) => ({ slot, g: P.inst(p, p.equipment[slot]) })).filter((x): x is { slot: P.EquipSlot; g: GearInstance } => !!x.g);

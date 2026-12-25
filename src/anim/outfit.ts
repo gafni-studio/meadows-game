@@ -14,9 +14,24 @@ const SLOT_OF: Record<string, Slot> = {
   bandana: 'head', cap: 'head', vest: 'torso', tunic: 'torso', pants: 'legs', boots: 'boots', shoes: 'boots', gloves: 'gloves',
 };
 
+/**
+ * v0.5.28: unique armor has its own atlas frames, and its ids don't follow `<set>_<slot>`: item id -> slot + art set + item
+ * (frames are named `<part>_<set>_<item>`, e.g. `head_wisp_cowl`, `vest_ember_carapace_noscarf`, `shin_f_mire_boots`).
+ */
+const UNIQUE: Record<string, { slot: Slot } & Piece> = {
+  ember_carapace: { slot: 'torso', set: 'ember', item: 'carapace' },
+  moss_woven_mantle: { slot: 'torso', set: 'moss', item: 'mantle' },
+  bullhide_girdle: { slot: 'legs', set: 'bullhide', item: 'girdle' },
+  mire_hide_boots: { slot: 'boots', set: 'mire', item: 'boots' },
+  wisp_thread_cowl: { slot: 'head', set: 'wisp', item: 'cowl' },
+  shrine_light_charm: { slot: 'head', set: 'shrine', item: 'charm' },
+};
+
 export function outfitWorn(itemIds: (string | undefined)[]): Worn {
   const w: Worn = {};
   for (const id of itemIds) {
+    const u = id ? UNIQUE[id] : undefined;
+    if (u) { w[u.slot] = { set: u.set, item: u.item }; continue; }
     const i = id?.indexOf('_') ?? -1;
     if (!id || i < 0) continue;
     const set = ART[id.slice(0, i)], item = id.slice(i + 1), slot = SLOT_OF[item];
