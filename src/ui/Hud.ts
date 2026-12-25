@@ -55,7 +55,6 @@ export class Hud {
   /** v0.5.16: true while Enter fires a synthetic click; mouse clicks on shop tiles / skill nodes only select. */
   private viaKey = false;
   /** v0.5.16: last inventory tile click; two quick clicks on the same tile = Enter (a re-render swaps the element, so no dblclick event). */
-  private lastInvClick = { key: '', at: 0 };
   sel: Partial<Record<Panel, string>> = {}; // selected data-key per panel
   shopTab: 'buy' | 'sell' = 'buy';
   private treeTab: Pa.Feature = 'meditation';
@@ -875,25 +874,23 @@ export class Hud {
     if (eff.mp) lines.push(`+${eff.mp} MP`);
     if (eff.buff) lines.push(`+${eff.buff.speedPct}% move & attack speed, ${eff.buff.durationS}s`);
     if (g) {
-      if ((piece ? piece.weaponDamage : g.weapon_damage) > 0) {
-        const rolled = piece ? piece.weaponDamage : g.weapon_damage;
-        const q = piece ? instanceQuality(piece) : 'avg';
-        lines.push(`Weapon damage <span class="q-${q}">${rolled}</span> ×${piece?.statMultiplier ?? g.stat_multiplier}`);
-      }
-      if ((piece ? piece.defense : g.defense) > 0 || g.defense) {
-        const rolled = piece ? piece.defense : g.defense;
-        const q = piece ? instanceQuality(piece) : 'avg';
-        lines.push(`Defense <span class="q-${q}">+${rolled}</span>`);
-      }
+      // v0.5.25: only the stats this piece itself gives, each with a delta against what is worn in the slot (no hero totals).
+      const q = piece ? instanceQuality(piece) : 'avg';
+      const worn = el.dataset.mode === 'equipped' ? undefined : P.inst(p, p.equipment[g.slot as P.EquipSlot] ?? '');
+      const wornG = worn && worn !== piece ? worn : undefined;
+      const wd = piece ? piece.weaponDamage : g.weapon_damage, df = piece ? piece.defense : g.defense;
+      const stat = (label: string, v: number, other: number, extra = '') => {
+        if (v <= 0 && !(wornG && other > 0)) return;
+        const d = wornG ? v - other : 0;
+        const dl = d ? ` <span class="${d > 0 ? 'delta-up' : 'delta-down'}">(${d > 0 ? '+' : ''}${d})</span>` : '';
+        lines.push(`${label} <span class="q-${q}">${label === 'Defense' ? '+' : ''}${v}</span>${extra}${dl}`);
+      };
+      stat('Weapon damage', wd, wornG?.weaponDamage ?? 0, ` ×${piece?.statMultiplier ?? g.stat_multiplier}`);
+      stat('Defense', df, wornG?.defense ?? 0);
       if (piece && U.levelOf(piece) > 0) lines.push(`Upgrade: +${U.levelOf(piece)} / +${U.MAX_UPGRADE}`);
       if (g.family) lines.push(`Family: ${U.FAMILY_NAME[g.family]}`);
       if (isUnique(id)) lines.push(`<span class="unique-tag">Unique</span>${uniqueLines(id).map((l) => `<br>${esc(l)}`).join('')}`);
       if (piece?.magic) lines.push(`<span class="magic-tag">Magic · ${esc(piece.prefix ?? '')}</span>${piece.affixes.map((a) => `<br>${esc(formatAffix(a))}`).join('')}`);
-      const cmp = piece && el.dataset.mode !== 'equipped' ? this.gearCompare(piece) : null;
-      if (cmp) {
-        lines.push(`Attack ${this.delta(cmp.atk, cmp.atkDelta)}`);
-        lines.push(`Defense ${this.delta(cmp.def, cmp.defDelta)}`);
-      }
       lines.push(`Slot: ${g.slot}`);
       if (g.required_stat && g.required_value > 0) lines.push(`Requires ${g.required_value} ${g.required_stat === 'any' ? 'total points' : g.required_stat}`);
       const chk = P.canEquip(p, id);
@@ -907,6 +904,7 @@ export class Hud {
     if (mode === 'sell' && vendorBuyPrice(id, piece) !== null) btns.push(`<button data-sell="${id}"${piece ? ` data-uid="${piece.uid}"` : ''}>Sell 1 (${vendorBuyPrice(id, piece)}c)</button>`);
     if (mode === 'inv' && usable) btns.push(`<button data-use="${id}">Use</button>`);
     if (mode === 'inv' && g && piece) btns.push(`<button data-equip="${piece.uid}">Equip</button>`);
+    if ((mode === 'storage' || mode === 'bagstore') && el.dataset.xfer) btns.push(`<button data-xfer="1" data-c="${el.dataset.c}" data-idx="${el.dataset.idx}">${mode === 'storage' ? 'Take' : 'Store'}</button>`);
     if (mode === 'equipped' && el.dataset.slot) btns.push(`<button data-unequip="${el.dataset.slot}">Unequip</button>`);
     if (mode === 'inv') {
       btns.push(`<button data-act="askdrop" data-item="${id}"${piece ? ` data-uid="${piece.uid}"` : ''}>Drop</button>`);
@@ -935,28 +933,6 @@ export class Hud {
       </table>
       ${btns.length ? `<div class="pv-btns">${btns.join('')}</div>` : ''}
       <div class="pv-act">${action[mode] ?? ''}</div>`;
-  }
-
-  /** Compare a bag piece against the currently equipped item in the same slot (affixes included). */
-  private gearCompare(piece: GearInstance): { atk: number; def: number; atkDelta: number; defDelta: number } | null {
-    const p = Game.player;
-    const g = DB.gear[piece.itemId];
-    if (!g) return null;
-    const slot = g.slot as P.EquipSlot;
-    if (p.equipment[slot] === piece.uid) return null;
-    const beforeAtk = P.attack(p), beforeDef = P.defense(p);
-    const prev = p.equipment[slot];
-    p.equipment[slot] = piece.uid;
-    const atk = P.attack(p), def = P.defense(p);
-    if (prev) p.equipment[slot] = prev; else delete p.equipment[slot];
-    return { atk, def, atkDelta: atk - beforeAtk, defDelta: def - beforeDef };
-  }
-
-  private delta(n: number, d: number): string {
-    if (d === 0) return `${n} <span class="delta-same">(0)</span>`;
-    const cls = d > 0 ? 'delta-up' : 'delta-down';
-    const sign = d > 0 ? `+${d}` : `${d}`;
-    return `${n} <span class="${cls}">(${sign})</span>`;
   }
 
   /** Enter in the inventory: use / equip / unequip the selected tile (mouse click only selects). */
@@ -1062,6 +1038,7 @@ export class Hud {
       <p>${esc(Pa.flavor(n))}</p>
       <div class="pv-eff">${esc(Pa.preview(p, n.id))}</div>
       ${r < max && !lock ? `${reqBox(`Cost for rank ${r + 1} · ${Pa.formatDur(mins * 60000)} to finish`, costRows)}` : ''}
+      ${r < max && !lock && !up && costRows.every((c) => c.ok) ? `<div class="pv-btns"><button data-upgrade="${n.id}">Upgrade</button></div>` : ''}
       <div class="pv-act">${act}</div>`;
   }
 
@@ -1092,6 +1069,7 @@ export class Hud {
     box.innerHTML = `<div class="pv-name">${esc(DB.items[r.input_item_id].name)} → ${esc(DB.items[r.output_item_id].name)}</div>
       <div class="pv-type">${r.input_qty} : ${r.output_qty}</div>
       <p>You have ${have}. ${n ? `Enter exchanges one batch (${r.input_qty} for ${r.output_qty}). You can make ${n}.` : `Need ${r.input_qty} to exchange.`}</p>
+      ${n ? `<div class="pv-btns"><button data-trade="${r.id}">Exchange 1</button></div>` : ''}
       <div class="pv-act">${n ? 'Enter: exchange 1' : 'Not enough'}</div>`;
   }
 
@@ -1165,13 +1143,8 @@ export class Hud {
     if (!d.close && !d.buy && !d.sell && !d.train && !d.trainable && !d.upg && !d.stat) playSfx('ui_click');
     if (panel === 'skills' && this.highlightSkill) this.highlightSkill = null; // v0.3.1: the pulse ends on the first click
     if (panel && d.key) this.sel[panel] = d.key;
-    if (panel === 'inventory' && !this.viaKey && !this.held && t.classList.contains('tile') && d.key) {
-      const now = performance.now(), last = this.lastInvClick;
-      this.lastInvClick = { key: d.key, at: now };
-      if (last.key === d.key && now - last.at < 400 && d.item) { this.lastInvClick = { key: '', at: 0 }; this.invPrimary(t); return; }
-    }
-    // v0.5.16: a mouse click on a shop tile or a skill node only selects it; Buy / Sell / Train are buttons in the detail pane.
-    if (panel && !this.viaKey && !this.held && (panel === 'shop' || panel === 'skills') && (t.classList.contains('tile') || t.classList.contains('pnode'))) {
+    // v0.5.16/v0.5.25: a mouse click on any list tile or node only selects it; Buy / Sell / Train / Upgrade / Exchange / Move are buttons in the detail pane.
+    if (panel && !this.viaKey && !this.held && SELECT_ONLY.has(panel) && (t.classList.contains('tile') || t.classList.contains('pnode'))) {
       this.applySelection(panel); t.blur(); return;
     }
     if (panel && LIST_PANELS.has(panel) && d.key && (t.classList.contains('tile') || t.classList.contains('jrow') || t.classList.contains('pnode'))) this.applySelection(panel);
@@ -1299,4 +1272,6 @@ export class Hud {
 }
 
 /** v0.5.16: arrow runs get their own bold span so the glyphs stay solid and readable. */
+const SELECT_ONLY = new Set(['shop', 'skills', 'passives', 'exchange', 'upgrade', 'storage', 'inventory']);
+
 export const hint = (s: string) => `<div class="hint">${s.replace(/[←↑↓→]+/g, (m) => `<b class="ar">${m}</b>`)}</div>`;

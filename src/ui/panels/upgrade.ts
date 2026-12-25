@@ -43,6 +43,7 @@ export function renderUpgradePreview(box: HTMLElement, el: HTMLElement): void {
   const cost = plan
     ? `<div class="pv-type">+${U.levelOf(g)} → +${plan.to}: ${esc(gain(plan.to))}</div>
        ${reqBox('Cost', [{ ok: plan.copperOk, name: 'Copper', have: p.coins, need: plan.copper }, ...plan.lines.map((l) => ({ ok: l.ok, name: l.name, have: l.have, need: l.need }))])}
+       ${plan.ok ? `<div class="pv-btns"><button data-upg="${g.uid}">Upgrade</button></div>` : ''}
        <div class="pv-act">${plan.ok ? 'Enter: upgrade' : 'Not enough yet'}</div>`
     : `<p class="muted">${esc(U.cannotUpgrade(g) ?? '')}</p>`;
   box.innerHTML = `<div class="pv-name">${esc(displayName(g))}</div><div class="pv-type">${esc(fam)} family</div>${cost}`;
