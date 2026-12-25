@@ -16,16 +16,16 @@ export const COLLECT: Record<string, Record<string, number>> = {
   'ql_dirt_keeps:2': { earth_shard: 8, stone: 4 },
   // v0.3.0 Whisperwood chain
   'ql_lanterns:2': { wisp_dust: 4 },
-  'ql_branches:2': { moss_fiber: 4 },
-  'ql_hollow:4': { moss_fiber: 3 },
+  'ql_branches:2': { fiber: 4 },
+  'ql_hollow:4': { fiber: 3 },
   'ql_antlers:2': { hollow_antler: 1 },
 };
 /** Items shown as progress on a step before they are turned in (not consumed there). */
 export const PREVIEW: Record<string, Record<string, number>> = {
   'ql_warrior:4': { fur: 10 },
   'ql_magician:2': { wool: 6, feather: 4 },
-  'ql_hollow:2': { moss_fiber: 3 },
-  'ql_hollow:3': { moss_fiber: 3 },
+  'ql_hollow:2': { fiber: 3 },
+  'ql_hollow:3': { fiber: 3 },
 };
 /** Steps that finish by themselves once their PREVIEW items are in the bag (toast shown). */
 export const BAG_ADVANCE: Record<string, string> = {

@@ -242,14 +242,14 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     talk(p, 'wren');
     for (let i = 0; i < 5; i++) Q.onKill(p, 'moss_lurker');
     for (let i = 0; i < 3; i++) Q.onKill(p, 'thornling');
-    P.addItem(p, 'moss_fiber', 4);
+    P.addItem(p, 'fiber', 4);
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_branches')).toBe(true);
 
     // The Drowned Hollow: glands, then the tracks, then back to Wren
     p.level = 8; Q.offerAll(p, true);
     talk(p, 'wren');
-    P.addItem(p, 'moss_fiber', 3);
+    P.addItem(p, 'fiber', 3);
     Q.tick(p);
     expect(step(p, 'ql_hollow').step).toBe(3);
     Q.checkPlace(p, 'whisperwood', 120);
@@ -258,7 +258,7 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     expect(Q.markerFor(p, 'wren')).toBe('?');
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_hollow')).toBe(true);
-    expect(p.inventory.moss_fiber ?? 0).toBe(0);
+    expect(p.inventory.fiber ?? 0).toBe(0);
 
     // Antlers in the Mist: the first Stag kill always gives the antler
     p.level = 9; Q.offerAll(p, true);
@@ -269,7 +269,7 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     expect(Q.isDone(p, 'ql_antlers')).toBe(true);
     expect(rewards.at(-1)!.rows).toEqual(['240 XP', '15 Copper', '3× Nature Essence']);
     const gained = Object.keys(p.inventory).filter((id) => (p.inventory[id] ?? 0) > (before[id] ?? 0));
-    expect(gained.filter((id) => !['wisp_dust', 'moss_fiber', 'nature_essence', 'meadow_dew'].includes(id))).toEqual([]);
+    expect(gained.filter((id) => !['wisp_dust', 'fiber', 'nature_essence', 'meadow_dew'].includes(id))).toEqual([]);
   });
 });
 

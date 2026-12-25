@@ -3,14 +3,14 @@ import { newPlayer } from '../src/systems/Player';
 import { migrateMaterials } from '../src/systems/migrateMaterials';
 import { DB } from '../src/data/db';
 
-describe('v0.5.31 save migration', () => {
+describe('v0.5.31/32 save migration', () => {
   it('old material ids merge into their replacements and dead items vanish', () => {
     const p = newPlayer();
-    p.inventory = { twig: 4, fur: 3, branch: 2, log: 1, bark: 5, dry_root: 2, tough_root: 3, pebble: 6, clay: 2, stone_chunk: 1, earth_grit: 4, earth_shard: 1, copper_nail: 2, toad_gland: 3, iron_ore: 1, lost_button: 2, wool: 7 };
+    p.inventory = { twig: 4, fur: 3, branch: 2, bark: 5, dry_root: 2, tough_root: 3, pebble: 6, clay: 2, stone_chunk: 1, earth_grit: 4, earth_shard: 1, copper_nail: 2, toad_gland: 3, moss_fiber: 2, heartwood: 1, iron_ore: 1, lost_button: 2, wool: 7 };
     p.storage = { pebble: 5, stone: 2, broken_twig: 1 };
     p.bagSlots = ['twig', 'fur', 'pebble', 'clay', null, 'iron_ore'];
     migrateMaterials(p);
-    expect(p.inventory).toEqual({ fur: 7, bark: 8, root: 5, stone: 9, earth_shard: 5, metal_scrap: 2, moss_fiber: 3, wool: 7 });
+    expect(p.inventory).toEqual({ fur: 7, bark: 7, root: 5, stone: 9, earth_shard: 5, metal_scrap: 2, fiber: 5, log: 1, wool: 7 });
     expect(p.storage).toEqual({ stone: 7 });
     expect(p.bagSlots).toEqual(['fur', null, 'stone', null, null, null]);
     for (const id of Object.keys(p.inventory)) expect(DB.items[id], id).toBeTruthy();

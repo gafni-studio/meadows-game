@@ -56,6 +56,13 @@ export function idle(m: Monster, now: number): void {
       burst(m.scene, m.x + (Math.random() - 0.5) * 10, m.y - m.displayHeight * 0.4, 1, 0xe8fbff, { size: 1.6, spread: 10, fall: 14, ms: 900, add: true, depth: 7 });
     }
   }
+  if (id === 'cinder_wisp' || id === 'ember_hound') { // v0.5.32: a drifting ember now and then (the wisp also bobs by squash)
+    if (id === 'cinder_wisp' && m.state !== 'windup') m.setScale(m.baseSX, m.baseSY * (1 + 0.05 * Math.sin(now / 260 + e.phase)));
+    if (now >= (e.nextMote ?? 0)) {
+      e.nextMote = now + 260 + Math.random() * 300;
+      burst(m.scene, m.x + (Math.random() - 0.5) * 12, m.y - m.displayHeight * 0.5, 1, 0xff9a3a, { size: 1.6, spread: 6, up: 14, ms: 800, add: true, depth: 7 });
+    }
+  }
   if (id === 'mire_toad' && e.throat) {
     const puff = m.state === 'windup' ? 1.6 : 1 + 0.25 * Math.max(0, Math.sin(now / 260 + e.phase));
     const fx = m.flipX ? -1 : 1;
@@ -78,6 +85,16 @@ export function windup(m: Monster, ms: number): boolean {
       return true;
     case 'moss_wolf': // v0.5.29: crouches low, ready to spring
       sc.tweens.add({ targets: m, scaleY: m.baseSY * 0.88, scaleX: m.baseSX * 1.07, duration: ms * 0.7 });
+      return true;
+    case 'ember_hound': // v0.5.32: drops low and coils, faster than the wolf
+      sc.tweens.add({ targets: m, scaleY: m.baseSY * 0.84, scaleX: m.baseSX * 1.1, duration: ms * 0.6 });
+      return true;
+    case 'ash_golem': // v0.5.32: heaves up, ash trickling off
+      sc.tweens.add({ targets: m, scaleY: m.baseSY * 1.1, scaleX: m.baseSX * 0.95, duration: ms * 0.85 });
+      burst(sc, m.x, m.y - m.displayHeight * 0.8, 4, 0x8a847c, { size: 2, spread: 12, fall: 16, ms: 500, rect: true });
+      return true;
+    case 'cinder_wisp': // v0.5.32: flares and swells
+      sc.tweens.add({ targets: m, scaleX: m.baseSX * 1.2, scaleY: m.baseSY * 1.2, duration: ms * 0.8 });
       return true;
     case 'bark_crawler': // v0.5.29: rears up and back
       sc.tweens.add({ targets: m, angle: m.flipX ? 8 : -8, scaleY: m.baseSY * 1.06, duration: ms * 0.8 });
@@ -125,6 +142,12 @@ export function strike(m: Monster): void {
     // v0.3.1: a short charge kicks up a dust puff behind it
     m.setAngle(0);
     burst(sc, m.x - fx * m.halfW, m.y - 4, m.def.id === 'angry_bull' ? 9 : 6, 0xc8a878, { size: 3, spread: 18, up: 8, ms: 420, rect: true });
+  } else if (m.def.id === 'ember_hound') {
+    burst(sc, m.x - fx * m.halfW, m.y - 4, 5, 0xff9a3a, { size: 2, spread: 16, up: 8, ms: 380, add: true });
+  } else if (m.def.id === 'ash_golem') {
+    burst(sc, m.x + fx * m.halfW, m.y - 6, 7, 0x7a746c, { size: 3, spread: 22, up: 6, ms: 480, rect: true });
+  } else if (m.def.id === 'cinder_wisp') {
+    burst(sc, m.x + fx * m.halfW, y, 6, 0xffb04a, { size: 2.4, spread: 20, ms: 340, add: true });
   } else if (m.def.id === 'thornling' && !m.ranged) {
     burst(sc, m.x + fx * m.halfW, y, 4, 0xa8d070, { size: 2, spread: 18, ms: 260 });
   }
@@ -157,6 +180,19 @@ export function death(m: Monster): boolean {
       burst(sc, cx, cy, 8, 0x9fe0ff, { size: 3.5, spread: 34, ms: 500, add: true });
       if (e?.glow) sc.tweens.add({ targets: e.glow, alpha: 0, radius: 40, duration: 400 });
       sc.tweens.add({ targets: m, alpha: 0, scale: m.scale * 1.4, duration: 260, onComplete: done });
+      return true;
+    case 'ember_hound': // v0.5.32: gutters out in a spray of sparks
+      burst(sc, cx, cy, 12, 0xff8a2a, { size: 2.4, spread: 40, up: 10, ms: 700, add: true });
+      sc.tweens.add({ targets: m, alpha: 0, scaleY: m.baseSY * 0.6, duration: 320, onComplete: done });
+      return true;
+    case 'ash_golem': // v0.5.32: collapses into a pile of ash
+      burst(sc, cx, m.y - 6, 14, 0x8a847c, { size: 3.2, spread: 34, ms: 800, rect: true });
+      sc.tweens.add({ targets: m, scaleY: m.baseSY * 0.3, scaleX: m.baseSX * 1.2, duration: 460, ease: 'Quad.easeIn' });
+      sc.tweens.add({ targets: m, alpha: 0, delay: 460, duration: 360, onComplete: done });
+      return true;
+    case 'cinder_wisp': // v0.5.32: a last flare, then embers
+      burst(sc, cx, cy, 16, 0xffb04a, { size: 2.6, spread: 56, ms: 700, add: true });
+      sc.tweens.add({ targets: m, alpha: 0, scale: m.scale * 1.5, duration: 260, onComplete: done });
       return true;
     case 'briar_boar':
     case 'boar': // v0.3.1: tips over onto its side

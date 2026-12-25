@@ -296,7 +296,7 @@ describe('v0.5.11 Meditation and Hunting', () => {
     const p = hero();
     p.passiveUnlock = { meditation: true, elemental: true, hunting: true };
     p.coins = 9999;
-    for (const [id, n] of Object.entries({ stone: 99, bark: 99, nature_essence: 99, fur: 99, feather: 99, moss_fiber: 99 })) p.inventory[id] = n;
+    for (const [id, n] of Object.entries({ stone: 99, bark: 99, nature_essence: 99, fur: 99, feather: 99, fiber: 99 })) p.inventory[id] = n;
     expect(Pa.startUpgrade(p, 'nature_prod')).toBeNull();
     expect(Pa.startUpgrade(p, 'nature_eff_drops')).toBeNull(); // not blocked by Meditation
     expect(Pa.startUpgrade(p, 'hunters_luck')).toMatch(/Already upgrading/);

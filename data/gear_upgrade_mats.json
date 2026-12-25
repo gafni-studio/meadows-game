@@ -130,27 +130,27 @@
     {
       "item_id": "linen_cap",
       "mat_a": "wool",
-      "mat_b": "moss_fiber"
+      "mat_b": "fiber"
     },
     {
       "item_id": "linen_vest",
       "mat_a": "wool",
-      "mat_b": "moss_fiber"
+      "mat_b": "fiber"
     },
     {
       "item_id": "linen_pants",
       "mat_a": "wool",
-      "mat_b": "moss_fiber"
+      "mat_b": "fiber"
     },
     {
       "item_id": "linen_boots",
       "mat_a": "wool",
-      "mat_b": "moss_fiber"
+      "mat_b": "fiber"
     },
     {
       "item_id": "linen_gloves",
       "mat_a": "wool",
-      "mat_b": "moss_fiber"
+      "mat_b": "fiber"
     },
     {
       "item_id": "trail_cap",
@@ -219,18 +219,18 @@
     },
     {
       "item_id": "moss_woven_mantle",
-      "mat_a": "moss_fiber",
+      "mat_a": "fiber",
       "mat_b": "root"
     },
     {
       "item_id": "mire_hide_boots",
-      "mat_a": "moss_fiber",
+      "mat_a": "fiber",
       "mat_b": "leather_scrap"
     },
     {
       "item_id": "wisp_thread_cowl",
       "mat_a": "wisp_dust",
-      "mat_b": "moss_fiber"
+      "mat_b": "fiber"
     },
     {
       "item_id": "shrine_light_charm",
@@ -254,7 +254,7 @@
     },
     {
       "item_id": "elder_staff",
-      "mat_a": "heartwood",
+      "mat_a": "log",
       "mat_b": "bark"
     },
     {
@@ -265,7 +265,7 @@
     {
       "item_id": "double_axe",
       "mat_a": "metal_scrap",
-      "mat_b": "heartwood"
+      "mat_b": "log"
     }
   ]
 }

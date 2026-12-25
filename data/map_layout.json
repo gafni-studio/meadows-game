@@ -1,6 +1,6 @@
 {
   "tab": "map_layout",
-  "note": "DRAFT — Meadows is a set of connected side-scrolling areas, not one long strip. monster_ids must already exist on the monsters tab; spawn_counts are v0 placeholders (on-map at once, not a daily cap). connections are walking paths / portals to adjacent areas. Town is a safe hub with the NPC shop. Names are plain and low-tier. Only Meadows is laid out in v0; later worlds get their own rows. All values are placeholders. v0.2.0: Dirt Banks is playable (portal from the east pasture). Meadow Shrine and further east remain closed.  v0.2.4: Dirt Banks also spawns Spark Bug (3) and Frost Moth (3). Meadow Shrine stays closed.  v0.2.6: Frost Moth leaves the Dirt Banks (Banks 20 regulars: mole 6, sprite 5, beetle 5, spark bug 4).  v0.3.0: Sunny Pasture and Dirt Banks split into Meadow West / Meadow East and Dirt Banks West / East, with vertical levels; Whisperwood branches north from Meadow East. Meadow East adds Meadow Boar 4 (terraces) and the Old Stump (grove).  v0.3.1: Sunny Pasture (3-5) returns far west; Meadow West moves west of town (mirrored); Meadow East: crow 4, wool_sheep 4, boar 4, angry_bull 1, no Old Stump.",
+  "note": "DRAFT — Meadows is a set of connected side-scrolling areas, not one long strip. monster_ids must already exist on the monsters tab; spawn_counts are v0 placeholders (on-map at once, not a daily cap). connections are walking paths / portals to adjacent areas. Town is a safe hub with the NPC shop. Names are plain and low-tier. Only Meadows is laid out in v0; later worlds get their own rows. All values are placeholders. v0.2.0: Dirt Banks is playable (portal from the east pasture). Meadow Shrine and further east remain closed.  v0.2.4: Dirt Banks also spawns Spark Bug (3) and Frost Moth (3). Meadow Shrine stays closed.  v0.2.6: Frost Moth leaves the Dirt Banks (Banks 20 regulars: mole 6, sprite 5, beetle 5, spark bug 4).  v0.3.0: Sunny Pasture and Dirt Banks split into Meadow West / Meadow East and Dirt Banks West / East, with vertical levels; Whisperwood branches north from Meadow East. Meadow East adds Meadow Boar 4 (terraces) and the Old Stump (grove).  v0.3.1: Sunny Pasture (3-5) returns far west; Meadow West moves west of town (mirrored); Meadow East: crow 4, wool_sheep 4, boar 4, angry_bull 1, no Old Stump.  v0.5.32: Charred Glade (8-10) branches north from Whisperwood Camp.",
   "columns": [
     "id",
     "name",
@@ -98,8 +98,8 @@
       "level_range": "safe",
       "monster_ids": "(none)",
       "spawn_counts": "—",
-      "connections": "west: whisperwood; east: briar_trail",
-      "notes": "v0.5.29: a safe camp east of Whisperwood. Wren (moved here), Bramble's stall (Leather set), a tent and a fire. Reached only through Whisperwood."
+      "connections": "west: whisperwood; east: briar_trail; north: charred_glade",
+      "notes": "v0.5.29: a safe camp east of Whisperwood. Wren (moved here), Bramble's stall (Leather set), a tent and a fire. Reached only through Whisperwood. v0.5.32: a north path leads to the Charred Glade."
     },
     {
       "id": "briar_trail",
@@ -122,6 +122,17 @@
       "spawn_counts": "—",
       "connections": "west: briar_trail",
       "notes": "v0.5.29: a small shrine clearing with a camp and the Shrine Keeper. Two short quests; fast travel. Reached only from the Briar Trail."
+    },
+    {
+      "id": "charred_glade",
+      "name": "Charred Glade",
+      "zone_id": "whisperwood",
+      "order": 10,
+      "level_range": "8-10",
+      "monster_ids": "ember_hound, ash_golem, cinder_wisp",
+      "spawn_counts": "ember_hound 6, ash_golem 5, cinder_wisp 4",
+      "connections": "south: whisperwood_camp",
+      "notes": "v0.5.32: a scorched glade north of Whisperwood Camp. Ember Hounds on the floor, Ash Golems on the low ledges, Cinder Wisps drifting over the upper overlook. Rising embers; its own music."
     },
     {
       "id": "meadow_shrine",
@@ -154,7 +165,7 @@
       "monster_ids": "old_stump, night_stump, angry_bull",
       "spawn_counts": "old_stump 1 (day), night_stump 1 (night), angry_bull 2 (rim only)",
       "connections": "south: dusk_margin",
-      "notes": "A small clearing with one old stump. Old Stump (nature boss, the only Heartwood source) is here during the day. At night the same stump is the Night Stump (spiritual boss; Cursed Dust once Heartwood is owned). Two Meadow Boars at the rim, not in the boss pit. Bosses cannot be leashed out of this area. Intended for late Meadows."
+      "notes": "A small clearing with one old stump. Old Stump (nature boss, the only Log source) is here during the day. At night the same stump is the Night Stump (spiritual boss; Cursed Dust once Log is owned). Two Meadow Boars at the rim, not in the boss pit. Bosses cannot be leashed out of this area. Intended for late Meadows."
     }
   ]
 }

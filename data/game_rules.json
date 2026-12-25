@@ -64,7 +64,7 @@
     {
       "key": "upgrade_costs",
       "value": "materials + category essence + coins each rank; rares only at 5 and 10",
-      "notes": "Essence is an addition to the material recipe, not a replacement, and is the main power gate. Category skills and passives cost collected materials (commons in tens, plus a few 1-3% items, including a mixed-category ingredient on skills) PLUS that category's essence (rank 1 placeholder: 50) PLUS Copper Coin, then ×1.6 per rank. Basic skills cost Monster Essence 50 + Training Scroll 6 + Copper Coin 30 (then ×1.6). Rare drops (Heartwood, Earth Crystal, Holy Essence, Soul Shard, Stone Chunk, etc.) appear only as milestone requirements at ranks 5 and 10. Passive trees produce only category essence (commons are gathered from kills or exchanged at 10:1). Having a lot of category essence is a lot of power. To be tuned.",
+      "notes": "Essence is an addition to the material recipe, not a replacement, and is the main power gate. Category skills and passives cost collected materials (commons in tens, plus a few 1-3% items, including a mixed-category ingredient on skills) PLUS that category's essence (rank 1 placeholder: 50) PLUS Copper Coin, then ×1.6 per rank. Basic skills cost Monster Essence 50 + Training Scroll 6 + Copper Coin 30 (then ×1.6). Rare drops (Log, Earth Crystal, Holy Essence, Soul Shard, Stone Chunk, etc.) appear only as milestone requirements at ranks 5 and 10. Passive trees produce only category essence (commons are gathered from kills or exchanged at 10:1). Having a lot of category essence is a lot of power. To be tuned.",
       "num": 5
     },
     {

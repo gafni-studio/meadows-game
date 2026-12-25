@@ -81,7 +81,7 @@ function musicEl(area: string): HTMLAudioElement {
   }
   return el;
 }
-const MUSIC_AREAS = ['meadow_town', 'meadow_west', 'meadow_east', 'sunny_pasture', 'whisperwood', 'dirt_banks_west', 'dirt_banks_east'];
+const MUSIC_AREAS = ['meadow_town', 'meadow_west', 'meadow_east', 'sunny_pasture', 'whisperwood', 'dirt_banks_west', 'dirt_banks_east', 'charred_glade'];
 const SFX_ALL: SfxName[] = ['swing_1', 'swing_2', 'swing_finisher', 'hit', 'crit', 'miss', 'hurt', 'mob_death', 'jump', 'dash', 'cast',
   'loot_pickup', 'coin_pickup', 'sell', 'buy', 'add_attribute', 'ui_open', 'ui_close', 'ui_click', 'levelup', 'quest_accept', 'quest_complete', 'potion', 'upgrade_success', 'portal'];
 

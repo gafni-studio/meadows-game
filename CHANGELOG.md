@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.32
+Heartwood is now Log and Moss Fiber is Fiber (ids, icons, data, migration). New Charred Glade (Lv8-10) north of Whisperwood Camp with Ember Hound, Ash Golem and Cinder Wisp, ember ambience and its own music. Log, Metal Scrap and Leather Scrap fill the Briar Trail gaps; Fire Shard recipes restored on Flame Cleave / Fire Bolt / Rage. See `docs/v0.5.32.md`.
+
 ## v0.5.31
 Materials consolidated into reusable families: Wood = Bark + Heartwood, Plants = Root + Moss Fiber, Stone = Stone, Earth = Earth Shard + Earth Crystal, new Metal Scrap. Twig, Branch, Log, Dry/Tough Root, Pebble, Clay, Stone Chunk, Earth Grit, Copper Nail, Toad Gland, Iron Ore, Fire Crystal and five junk misc removed; drops, recipes, exchange and quests moved over; old saves migrate. See `docs/v0.5.31.md`.
 

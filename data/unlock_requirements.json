@@ -1,6 +1,6 @@
 {
   "tab": "unlock_requirements",
-  "note": "DRAFT — Unlock rules are not final. target_type 'material' refers to items.id; 'source' to gathering_sources.source_id (DEPRECATED with item sources); 'skill' to skills.id. unlock_cursed_dust is still in use (Cursed Dust drops from Night Stump once Heartwood is owned). Source-discovery unlocks are kept for reference only. Skills: basic from start; nature = level 3 + 5 main-stat points; elemental = level 6 + 10; spiritual = level 8 + 15. Where a skill has both a level and a stat gate, both rows must be met.  v0.2.7: Warrior Path skills have no level or stat gate any more (chain + materials only); their rows were removed.",
+  "note": "DRAFT — Unlock rules are not final. target_type 'material' refers to items.id; 'source' to gathering_sources.source_id (DEPRECATED with item sources); 'skill' to skills.id. unlock_cursed_dust is still in use (Cursed Dust drops from Night Stump once Log is owned). Source-discovery unlocks are kept for reference only. Skills: basic from start; nature = level 3 + 5 main-stat points; elemental = level 6 + 10; spiritual = level 8 + 15. Where a skill has both a level and a stat gate, both rows must be met.  v0.2.7: Warrior Path skills have no level or stat gate any more (chain + materials only); their rows were removed.",
   "columns": [
     "id",
     "target_type",
@@ -15,7 +15,7 @@
       "target_type": "material",
       "target_id": "cursed_dust",
       "requirement_type": "item_owned",
-      "requirement_id": "heartwood",
+      "requirement_id": "log",
       "requirement_value": 1
     },
     {
@@ -23,7 +23,7 @@
       "target_type": "source",
       "target_id": "src_old_grove",
       "requirement_type": "item_owned",
-      "requirement_id": "heartwood",
+      "requirement_id": "log",
       "requirement_value": 1
     },
     {

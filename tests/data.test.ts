@@ -23,7 +23,7 @@ describe('recipes (v0.2.6 rules)', () => {
       expect(r.length > 0, `${id} rank ${rk} has a recipe`).toBe(true);
       for (const x of r) {
         expect(x.quantity, `${id} r${rk} ${x.material_id}`).toBeLessThanOrEqual(40);
-        expect(['heartwood'], `${id} r${rk}`).not.toContain(x.material_id);
+        expect(['log'], `${id} r${rk}`).not.toContain(x.material_id);
         expect(DB.items[x.material_id], `${id} r${rk} unknown item ${x.material_id}`).toBeTruthy();
       }
     }
@@ -38,7 +38,7 @@ describe('recipes (v0.2.6 rules)', () => {
 
 describe('recipes follow the map (v0.3.0 rules)', () => {
   const ESS = ['monster_essence', 'nature_essence', 'elemental_essence'];
-  const WOOD = ['wisp_dust', 'moss_fiber'];
+  const WOOD = ['wisp_dust', 'fiber'];
   const rank = (id: string, rk: number) => skillCosts.filter((r) => r.skill_id === id && r.rank === rk);
   it('no rank from 3 up uses Fur, Wool or Feather; Bark waits for rank 3 up', () => {
     const bad = skillCosts.filter((r) => LIVE_SKILLS.includes(r.skill_id) && ((r.rank >= 3 && ['fur', 'wool', 'feather'].includes(r.material_id)) || (r.rank < 3 && r.material_id === 'bark')));
@@ -154,7 +154,7 @@ describe('art exists for what the data references', () => {
 
 describe('material families (v0.5.31)', () => {
   it('the merged-away ids are gone from items, drops, costs, exchange and gear mats', () => {
-    const old = ['twig', 'branch', 'log', 'dry_root', 'tough_root', 'pebble', 'clay', 'stone_chunk', 'earth_grit', 'copper_nail', 'toad_gland', 'iron_ore', 'fire_crystal'];
+    const old = ['twig', 'branch', 'dry_root', 'tough_root', 'pebble', 'clay', 'stone_chunk', 'earth_grit', 'copper_nail', 'toad_gland', 'iron_ore', 'fire_crystal'];
     for (const id of old) expect(DB.items[id], id).toBeUndefined();
     const used = [...drops.map((d) => d.item_id), ...skillCosts.map((r) => r.material_id), ...passiveCosts.map((r) => r.material_id),
       ...tab<{ input_item_id: string }>('exchange').map((r) => r.input_item_id),
