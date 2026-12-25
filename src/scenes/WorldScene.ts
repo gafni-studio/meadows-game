@@ -564,7 +564,7 @@ export class WorldScene extends Phaser.Scene {
       const p = Game.player;
       const before = p.inventory[id] ?? 0;
       this.useItem(id);
-      // Welcome to Meadow Town: a berry eaten from the Q slot
+      // Welcome to Meadow Town: a berry eaten from the first consumable slot
       if ((p.inventory[id] ?? 0) < before && (id === 'strawberry' || id === 'blueberry')) Q.onAction(p, 'eat_berry', slot);
     }
     else Game.toast('Empty slot', 'info');

@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.26
+- Dash plays the `crouch` pose. WASD movement removed. Keybindings menu (Esc): basic attack, 3 attack skills, 2 buffs, 2 consumables, dash; saved separately. Bar is 7 slots. See `docs/v0.5.26.md`.
+
 ## v0.5.24
 Console, quests, balance & ladders. Console `items` shows ids and `attr <str|agi|int|vit> <n>` sets a base attribute; Mara's slap lands with her line; low-level gear drops -0.25 points; Crow HP -15; Beyond the Pasture Gate hunts 5 Burrow Moles + 5 Earth Sprites; named foes attack +4; Ember Beetle Lv5 attack 32; second climbs on long ledges (Meadow East, Dirt Banks); Rage is flat (+3 atk / -2 def, +2 / -1 per rank); Calden's menu drops the Magician tab. See `docs/v0.5.24.md`.
 

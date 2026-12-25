@@ -267,7 +267,7 @@ export function onAction(p: P.PlayerData, action: string, arg?: string | number)
   const key = `ql_intro:${s.step}`;
   if (ACTION[key] === 'buy_strawberry' && action === 'buy' && arg === 'strawberry') {
     advance(p, 'ql_intro'); // v0.5.24: the slap now lands with her line when you talk to her (maraSlap)
-  } else if (ACTION[key] === 'eat_berry_q' && action === 'eat_berry' && arg === 6) {
+  } else if (ACTION[key] === 'eat_berry_q' && action === 'eat_berry' && arg === 5) { // v0.5.26: first consumable slot (was 6)
     advance(p, 'ql_intro');
     giveGift(p, 'ql_intro', key, ''); // v0.5.10: Mara's Meadow Dew now comes with the berry
   } else if (ACTION[key] === 'spend_point' && action === 'spend_point') {

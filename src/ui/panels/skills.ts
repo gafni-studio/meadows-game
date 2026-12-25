@@ -3,7 +3,8 @@ import { DB, descOf } from '../../data/db';
 import { Game } from '../../systems/GameState';
 import { iconUrl, skillIconUrl } from '../../art/sprites';
 import * as Sk from '../../systems/Skills';
-import { SLOT_KEYS, GROUP_SLOTS } from '../../systems/Bar';
+import { GROUP_SLOTS } from '../../systems/Bar';
+import { slotKey } from '../../systems/Keybinds';
 import * as Q from '../../systems/Quests';
 import * as Farm from '../../systems/Farm';
 import { esc, hint } from '../Hud';
@@ -29,12 +30,12 @@ export function renderSkills(hud: Hud) {
   const path = paths.find((x) => x.id === hud.pathTab) ?? paths[0];
   hud.pathTab = path.id;
   const tabs = paths.map((x) => `<button data-nav data-key="ptab:${x.id}" data-ptab="${x.id}" class="${x.id === path.id ? 'on' : ''}">${esc(x.name)}</button>`).join('');
-  // equip slots: attack 1-4, buff 5-6 (potions live on Q / G and are bound from the bag)
+  // equip slots: attacks and buffs (consumables are bound from the bag)
   const bar = Sk.barOf(p);
   const slotHtml = (i: number) => {
     const id = bar[i];
     const sk = id ? DB.skills[id] : null;
-    return `<span class="eq-slot${sk ? ' full' : ''}"><kbd>${SLOT_KEYS[i]}</kbd>${sk ? `<img src="${skillIconUrl(sk.id)}" alt=""><span class="eq-name">${esc(sk.name)}</span>` : '<span class="eq-name empty">empty</span>'}</span>`;
+    return `<span class="eq-slot${sk ? ' full' : ''}"><kbd>${slotKey(i)}</kbd>${sk ? `<img src="${skillIconUrl(sk.id)}" alt=""><span class="eq-name">${esc(sk.name)}</span>` : '<span class="eq-name empty">empty</span>'}</span>`;
   };
   const equip = `<div class="equipbar"><div class="eq-group"><span class="eq-label">Attack</span>${GROUP_SLOTS.attack.map(slotHtml).join('')}</div>
     <div class="eq-group"><span class="eq-label">Buff</span>${GROUP_SLOTS.buff.map(slotHtml).join('')}</div></div>`;
@@ -95,7 +96,7 @@ export function renderSkills(hud: Hud) {
     <div class="tabs">${tabs}${hud.atCalden ? '<button data-nav data-key="gearup" data-act="openupgrade">Gear Upgrade</button>' : ''}</div>
     ${equip}
     <div class="split paths"><div class="treewrap">${tree}</div><div class="preview" id="skills-preview"></div></div>
-    ${hint('←↑↓→ select · Enter train / learn (or the Train button) · 1–4 equip an attack · 5–6 equip a buff · Tab switch path · Esc close')}`;
+    ${hint(`←↑↓→ select · Enter train / learn (or the Train button) · ${GROUP_SLOTS.attack.map(slotKey).join('/')} equip an attack · ${GROUP_SLOTS.buff.map(slotKey).join('/')} equip a buff · Tab switch path · Esc close`)}`;
 }
 
 export function renderSkillPreview(hud: Hud, box: HTMLElement, el: HTMLElement) {
@@ -118,9 +119,9 @@ export function renderSkillPreview(hud: Hud, box: HTMLElement, el: HTMLElement) 
     : r >= max ? 'Max rank'
     : Sk.canAfford(p, costs) ? `Enter: ${known ? 'train' : 'learn'} rank ${r + 1}` : '<span class="warn">Missing materials</span>';
   const bound = Sk.barOf(p).indexOf(id);
-  const slotsHint = sk.type === 'buff' ? '5–6: equip' : '1–4: equip';
+  const slotsHint = `${(sk.type === 'buff' ? GROUP_SLOTS.buff : GROUP_SLOTS.attack).map(slotKey).join('/')}: equip`;
   const prevSk = Sk.prevOf(sk);
-  box.innerHTML = `<div class="pv-head"><img src="${skillIconUrl(id)}"><div><div class="pv-name">${esc(sk.name)}</div><div class="pv-type">${sk.branch} · ${sk.type === 'buff' ? 'buff' : 'attack'} · rank ${r}/${max}${bound >= 0 ? ` · slot ${SLOT_KEYS[bound]}` : ''}</div></div></div>
+  box.innerHTML = `<div class="pv-head"><img src="${skillIconUrl(id)}"><div><div class="pv-name">${esc(sk.name)}</div><div class="pv-type">${sk.branch} · ${sk.type === 'buff' ? 'buff' : 'attack'} · rank ${r}/${max}${bound >= 0 ? ` · slot ${slotKey(bound)}` : ''}</div></div></div>
     ${prevSk ? `<div class="pv-chain">Needs ${esc(prevSk.name)} ${Sk.known(p, prevSk.id) ? '✓' : '(not learned)'}</div>` : '<div class="pv-chain">Root of the path</div>'}
     <p>${esc(descOf(sk))}</p>
     <div class="pv-eff">${esc(sk.effect)}</div>

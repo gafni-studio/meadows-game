@@ -12,11 +12,11 @@
   filter: drop-shadow(3px 6px 4px #3a1c0a66); }
 .panel.top { border-color: transparent; z-index: 5; }
 .panel h3 { color: var(--ink); }
-.frame-title, #p-pause h3, #p-confirm h3, #p-drop h3, #p-rewards h3 { position: relative; display: block; text-align: center; font-size: 15px; font-weight: bold; color: var(--ink);
+.frame-title, #p-pause h3, #p-keys h3, #p-confirm h3, #p-drop h3, #p-rewards h3 { position: relative; display: block; text-align: center; font-size: 15px; font-weight: bold; color: var(--ink);
   height: 33px; line-height: 31px; margin: -26px auto 12px; padding: 0 44px; max-width: 80%; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   border: 0 solid transparent; border-image: url('/art/ui-chibi/title_bar.png') 0 36 0 36 fill / 0 36px 0 36px stretch; border-bottom: 0; }
 .frame-title { border-width: 0 36px; border-image-width: 0 36px; margin-left: auto; margin-right: auto; }
-#p-pause h3, #p-confirm h3, #p-drop h3, #p-rewards h3 { border-width: 0 36px; margin: -26px auto 12px; padding: 0; }
+#p-pause h3, #p-keys h3, #p-confirm h3, #p-drop h3, #p-rewards h3 { border-width: 0 36px; margin: -26px auto 12px; padding: 0; }
 .frame-title small { color: var(--ink2); font-weight: normal; }
 .panel .muted, .muted { color: var(--ink2); } .warn, .panel .warn { color: var(--bad); } .quest { color: var(--gold); }
 .hint { border: 0; color: var(--ink2); font-size: 10px; padding-top: 0; margin-top: 10px; }
