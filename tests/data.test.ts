@@ -23,7 +23,7 @@ describe('recipes (v0.2.6 rules)', () => {
       expect(r.length > 0, `${id} rank ${rk} has a recipe`).toBe(true);
       for (const x of r) {
         expect(x.quantity, `${id} r${rk} ${x.material_id}`).toBeLessThanOrEqual(40);
-        expect(['heartwood', 'log'], `${id} r${rk}`).not.toContain(x.material_id);
+        expect(['heartwood'], `${id} r${rk}`).not.toContain(x.material_id);
         expect(DB.items[x.material_id], `${id} r${rk} unknown item ${x.material_id}`).toBeTruthy();
       }
     }
@@ -38,10 +38,10 @@ describe('recipes (v0.2.6 rules)', () => {
 
 describe('recipes follow the map (v0.3.0 rules)', () => {
   const ESS = ['monster_essence', 'nature_essence', 'elemental_essence'];
-  const WOOD = ['wisp_dust', 'moss_fiber', 'toad_gland'];
+  const WOOD = ['wisp_dust', 'moss_fiber'];
   const rank = (id: string, rk: number) => skillCosts.filter((r) => r.skill_id === id && r.rank === rk);
-  it('no rank from 3 up uses Twig, Bark, Fur, Wool, Feather or Pebble', () => {
-    const bad = skillCosts.filter((r) => LIVE_SKILLS.includes(r.skill_id) && r.rank >= 3 && ['twig', 'bark', 'fur', 'wool', 'feather', 'pebble'].includes(r.material_id));
+  it('no rank from 3 up uses Fur, Wool or Feather; Bark waits for rank 3 up', () => {
+    const bad = skillCosts.filter((r) => LIVE_SKILLS.includes(r.skill_id) && ((r.rank >= 3 && ['fur', 'wool', 'feather'].includes(r.material_id)) || (r.rank < 3 && r.material_id === 'bark')));
     expect(bad.map((r) => `${r.skill_id} r${r.rank} ${r.material_id}`)).toEqual([]);
   });
   it('every rank from 5 up uses a Whisperwood material', () => {
@@ -75,7 +75,7 @@ describe('drops (v0.2.9 rules)', () => {
     }
   });
   it('removed junk stays removed', () => {
-    const junk = ['broken_twig', 'torn_cloth', 'lost_button', 'pasture_bell', 'cracked_shell'];
+    const junk = ['iron_ore', 'fire_crystal', 'broken_twig', 'torn_cloth', 'lost_button', 'pasture_bell', 'cracked_shell'];
     expect(drops.filter((d) => junk.includes(d.item_id))).toEqual([]);
   });
 });
@@ -149,5 +149,20 @@ describe('art exists for what the data references', () => {
   it('v0.5.3: Power Strike rank 1 costs 5 Monster Essence, 2 Training Scrolls (no Copper, v0.5.21c)', () => {
     const r1 = Object.fromEntries(skillCosts.filter((r) => r.skill_id === 'power_strike' && r.rank === 1).map((r) => [r.material_id, r.quantity]));
     expect(r1).toEqual({ monster_essence: 5, training_scroll: 2 });
+  });
+});
+
+describe('material families (v0.5.31)', () => {
+  it('the merged-away ids are gone from items, drops, costs, exchange and gear mats', () => {
+    const old = ['twig', 'branch', 'log', 'dry_root', 'tough_root', 'pebble', 'clay', 'stone_chunk', 'earth_grit', 'copper_nail', 'toad_gland', 'iron_ore', 'fire_crystal'];
+    for (const id of old) expect(DB.items[id], id).toBeUndefined();
+    const used = [...drops.map((d) => d.item_id), ...skillCosts.map((r) => r.material_id), ...passiveCosts.map((r) => r.material_id),
+      ...tab<{ input_item_id: string }>('exchange').map((r) => r.input_item_id),
+      ...tab<{ mat_a: string; mat_b: string }>('gear_upgrade_mats').flatMap((r) => [r.mat_a, r.mat_b]),
+      ...tab<{ item_id: string }>('gear_materials').map((r) => r.item_id)];
+    expect(used.filter((id) => !DB.items[id])).toEqual([]);
+  });
+  it('Bark drops only from tree and forest mobs', () => {
+    expect(drops.filter((d) => d.item_id === 'bark').map((d) => d.monster_id).sort()).toEqual(['bark_crawler', 'old_stump', 'thornling']);
   });
 });

@@ -1,6 +1,6 @@
 {
   "tab": "gear_materials",
-  "note": "v0.5.13: upgrade materials per gear family (neutral = untagged gear). weight = how much one item counts toward its tier (Wisp Dust counts 2 as an uncommon). Commons of any family are always accepted.",
+  "note": "v0.5.31: tiers rewritten on the merged ids. v0.5.13: upgrade materials per gear family (neutral = untagged gear). weight = how much one item counts toward its tier (Wisp Dust counts 2 as an uncommon). Commons of any family are always accepted.",
   "columns": [
     "family",
     "tier",
@@ -23,25 +23,19 @@
     {
       "family": "nature",
       "tier": "common",
-      "item_id": "dry_root",
+      "item_id": "root",
       "weight": 1
     },
     {
       "family": "nature",
       "tier": "uncommon",
-      "item_id": "tough_root",
+      "item_id": "moss_fiber",
       "weight": 1
     },
     {
       "family": "nature",
       "tier": "rare",
-      "item_id": "log",
-      "weight": 1
-    },
-    {
-      "family": "elemental",
-      "tier": "common",
-      "item_id": "earth_grit",
+      "item_id": "heartwood",
       "weight": 1
     },
     {
@@ -52,92 +46,38 @@
     },
     {
       "family": "elemental",
-      "tier": "uncommon",
-      "item_id": "fire_shard",
-      "weight": 1
-    },
-    {
-      "family": "elemental",
-      "tier": "uncommon",
-      "item_id": "ice_shard",
-      "weight": 1
-    },
-    {
-      "family": "elemental",
-      "tier": "uncommon",
-      "item_id": "lightning_shard",
-      "weight": 1
-    },
-    {
-      "family": "elemental",
       "tier": "rare",
       "item_id": "earth_crystal",
       "weight": 1
     },
     {
-      "family": "spiritual",
+      "family": "neutral",
       "tier": "common",
-      "item_id": "holy_dust",
-      "weight": 1
-    },
-    {
-      "family": "spiritual",
-      "tier": "common",
-      "item_id": "soul_dust",
-      "weight": 1
-    },
-    {
-      "family": "spiritual",
-      "tier": "common",
-      "item_id": "wisp_dust",
-      "weight": 1
-    },
-    {
-      "family": "spiritual",
-      "tier": "uncommon",
-      "item_id": "wisp_dust",
-      "weight": 2
-    },
-    {
-      "family": "spiritual",
-      "tier": "rare",
-      "item_id": "holy_essence",
-      "weight": 1
-    },
-    {
-      "family": "spiritual",
-      "tier": "rare",
-      "item_id": "soul_shard",
+      "item_id": "stone",
       "weight": 1
     },
     {
       "family": "neutral",
       "tier": "common",
-      "item_id": "twig",
+      "item_id": "feather",
       "weight": 1
     },
     {
       "family": "neutral",
       "tier": "common",
-      "item_id": "pebble",
-      "weight": 1
-    },
-    {
-      "family": "neutral",
-      "tier": "common",
-      "item_id": "clay",
+      "item_id": "wool",
       "weight": 1
     },
     {
       "family": "neutral",
       "tier": "uncommon",
-      "item_id": "stone_chunk",
+      "item_id": "metal_scrap",
       "weight": 1
     },
     {
       "family": "neutral",
       "tier": "rare",
-      "item_id": "log",
+      "item_id": "heartwood",
       "weight": 1
     }
   ]

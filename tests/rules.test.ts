@@ -106,7 +106,7 @@ describe('Paths', () => {
   });
   it('recipes are explicit per rank (no 1.6× scaling)', () => {
     expect(Sk.nextCost('power_strike', 2)).toEqual(expect.arrayContaining([{ itemId: 'monster_essence', qty: 24 }, { itemId: 'fur', qty: 10 }]));
-    expect(Pa.nextCost('nature_prod', 1)).toEqual(expect.arrayContaining([{ itemId: 'nature_essence', qty: 5 }, { itemId: 'pebble', qty: 10 }]));
+    expect(Pa.nextCost('nature_prod', 1)).toEqual(expect.arrayContaining([{ itemId: 'nature_essence', qty: 5 }, { itemId: 'stone', qty: 10 }]));
   });
   it('passive production is a whole-number table', () => {
     expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(Pa.rateAt)).toEqual([0, 1, 2, 3, 5, 7, 10, 14, 19, 25, 32]);
@@ -296,7 +296,7 @@ describe('v0.5.11 Meditation and Hunting', () => {
     const p = hero();
     p.passiveUnlock = { meditation: true, elemental: true, hunting: true };
     p.coins = 9999;
-    for (const [id, n] of Object.entries({ pebble: 99, bark: 99, nature_essence: 99, twig: 99, moss_fiber: 99 })) p.inventory[id] = n;
+    for (const [id, n] of Object.entries({ stone: 99, bark: 99, nature_essence: 99, fur: 99, feather: 99, moss_fiber: 99 })) p.inventory[id] = n;
     expect(Pa.startUpgrade(p, 'nature_prod')).toBeNull();
     expect(Pa.startUpgrade(p, 'nature_eff_drops')).toBeNull(); // not blocked by Meditation
     expect(Pa.startUpgrade(p, 'hunters_luck')).toMatch(/Already upgrading/);
@@ -381,7 +381,7 @@ describe('v0.5.14 tuning and console', async () => {
     expect(whatDrops('mouse')).toMatch(/Fur\s+20%/);
     expect(whatDrops('zzz')).toMatch(/No monster/);
     expect(itemsInfo('')).toMatch(/material/);
-    expect(itemsInfo('material')).toMatch(/Twig/);
+    expect(itemsInfo('material')).toMatch(/Root/);
   });
 });
 

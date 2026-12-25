@@ -7,30 +7,30 @@ import { isDone } from './state';
 
 /** Materials turned in (consumed) at this step. Keyed by line+step. */
 export const COLLECT: Record<string, Record<string, number>> = {
-  'ql_warrior:5': { twig: 10 },
+  'ql_warrior:5': { fur: 10 },
   'ql_magician:3': { wool: 6, feather: 4 },
-  'ql_crack:3': { pebble: 8, earth_grit: 6 },
+  'ql_crack:3': { stone: 8, earth_shard: 6 },
   'ql_hot:2': { warm_grain: 6 },
   'ql_hot:3': { live_ember: 1 },
   'ql_warm_coat:2': { wool: 8, fur: 12 },
-  'ql_dirt_keeps:2': { earth_grit: 8, stone_chunk: 4 },
+  'ql_dirt_keeps:2': { earth_shard: 8, stone: 4 },
   // v0.3.0 Whisperwood chain
   'ql_lanterns:2': { wisp_dust: 4 },
   'ql_branches:2': { moss_fiber: 4 },
-  'ql_hollow:4': { toad_gland: 3 },
+  'ql_hollow:4': { moss_fiber: 3 },
   'ql_antlers:2': { hollow_antler: 1 },
 };
 /** Items shown as progress on a step before they are turned in (not consumed there). */
 export const PREVIEW: Record<string, Record<string, number>> = {
-  'ql_warrior:4': { twig: 10 },
+  'ql_warrior:4': { fur: 10 },
   'ql_magician:2': { wool: 6, feather: 4 },
-  'ql_hollow:2': { toad_gland: 3 },
-  'ql_hollow:3': { toad_gland: 3 },
+  'ql_hollow:2': { moss_fiber: 3 },
+  'ql_hollow:3': { moss_fiber: 3 },
 };
 /** Steps that finish by themselves once their PREVIEW items are in the bag (toast shown). */
 export const BAG_ADVANCE: Record<string, string> = {
   'ql_magician:2': 'Return to Tamsin.',
-  'ql_hollow:2': 'Three glands. Now follow the stag’s tracks east through the bog.',
+  'ql_hollow:2': 'Three bundles. Now follow the stag’s tracks east through the bog.',
 };
 
 /** Named mob that must die on this step. */

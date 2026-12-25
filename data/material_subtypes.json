@@ -12,13 +12,13 @@
       "id": "wood",
       "category_id": "nature",
       "name": "Wood",
-      "description": "Timber, bark, twigs, logs, and other plant matter from trees and plants."
+      "description": "Bark, heartwood, roots, moss fiber and other plant matter from trees and plants."
     },
     {
       "id": "stone",
       "category_id": "nature",
       "name": "Stone",
-      "description": "Rock, mineral chunks, clay, and earth taken from the ground."
+      "description": "Rock, stone and earth taken from the ground."
     },
     {
       "id": "iron",

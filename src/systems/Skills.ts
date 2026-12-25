@@ -124,7 +124,7 @@ export function nextCost(id: string, nextRank: number): Cost[] {
   const override = new Set(nextRank === 1 ? [] : atRank.map((r) => r.material_id));
   const out: Cost[] = [];
   for (const row of at1) {
-    if (override.has(row.material_id)) continue; // exact qty lives on the rank row (e.g. Earthbreaker r2 Twig)
+    if (override.has(row.material_id)) continue; // exact qty lives on the rank row (e.g. Earthbreaker r2 Root)
     out.push({ itemId: row.material_id, qty: Math.max(1, Math.round(row.quantity * scale)) });
   }
   if (nextRank > 1) for (const row of atRank) out.push({ itemId: row.material_id, qty: row.quantity });

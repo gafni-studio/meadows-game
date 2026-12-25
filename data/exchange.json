@@ -1,6 +1,6 @@
 {
   "tab": "exchange",
-  "note": "DRAFT — Convert common (and listed uncommon shard) materials into the matching category essence at a steep 10:1 rate. Nature: Twig, Bark, Pebble, Clay, Wool, Feather, Fur → Nature Essence. Elemental: Earth Grit and Fire/Ice/Lightning/Earth Shards → Elemental Essence. Spiritual: Holy Dust, Soul Dust → Spirit Essence. Rare items (crystals, Heartwood, Holy Essence, Soul Shard, etc.) are not exchanged; they are milestone costs. The steep rate makes category essence desirable — having a lot of it is a lot of power. Placeholders. v0.2.0: Dry Root also exchanges 10:1 for Nature Essence (same sell and essence value as Twig/Bark).  v0.3.0: Moss Fiber and Toad Gland → Nature Essence, Wisp Dust → Spirit Essence (10:1).",
+  "note": "v0.5.31: Twig, Pebble, Clay, Earth Grit, Dry Root, Toad Gland rows gone; Stone and Root added. Nature: Bark, Stone, Root, Wool, Feather, Fur, Moss Fiber. Elemental: Earth Shard and the shards. DRAFT — Convert common (and listed uncommon shard) materials into the matching category essence at a steep 10:1 rate. Nature: Twig, Bark, Pebble, Clay, Wool, Feather, Fur → Nature Essence. Elemental: Earth Grit and Fire/Ice/Lightning/Earth Shards → Elemental Essence. Spiritual: Holy Dust, Soul Dust → Spirit Essence. Rare items (crystals, Heartwood, Holy Essence, Soul Shard, etc.) are not exchanged; they are milestone costs. The steep rate makes category essence desirable — having a lot of it is a lot of power. Placeholders. v0.2.0: Dry Root also exchanges 10:1 for Nature Essence (same sell and essence value as Twig/Bark).  v0.3.0: Moss Fiber and Toad Gland → Nature Essence, Wisp Dust → Spirit Essence (10:1).",
   "columns": [
     "id",
     "input_item_id",
@@ -11,32 +11,8 @@
   ],
   "rows": [
     {
-      "id": "ex_twig",
-      "input_item_id": "twig",
-      "input_qty": 10,
-      "output_item_id": "nature_essence",
-      "output_qty": 1,
-      "notes": "10 common Nature materials = 1 Nature Essence. Steep, by design."
-    },
-    {
       "id": "ex_bark",
       "input_item_id": "bark",
-      "input_qty": 10,
-      "output_item_id": "nature_essence",
-      "output_qty": 1,
-      "notes": "10 common Nature materials = 1 Nature Essence. Steep, by design."
-    },
-    {
-      "id": "ex_pebble",
-      "input_item_id": "pebble",
-      "input_qty": 10,
-      "output_item_id": "nature_essence",
-      "output_qty": 1,
-      "notes": "10 common Nature materials = 1 Nature Essence. Steep, by design."
-    },
-    {
-      "id": "ex_clay",
-      "input_item_id": "clay",
       "input_qty": 10,
       "output_item_id": "nature_essence",
       "output_qty": 1,
@@ -65,14 +41,6 @@
       "output_item_id": "nature_essence",
       "output_qty": 1,
       "notes": "10 common Nature materials = 1 Nature Essence. Steep, by design."
-    },
-    {
-      "id": "ex_earth_grit",
-      "input_item_id": "earth_grit",
-      "input_qty": 10,
-      "output_item_id": "elemental_essence",
-      "output_qty": 1,
-      "notes": "10 Earth Grit = 1 Elemental Essence. Steep, by design."
     },
     {
       "id": "ex_earth_shard",
@@ -123,24 +91,8 @@
       "notes": "10 Holy Dust or Soul Dust = 1 Spirit Essence. Steep, by design."
     },
     {
-      "id": "ex_dry_root",
-      "input_item_id": "dry_root",
-      "input_qty": 10,
-      "output_item_id": "nature_essence",
-      "output_qty": 1,
-      "notes": "v0.2.0: 10 Dry Root = 1 Nature Essence, same steep rate as Twig and Bark."
-    },
-    {
       "id": "ex_moss_fiber",
       "input_item_id": "moss_fiber",
-      "input_qty": 10,
-      "output_item_id": "nature_essence",
-      "output_qty": 1,
-      "notes": "v0.3.0: Whisperwood material, same steep 10:1 rate."
-    },
-    {
-      "id": "ex_toad_gland",
-      "input_item_id": "toad_gland",
       "input_qty": 10,
       "output_item_id": "nature_essence",
       "output_qty": 1,
@@ -153,6 +105,22 @@
       "output_item_id": "spirit_essence",
       "output_qty": 1,
       "notes": "v0.3.0: Whisperwood material, same steep 10:1 rate."
+    },
+    {
+      "id": "ex_stone",
+      "input_item_id": "stone",
+      "input_qty": 10,
+      "output_item_id": "nature_essence",
+      "output_qty": 1,
+      "notes": "v0.5.31: 10 Stone = 1 Nature Essence (merges Pebble, Clay, Stone Chunk)."
+    },
+    {
+      "id": "ex_root",
+      "input_item_id": "root",
+      "input_qty": 10,
+      "output_item_id": "nature_essence",
+      "output_qty": 1,
+      "notes": "v0.5.31: 10 Root = 1 Nature Essence (merges Dry and Tough Root)."
     }
   ]
 }

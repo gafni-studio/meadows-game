@@ -360,7 +360,7 @@ export function onKill(p: P.PlayerData, monsterId: string): void {
         Game.changed();
         Game.save();
       } else {
-        advance(p, line, line === 'ql_dirt_path' ? 'The path into the Dirt Banks is open. Follow it east.' : line === 'ql_warrior' ? 'The mice are cleared. Return to Calden with 10 Twig.' : undefined);
+        advance(p, line, line === 'ql_dirt_path' ? 'The path into the Dirt Banks is open. Follow it east.' : line === 'ql_warrior' ? 'The mice are cleared. Return to Calden with 10 Fur.' : undefined);
       }
     } else {
       Game.toast(progressOf(p, line, s.step), 'info');
@@ -620,7 +620,7 @@ export function markerFor(p: P.PlayerData, npc: string): '!' | '?' | null {
 }
 
 // ───────────────────────── objectives and the journal ─────────────────────────
-/** `Twig 3/5 · Bark 0/4` for a collect step (capped at the requirement). */
+/** `Fur 3/5 · Bark 0/4` for a collect step (capped at the requirement). */
 export function collectLabel(p: P.PlayerData, need: Record<string, number>): string {
   return Object.entries(need).map(([id, n]) => {
     const have = id === 'copper_coin' ? p.coins : (p.inventory[id] ?? 0);

@@ -1,6 +1,6 @@
 {
   "tab": "gear_upgrade_mats",
-  "note": "v0.5.27: the two specific materials each upgradeable piece needs (mat_a every step, mat_b from +3), plus Essence by family (see gear_upgrades).",
+  "note": "v0.5.31: ids merged (Twig -> Fur, Branch -> Bark, Root, Stone, Metal Scrap). v0.5.27: the two specific materials each upgradeable piece needs (mat_a every step, mat_b from +3), plus Essence by family (see gear_upgrades).",
   "columns": [
     "item_id",
     "mat_a",
@@ -9,43 +9,43 @@
   "rows": [
     {
       "item_id": "wooden_sword",
-      "mat_a": "twig",
-      "mat_b": "branch"
+      "mat_a": "fur",
+      "mat_b": "bark"
     },
     {
       "item_id": "worn_staff",
-      "mat_a": "twig",
-      "mat_b": "branch"
+      "mat_a": "fur",
+      "mat_b": "bark"
     },
     {
       "item_id": "rusty_dagger",
-      "mat_a": "copper_nail",
-      "mat_b": "pebble"
+      "mat_a": "metal_scrap",
+      "mat_b": "stone"
     },
     {
       "item_id": "cloth_cap",
       "mat_a": "wool",
-      "mat_b": "twig"
+      "mat_b": "fur"
     },
     {
       "item_id": "cloth_tunic",
       "mat_a": "wool",
-      "mat_b": "twig"
+      "mat_b": "fur"
     },
     {
       "item_id": "cloth_pants",
       "mat_a": "wool",
-      "mat_b": "twig"
+      "mat_b": "fur"
     },
     {
       "item_id": "cloth_shoes",
       "mat_a": "wool",
-      "mat_b": "twig"
+      "mat_b": "fur"
     },
     {
       "item_id": "cloth_gloves",
       "mat_a": "wool",
-      "mat_b": "twig"
+      "mat_b": "fur"
     },
     {
       "item_id": "leather_cap",
@@ -74,58 +74,58 @@
     },
     {
       "item_id": "steel_sword",
-      "mat_a": "stone_chunk",
-      "mat_b": "copper_nail"
+      "mat_a": "stone",
+      "mat_b": "metal_scrap"
     },
     {
       "item_id": "steel_staff",
-      "mat_a": "stone_chunk",
-      "mat_b": "branch"
+      "mat_a": "stone",
+      "mat_b": "bark"
     },
     {
       "item_id": "steel_dagger",
-      "mat_a": "stone_chunk",
-      "mat_b": "copper_nail"
+      "mat_a": "stone",
+      "mat_b": "metal_scrap"
     },
     {
       "item_id": "meadow_blade",
-      "mat_a": "copper_nail",
-      "mat_b": "stone_chunk"
+      "mat_a": "metal_scrap",
+      "mat_b": "stone"
     },
     {
       "item_id": "grove_staff",
-      "mat_a": "branch",
-      "mat_b": "tough_root"
+      "mat_a": "bark",
+      "mat_b": "root"
     },
     {
       "item_id": "bone_knife",
-      "mat_a": "copper_nail",
-      "mat_b": "tough_root"
+      "mat_a": "metal_scrap",
+      "mat_b": "root"
     },
     {
       "item_id": "hide_cap",
       "mat_a": "fur",
-      "mat_b": "tough_root"
+      "mat_b": "root"
     },
     {
       "item_id": "hide_vest",
       "mat_a": "fur",
-      "mat_b": "tough_root"
+      "mat_b": "root"
     },
     {
       "item_id": "hide_pants",
       "mat_a": "fur",
-      "mat_b": "tough_root"
+      "mat_b": "root"
     },
     {
       "item_id": "hide_boots",
       "mat_a": "fur",
-      "mat_b": "tough_root"
+      "mat_b": "root"
     },
     {
       "item_id": "hide_gloves",
       "mat_a": "fur",
-      "mat_b": "tough_root"
+      "mat_b": "root"
     },
     {
       "item_id": "linen_cap",
@@ -179,33 +179,33 @@
     },
     {
       "item_id": "stone_club",
-      "mat_a": "stone_chunk",
-      "mat_b": "earth_grit"
+      "mat_a": "stone",
+      "mat_b": "earth_shard"
     },
     {
       "item_id": "short_sword",
-      "mat_a": "twig",
-      "mat_b": "branch"
+      "mat_a": "fur",
+      "mat_b": "bark"
     },
     {
       "item_id": "club",
-      "mat_a": "twig",
-      "mat_b": "branch"
+      "mat_a": "fur",
+      "mat_b": "bark"
     },
     {
       "item_id": "mole_claw_knife",
-      "mat_a": "dry_root",
+      "mat_a": "root",
       "mat_b": "earth_shard"
     },
     {
       "item_id": "bullhide_girdle",
       "mat_a": "fur",
-      "mat_b": "tough_root"
+      "mat_b": "root"
     },
     {
       "item_id": "sprite_stone_staff",
       "mat_a": "earth_shard",
-      "mat_b": "branch"
+      "mat_b": "bark"
     },
     {
       "item_id": "ember_carapace",
@@ -215,16 +215,16 @@
     {
       "item_id": "spark_touched_wand",
       "mat_a": "lightning_shard",
-      "mat_b": "branch"
+      "mat_b": "bark"
     },
     {
       "item_id": "moss_woven_mantle",
       "mat_a": "moss_fiber",
-      "mat_b": "tough_root"
+      "mat_b": "root"
     },
     {
       "item_id": "mire_hide_boots",
-      "mat_a": "toad_gland",
+      "mat_a": "moss_fiber",
       "mat_b": "leather_scrap"
     },
     {
@@ -240,31 +240,31 @@
     {
       "item_id": "antler_greatclub",
       "mat_a": "hollow_antler",
-      "mat_b": "tough_root"
+      "mat_b": "root"
     },
     {
       "item_id": "oak_wand",
-      "mat_a": "branch",
-      "mat_b": "twig"
+      "mat_a": "bark",
+      "mat_b": "fur"
     },
     {
       "item_id": "ember_wand",
       "mat_a": "fire_shard",
-      "mat_b": "branch"
+      "mat_b": "bark"
     },
     {
       "item_id": "elder_staff",
       "mat_a": "heartwood",
-      "mat_b": "branch"
+      "mat_b": "bark"
     },
     {
       "item_id": "greatsword",
-      "mat_a": "copper_nail",
-      "mat_b": "stone_chunk"
+      "mat_a": "metal_scrap",
+      "mat_b": "stone"
     },
     {
       "item_id": "double_axe",
-      "mat_a": "copper_nail",
+      "mat_a": "metal_scrap",
       "mat_b": "heartwood"
     }
   ]

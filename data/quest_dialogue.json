@@ -58,19 +58,19 @@
       "lines": [
         "Better than I feared.",
         "Now — the mice outside the west gate are in the grain again. Clear five of them.",
-        "And bring me ten Twig while you’re out. The post needs mending, and so do my manners."
+        "And bring me ten Fur while you’re out. The post needs mending, and so do my manners."
       ]
     },
     {
       "key": "ql_warrior:4:wait",
       "lines": [
-        "Five mice. Ten Twig. I can count, Hero."
+        "Five mice. Ten Fur. I can count, Hero."
       ]
     },
     {
       "key": "ql_warrior:5:wait",
       "lines": [
-        "Five mice. Ten Twig. I can count, Hero."
+        "Five mice. Ten Fur. I can count, Hero."
       ]
     },
     {
@@ -176,14 +176,14 @@
       "lines": [
         "You have a swing now. That’s the loud work.",
         "There is slower work: roots, underfoot, that grow while you walk and while you sleep.",
-        "Gather what one root costs: ten pebble, eight bark, five Nature Essence and twelve copper.",
+        "Gather what one root costs: ten stone, eight feather, five Nature Essence and twelve copper.",
         "Then start Nature Meditation (T). I’ll be here, watching the dirt."
       ]
     },
     {
       "key": "ql_quiet_work:2:wait",
       "lines": [
-        "Pebble, bark, a little Nature Essence, some copper. A root costs what it costs.",
+        "Stone, feather, a little Nature Essence, some copper. A root costs what it costs.",
         "Gather it, plant it, then come and tell me."
       ]
     },
@@ -199,20 +199,20 @@
       "key": "ql_dirt_keeps:1:ok",
       "lines": [
         "You’ve walked the Banks once. They keep things under the loose earth.",
-        "Eight pinches of Earth Grit and four honest Stone Chunks. I want to feel what the place is holding.",
+        "Eight pinches of Earth Shard and four honest Stones. I want to feel what the place is holding.",
         "Then I’ve something for your hand."
       ]
     },
     {
       "key": "ql_dirt_keeps:2:wait",
       "lines": [
-        "Eight grit, four stone. The Banks will give them up, if you ask with a blade."
+        "Eight shards, four stone. The Banks will give them up, if you ask with a blade."
       ]
     },
     {
       "key": "ql_dirt_keeps:2:done",
       "lines": [
-        "Grit and stone. That’s the Banks, all right.",
+        "Shards and stone. That’s the Banks, all right.",
         "This club came out of packed dirt and a stubborn idea. It should sit well in a Hero’s hand.",
         "If it asks for more strength than you have, keep it. The Banks aren’t going anywhere."
       ]
@@ -249,7 +249,7 @@
     {
       "key": "ql_crack:3:ok",
       "lines": [
-        "Pebble and grit. The Banks gave them up.",
+        "Stone and shards. The Banks gave them up.",
         "Now the named one. Bank-Cracker. It dens in the lower pit of the cave. Drop down to it.",
         "Put it down, and come back to me."
       ]
@@ -257,7 +257,7 @@
     {
       "key": "ql_crack:3:wait",
       "lines": [
-        "Eight pebble, six grit. The moles and the sprites keep them."
+        "Eight stone, six shards. The moles and the sprites keep them."
       ]
     },
     {
@@ -270,7 +270,7 @@
       "key": "ql_crack:4:done",
       "lines": [
         "The ground answered.",
-        "Earthbreaker training is open. Bring Nature Essence, Earth Shard and Clay when you want to learn it."
+        "Earthbreaker training is open. Bring Nature Essence, Earth Shard and Stone when you want to learn it."
       ]
     },
     {
@@ -400,25 +400,25 @@
       "lines": [
         "Hoofprints. Bigger than any deer’s.",
         "They go through the bog, where the toads sit. I don’t walk there.",
-        "Bring me three toad glands. Then follow the tracks. Don’t go into the clearing. Just look."
+        "Bring me three bundles of moss fiber. Then follow the tracks. Don’t go into the clearing. Just look."
       ]
     },
     {
       "key": "ql_hollow:2:wait",
       "lines": [
-        "The glands first. Then the tracks. Then you come back and tell me."
+        "The moss fiber first. Then the tracks. Then you come back and tell me."
       ]
     },
     {
       "key": "ql_hollow:3:wait",
       "lines": [
-        "The glands first. Then the tracks. Then you come back and tell me."
+        "The moss fiber first. Then the tracks. Then you come back and tell me."
       ]
     },
     {
       "key": "ql_hollow:4:wait",
       "lines": [
-        "The glands first. Then the tracks. Then you come back and tell me."
+        "The moss fiber first. Then the tracks. Then you come back and tell me."
       ]
     },
     {

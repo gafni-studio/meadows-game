@@ -1,6 +1,6 @@
 {
   "tab": "passive_costs",
-  "note": "DRAFT — Each rank costs the material recipe PLUS the tree's category essence (the main power gate) PLUS Copper Coin. Essence is an addition, not a replacement — except that passive trees produce only essence (not commons); commons still have to be collected or exchanged. Rank 1: Nature = Pebble 50, Bark 40, Earth Shard 5, Nature Essence 50, Coin 30. Elemental = Earth Grit 50, Pebble 40, Earth Shard 5, Elemental Essence 50, Coin 30. Spiritual = Holy Dust 50, Soul Dust 40, Copper Nail 5, Spirit Essence 50, Coin 30. Hunter's Luck = Pebble 50, Earth Grit 40, Earth Shard 5, all three essences 20 each, Coin 30. Ranks 1-3 are listed. For any rank r: quantity = round(rank_1_qty × 1.6^(r-1)). Rare drops are milestone items at ranks 5 and 10 only (not scaled): Nature r5 Stone Chunk / r10 Heartwood; Elemental r5 Earth Crystal / r10 Holy Essence; Spiritual r5 Holy Essence / r10 Soul Shard; Hunter's Luck r5 Earth Crystal / r10 Heartwood. Deprecated source/slot/discovery nodes have no costs. Upgrade time: 10 × 1.6^(rank-1) minutes.  v0.2.6: Nature and Elemental nodes have explicit ranks 1-10 (essence is the main gate, 20-40; other goods 8-28; Copper 18-40). Spiritual and Hunter's Luck are parked and unchanged.  v0.5.11: Meditation (nature_prod, elemental_prod) and Hunting (nature_eff_drops, elemental_eff_drops, hunters_luck) have explicit ranks 1-10. Rank 1 costs at most 5 essence (common drops + modest Copper); essence grows to 40 by rank 10; Earth Crystal at ranks 5 and 10. Upgrade timers live in src/systems/Passives.ts (MEDITATION_MINUTES, HUNTING_MINUTES).",
+  "note": "v0.5.31: same material merge as skill_costs. DRAFT — Each rank costs the material recipe PLUS the tree's category essence (the main power gate) PLUS Copper Coin. Essence is an addition, not a replacement — except that passive trees produce only essence (not commons); commons still have to be collected or exchanged. Rank 1: Nature = Pebble 50, Bark 40, Earth Shard 5, Nature Essence 50, Coin 30. Elemental = Earth Grit 50, Pebble 40, Earth Shard 5, Elemental Essence 50, Coin 30. Spiritual = Holy Dust 50, Soul Dust 40, Copper Nail 5, Spirit Essence 50, Coin 30. Hunter's Luck = Pebble 50, Earth Grit 40, Earth Shard 5, all three essences 20 each, Coin 30. Ranks 1-3 are listed. For any rank r: quantity = round(rank_1_qty × 1.6^(r-1)). Rare drops are milestone items at ranks 5 and 10 only (not scaled): Nature r5 Stone Chunk / r10 Heartwood; Elemental r5 Earth Crystal / r10 Holy Essence; Spiritual r5 Holy Essence / r10 Soul Shard; Hunter's Luck r5 Earth Crystal / r10 Heartwood. Deprecated source/slot/discovery nodes have no costs. Upgrade time: 10 × 1.6^(rank-1) minutes.  v0.2.6: Nature and Elemental nodes have explicit ranks 1-10 (essence is the main gate, 20-40; other goods 8-28; Copper 18-40). Spiritual and Hunter's Luck are parked and unchanged.  v0.5.11: Meditation (nature_prod, elemental_prod) and Hunting (nature_eff_drops, elemental_eff_drops, hunters_luck) have explicit ranks 1-10. Rank 1 costs at most 5 essence (common drops + modest Copper); essence grows to 40 by rank 10; Earth Crystal at ranks 5 and 10. Upgrade timers live in src/systems/Passives.ts (MEDITATION_MINUTES, HUNTING_MINUTES).",
   "columns": [
     "node_id",
     "rank",
@@ -12,7 +12,7 @@
       "node_id": "spiritual_prod",
       "rank": 1,
       "material_id": "holy_dust",
-      "quantity": 50
+      "quantity": 40
     },
     {
       "node_id": "spiritual_prod",
@@ -23,7 +23,7 @@
     {
       "node_id": "spiritual_prod",
       "rank": 1,
-      "material_id": "copper_nail",
+      "material_id": "metal_scrap",
       "quantity": 5
     },
     {
@@ -42,18 +42,18 @@
       "node_id": "spiritual_prod",
       "rank": 2,
       "material_id": "holy_dust",
-      "quantity": 80
+      "quantity": 40
     },
     {
       "node_id": "spiritual_prod",
       "rank": 2,
       "material_id": "soul_dust",
-      "quantity": 64
+      "quantity": 40
     },
     {
       "node_id": "spiritual_prod",
       "rank": 2,
-      "material_id": "copper_nail",
+      "material_id": "metal_scrap",
       "quantity": 8
     },
     {
@@ -72,18 +72,18 @@
       "node_id": "spiritual_prod",
       "rank": 3,
       "material_id": "holy_dust",
-      "quantity": 128
+      "quantity": 40
     },
     {
       "node_id": "spiritual_prod",
       "rank": 3,
       "material_id": "soul_dust",
-      "quantity": 102
+      "quantity": 40
     },
     {
       "node_id": "spiritual_prod",
       "rank": 3,
-      "material_id": "copper_nail",
+      "material_id": "metal_scrap",
       "quantity": 13
     },
     {
@@ -114,7 +114,7 @@
       "node_id": "spiritual_eff_drops",
       "rank": 1,
       "material_id": "holy_dust",
-      "quantity": 50
+      "quantity": 40
     },
     {
       "node_id": "spiritual_eff_drops",
@@ -125,7 +125,7 @@
     {
       "node_id": "spiritual_eff_drops",
       "rank": 1,
-      "material_id": "copper_nail",
+      "material_id": "metal_scrap",
       "quantity": 5
     },
     {
@@ -144,18 +144,18 @@
       "node_id": "spiritual_eff_drops",
       "rank": 2,
       "material_id": "holy_dust",
-      "quantity": 80
+      "quantity": 40
     },
     {
       "node_id": "spiritual_eff_drops",
       "rank": 2,
       "material_id": "soul_dust",
-      "quantity": 64
+      "quantity": 40
     },
     {
       "node_id": "spiritual_eff_drops",
       "rank": 2,
-      "material_id": "copper_nail",
+      "material_id": "metal_scrap",
       "quantity": 8
     },
     {
@@ -174,18 +174,18 @@
       "node_id": "spiritual_eff_drops",
       "rank": 3,
       "material_id": "holy_dust",
-      "quantity": 128
+      "quantity": 40
     },
     {
       "node_id": "spiritual_eff_drops",
       "rank": 3,
       "material_id": "soul_dust",
-      "quantity": 102
+      "quantity": 40
     },
     {
       "node_id": "spiritual_eff_drops",
       "rank": 3,
-      "material_id": "copper_nail",
+      "material_id": "metal_scrap",
       "quantity": 13
     },
     {
@@ -215,13 +215,13 @@
     {
       "node_id": "nature_prod",
       "rank": 1,
-      "material_id": "pebble",
+      "material_id": "stone",
       "quantity": 10
     },
     {
       "node_id": "nature_prod",
       "rank": 1,
-      "material_id": "bark",
+      "material_id": "feather",
       "quantity": 8
     },
     {
@@ -239,20 +239,14 @@
     {
       "node_id": "nature_prod",
       "rank": 2,
-      "material_id": "pebble",
-      "quantity": 12
+      "material_id": "stone",
+      "quantity": 20
     },
     {
       "node_id": "nature_prod",
       "rank": 2,
-      "material_id": "bark",
+      "material_id": "feather",
       "quantity": 10
-    },
-    {
-      "node_id": "nature_prod",
-      "rank": 2,
-      "material_id": "clay",
-      "quantity": 8
     },
     {
       "node_id": "nature_prod",
@@ -269,7 +263,7 @@
     {
       "node_id": "nature_prod",
       "rank": 3,
-      "material_id": "clay",
+      "material_id": "stone",
       "quantity": 14
     },
     {
@@ -299,7 +293,7 @@
     {
       "node_id": "nature_prod",
       "rank": 4,
-      "material_id": "stone_chunk",
+      "material_id": "stone",
       "quantity": 6
     },
     {
@@ -317,7 +311,7 @@
     {
       "node_id": "nature_prod",
       "rank": 5,
-      "material_id": "stone_chunk",
+      "material_id": "stone",
       "quantity": 12
     },
     {
@@ -347,13 +341,13 @@
     {
       "node_id": "nature_prod",
       "rank": 6,
-      "material_id": "tough_root",
+      "material_id": "root",
       "quantity": 8
     },
     {
       "node_id": "nature_prod",
       "rank": 6,
-      "material_id": "stone_chunk",
+      "material_id": "stone",
       "quantity": 14
     },
     {
@@ -371,14 +365,8 @@
     {
       "node_id": "nature_prod",
       "rank": 7,
-      "material_id": "tough_root",
-      "quantity": 12
-    },
-    {
-      "node_id": "nature_prod",
-      "rank": 7,
-      "material_id": "dry_root",
-      "quantity": 10
+      "material_id": "root",
+      "quantity": 22
     },
     {
       "node_id": "nature_prod",
@@ -395,7 +383,7 @@
     {
       "node_id": "nature_prod",
       "rank": 8,
-      "material_id": "tough_root",
+      "material_id": "root",
       "quantity": 16
     },
     {
@@ -425,7 +413,7 @@
     {
       "node_id": "nature_prod",
       "rank": 9,
-      "material_id": "tough_root",
+      "material_id": "root",
       "quantity": 20
     },
     {
@@ -443,7 +431,7 @@
     {
       "node_id": "nature_prod",
       "rank": 10,
-      "material_id": "tough_root",
+      "material_id": "root",
       "quantity": 24
     },
     {
@@ -473,14 +461,8 @@
     {
       "node_id": "elemental_prod",
       "rank": 1,
-      "material_id": "earth_grit",
-      "quantity": 10
-    },
-    {
-      "node_id": "elemental_prod",
-      "rank": 1,
       "material_id": "earth_shard",
-      "quantity": 4
+      "quantity": 14
     },
     {
       "node_id": "elemental_prod",
@@ -497,14 +479,8 @@
     {
       "node_id": "elemental_prod",
       "rank": 2,
-      "material_id": "earth_grit",
-      "quantity": 14
-    },
-    {
-      "node_id": "elemental_prod",
-      "rank": 2,
       "material_id": "earth_shard",
-      "quantity": 8
+      "quantity": 22
     },
     {
       "node_id": "elemental_prod",
@@ -521,7 +497,7 @@
     {
       "node_id": "elemental_prod",
       "rank": 3,
-      "material_id": "earth_grit",
+      "material_id": "earth_shard",
       "quantity": 18
     },
     {
@@ -725,13 +701,13 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 1,
-      "material_id": "bark",
+      "material_id": "feather",
       "quantity": 10
     },
     {
       "node_id": "nature_eff_drops",
       "rank": 1,
-      "material_id": "twig",
+      "material_id": "fur",
       "quantity": 10
     },
     {
@@ -749,7 +725,7 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 2,
-      "material_id": "bark",
+      "material_id": "feather",
       "quantity": 14
     },
     {
@@ -768,13 +744,7 @@
       "node_id": "nature_eff_drops",
       "rank": 3,
       "material_id": "moss_fiber",
-      "quantity": 12
-    },
-    {
-      "node_id": "nature_eff_drops",
-      "rank": 3,
-      "material_id": "toad_gland",
-      "quantity": 6
+      "quantity": 18
     },
     {
       "node_id": "nature_eff_drops",
@@ -786,13 +756,7 @@
       "node_id": "nature_eff_drops",
       "rank": 4,
       "material_id": "moss_fiber",
-      "quantity": 16
-    },
-    {
-      "node_id": "nature_eff_drops",
-      "rank": 4,
-      "material_id": "toad_gland",
-      "quantity": 10
+      "quantity": 26
     },
     {
       "node_id": "nature_eff_drops",
@@ -809,13 +773,13 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 5,
-      "material_id": "toad_gland",
+      "material_id": "moss_fiber",
       "quantity": 14
     },
     {
       "node_id": "nature_eff_drops",
       "rank": 5,
-      "material_id": "tough_root",
+      "material_id": "root",
       "quantity": 10
     },
     {
@@ -839,13 +803,13 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 6,
-      "material_id": "toad_gland",
+      "material_id": "moss_fiber",
       "quantity": 18
     },
     {
       "node_id": "nature_eff_drops",
       "rank": 6,
-      "material_id": "tough_root",
+      "material_id": "root",
       "quantity": 14
     },
     {
@@ -869,7 +833,7 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 7,
-      "material_id": "tough_root",
+      "material_id": "root",
       "quantity": 18
     },
     {
@@ -893,7 +857,7 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 8,
-      "material_id": "toad_gland",
+      "material_id": "moss_fiber",
       "quantity": 22
     },
     {
@@ -941,7 +905,7 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 10,
-      "material_id": "toad_gland",
+      "material_id": "moss_fiber",
       "quantity": 28
     },
     {
@@ -965,13 +929,13 @@
     {
       "node_id": "elemental_eff_drops",
       "rank": 1,
-      "material_id": "earth_grit",
+      "material_id": "earth_shard",
       "quantity": 10
     },
     {
       "node_id": "elemental_eff_drops",
       "rank": 1,
-      "material_id": "pebble",
+      "material_id": "stone",
       "quantity": 10
     },
     {
@@ -989,7 +953,7 @@
     {
       "node_id": "elemental_eff_drops",
       "rank": 2,
-      "material_id": "earth_grit",
+      "material_id": "earth_shard",
       "quantity": 14
     },
     {
@@ -1205,7 +1169,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 1,
-      "material_id": "twig",
+      "material_id": "fur",
       "quantity": 12
     },
     {
@@ -1236,13 +1200,7 @@
       "node_id": "hunters_luck",
       "rank": 2,
       "material_id": "moss_fiber",
-      "quantity": 8
-    },
-    {
-      "node_id": "hunters_luck",
-      "rank": 2,
-      "material_id": "toad_gland",
-      "quantity": 4
+      "quantity": 12
     },
     {
       "node_id": "hunters_luck",
@@ -1254,13 +1212,7 @@
       "node_id": "hunters_luck",
       "rank": 3,
       "material_id": "moss_fiber",
-      "quantity": 14
-    },
-    {
-      "node_id": "hunters_luck",
-      "rank": 3,
-      "material_id": "toad_gland",
-      "quantity": 8
+      "quantity": 22
     },
     {
       "node_id": "hunters_luck",
@@ -1277,7 +1229,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 4,
-      "material_id": "toad_gland",
+      "material_id": "moss_fiber",
       "quantity": 12
     },
     {
@@ -1307,7 +1259,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 5,
-      "material_id": "toad_gland",
+      "material_id": "moss_fiber",
       "quantity": 16
     },
     {
@@ -1343,7 +1295,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 6,
-      "material_id": "toad_gland",
+      "material_id": "moss_fiber",
       "quantity": 20
     },
     {
@@ -1409,7 +1361,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 8,
-      "material_id": "toad_gland",
+      "material_id": "moss_fiber",
       "quantity": 24
     },
     {
@@ -1469,7 +1421,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 10,
-      "material_id": "toad_gland",
+      "material_id": "moss_fiber",
       "quantity": 32
     },
     {

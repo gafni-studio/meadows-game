@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.31** (branch `claude/issue-94-20261225-1837`): materials consolidated into families (Bark/Heartwood, Root/Moss Fiber, Stone, Earth Shard/Crystal, Metal Scrap, beasts), drops/recipes/exchange/quests remapped, save migration (`systems/migrateMaterials.ts`). Only `npm run verify`. See `docs/v0.5.31.md`.
 - **v0.5.29** (branch `claude/issue-91-20261225-1650`): Whisperwood Camp + Bramble, Hunting quest chain (tab hidden until done), Briar Trail (Lv7-10 mobs), Shrine Camp + 2 quests, fast travel. Only `npm run verify`; not checked by eye (new areas, static mob sprites and the travel menu need a browser pass). See `docs/v0.5.29.md`.
 - **v0.5.28** (branch `claude/issue-87-20261225-1610`): zone-entry hold, monster scaling, beetle stone drop, Whisperwood props, up-swing, shield glow, attr text, Calden Lv5 stone, unique icons + worn frames. Only `npm run verify`. See `docs/v0.5.28.md`.
 - **v0.5.27** (branch `claude/issue-83-20261225-1441`): reachability fixes, `H` help toggle, Magic Attack split + new weapons/rates/sprites, skill mats -25%, gear upgrade mats + Essence, Ila at Lv5 / Calden guide. See `docs/v0.5.27.md`.

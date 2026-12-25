@@ -1,6 +1,6 @@
 import { updateHint } from './world/hint';
 import { DUMMY_MIN_DMG } from '../systems/quests/maps';
-import { twigBonus } from '../systems/quests/wants';
+import { furBonus } from '../systems/quests/wants';
 import Phaser from 'phaser';
 import { NAME_K, VIEW_H, ZOOM, restScrollY } from '../view';
 import type { Puppet } from '../anim/Puppet';
@@ -989,8 +989,8 @@ export class WorldScene extends Phaser.Scene {
       rolled.push({ itemId: 'cracked_bank_stone', qty: 1, rare: true });
     }
     if (p.level >= 5 && Q.isDone(p, 'ql_dirt_path') && rolled.some((d) => d.itemId === 'cracked_bank_stone')) p.questFlags.stone_seen = true;
-    // v0.5.3: twig errand: each mouse gives a Twig while the bag is short of 10
-    if (twigBonus(p, m.def.id, rolled.filter((d) => d.itemId === 'twig').reduce((n, d) => n + d.qty, 0))) rolled.push({ itemId: 'twig', qty: 1, rare: false });
+    // v0.5.3: fur errand: each mouse gives a Fur while the bag is short of 10
+    if (furBonus(p, m.def.id, rolled.filter((d) => d.itemId === 'fur').reduce((n, d) => n + d.qty, 0))) rolled.push({ itemId: 'fur', qty: 1, rare: false });
     if (rolled.some((d) => d.bonus)) Game.toast("Hunter's Luck: a bonus roll", 'info');
     for (const d of rolled) this.spawnDrop(m.x, m.y - 20, d.itemId, d.qty, d.rare, d.inst);
     Game.changed();
