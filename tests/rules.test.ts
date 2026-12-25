@@ -366,17 +366,20 @@ describe('v0.5.14 tuning and console', async () => {
 });
 
 describe('Incoming damage by level difference (v0.5.21)', () => {
-  it('one level below: slightly less than normal, never 1', () => {
-    const same = incomingDamage(20, 2, 0, 5, 5), below = incomingDamage(20, 2, 0, 4, 5);
-    expect(below).toBeLessThan(same);
-    expect(below).toBeGreaterThan(1);
+  it('keeps flat defense subtraction unchanged at equal or higher mob level', () => {
+    expect(incomingDamage(20, 8, 0, 5, 5)).toBe(12);
+    expect(incomingDamage(20, 25, 0, 5, 5)).toBe(1);
+    expect(incomingDamage(20, 8, 0, 6, 5)).toBe(12);
   });
-  it('five or more levels below: large penalty, floor 1', () => {
-    expect(incomingDamage(20, 2, 0, 1, 6)).toBeLessThanOrEqual(Math.ceil(incomingDamage(20, 2, 0, 6, 6) * 0.2));
-    expect(incomingDamage(1, 50, 0, 1, 20)).toBe(1);
+  it('1-2 levels below: raises minimum damage floor to 35-40% of mob attack', () => {
+    expect(incomingDamage(20, 30, 0, 4, 5)).toBe(8);  // 1 below -> 40% floor
+    expect(incomingDamage(20, 30, 0, 3, 5)).toBe(7);  // 2 below -> 35% floor
+    expect(incomingDamage(20, 5, 0, 4, 5)).toBe(15);  // flat subtraction still wins when above floor
   });
-  it('defense softens without a cliff to 1', () => {
-    expect(incomingDamage(10, 12)).toBeGreaterThan(1);
+  it('tapers down and returns to the 1-damage floor at 5+ levels below', () => {
+    expect(incomingDamage(20, 30, 0, 2, 5)).toBe(5);  // 3 below -> 25%
+    expect(incomingDamage(20, 30, 0, 1, 5)).toBe(3);  // 4 below -> 15%
+    expect(incomingDamage(20, 30, 0, 1, 6)).toBe(1);  // 5+ below -> 1-damage floor
   });
 });
 
