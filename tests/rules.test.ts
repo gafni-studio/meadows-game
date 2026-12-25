@@ -131,7 +131,7 @@ describe('the split Meadows and Whisperwood (v0.3.0)', () => {
     meadow_west: ['field_mouse', 'wool_sheep', 'crow'],
     meadow_east: ['crow', 'wool_sheep', 'boar', 'angry_bull'],
     dirt_banks_west: ['burrow_mole', 'earth_sprite'],
-    dirt_banks_east: ['ember_beetle', 'spark_bug'],
+    dirt_banks_east: ['ember_beetle', 'spark_bug', 'earth_sprite'],
     whisperwood: ['wisp', 'thornling', 'mire_toad', 'moss_lurker', 'hollow_stag'],
   };
   it('every half has its listed mobs and no others, each with a place to spawn', () => {

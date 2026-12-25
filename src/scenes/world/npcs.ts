@@ -56,7 +56,9 @@ export function updateMarkers(scene: WorldScene, time: number): void {
     if (!n.marker) continue;
     const m = Game.menuOpen ? null : Q.markerFor(Game.player, n.id);
     if (!m) { n.marker.setVisible(false); continue; }
-    n.marker.setText(m).setColor(m === '!' ? '#ffd23a' : '#fff4b8').setVisible(true);
+    // v0.5.21d: setText re-rasterises the canvas and re-uploads the texture, so only when the glyph changed
+    if (n.marker.text !== m) n.marker.setText(m).setColor(m === '!' ? '#ffd23a' : '#fff4b8');
+    n.marker.setVisible(true);
   }
 }
 

@@ -107,6 +107,7 @@ export class WorldScene extends Phaser.Scene {
   postImg: Phaser.GameObjects.Image | null = null;
   postTimers: Phaser.Time.TimerEvent[] = [];
   lastQuestAt = 0;
+  private lastDeclutterAt = 0;
   pendingAttack = false;
   /** v0.2.6: the readyAt of the cooldown we already showed a banner for (so a mash stays quiet). */
   cdBanner: Record<string, number> = {};
@@ -331,7 +332,8 @@ export class WorldScene extends Phaser.Scene {
       // v0.2.6: a mob that is in combat bumps for 40% of a swing when its body touches the player.
       else if (!Game.dead && m.alive && m.engaged && !CONTACT.noBump.includes(m.def.id) && this.touching(m)) this.monsterSwings(m, m.x, true);
     }
-    declutterMobLabels(this.monsters, this.player.x, Date.now());
+    // v0.5.21d: label overlap only needs ~10 Hz
+    if (time - this.lastDeclutterAt > 100) { this.lastDeclutterAt = time; declutterMobLabels(this.monsters, this.player.x, Date.now()); }
     updateShots(this, time, delta);
     this.updateBolts(delta);
     this.tickBurns(time);
@@ -346,7 +348,10 @@ export class WorldScene extends Phaser.Scene {
     }
     updateMarkers(this, time);
     this.updatePrompt();
-    if (this.chestImg) this.chestImg.setTexture(Game.storageOpen ? 'deco.chest_open' : 'deco.chest');
+    if (this.chestImg) {
+      const ck = Game.storageOpen ? 'deco.chest_open' : 'deco.chest';
+      if (this.chestImg.texture.key !== ck) this.chestImg.setTexture(ck); // v0.5.21d
+    }
     p.x = this.player.x;
     if (time - this.lastSave > ASSUME.autosaveMs) { this.lastSave = time; Game.save(); }
   }
@@ -1162,8 +1167,16 @@ export class WorldScene extends Phaser.Scene {
     else if (this.nearChest()) text = 'E: open storage';
     else if (this.nearPortal()) text = !this.nearPortal()!.target ? 'Closed (later)' : this.nearPortal()!.target === 'whisperwood' && !Q.roadOpen(Game.player) ? 'Too misty' : 'E: enter';
     const keyed = text.startsWith('E: ');
-    this.prompt.setText(keyed ? 'E  ' + text.slice(3) : text);
     const show = !!text && !Game.dead && !Game.menuOpen;
+    // v0.5.21d: setText redraws the canvas + re-uploads the texture, so only on change; nothing to place while hidden
+    if (!show) {
+      if (this.prompt.visible) this.prompt.setVisible(false);
+      this.drawPromptTag(false, keyed);
+      for (const l of this.worldLabels) if (!l.visible) l.setVisible(true);
+      return;
+    }
+    const next = keyed ? 'E  ' + text.slice(3) : text;
+    if (this.prompt.text !== next) this.prompt.setText(next);
     // v0.5.9: the drawn text box starts at the pivot and runs ZOOM x further right/down (see textBox), so the prompt uses origin
     // (0,0) and is placed by its real size: centred on cx, resting on `bottom`, clamped inside the world.
     const nearNpc = this.nearNpc();
