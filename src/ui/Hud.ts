@@ -682,7 +682,7 @@ export class Hud {
         <button data-nav data-key="mute" data-aud="mute">Sound: ${au.muted ? 'Off' : 'On'}</button>
         <div class="aud-row"><button data-nav data-key="mdn" data-aud="music" data-step="-0.05">−</button> Music ${Math.round(au.music * 100)}% <button data-nav data-key="mup" data-aud="music" data-step="0.05">+</button></div>
         <div class="aud-row"><button data-nav data-key="sdn" data-aud="sfx" data-step="-0.05">−</button> Effects ${Math.round(au.sfx * 100)}% <button data-nav data-key="sup" data-aud="sfx" data-step="0.05">+</button></div>
-        <button data-nav data-key="reset" data-act="reset">New game (erase save)</button></div>${hint('↑↓ select · Enter choose · Esc close')}`;
+        <button data-nav data-key="reset" data-act="reset">New game (erase save)</button></div>${hint('↑↓←→ select · Enter choose · Esc close')}`;
     }
     if (this.stack.includes('confirm')) {
       $('#p-confirm').innerHTML = `<h3>Erase save?</h3><p>This deletes your character and starts over.</p>

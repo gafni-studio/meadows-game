@@ -68,7 +68,7 @@ export function clearSave(): void {
   const keys: string[] = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k && k.startsWith(KEY_PREFIX)) keys.push(k);
+    if (k && k.startsWith(KEY_PREFIX) && k !== 'meadows.audio.v1') keys.push(k);
   }
   for (const k of keys) localStorage.removeItem(k);
 }
