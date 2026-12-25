@@ -32,9 +32,16 @@ export function rollMonsterAttack(typical: number, min?: number | null, max?: nu
   return lo + Math.random() * (hi - lo);
 }
 
-/** combat_formulas.incoming_damage: max(min_damage, floor(rolled_monster_attack − player_defense)), then Rage's +taken%. */
-export function incomingDamage(monsterAttack: number, playerDefense: number, takenBonusPct = 0): number {
-  const base = Math.max(minDamage(monsterAttack), Math.floor(monsterAttack - playerDefense));
+/**
+ * v0.5.21: smooth defense mitigation (no cliff to 1), then a gradual factor when the Hero outlevels the mob
+ * (1 below 0.90, 2 0.80, 3 0.70, 4 0.60, 5+ 0.15; floor 1), then Rage's +taken%.
+ */
+export function incomingDamage(monsterAttack: number, playerDefense: number, takenBonusPct = 0, monsterLevel?: number, playerLevel?: number): number {
+  let base = Math.max(Math.ceil(monsterAttack * 0.25), Math.floor(monsterAttack * (100 / (100 + playerDefense * 6))));
+  if (monsterLevel != null && playerLevel != null && playerLevel > monsterLevel) {
+    const diff = playerLevel - monsterLevel;
+    base = Math.max(1, Math.floor(base * (diff === 1 ? 0.9 : diff === 2 ? 0.8 : diff === 3 ? 0.7 : diff === 4 ? 0.6 : 0.15)));
+  }
   return Math.floor(base * (1 + takenBonusPct / 100));
 }
 

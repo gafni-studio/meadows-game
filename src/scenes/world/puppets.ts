@@ -35,6 +35,7 @@ export function buildHero(scene: WorldScene): void {
   // v0.4.3: the back-view rig for ladders and ropes, same height, shown only while climbing
   if (rigReady(scene, HERO_CLIMB.rig)) {
     scene.heroClimb = new Puppet(scene, HERO_CLIMB.rig, HERO_HEIGHT, 10);
+    scene.heroClimb.setDepth(10.7); // v0.5.21: above DEPTH.front (10.5), so the grass overhang draws behind the climber
     scene.heroClimb.visible = false;
   }
   const cheer = () => heroCheer(scene);

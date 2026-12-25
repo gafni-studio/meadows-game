@@ -2,7 +2,7 @@
 
 Prepared 2026-12-25 (Asia/Jerusalem). All sources are CC0 1.0 (public domain dedication). Nothing is committed to the repo yet.
 
-Processing: ffmpeg. Music: leading/trailing silence trimmed, 2 s equal-power crossfade of the tail into the head so the loop point is continuous, loudness normalized to -18 LUFS, exported as OGG Vorbis q3 (primary) and MP3 112 kbps (fallback). SFX: silence trimmed, 2 ms fade-in and 30 ms fade-out, peak normalized per file (see Peak), mono, OGG Vorbis q4 (primary) and MP3 96 kbps (fallback).
+Processing: ffmpeg. Music: original seamless loop lengths preserved (no tail-over-head crossfade), 4 ms edge de-click fade, two-pass loudness normalized to -18 LUFS, exported as OGG Vorbis q3 (primary) and MP3 112 kbps (fallback). SFX: silence trimmed, 2 ms fade-in and 30 ms fade-out, peak normalized per file (see Peak), mono, OGG Vorbis q4 (primary) and MP3 96 kbps (fallback).
 
 Note: the files were chosen by pack, title, tags, duration and waveform/loudness checks. Nobody has listened to them yet, so Oded or the designer should audition the set before it ships.
 
@@ -29,7 +29,7 @@ Areas in `src/world/areas.ts`: meadow_town, meadow_west, meadow_east, sunny_past
 | final/sfx/sfx_swing_1.ogg (+ .mp3) | Swing whoosh, chain hit 1 (slash) | Gentle Swish.wav | Ben Burnes (Abstraction), Micro Pack - Organic Wooshes | https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/tree/main/Micro%20Pack%20-%20Organic%20Wooshes | CC0 1.0 | 0.486 s | -6.0 dBFS | 8.2 / 6.5 KB |
 | final/sfx/sfx_swing_2.ogg (+ .mp3) | Swing whoosh, chain hit 2 (slash) | Swish 2.wav | Ben Burnes (Abstraction), Micro Pack - Organic Wooshes | https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/tree/main/Micro%20Pack%20-%20Organic%20Wooshes | CC0 1.0 | 0.514 s | -6.800000190734863 dBFS | 8.4 / 6.8 KB |
 | final/sfx/sfx_swing_finisher.ogg (+ .mp3) | Swing whoosh, chain hit 3 finisher (smash) | Swish 3.wav, impactSoft_heavy_001.ogg | Ben Burnes (Abstraction), Micro Pack - Organic Wooshes + Kenney, Impact Sounds | https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/tree/main/Micro%20Pack%20-%20Organic%20Wooshes , https://kenney.nl/assets/impact-sounds | CC0 1.0 | 0.68 s | -3.200000047683716 dBFS | 9.5 / 8.9 KB |
-| final/sfx/sfx_dash.ogg (+ .mp3) | Shift dash | cloth1.ogg | Kenney, RPG Audio | https://kenney.nl/assets/rpg-audio | CC0 1.0 | 0.559 s | -7.400000095367432 dBFS | 8.8 / 7.4 KB |
+| final/sfx/sfx_dash.ogg (+ .mp3) | Shift dash | Classic Swish 2.wav | Ben Burnes (Abstraction), Micro Pack - Organic Wooshes | https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/tree/main/Micro%20Pack%20-%20Organic%20Wooshes | CC0 1.0 | 0.34 s | -5.0 dBFS | 6.1 / 3.8 KB |
 | final/sfx/sfx_jump.ogg (+ .mp3) | Jump | cloth4.ogg | Kenney, RPG Audio | https://kenney.nl/assets/rpg-audio | CC0 1.0 | 0.384 s | -8.399999618530273 dBFS | 7.1 / 5.2 KB |
 | final/sfx/sfx_hurt.ogg (+ .mp3) | Hero getting hit | impactPunch_medium_001.ogg | Kenney, Impact Sounds | https://kenney.nl/assets/impact-sounds | CC0 1.0 | 0.254 s | -2.9000000953674316 dBFS | 5.8 / 3.7 KB |
 | final/sfx/sfx_miss.ogg (+ .mp3) | Miss / attack hits nothing | Swish 4.wav | Ben Burnes (Abstraction), Micro Pack - Organic Wooshes | https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/tree/main/Micro%20Pack%20-%20Organic%20Wooshes | CC0 1.0 | 0.204 s | -10.699999809265137 dBFS | 5.5 / 3.1 KB |

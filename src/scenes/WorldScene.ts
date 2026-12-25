@@ -874,7 +874,7 @@ export class WorldScene extends Phaser.Scene {
     const taken = this.buffActive('rage') ? Sk.rageNumbers(p).takenPct : 0;
     const digging = this.buffActive('dig_in');
     const matk = rollMonsterAttack(m.def.attack, m.def.attack_min, m.def.attack_max) * (contact ? CONTACT.fraction : 1) * mult;
-    let dmg = p.cheats.god ? 0 : incomingDamage(matk, P.defense(p) * (digging ? 1.5 : 1), taken);
+    let dmg = p.cheats.god ? 0 : incomingDamage(matk, P.defense(p) * (digging ? 1.5 : 1), taken, m.def.level, p.level);
     // v0.2.8 Mana Shield: a ward that dulls every incoming hit (swings, pebbles and bumps alike).
     if (this.buffActive('mana_shield') && dmg > 0) {
       dmg = Math.max(1, dmg - Math.floor((dmg * Sk.manaShieldPct(p)) / 100));

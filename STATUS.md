@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.21** (branch `claude/issue-67-20261225-0929`): playtest fixes (low-level gear drops +0.5, marker size, climb depth, river water/caps, no gear class locks, level-diff damage). River cap PNGs and music loops come from the producer. Only `npm test` + build.
 - **v0.5.20** (branch `claude/issue-63-20261225-0516`): audio (area music + SFX, Menu volume). Only `npm run verify`; nobody has listened. See `docs/v0.5.20.md`.
 - **v0.5.19** (branch `claude/issue-61-20261225-0210`): audit UI fixes (journal rows, reward card persists, Mara's card, shop hint, marker above name, classic help line). Only `npm run verify`; not checked by eye. See `docs/v0.5.19.md`.
 - **v0.5.18** (branch `claude/issue-58-20261225-0033`): combat feel & controls (no swing root, 3-hit chain, buffers, Up/Down attacks and aim, Z + Shift dash, `?combat=classic`, delta smoothing fix). Only `npm run verify`; not checked by eye. See `docs/v0.5.18.md`.

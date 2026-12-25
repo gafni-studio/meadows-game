@@ -219,7 +219,6 @@ export function gearCount(p: PlayerData, itemId: string): number {
 export function canEquip(p: PlayerData, itemId: string): { ok: boolean; reason?: string } {
   const g = DB.gear[itemId];
   if (!g) return { ok: false, reason: 'Not equippable' };
-  if (g.class_id !== 'any' && g.class_id !== p.classId) return { ok: false, reason: `${g.class_id} only` };
   if (g.required_stat && g.required_value > 0) {
     const have = g.required_stat === 'any' ? STATS.reduce((a, s) => a + p.stats[s], 0) : p.stats[g.required_stat as Stat] ?? 0;
     if (have < g.required_value) return { ok: false, reason: `Needs ${g.required_value} ${g.required_stat}` };

@@ -38,7 +38,7 @@ export function buildNpcs(scene: WorldScene, groundY: number): void {
     // v0.2.6: a gold ! (quest available) or ? (turn-in ready) bobs above the name.
     const marker = scene.add.text(n.x * TILE, 0, '!', { fontFamily: 'monospace', fontSize: '26px', color: '#ffd23a', stroke: '#3a2400', strokeThickness: 5, fontStyle: 'bold' })
       .setOrigin(0.5, 1).setDepth(6).setVisible(false);
-    marker.setScale(0.42); // v0.5.14: the world is drawn at 3.2x; 26 px read as a sign, not a marker
+    marker.setScale(0.55 / ZOOM); // v0.5.21: divide by ZOOM like the name (0.42 alone drew ~35 world units tall)
     // v0.5.19: in-world text draws ZOOM x its display size from the pivot (see textBox), so place by the real drawn boxes:
     // the marker's drawn bottom (y + (ZOOM - 1) * displayHeight) sits 2 units above the name's drawn top.
     marker.y = textBox(label).y - 2 - (ZOOM - 1) * marker.displayHeight;
