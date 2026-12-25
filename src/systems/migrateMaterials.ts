@@ -2,9 +2,9 @@
 import type { PlayerData } from './Player';
 
 export const MATERIAL_ALIAS: Record<string, string> = {
-  twig: 'fur', branch: 'bark', log: 'bark', dry_root: 'root', tough_root: 'root',
+  twig: 'fur', branch: 'bark', dry_root: 'root', tough_root: 'root',
   pebble: 'stone', clay: 'stone', stone_chunk: 'stone', earth_grit: 'earth_shard',
-  copper_nail: 'metal_scrap', toad_gland: 'moss_fiber',
+  copper_nail: 'metal_scrap', toad_gland: 'fiber', heartwood: 'log', moss_fiber: 'fiber', // v0.5.32: renamed
 };
 export const REMOVED_ITEMS = ['iron_ore', 'fire_crystal', 'broken_twig', 'lost_button', 'torn_cloth', 'cracked_shell', 'pasture_bell'];
 

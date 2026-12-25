@@ -14,7 +14,7 @@ export interface Platform { x: number; y: number; w: number }
 export interface Block { x: number; w: number; h: number }
 export interface Climb { x: number; y0: number; y1: number; kind: 'ladder' | 'rope' | 'vine' | 'root' }
 export interface SpawnZone { x: [number, number]; y?: number; n?: number; fly?: number }
-export type Ambient = 'meadow' | 'hills' | 'river' | 'cave' | 'forest';
+export type Ambient = 'meadow' | 'hills' | 'river' | 'cave' | 'forest' | 'embers';
 
 export interface AreaGeometry {
   widthTiles: number;
@@ -313,7 +313,7 @@ export const AREAS: Record<string, AreaGeometry> = {
       { id: 'wren', name: 'Wren (Woodwarden)', x: 12, role: 'hint' },
       { id: 'bramble', name: 'Bramble (Trader)', x: 24, role: 'shop' },
     ],
-    portals: [{ x: 1, dir: 'west', arriveX: 148 }, { x: 42.5, dir: 'east', arriveX: 3 }],
+    portals: [{ x: 1, dir: 'west', arriveX: 148 }, { x: 21.5, dir: 'north', arriveX: 4 }, { x: 42.5, dir: 'east', arriveX: 3 }], // v0.5.32: north to the Charred Glade
     spawnZones: {},
   },
 
@@ -340,6 +340,42 @@ export const AREAS: Record<string, AreaGeometry> = {
       bark_crawler: [{ x: [30, 90] }],
       briar_boar: [{ x: [68, 118] }],
       shrine_wisp: [{ x: [86, 124] }],
+    },
+  },
+
+  // v0.5.32: the scorched Lv8-10 glade north of Whisperwood Camp. Three tiers: low stepping ledges (1.5 tiles, jumpable), a mid canopy (5, by vine/rope)
+  // and two upper ember overlooks (9). Ash Golems hold the floor and low ledges, Hounds the mid tier, Cinder Wisps hover over the overlooks.
+  charred_glade: {
+    widthTiles: 120,
+    heightTiles: 16,
+    sky: 0x4a3a34,
+    ground: 'moss',
+    hills: [0x3a2e2c, 0x2c2322],
+    ambient: 'embers',
+    kit: 'whisperwood',
+    safe: false,
+    spawnX: 4 * 32,
+    platforms: [
+      { x: 28, y: 1.5, w: 10 }, { x: 70, y: 1.5, w: 10 }, { x: 100, y: 1.5, w: 10 },
+      { x: 12, y: 5, w: 16 }, { x: 46, y: 5, w: 18 }, { x: 84, y: 5, w: 16 },
+      { x: 50, y: 9, w: 22 }, { x: 88, y: 9, w: 14 },
+    ],
+    climbs: [
+      { x: 14, y0: 0, y1: 5, kind: 'vine' }, { x: 62, y0: 0, y1: 5, kind: 'rope' },
+      { x: 86, y0: 0, y1: 5, kind: 'vine' },
+      { x: 52, y0: 5, y1: 9, kind: 'rope' }, { x: 90, y0: 5, y1: 9, kind: 'vine' },
+    ],
+    decor: [
+      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.dead_tree', x: 10 }, { slot: 'deco.rocks', x: 22 }, { slot: 'deco.dead_tree', x: 40 }, { slot: 'deco.rock', x: 56 },
+      { slot: 'deco.dead_tree', x: 76 }, { slot: 'deco.rocks', x: 94 }, { slot: 'deco.dead_tree', x: 112 },
+      { slot: 'deco.dead_tree', x: 20, y: 5 }, { slot: 'deco.rock', x: 56, y: 5 }, { slot: 'deco.rocks', x: 60, y: 9 }, { slot: 'deco.dead_tree', x: 92, y: 9 },
+    ],
+    npcs: [],
+    portals: [{ x: 1, dir: 'south', arriveX: 21.5 }],
+    spawnZones: {
+      ember_hound: [{ x: [8, 110], n: 2 }, { x: [13, 27], y: 5, n: 1 }, { x: [47, 63], y: 5, n: 2 }, { x: [85, 99], y: 5, n: 1 }],
+      ash_golem: [{ x: [30, 66], n: 2 }, { x: [29, 37], y: 1.5, n: 1 }, { x: [71, 79], y: 1.5, n: 1 }, { x: [101, 109], y: 1.5, n: 1 }],
+      cinder_wisp: [{ x: [51, 71], y: 9, n: 2, fly: 1.8 }, { x: [89, 101], y: 9, n: 1, fly: 1.8 }, { x: [20, 100], n: 1, fly: 2.2 }],
     },
   },
 

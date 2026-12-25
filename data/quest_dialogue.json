@@ -378,7 +378,7 @@
       "lines": [
         "My rope lines keep coming down. Cut clean.",
         "Up in the branches there’s moss that breathes. And thornlings throwing barbs at anything that climbs.",
-        "Five lurkers, three thornlings. And bring me moss fiber. I’ll need new rope."
+        "Five lurkers, three thornlings. And bring me fiber. I’ll need new rope."
       ]
     },
     {
@@ -400,25 +400,25 @@
       "lines": [
         "Hoofprints. Bigger than any deer’s.",
         "They go through the bog, where the toads sit. I don’t walk there.",
-        "Bring me three bundles of moss fiber. Then follow the tracks. Don’t go into the clearing. Just look."
+        "Bring me three bundles of fiber. Then follow the tracks. Don’t go into the clearing. Just look."
       ]
     },
     {
       "key": "ql_hollow:2:wait",
       "lines": [
-        "The moss fiber first. Then the tracks. Then you come back and tell me."
+        "The fiber first. Then the tracks. Then you come back and tell me."
       ]
     },
     {
       "key": "ql_hollow:3:wait",
       "lines": [
-        "The moss fiber first. Then the tracks. Then you come back and tell me."
+        "The fiber first. Then the tracks. Then you come back and tell me."
       ]
     },
     {
       "key": "ql_hollow:4:wait",
       "lines": [
-        "The moss fiber first. Then the tracks. Then you come back and tell me."
+        "The fiber first. Then the tracks. Then you come back and tell me."
       ]
     },
     {

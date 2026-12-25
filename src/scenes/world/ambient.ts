@@ -15,6 +15,7 @@ import type { WorldScene } from '../WorldScene';
 export function buildAmbient(scene: WorldScene): void {
   switch (scene.geo.ambient) {
     case 'forest': forest(scene); break;
+    case 'embers': forest(scene, true); embers(scene); break; // v0.5.32
     case 'hills': if (!scene.geo.kit) hills(scene); break; // the kit scene has its own painted grass
     case 'cave': cave(scene); break;
   }
@@ -23,7 +24,7 @@ export function buildAmbient(scene: WorldScene): void {
 const H = (scene: WorldScene) => scene.physics.world.bounds.height;
 const W = (scene: WorldScene) => scene.physics.world.bounds.width;
 
-function forest(scene: WorldScene): void {
+function forest(scene: WorldScene, scorched = false): void {
   const w = W(scene), h = H(scene);
   // Light shafts through the canopy (behind the mobs, additive, slowly breathing).
   const shafts = scene.add.graphics().setDepth(0.5).setBlendMode(Phaser.BlendModes.ADD);
@@ -52,12 +53,33 @@ function forest(scene: WorldScene): void {
   Game.events.on('stag-phase', onPhase);
   scene.events.once('shutdown', () => Game.events.off('stag-phase', onPhase));
 
+  if (scorched) return; // v0.5.32: the Charred Glade swaps fireflies for rising embers (embers() below)
   // Fireflies.
   for (let i = 0; i < 46; i++) {
     const x = Math.random() * w, y = h - 90 - Math.random() * (h - 160);
     const f = scene.add.circle(x, y, 1.8, 0xf6ffa0, 0.9).setDepth(13).setBlendMode(Phaser.BlendModes.ADD);
     scene.tweens.add({ targets: f, x: x + (Math.random() - 0.5) * 120, y: y + (Math.random() - 0.5) * 60, duration: 4000 + Math.random() * 4000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     scene.tweens.add({ targets: f, alpha: 0.1, duration: 600 + Math.random() * 900, yoyo: true, repeat: -1, delay: Math.random() * 1000 });
+  }
+}
+
+/** v0.5.32: Charred Glade. A warm ash tint over the whisperwood kit, a low glow, and embers rising all the way up. */
+function embers(scene: WorldScene): void {
+  const w = W(scene), h = H(scene);
+  // Screen-fixed multiply wash: scorches the green kit toward ash and amber (above the world, below mobs' UI labels).
+  const cam = scene.cameras.main;
+  scene.add.rectangle(cam.width / 2, cam.height / 2, 4000, 3000, 0xe8c4a0, 1).setScrollFactor(0).setDepth(14.5).setBlendMode(Phaser.BlendModes.MULTIPLY);
+  const glow = scene.add.graphics().setDepth(0.6).setBlendMode(Phaser.BlendModes.ADD);
+  for (let x = 90; x < w; x += 300 + ((x * 11) % 140)) glow.fillStyle(0xff6a20, 0.05).fillEllipse(x, h - 20, 340, 120);
+  scene.tweens.add({ targets: glow, alpha: 0.4, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  for (let i = 0; i < 70; i++) {
+    const x = Math.random() * w, y0 = h - 20 - Math.random() * (h - 60);
+    const e = scene.add.circle(x, y0, 1 + Math.random() * 1.2, Math.random() < 0.5 ? 0xff9a3a : 0xffd070, 0.9).setDepth(13).setBlendMode(Phaser.BlendModes.ADD);
+    const rise = () => {
+      e.setPosition(x + (Math.random() - 0.5) * 60, h - 10).setAlpha(0.9);
+      scene.tweens.add({ targets: e, y: 10 + Math.random() * 80, x: e.x + (Math.random() - 0.5) * 90, alpha: 0, duration: 5000 + Math.random() * 5000, ease: 'Sine.easeOut', onComplete: rise });
+    };
+    scene.tweens.add({ targets: e, y: 10, alpha: 0, duration: ((y0 - 10) / h) * 8000 + 800, ease: 'Sine.easeOut', onComplete: rise });
   }
 }
 

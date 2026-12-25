@@ -53,7 +53,7 @@ interface Shot { img: Phaser.GameObjects.Image; vx: number; vy: number; dieAt: n
 interface Bolt { kind: Fx.BoltKind; head: Phaser.GameObjects.Container; vx: number; vy: number; dir: number; mul: number; travelled: number }
 
 /** Areas left to right: the order background loading follows. */
-const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'shrine_camp'];
+const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'shrine_camp', 'charred_glade'];
 
 export class WorldScene extends Phaser.Scene {
   areaId = 'meadow_town';

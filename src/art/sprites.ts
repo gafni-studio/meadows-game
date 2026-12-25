@@ -69,6 +69,10 @@ export const SPRITES: Record<string, SpriteSlot> = {
   'monster.moss_wolf': { w: 46, h: 42, color: 0x5a6a4a, shape: 'roundrect', file: `${A}camp/mob_moss_wolf.png`, body: [260, 200, 45, 120] },
   'monster.bark_crawler': { w: 34, h: 40, color: 0x6a5238, shape: 'roundrect', file: `${A}camp/mob_bark_crawler.png`, body: [200, 170, 37, 150] },
   'monster.briar_boar': { w: 54, h: 42, color: 0x6a4a3a, shape: 'roundrect', file: `${A}camp/mob_briar_boar.png`, body: [310, 210, 50, 110] },
+  // v0.5.32: Charred Glade mobs (same scale rule: 42 px tall hound, body in source px)
+  'monster.ember_hound': { w: 55, h: 42, color: 0xc4561f, shape: 'roundrect', file: `${A}camp/mob_ember_hound.png`, body: [330, 200, 45, 120] },
+  'monster.ash_golem': { w: 41, h: 48, color: 0x6a625c, shape: 'roundrect', file: `${A}camp/mob_ash_golem.png`, body: [210, 240, 32, 80] },
+  'monster.cinder_wisp': { w: 29, h: 44, color: 0xff8a3a, shape: 'roundrect', file: `${A}camp/mob_cinder_wisp.png`, body: [130, 180, 39, 70] },
   'monster.default': { w: 32, h: 32, color: 0xcc3355, shape: 'roundrect' },
 
   // World

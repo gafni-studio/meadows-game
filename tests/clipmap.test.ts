@@ -17,7 +17,7 @@ describe('clip map', () => {
   it('v0.4.3: the climb rig has the four climb clips; every monster has a rig; attacks have one hit event', () => {
     const have = clipsOf(HERO_CLIMB.rig);
     for (const n of [...Object.values(HERO_CLIMB.ladder), ...Object.values(HERO_CLIMB.rope)]) expect(have, n).toContain(n);
-    for (const id of Object.keys(DB.monsters)) if (!['moss_wolf', 'bark_crawler', 'briar_boar'].includes(id)) expect(MOB_RIGS[id], id).toBeTruthy(); // v0.5.29: static sprites
+    for (const id of Object.keys(DB.monsters)) if (!['moss_wolf', 'bark_crawler', 'briar_boar', 'ember_hound', 'ash_golem', 'cinder_wisp'].includes(id)) expect(MOB_RIGS[id], id).toBeTruthy(); // v0.5.29/v0.5.32: static sprites
     const hero = JSON.parse(readFileSync('animations/hero.json', 'utf8')).clips;
     for (const n of HERO_MORE.attacks) expect(hero[n].keys.filter((k: { event?: string }) => k.event === 'hit').length, n).toBe(1);
   });
