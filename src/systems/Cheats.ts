@@ -12,7 +12,7 @@ import { resetAndReload } from './Save';
 import * as P from './Player';
 import * as Q from './Quests';
 import * as Pa from './Passives';
-import { setPerf, resetPerf, perfSummary, perfText } from './Perf';
+import { setPerf, resetPerf, perfSummary, perfText, perfSave, perfSelectText } from './Perf';
 
 type Cmd = { usage: string; help: string; run: (args: string[]) => string; cheat?: boolean };
 
@@ -219,18 +219,21 @@ export const COMMANDS: Record<string, Cmd> = {
     },
   },
   perf: {
-    usage: 'perf on|off|report|copy|reset', help: 'Frame-time collector (off by default; ?perf=1 starts it on). copy puts the JSON summary on the clipboard',
+    usage: 'perf on|off|report|save|copy|reset', help: 'Frame-time collector (off by default; ?perf=1 starts it on). save downloads the full report as a JSON file; copy puts the JSON summary on the clipboard (or shows it selected for Cmd/Ctrl+C)',
     run: ([op]) => {
       if (op === 'on') { setPerf(true); return 'perf on'; }
       if (op === 'off') { setPerf(false); return 'perf off'; }
       if (op === 'reset') { resetPerf(); return 'perf reset'; }
       if (op === 'report' || !op) return perfText();
+      if (op === 'save') return `saving ${perfSave()}`;
       if (op === 'copy') {
         const json = JSON.stringify(perfSummary(), null, 2);
-        void navigator.clipboard?.writeText(json).catch(() => { /* blocked: the JSON is printed below */ });
-        return `copied (if the browser allowed it):\n${json}`;
+        const fallback = () => perfSelectText(json);
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(json).catch(fallback);
+        else fallback();
+        return `copied (if the browser allowed it; otherwise the text is shown selected, press Cmd/Ctrl+C):\n${json}`;
       }
-      throw new Error('Usage: perf on|off|report|copy|reset');
+      throw new Error('Usage: perf on|off|report|save|copy|reset');
     },
   },
   reset: {

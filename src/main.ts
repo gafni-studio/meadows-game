@@ -15,6 +15,7 @@ const TEXT_K = 1.4;
 const TEXT_FONT = '"Trebuchet MS", "Segoe UI", "Hiragino Maru Gothic ProN", system-ui, sans-serif';
 const TEXT_EDGE = '#603818';
 import { fitUi } from './ui/fit';
+import { perfEvent } from './systems/Perf';
 import { DebugMenu } from './ui/debugMenu';
 
 installCtrlGuard();
@@ -53,7 +54,9 @@ const game = new Phaser.Game({
   pixelArt: false,
   antialias: true,
   backgroundColor: '#1d2a1f',
-  physics: { default: 'arcade', arcade: { debug: false } },
+  // v0.5.22: Arcade's default fixed 60 Hz step moved bodies only every other frame on a 120 Hz display (move, freeze, move...),
+  // which read as stutter while running and jumping. Step with the real frame delta instead, so motion is smooth at any refresh rate.
+  physics: { default: 'arcade', arcade: { debug: false, fixedStep: false } },
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [BootScene, WorldScene],
 });
@@ -62,6 +65,9 @@ const game = new Phaser.Game({
 // pinned the delta to the target, so the world ran slow while our timers (Date.now) ran in real time. Use the raw delta, capped at
 // 100 ms so one long frame cannot make physics jump. (`smoothDelta` is only called while `smoothStep` is on.)
 game.loop.smoothDelta = (delta: number) => Math.min(delta, 100);
+
+// v0.5.22: note new textures (first-use uploads) in the perf report's long frames.
+game.textures.on('addtexture', (key: string) => perfEvent(`tex:${/^[0-9a-f]{8}-/.test(key) ? 'canvas' : key}`));
 
 new Hud();
 new DebugMenu();

@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import type { RigDef } from './rig';
 import type { AnimFile, Clip } from './clip';
+import { perfEvent } from '../systems/Perf';
 
 const rigs = import.meta.glob('../../rigs/*/rig.json', { eager: true, import: 'default' }) as Record<string, RigDef>;
 const atlasUrls = import.meta.glob('../../rigs/*/atlas.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -47,6 +48,7 @@ export function ensureRigs(scene: Phaser.Scene, ids: Iterable<string>): Promise<
   chain = chain.then(() => new Promise<void>((done) => {
     const todo = want.filter((id) => !scene.textures.exists(rigKey(id)));
     if (!scene.sys?.isActive() || !todo.length) { done(); return; }
+    perfEvent(`rig-load:${todo.join(',')}`);
     for (const id of todo) scene.load.atlas(rigKey(id), ATLAS[id], FRAMES[id]);
     // a scene restart mid-load must not leave the chain waiting for ever
     const fin = () => { scene.load.off('complete', fin); scene.events.off('shutdown', fin); done(); };
