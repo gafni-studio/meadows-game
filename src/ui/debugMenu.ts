@@ -17,7 +17,7 @@ import { clampVitals } from '../systems/Player';
 
 type Tab = 'areas' | 'mobs' | 'quests' | 'clips';
 const TABS: [Tab, string][] = [['areas', 'Areas'], ['mobs', 'Mobs'], ['quests', 'Quests'], ['clips', 'Clips']];
-const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'shrine_camp', 'veil_glade', 'stag_hollow'];
+const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'sunlit_hollow', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'canopy_sanctum', 'shrine_camp', 'veil_glade', 'stag_hollow'];
 
 /** Characters the viewer can show: rig id and display name. */
 export function viewerCharacters(): { id: string; name: string }[] {
@@ -26,7 +26,7 @@ export function viewerCharacters(): { id: string; name: string }[] {
     { id: 'hero', name: 'Hero' },
     { id: HERO_CLIMB.rig, name: 'Hero (climbing, back view)' },
     ...Object.keys(NPC_RIGS).map((id) => ({ id, name: names(id) })),
-    ...Object.values(MOB_RIGS).map((m) => ({ id: m.rig, name: names(m.rig) })),
+    ...[...new Set(Object.values(MOB_RIGS).map((m) => m.rig))].map((id) => ({ id, name: names(id) })), // v0.5.36: one entry per rig (Golden Sheep shares the sheep's)
   ];
 }
 

@@ -24,6 +24,8 @@ export function destinations(p: P.PlayerData, here: string): { id: string; name:
 /** v0.5.33: the nearest town / camp by walking distance over the area links (BFS). Town when nothing is found. Used by death and the Town Scroll. */
 export function nearestStop(from: string): string {
   if (TRAVEL_STOPS.includes(from)) return from;
+  const hop = AREAS[from]?.secrets?.find((s) => s.to); // v0.5.36: a hidden zone has no links: it counts as the area it opens from
+  if (hop && !Object.keys(DB.areas[from]?.links ?? {}).length) return nearestStop(hop.to!);
   const seen = new Set([from]);
   let wave = [from];
   while (wave.length) {

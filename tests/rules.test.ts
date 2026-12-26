@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { xpToNext, DB } from '../src/data/db';
 import { AREAS, AREA_ALIAS } from '../src/world/areas';
-import { splitCount, surfaceSpan, zoneBounds, spawnHeight } from '../src/world/surface';
+import { splitCount, surfaceSpan, groundAt, zoneBounds, spawnHeight } from '../src/world/surface';
 import * as P from '../src/systems/Player';
 import * as Sk from '../src/systems/Skills';
 import * as Bar from '../src/systems/Bar';
@@ -544,5 +544,35 @@ describe('v0.5.34', () => {
     expect(P.spiritAttack(p)).toBe(base + 10);
     expect(Sk.spiritFlow(1)).toEqual({ regenMul: 2, killMp: 3 });
     expect(Sk.spiritFlow(10).regenMul).toBeGreaterThan(Sk.spiritFlow(1).regenMul);
+  });
+});
+
+describe('v0.5.36 hidden zones', () => {
+  it('Hollow Oak and Ruined Arch open hidden zones that return to them; no portal rings, no links', () => {
+    for (const [from, hid, back] of [['meadow_west', 'sunlit_hollow', 'hollow_oak'], ['briar_trail', 'canopy_sanctum', 'ruined_arch']] as const) {
+      const entry = AREAS[from].secrets!.find((s) => s.to === hid)!;
+      expect(entry.prop, from).toBe(back);
+      const exit = AREAS[hid].secrets!.find((s) => s.to === from)!;
+      expect(exit.prop, hid).toBe(back);
+      expect(AREAS[hid].portals).toEqual([]);
+      expect(DB.areas[hid].links).toEqual({});
+      for (const s of [entry, exit]) { // the return lands within reach of the landmark, on a surface
+        const g = AREAS[s.to!], x = s.arriveX!;
+        expect(surfaceSpan(g, x, s.arriveY ?? groundAt(g, x)) ?? g.platforms.find((p) => p.y === s.arriveY && x >= p.x && x <= p.x + p.w), `${s.id} arrives`).toBeTruthy();
+      }
+      for (const s of AREAS[hid].secrets!) expect(surfaceSpan(AREAS[hid], s.x, s.y ?? groundAt(AREAS[hid], s.x)) ?? AREAS[hid].platforms.find((p) => p.y === s.y && s.x >= p.x && s.x <= p.x + p.w), s.id).toBeTruthy();
+    }
+    expect(AREAS.canopy_sanctum.secrets!.some((s) => s.prop === 'lantern_shrine' && !s.to)).toBe(true);
+  });
+  it('hidden zones list their mobs, each with a place to spawn; the rare Golden Sheep is one', () => {
+    for (const id of ['sunlit_hollow', 'canopy_sanctum']) for (const m of Object.keys(DB.areas[id].spawns)) expect(AREAS[id].spawnZones[m]?.length, `${id} ${m}`).toBeGreaterThan(0);
+    expect(DB.areas.sunlit_hollow.spawns.golden_sheep).toBe(1);
+    expect(DB.monsters.golden_sheep.respawn_s).toBeGreaterThanOrEqual(300);
+  });
+  it('Meadow West and Briar Trail are multi-tier now', () => {
+    for (const id of ['meadow_west', 'briar_trail']) {
+      expect(AREAS[id].blocks!.length, id).toBeGreaterThan(2);
+      expect(new Set([...AREAS[id].platforms.map((p) => p.y), ...AREAS[id].blocks!.map((b) => b.h)]).size, id).toBeGreaterThan(3); // distinct heights
+    }
   });
 });

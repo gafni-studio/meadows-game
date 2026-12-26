@@ -819,3 +819,6 @@ export function cheatComplete(p: P.PlayerData, line: string, stepOnly = false): 
 export function pathRevealed(p: P.PlayerData, pathId: string): boolean {
   return pathId === 'warrior' ? isDone(p, 'ql_warrior') : pathId === 'magician' ? isDone(p, 'ql_magician') : false;
 }
+
+/** v0.5.36: the Hero inspects a hidden landmark (the Lantern Shrine). */
+export function onInspect(_p: P.PlayerData, _id: string): void { /* secret quests: see below */ }

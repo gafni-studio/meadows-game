@@ -47,6 +47,13 @@ const WEST: Prop[] = [
   ['fence', 86.5], ['rock_large', 84.5],
 ];
 
+/** v0.5.36: Sunlit Hollow props. Clear of ladders 21/25/43 and the oak (4). */
+const HOLLOW: Prop[] = [
+  ['flowers_pink', 8], ['bush_round', 11.5], ['flowers_white', 14.5], ['tree_round', 30.5], ['bush_berries', 35.5], ['flowers_pink', 38.5], ['bush_round', 40],
+  ['flowers_white', 19, 6], ['bush_round', 23, 6], ['flowers_pink', 27, 6], ['flowers_white', 46, 4], ['mushrooms', 45, 4],
+  ['bush_round', 50], ['flowers_white', 52], ['rocks_small', 54],
+];
+
 const LAYOUT: Partial<Record<KitId, Prop[]>> = {
   // Layout table of meadow-town/KIT.md (4800 px street). Pell, Mara, Calden, Ila and Tamsin stand at its x values.
   meadow_town: [
@@ -116,7 +123,7 @@ export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
   for (const [name, px] of LAYOUT[kit] ?? []) {
     put(scene, name, kitX(px), physTop);
   }
-  if (kit === 'meadow_west') for (const [name, x, h] of WEST) put(scene, name, x * TILE, physTop - (h ?? groundAt(scene.geo, x)) * TILE);
+  if (kit === 'meadow_west') for (const [name, x, h] of scene.areaId === 'sunlit_hollow' ? HOLLOW : WEST) put(scene, name, x * TILE, physTop - (h ?? groundAt(scene.geo, x)) * TILE);
   // v0.5.36: hidden landmarks stand on their ground, hill or ledge (same sink as the area's other props)
   for (const sc of scene.geo.secrets ?? []) {
     const y = sc.y ?? groundAt(scene.geo, sc.x), ledge = scene.geo.platforms.some((p) => p.y === y && sc.x >= p.x && sc.x <= p.x + p.w);

@@ -27,7 +27,7 @@ export const ASSUME = {
   hurtInvulnMs: 1000, // v0.3.1: was 700, so a touching mob never lands two hits back to back
   // v0.2.6: travel speed up ~45-50% (animation frame rates are unchanged; they scale off this number).
   // Chase is still 1.6× walk speed; the player stays at 148.
-  monsterSpeed: { field_mouse: 42, wool_sheep: 30, crow: 55, burrow_mole: 32, earth_sprite: 40, ember_beetle: 32, wool_shoulder: 28, bank_cracker: 30, cinderback: 32, spark_bug: 36, frost_moth: 34, boar: 40, angry_bull: 36, old_stump: 20,
+  monsterSpeed: { field_mouse: 42, wool_sheep: 30, golden_sheep: 36, crow: 55, burrow_mole: 32, earth_sprite: 40, ember_beetle: 32, wool_shoulder: 28, bank_cracker: 30, cinderback: 32, spark_bug: 36, frost_moth: 34, boar: 40, angry_bull: 36, old_stump: 20,
     // v0.3.0 Whisperwood: Wisp and Thornling about the Crow's speed; the Lurker is slow (its lunge is not); the Toad hops.
     wisp: 52, thornling: 54, moss_lurker: 22, mire_toad: 34, hollow_stag: 40,
     // v0.5.29: the wolf is fast, the crawler slow, the Briar Boar walks like a Boar
@@ -77,6 +77,7 @@ export const MONSTER_FEEL: Record<string, MonsterFeel> = {
   // windupMs = random telegraph per swing (v0.1.2: was fixed 380-450).
   field_mouse: { acc: 8, eva: 7, kbRes: 0.0, range: 16, windupMs: [225, 495] },
   wool_sheep: { acc: 9, eva: 6, kbRes: 0.6, range: 18, windupMs: [288, 540] },
+  golden_sheep: { acc: 10, eva: 9, kbRes: 0.6, range: 18, windupMs: [288, 540] }, // v0.5.36: the rare Sunlit Hollow sheep
   crow: { acc: 10, eva: 10, kbRes: 0.2, range: 14, windupMs: [360, 540] },
   burrow_mole: { acc: 10, eva: 6, kbRes: 0.5, range: 22, windupMs: [315, 585] },
   earth_sprite: { acc: 11, eva: 11, kbRes: 0.15, range: 38, windupMs: [252, 495] },

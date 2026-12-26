@@ -147,6 +147,31 @@ export const AREAS: Record<string, AreaGeometry> = {
     },
   },
 
+  // v0.5.36: hidden grove behind the Hollow Oak in Meadow West (early game). No portal ring: Up / E at the oak (secrets).
+  // A compact meadow with denser Mice and Sheep, one rare Golden Sheep and a small nook on a high ledge at the east end.
+  sunlit_hollow: {
+    widthTiles: 56,
+    heightTiles: 14,
+    sky: 0xc4ecff,
+    ground: 'grass',
+    ambient: 'meadow',
+    kit: 'meadow_west',
+    safe: false,
+    spawnX: 6 * 32,
+    blocks: [{ x: 16, w: 22, h: 0.5 }, { x: 19, w: 16, h: 1 }, { x: 23, w: 8, h: 1.5 }],
+    platforms: [{ x: 17, y: 6, w: 11.25 }, { x: 42, y: 4, w: 6.25 }],
+    climbs: [{ x: 21, y0: 1, y1: 6, kind: 'ladder' }, { x: 25, y0: 1.5, y1: 6, kind: 'ladder' }, { x: 43, y0: 0, y1: 4, kind: 'ladder' }],
+    decor: [],
+    secrets: [{ id: 'hollow_oak_exit', prop: 'hollow_oak', x: 4, to: 'meadow_west', arriveX: 39 }],
+    npcs: [],
+    portals: [],
+    spawnZones: {
+      field_mouse: [{ x: [18, 27], y: 6, n: 2 }, { x: [43, 47], y: 4, n: 1 }, { x: [8, 40] }],
+      wool_sheep: [{ x: [18, 27], y: 6, n: 1 }, { x: [24, 52] }],
+      golden_sheep: [{ x: [30, 40] }],
+    },
+  },
+
   // v0.3.0: hilly. Ground: rolling slopes (Crows, Wool-Shoulder at the far end). Middle: terraces, short
   // ladders up from the hilltops. Top: the raised grove (rope) and the Whisperwood road behind it.
   // v0.3.1: Crows and Sheep on the ground, Boars on the terraces, one Angry Bull in the grove (no Old Stump).
@@ -435,6 +460,40 @@ export const AREAS: Record<string, AreaGeometry> = {
       soul_silk_widow: [{ x: [13, 27], y: 5, n: 1 }, { x: [47, 63], y: 5, n: 2 }, { x: [85, 99], y: 5, n: 1 }],
       lantern_wisp: [{ x: [51, 71], y: 9, n: 1, fly: 0.6 }, { x: [89, 101], y: 9, n: 1, fly: 0.6 }, { x: [20, 100], n: 2, fly: 0.6 }],
       wraith: [{ x: [51, 71], y: 9, n: 1 }, { x: [89, 101], y: 9, n: 1 }, { x: [20, 100], n: 2 }],
+    },
+  },
+
+  // v0.5.36: the Canopy Sanctum (mid game), hidden behind the Ruined Arch on the Briar Trail. No portal ring: Up / E at the arch.
+  // Two bough tiers over a mossy floor; the Lantern Shrine glows on the high bough. Rich in Lantern Wisps and Shrine Wisps.
+  canopy_sanctum: {
+    widthTiles: 60,
+    heightTiles: 18,
+    sky: 0x4a6a68,
+    ground: 'moss',
+    hills: [0x4c6a5e, 0x3e5a4c],
+    ambient: 'forest',
+    kit: 'whisperwood',
+    safe: false,
+    spawnX: 6 * 32,
+    platforms: [{ x: 6, y: 5, w: 18.75 }, { x: 36, y: 5, w: 18.75 }, { x: 20, y: 10, w: 21.25 }],
+    climbs: [
+      { x: 9, y0: 0, y1: 5, kind: 'vine' }, { x: 51, y0: 0, y1: 5, kind: 'vine' },
+      { x: 22, y0: 5, y1: 10, kind: 'rope' }, { x: 38.5, y0: 5, y1: 10, kind: 'rope' },
+    ],
+    decor: [
+      { slot: 'deco.fern', x: 13 }, { slot: 'deco.mushroom', x: 17 }, { slot: 'deco.old_tree', x: 30 }, { slot: 'deco.fern', x: 45 }, { slot: 'deco.mushroom', x: 56 },
+      { slot: 'deco.lamp', x: 14, y: 5 }, { slot: 'deco.fern', x: 18, y: 5 }, { slot: 'deco.lamp', x: 44, y: 5 }, { slot: 'deco.mushroom', x: 48, y: 5 },
+      { slot: 'deco.lamp', x: 26.5, y: 10 }, { slot: 'deco.lamp', x: 35.5, y: 10 },
+    ],
+    secrets: [
+      { id: 'ruined_arch_exit', prop: 'ruined_arch', x: 3.5, to: 'briar_trail', arriveX: 65, arriveY: 11 },
+      { id: 'lantern_shrine', prop: 'lantern_shrine', x: 31, y: 10 },
+    ],
+    npcs: [],
+    portals: [],
+    spawnZones: {
+      lantern_wisp: [{ x: [7, 23], y: 5, n: 1, fly: 0.6 }, { x: [37, 53], y: 5, n: 1, fly: 0.6 }, { x: [21, 40], y: 10, n: 2, fly: 0.6 }, { x: [4, 56], n: 2, fly: 0.6 }],
+      shrine_wisp: [{ x: [8, 22], y: 5, n: 1 }, { x: [38, 52], y: 5, n: 1 }, { x: [4, 56], n: 2 }],
     },
   },
 

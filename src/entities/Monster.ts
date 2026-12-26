@@ -103,7 +103,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.baseSY = this.scaleY;
     applyBody(this, slot);
     this.y = groundY;
-    const NAMED: Record<string, number> = { wool_shoulder: 0xffe08a, bank_cracker: 0xd0d8e4, cinderback: 0xff7040 };
+    const NAMED: Record<string, number> = { wool_shoulder: 0xffe08a, golden_sheep: 0xffd24a, bank_cracker: 0xd0d8e4, cinderback: 0xff7040 };
     if (NAMED[def.id]) {
       this.namedTint = NAMED[def.id];
       const grow = def.id === 'bank_cracker' ? 1.36 : 1.18;
