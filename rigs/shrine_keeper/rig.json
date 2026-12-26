@@ -1,0 +1,42 @@
+{
+ "id": "shrine_keeper",
+ "name": "Shrine Keeper",
+ "atlas": "atlas.png",
+ "frames": "atlas.json",
+ "height": 232,
+ "bones": {
+  "root": {
+   "at": [
+    71.5,
+    232.0
+   ]
+  },
+  "body": {
+   "parent": "root",
+   "at": [
+    71.5,
+    127.6
+   ],
+   "tip": [
+    71.5,
+    8.0
+   ],
+   "kind": "move"
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "bone": "body"
+  }
+ ],
+ "swaps": {
+  "body": [
+   "body_blink",
+   "body_hips",
+   "body_talk",
+   "body_wave",
+   "body_think"
+  ]
+ }
+}
