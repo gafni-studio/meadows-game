@@ -22,6 +22,7 @@ import { autoBind, barOf } from './Bar';
 import { state, isDone, isActive, setState } from './quests/state';
 import {
   COLLECT, PREVIEW, KILL, KILL_LINE, HUNT, REACH, DUMMY, DUMMY_MIN_DMG, TALKSTEP, WAIT_ONLY, ACTION, GIFT, AUTO_START, TALK_START, ITEM_START, STEP1_ITEM, GRANT_RANK, PATH_REVEAL, BAG_ADVANCE,
+  INSPECT, ALT_GIVER, SECRET_TALK,
 } from './quests/maps';
 
 export { state, isDone, isActive };
@@ -46,6 +47,11 @@ function huntDone(need: Record<string, number>, kills: Record<string, number> | 
 }
 function huntLabel(need: Record<string, number>, kills: Record<string, number> | undefined): string {
   return Object.entries(need).map(([id, n]) => `${DB.monsters[id]?.name ?? id} ${Math.min(kills?.[id] ?? 0, n)}/${n}`).join(' · ');
+}
+
+/** v0.5.36: does this NPC take this step (its giver, or an ALT_GIVER)? */
+function givesTo(r: QuestStepRow, npc: string): boolean {
+  return r.giver === npc || !!ALT_GIVER[`${r.line_id}:${r.step}`]?.includes(npc);
 }
 
 /** An NPC's short name for toasts ("Return to Wren."). */
@@ -448,6 +454,9 @@ function finishTalkStep(p: P.PlayerData, line: string, step: number, pages: stri
 
 /** Talk to an NPC. Returns the conversation, or null if they have nothing quest-related to say. */
 export function talk(p: P.PlayerData, npc: string): TalkResult | null {
+  // v0.5.36: a secret quest opens in conversation (no marker before): Wren or Ila, with the Antler Crown or trained Hunting / Meditation.
+  const secret = secretOffer(p, npc);
+  if (secret) return say(npc, TALK[`${secret}:0:start:${npc}`] ?? TALK[`${secret}:0:start`], () => start(p, secret));
   // Calden offers a talk-started quest (The Cracked Stone, Ember in the Scale) when nothing is ready to turn in.
   const offer = npc === 'calden' ? startableTalk(p) : null;
   if (offer && markerFor(p, npc) !== '?') {
@@ -478,7 +487,7 @@ function talkLine(p: P.PlayerData, npc: string, line: string): TalkResult | null
     if (!isActive(p, line)) return null;
     const s = state(p, line);
     const r = row(line, s.step);
-    if (!r || r.giver !== npc) return null;
+    if (!r || !givesTo(r, npc)) return null;
     const key = `${line}:${s.step}`;
     const last = s.step === lastStep(line);
 
@@ -495,7 +504,7 @@ function talkLine(p: P.PlayerData, npc: string, line: string): TalkResult | null
       const item = STEP1_ITEM[line];
       if (!hasItem(p, item)) return say(npc, TALK[`${line}:1:need`]);
       if (!gateOk(p, line).ok) return say(npc, TALK[`${line}:1:gate`]);
-      return say(npc, TALK[`${line}:1:ok`], () => { P.removeItem(p, item, 1); advance(p, line); });
+      return say(npc, TALK[`${line}:1:ok:${npc}`] ?? TALK[`${line}:1:ok`], () => { P.removeItem(p, item, 1); advance(p, line); }); // v0.5.36: per-NPC page
     }
 
     const hunt = HUNT[key];
@@ -574,12 +583,13 @@ export function greeting(npc: string): TalkResult | null {
 
 /** True if talking to this NPC should open a quest conversation (instead of, or before, their usual window). */
 export function wantsTalk(p: P.PlayerData, npc: string): boolean {
+  if (secretOffer(p, npc)) return true;
   if (npc === 'calden' && startableTalk(p)) return true;
   return LINES.some((line) => {
     if (!isActive(p, line)) return false;
     const s = state(p, line);
     const r = row(line, s.step);
-    if (!r || r.giver !== npc) return false;
+    if (!r || !givesTo(r, npc)) return false;
     const key = `${line}:${s.step}`;
     return TALKSTEP.has(key) || WAIT_ONLY.has(key) || !!HUNT[key] || !!COLLECT[key] || !!KILL[key] || (s.step === 1 && !!STEP1_ITEM[line]);
   });
@@ -596,7 +606,7 @@ export function markerFor(p: P.PlayerData, npc: string): '!' | '?' | null {
     if (!isActive(p, line)) continue;
     const s = state(p, line);
     const r = row(line, s.step);
-    if (!r || r.giver !== npc) continue;
+    if (!r || !givesTo(r, npc)) continue;
     const key = `${line}:${s.step}`;
     const last = s.step === lastStep(line);
     if (TALKSTEP.has(key)) {
@@ -820,5 +830,28 @@ export function pathRevealed(p: P.PlayerData, pathId: string): boolean {
   return pathId === 'warrior' ? isDone(p, 'ql_warrior') : pathId === 'magician' ? isDone(p, 'ql_magician') : false;
 }
 
-/** v0.5.36: the Hero inspects a hidden landmark (the Lantern Shrine). */
-export function onInspect(_p: P.PlayerData, _id: string): void { /* secret quests: see below */ }
+// ───────────────────────── v0.5.36: secret quests ─────────────────────────
+/** The secret line this NPC can start right now (Wren / Ila, Antler Crown or trained Hunting / Meditation), else null. */
+export function secretOffer(p: P.PlayerData, npc: string): string | null {
+  const head = P.inst(p, p.equipment.head)?.itemId;
+  for (const [line, c] of Object.entries(SECRET_TALK)) {
+    if (c.npcs.includes(npc) && state(p, line).step === 0 && !isDone(p, line) && c.ok(p, head)) return line;
+  }
+  return null;
+}
+
+/** The Hero inspects a hidden landmark (E / Up at the Lantern Shrine): starts its quest, takes the offering, or just glows. */
+export function onInspect(p: P.PlayerData, id: string): void {
+  const line = INSPECT[id];
+  if (!line) return;
+  const need = COLLECT[`${line}:1`];
+  if (isDone(p, line)) { Game.toast('The lantern glows, steady and warm.', 'info'); return; }
+  if (state(p, line).step === 0) {
+    start(p, line);
+    Game.toast(`The shrine is dark. It wants ${collectLabel(p, need)}.`, 'rare');
+    return;
+  }
+  if (!hasCollect(p, need)) { Game.toast(`The shrine wants ${collectLabel(p, need)}.`, 'info'); return; }
+  for (const [item, n] of Object.entries(need)) P.removeItem(p, item, n);
+  complete(p, line);
+}

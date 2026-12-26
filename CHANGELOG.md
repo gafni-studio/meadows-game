@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.36
+Zone overhaul and secrets. Meadow West and Briar Trail rebuilt as multi-tier maps (hills, ledges, ladders / vines / ropes / roots); Hollow Oak and Ruined Arch landmarks; thick mossy bough ledges in Whisperwood, Briar Trail, Veil Glade. Two hidden zones with no portal ring (Up or E at the landmark): Sunlit Hollow (rare Golden Sheep) and Canopy Sanctum (Lantern Shrine). Three secret quests: Shrine in the Canopy (inspect), A Light Worth Mending (Cracked Lantern drop), A Quiet Nod (Antler Crown or Hunting / Meditation rank 2). See `docs/v0.5.36.md`.
+
 ## v0.5.35
 Visual polish: grounded Wraiths, lower Wisps, props sunk into the grass, boss-shrine label, ladder top, mole spawns, shop/Paths/Pause/Passives UI. See `docs/v0.5.35.md`.
 

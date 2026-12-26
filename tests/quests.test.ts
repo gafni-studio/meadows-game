@@ -7,6 +7,7 @@ import * as Q from '../src/systems/Quests';
 import * as P from '../src/systems/Player';
 import { freshHero, talk, step, MATERIALS, bagOf } from './helpers';
 import { tab } from '../src/data/db';
+import { makeGear } from '../src/systems/Gear';
 import { COLLECT } from '../src/systems/quests/maps';
 import { furBonus, questWants } from '../src/systems/quests/wants';
 
@@ -392,5 +393,67 @@ describe('v0.5.29 Hunting chain and the Shrine Camp', () => {
     expect(Q.isDone(p, 'ql_shrine_hunt')).toBe(true);
     talk(p, 'shrine_keeper'); talk(p, 'bramble'); talk(p, 'shrine_keeper');
     expect(Q.isDone(p, 'ql_shrine_word')).toBe(true);
+  });
+  // v0.5.36: three hidden quests. Nothing is offered (no `!`) until the trigger happens.
+  it('secret quests stay hidden: no marker, no journal entry, nothing offered', () => {
+    const { p } = freshHero();
+    p.level = 10;
+    for (const npc of ['wren', 'ila', 'bramble', 'tamsin']) expect(Q.markerFor(p, npc), npc).toBeNull();
+    expect(Q.journal(p).some((j) => j.line.startsWith('ql_secret'))).toBe(false);
+    expect(Q.secretOffer(p, 'wren')).toBeNull();
+  });
+  it('Lantern Shrine: inspect starts it, three Wisp Dust finish it, once', () => {
+    const { p } = freshHero();
+    Q.onInspect(p, 'lantern_shrine');
+    expect(Q.state(p, 'ql_secret_shrine').step).toBe(1);
+    Q.onInspect(p, 'lantern_shrine'); // no dust yet
+    expect(Q.isDone(p, 'ql_secret_shrine')).toBe(false);
+    P.addItem(p, 'wisp_dust', 3);
+    Q.onInspect(p, 'lantern_shrine');
+    expect(Q.isDone(p, 'ql_secret_shrine')).toBe(true);
+    expect(p.inventory.wisp_dust ?? 0).toBe(0);
+    expect(Object.keys(p.gearItems ?? {}).length + (p.bagSlots?.length ?? 0)).toBeGreaterThan(0);
+  });
+  it('Cracked Lantern: pickup starts it; Bramble or Tamsin restores it', () => {
+    for (const npc of ['bramble', 'tamsin']) {
+      const { p } = freshHero();
+      P.addItem(p, 'cracked_lantern', 1);
+      Q.onItem(p, 'cracked_lantern');
+      expect(Q.state(p, 'ql_secret_lantern').step).toBe(1);
+      expect(Q.markerFor(p, npc)).toBe('?');
+      talk(p, npc);
+      expect(Q.isDone(p, 'ql_secret_lantern'), npc).toBe(true);
+      expect(p.inventory.cracked_lantern ?? 0).toBe(0);
+    }
+  });
+  it('Cracked Lantern drops are rare and stop once the quest has it', async () => {
+    const { DB } = await import('../src/data/db');
+    const { rollDrops } = await import('../src/systems/Loot');
+    for (const m of ['wisp', 'lantern_wisp']) expect(DB.drops.find((d) => d.monster_id === m && d.item_id === 'cracked_lantern')!.drop_rate, m).toBeLessThanOrEqual(2);
+    const { p } = freshHero();
+    Q.onItem(p, 'cracked_lantern'); // started
+    for (let i = 0; i < 500; i++) expect(rollDrops('lantern_wisp', 50, p).some((d) => d.itemId === 'cracked_lantern')).toBe(false);
+  });
+  it('A Quiet Nod: Antler Crown or rank-2 training, from Wren or Ila; a hunt, then the reward', () => {
+    const { p } = freshHero();
+    expect(Q.secretOffer(p, 'wren')).toBeNull();
+    p.passiveRanks = { nature_prod: 1 };
+    expect(Q.secretOffer(p, 'ila')).toBeNull();
+    p.passiveRanks = { hunters_luck: 2 };
+    expect(Q.secretOffer(p, 'ila')).toBe('ql_secret_nod');
+    expect(Q.secretOffer(p, 'bramble')).toBeNull();
+    talk(p, 'ila'); // the offer is a conversation; no marker was shown
+    expect(Q.state(p, 'ql_secret_nod').step).toBe(1);
+    for (let i = 0; i < 12; i++) Q.onKill(p, 'wisp');
+    for (let i = 0; i < 6; i++) Q.onKill(p, 'thornling');
+    expect(Q.markerFor(p, 'wren')).toBe('?'); // either giver takes it
+    talk(p, 'wren');
+    expect(Q.isDone(p, 'ql_secret_nod')).toBe(true);
+    // the crown alone is enough
+    const w = freshHero().p;
+    const crown = makeGear('antler_crown', { mode: 'typical', magic: false });
+    P.addGear(w, crown);
+    w.equipment.head = crown.uid;
+    expect(Q.secretOffer(w, 'wren')).toBe('ql_secret_nod');
   });
 });

@@ -1,6 +1,6 @@
 {
   "tab": "skill_quests",
-  "note": "DRAFT — v0.2.1 / B-004 Warrior skill questlines. Discoverable: Power Strike and Rage start on a level-up; Earthbreaker and Flame Cleave start when the rare drop is picked up or inspected. Completing a line unlocks that skill at rank 1; further ranks train at Calden. Soul Guard is parked (see Pitch Book). `desc` is player-facing; `notes` is design-only. Rewards are on the last step. `trigger` is level:N or item:<id>. Gates are checked when Calden would finish the line.  v0.2.3: A Crack in the Dirt and Hot Edge only unlock training; they do not grant rank 1. The Weight of a Swing and Blood Up still grant rank 1.  v0.2.4: The Dirt Path (ql_dirt_path), giver Pell, prereq sq_first_passive / first passive point. 4 Crows, reach the Banks, 5 Moles and 3 Ember Beetles, return to Pell. No skill grant.  v0.2.6: Ila kit = new Nature rank-1 recipe; quest gear gifts are exact; Hot Edge can start from Calden at level 6.  v0.2.7: ql_paths, Calden's short tutorial for Paths (talk, open the tree, train Power Strike rank 2, report back).  v0.2.8: ql_magic, Tamsin's Magician Path tutorial (talk, open the Magician tab, train Magic Bolt, report back).  v0.2.9: all lines rebuilt. Welcome to Meadow Town (intro chain), Path of the Warrior and Path of the Magician replace The Weight of a Swing, The Hero's Paths and The Quiet Spell. Lines appear gradually (see trigger). NPCs never hand over quest materials. Rewards cut to about a third. Titles, journal text and dialogue follow the tone guide in planning/v0.2.9.md.  v0.3.0: objectives name the split halves; the Whisperwood chain (Mist on the North Road, Lanterns That Wander, What Waits in the Branches, The Drowned Hollow, Antlers in the Mist).  v0.3.1: west first (Pell at the west gate), intro chest steps removed (eleven → ten steps), Mara slap.  v0.5.27: Welcome to Meadow Town step 6 is Calden (was Ila); Roots That Grow starts at level 5 (Ila's Exchange opens at level 5).  v0.5.29: Hunting chain (ql_hunt_1..3, Wren), Shrine Camp quests (ql_shrine_hunt, ql_shrine_word); Whisperwood chain objectives point at Whisperwood Camp.",
+  "note": "DRAFT — v0.2.1 / B-004 Warrior skill questlines. Discoverable: Power Strike and Rage start on a level-up; Earthbreaker and Flame Cleave start when the rare drop is picked up or inspected. Completing a line unlocks that skill at rank 1; further ranks train at Calden. Soul Guard is parked (see Pitch Book). `desc` is player-facing; `notes` is design-only. Rewards are on the last step. `trigger` is level:N or item:<id>. Gates are checked when Calden would finish the line.  v0.2.3: A Crack in the Dirt and Hot Edge only unlock training; they do not grant rank 1. The Weight of a Swing and Blood Up still grant rank 1.  v0.2.4: The Dirt Path (ql_dirt_path), giver Pell, prereq sq_first_passive / first passive point. 4 Crows, reach the Banks, 5 Moles and 3 Ember Beetles, return to Pell. No skill grant.  v0.2.6: Ila kit = new Nature rank-1 recipe; quest gear gifts are exact; Hot Edge can start from Calden at level 6.  v0.2.7: ql_paths, Calden's short tutorial for Paths (talk, open the tree, train Power Strike rank 2, report back).  v0.2.8: ql_magic, Tamsin's Magician Path tutorial (talk, open the Magician tab, train Magic Bolt, report back).  v0.2.9: all lines rebuilt. Welcome to Meadow Town (intro chain), Path of the Warrior and Path of the Magician replace The Weight of a Swing, The Hero's Paths and The Quiet Spell. Lines appear gradually (see trigger). NPCs never hand over quest materials. Rewards cut to about a third. Titles, journal text and dialogue follow the tone guide in planning/v0.2.9.md.  v0.3.0: objectives name the split halves; the Whisperwood chain (Mist on the North Road, Lanterns That Wander, What Waits in the Branches, The Drowned Hollow, Antlers in the Mist).  v0.3.1: west first (Pell at the west gate), intro chest steps removed (eleven → ten steps), Mara slap.  v0.5.27: Welcome to Meadow Town step 6 is Calden (was Ila); Roots That Grow starts at level 5 (Ila's Exchange opens at level 5).  v0.5.29: Hunting chain (ql_hunt_1..3, Wren), Shrine Camp quests (ql_shrine_hunt, ql_shrine_word); Whisperwood chain objectives point at Whisperwood Camp. v0.5.36: three hidden secret quests (ql_secret_*).",
   "columns": [
     "id",
     "line_id",
@@ -1117,6 +1117,60 @@
       "reward_items": "mint_draught x2",
       "unlock_skill": null,
       "giver": "shrine_keeper"
+    },
+    {
+      "id": "ql_secret_shrine_1",
+      "line_id": "ql_secret_shrine",
+      "step": 1,
+      "name": "The Shrine in the Canopy",
+      "desc": "The Lantern Shrine in the Canopy Sanctum is dark. It looks like it wants Wisp Dust.",
+      "objective": "Offer 3 Wisp Dust at the Lantern Shrine in the Canopy Sanctum (the Ruined Arch on the Briar Trail).",
+      "notes": "v0.5.36 secret quest 1 (discovery). Hidden: starts when the Hero inspects the Lantern Shrine. Finishes at the shrine, no NPC.",
+      "trigger": "inspect the Lantern Shrine",
+      "gate_level": null,
+      "gate_stat": null,
+      "gate_value": null,
+      "reward_xp": 180,
+      "reward_coins": 25,
+      "reward_items": "lantern_circlet x1",
+      "unlock_skill": null,
+      "giver": null
+    },
+    {
+      "id": "ql_secret_lantern_1",
+      "line_id": "ql_secret_lantern",
+      "step": 1,
+      "name": "A Light Worth Mending",
+      "desc": "A Cracked Lantern, found on a wisp. Bramble or Tamsin might know how to mend it.",
+      "objective": "Bring the Cracked Lantern to Bramble (Whisperwood Camp) or Tamsin (Meadow Town).",
+      "notes": "v0.5.36 secret quest 2 (rare drop). Hidden: starts when a Cracked Lantern is picked up. Bramble or Tamsin finishes it.",
+      "trigger": "Cracked Lantern drop",
+      "gate_level": null,
+      "gate_stat": null,
+      "gate_value": null,
+      "reward_xp": 220,
+      "reward_coins": 30,
+      "reward_items": "glowlight_mantle x1",
+      "unlock_skill": null,
+      "giver": "bramble"
+    },
+    {
+      "id": "ql_secret_nod_1",
+      "line_id": "ql_secret_nod",
+      "step": 1,
+      "name": "A Quiet Nod",
+      "desc": "Wren and Ila have noticed how you carry yourself. A small errand is offered: thin the wisps and thornlings.",
+      "objective": "Hunt 12 Wisps and 6 Thornlings, then tell Wren (Whisperwood Camp) or Ila (Meadow Town).",
+      "notes": "v0.5.36 secret quest 3 (gear / training). Hidden: starts when talking to Wren or Ila while wearing the Antler Crown, or with Hunting or Meditation at rank 2+.",
+      "trigger": "Antler Crown worn, or Hunting / Meditation rank 2",
+      "gate_level": null,
+      "gate_stat": null,
+      "gate_value": null,
+      "reward_xp": 200,
+      "reward_coins": 30,
+      "reward_items": "wardens_grip x1",
+      "unlock_skill": null,
+      "giver": "wren"
     }
   ]
 }
