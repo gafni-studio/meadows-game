@@ -51,6 +51,7 @@ const WEST: Prop[] = [
 const HOLLOW: Prop[] = [
   ['flowers_pink', 8], ['bush_round', 11.5], ['flowers_white', 14.5], ['tree_round', 30.5], ['bush_berries', 35.5], ['flowers_pink', 38.5], ['bush_round', 40],
   ['flowers_white', 19, 6], ['bush_round', 23, 6], ['flowers_pink', 27, 6], ['flowers_white', 46, 4], ['mushrooms', 45, 4],
+  ['fern', 44.3, 4], ['bush_berries', 47.3, 4], ['rocks_small', 47.9, 4], ['flowers_pink', 45.6, 4], // high nook
   ['bush_round', 50], ['flowers_white', 52], ['rocks_small', 54],
 ];
 
