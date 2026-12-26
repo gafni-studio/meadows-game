@@ -739,7 +739,7 @@ export class Hud {
     if (this.stack.includes('welcome')) {
       const n = p.unspent;
       $('#p-welcome').innerHTML = `<h3>Welcome, Hero</h3>
-        <p>Meadows is a cozy meadow town at the edge of wilder lands. Help the townsfolk, and grow stronger as you go.</p>
+        <p>Sunfield is a cozy meadow town at the edge of wilder lands. Help the townsfolk, and grow stronger as you go.</p>
         <p>You start with <b class="pts-inline">${n} attribute point${n === 1 ? '' : 's'}</b> to spend. Press <b>C</b> to open your Hero sheet and choose.</p>
         <div class="btns"><button data-nav data-key="ok" data-close="welcome">Let's go</button></div>${hint('Enter or click: Let\'s go')}`;
     }

@@ -329,12 +329,12 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnX: 7 * 32,
     chest: 21.5,
     blocks: terraces(SOL_LEFT, SOL_RIGHT),
-    // the rooftop nook over the Apothecary (width 128 + 256n px = 8.75 tiles)
-    platforms: [{ x: 93, y: 11, w: 8.75 }],
-    climbs: [{ x: 100.5, y0: 6, y1: 11, kind: 'ladder' }],
+    // the rooftop nook over the Apothecary, 8 tiles up so it clears the 1.4x roof (width 128 + 256n px = 8.75 tiles)
+    platforms: [{ x: 93, y: 14, w: 8.75 }],
+    climbs: [{ x: 100.5, y0: 6, y1: 14, kind: 'ladder' }],
     decor: [],
     secrets: [
-      { id: 'solhaven_nook', prop: 'lantern_shrine', x: 97, y: 11 },
+      { id: 'solhaven_nook', prop: 'lantern_shrine', x: 97, y: 14 },
       { id: 'spoke_vault', prop: 'solhaven_gate', label: 'Sunken Catacombs', x: 40 },
       { id: 'spoke_north', prop: 'solhaven_gate', label: 'Highland Sanctum', x: 69.5, y: 3 },
       { id: 'spoke_sky', prop: 'solhaven_gate', label: 'Skybridge Terrace', x: 105, y: 6 },

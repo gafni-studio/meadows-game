@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { TILE } from '../../data/assumptions';
 import { ART, OFFX, OFFY, VIEW_W, restScrollY } from '../../view';
 import type { WorldScene } from '../WorldScene';
-import { caveTint, SOL_SKY_TINT, SOL_HILL_TINT, preloadBanks, riverSpans, riverBed, riverFront, rootClimb } from './banks';
+import { caveTint, preloadBanks, riverSpans, riverBed, riverFront, rootClimb } from './banks';
 import { preloadWood, bogSpans, bogBed, bogFront, vineClimb } from './wood';
 
 /**
@@ -17,7 +17,7 @@ import { preloadWood, bogSpans, bogBed, bogFront, vineClimb } from './wood';
 /** Kit id -> asset folder and texture prefix (v0.4.2: West and Town use the same renderer as East). */
 export type KitId = 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood' | 'solhaven';
 /** v0.5.6: Sunny Pasture draws with Meadow West's tiles (its own near hills); Whisperwood has `wood`. */
-const PREFIX: Record<KitId, string> = { meadow_east: 'east', meadow_west: 'west', meadow_town: 'town', dirt_banks: 'banks', sunny_pasture: 'west', whisperwood: 'wood', solhaven: 'east' }; // v0.5.37: Solhaven's stone terraces are Meadow East's ledge, ladder and ground pieces, tinted golden
+const PREFIX: Record<KitId, string> = { meadow_east: 'east', meadow_west: 'west', meadow_town: 'town', dirt_banks: 'banks', sunny_pasture: 'west', whisperwood: 'wood', solhaven: 'solhaven' }; // v0.5.37b: Solhaven has its own painted kit (art/solhaven_kit/), drawn untinted
 /** Kits with their own preload (the rest load the common piece list below). */
 const OWN_PRELOAD = new Set<KitId>(['dirt_banks', 'sunny_pasture', 'whisperwood', 'solhaven']);
 /** Town is flat: its kit has no platform, ladder or rope pieces. */
@@ -25,6 +25,9 @@ const FLAT = new Set(['platform_mid', 'platform_left', 'platform_right', 'platfo
 const TILES = ['ground_top', 'ground_top_256', 'ground_fill', 'ground_fill_256', 'ground_cap_left', 'ground_cap_right', 'ground_fill_cap_left', 'ground_fill_cap_right',
   'platform_mid', 'platform_left', 'platform_right', 'platform_under_mid', 'platform_under_left', 'platform_under_right',
   'grass_front', 'ladder_top', 'ladder_mid', 'ladder_bottom', 'rope_top', 'rope_mid', 'rope_bottom', 'portal'];
+
+/** v0.5.37b: Solhaven's own kit pieces (public/art/solhaven_kit). */
+const SOL_TILES = TILES.filter((n) => !/^(grass_front|rope_|portal)/.test(n)).concat(['sky', 'far', 'near']);
 
 /** Feet stand 5 px (kit: 16-20 px at full scale) below the walking line, so the line sits 5 px above the physics top. */
 const S = ART; // world units per kit px (5/16)
@@ -35,6 +38,7 @@ const DEPTH = { sky: -30, far: -20, near: -10, base: 1, under: 1.9, platform: 2,
 export function preloadKits(scene: Phaser.Scene): void {
   preloadBanks(scene); // v0.5.5: Dirt Banks has its own piece list
   preloadWood(scene); // v0.5.6
+  for (const n of SOL_TILES) scene.load.image(`solhaven.${n}`, `art/solhaven_kit/${n}.png`); // v0.5.37b: no grass_front, rope or portal pieces
   scene.load.image('pasture.near', 'art/pasture/near-hills.png');
   for (const id of (Object.keys(PREFIX) as KitId[]).filter((k) => !OWN_PRELOAD.has(k))) {
     const p = PREFIX[id];
@@ -47,12 +51,11 @@ export function preloadKits(scene: Phaser.Scene): void {
 }
 /** v0.5.5: Dirt Banks has no portal piece of its own: West uses Meadow West's, the cave Meadow East's. */
 /** v0.5.6: Pasture and Whisperwood use Meadow West's portal too. */
-export const kitPortalKey = (kit: KitId, cave = false) => (kit === 'dirt_banks' ? (cave ? 'east.portal' : 'west.portal') : kit === 'whisperwood' ? 'west.portal' : `${PREFIX[kit]}.portal`);
+export const kitPortalKey = (kit: KitId, cave = false) => (kit === 'dirt_banks' ? (cave ? 'east.portal' : 'west.portal') : kit === 'whisperwood' ? 'west.portal' : kit === 'solhaven' ? 'east.portal' : `${PREFIX[kit]}.portal`); // v0.5.37b: Solhaven borrows East's portal ring
 /** Sky, far and near picture keys of a kit. */
 const backdrop = (kit: KitId): [string, string, string] => {
   if (kit === 'dirt_banks') return ['west.sky', 'banks.far', 'banks.near'];
   if (kit === 'sunny_pasture') return ['west.sky', 'west.far', 'pasture.near'];
-  if (kit === 'solhaven') return ['town.sky', 'town.far', 'town.near']; // v0.5.37: the town backdrop, warmed to a golden twilight
   const p = PREFIX[kit];
   return [`${p}.sky`, `${p}.far`, `${p}.near`];
 };
@@ -76,14 +79,12 @@ export function kitParallax(scene: WorldScene, kit: KitId, W: number, H: number)
     return;
   }
   const [skyKey, farKey, nearKey] = backdrop(kit);
-  const dusk = kit === 'solhaven';
-  const sky = scene.add.image(OFFX, OFFY, skyKey).setOrigin(0, 0).setScale(S).setScrollFactor(0).setDepth(DEPTH.sky); // 1920x1080 = exactly the view
-  if (dusk) sky.setTint(SOL_SKY_TINT);
+  scene.add.image(OFFX, OFFY, skyKey).setOrigin(0, 0).setScale(S).setScrollFactor(0).setDepth(DEPTH.sky); // 1920x1080 = exactly the view
   const iw = 1920 * S; // 600 world units per hill picture
   for (const [key, sf, depth] of [[farKey, 0.2, DEPTH.far], [nearKey, 0.45, DEPTH.near]] as const) {
     const y = restScrollY(H) * sf + OFFY; // at rest on the base ground the layer's top is the screen's top
     const n = Math.ceil((W * sf + OFFX * 2 + VIEW_W) / iw) + 1;
-    for (let i = 0; i < n; i++) { const h = scene.add.image(i * iw, y, key).setOrigin(0, 0).setScale(S).setScrollFactor(sf, sf).setDepth(depth); if (dusk) h.setTint(SOL_HILL_TINT); }
+    for (let i = 0; i < n; i++) scene.add.image(i * iw, y, key).setOrigin(0, 0).setScale(S).setScrollFactor(sf, sf).setDepth(depth);
   }
 }
 
@@ -101,7 +102,7 @@ function ground(scene: WorldScene, p: string, x: number, w: number, line: number
     if (capped) { img(scene, `${p}.ground_fill_cap_left`, x, fy, depth); img(scene, `${p}.ground_fill_cap_right`, x + w - CAP, fy, depth); }
   }
   // Front grass: same x and phase as the top mid, in front of characters. Skip stretches a taller hill covers.
-  for (const [a, b] of front) run(scene, `${p}.grass_front`, a, line, b - a, 32 * S, DEPTH.front, x + capW);
+  if (p !== 'solhaven') for (const [a, b] of front) run(scene, `${p}.grass_front`, a, line, b - a, 32 * S, DEPTH.front, x + capW);
 }
 
 /** Subtract the covered x ranges from [a, b]. */

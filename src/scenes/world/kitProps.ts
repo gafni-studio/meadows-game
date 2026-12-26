@@ -57,13 +57,17 @@ const HOLLOW: Prop[] = [
 
 /** v0.5.37: Solhaven's layout (x in tiles, h = the terrace the prop stands on). Clear of the NPCs (8, 32.5, 87, 96), the chest (21.5), the ladder (100.5) and the arches (40, 69.5, 105, 126). */
 const SOLHAVEN: Prop[] = [
-  ['solhaven_lamp', 10.5, 0], ['solhaven_house_a', 14.5, 0], ['solhaven_lamp', 18.5, 0], ['solhaven_house_b', 25.5, 0], ['solhaven_forge', 32.5, 0], ['solhaven_lamp', 36.5, 0],
+  ['solhaven_lamp', 10.5, 0], ['solhaven_planter', 11.6, 0], ['solhaven_house_a', 14.5, 0], ['solhaven_planter', 17.6, 0], ['solhaven_lamp', 18.5, 0],
+  ['solhaven_banner', 19.9, 0], ['solhaven_banner', 23.1, 0], ['solhaven_house_b', 25.5, 0], ['solhaven_planter', 28.4, 0], ['solhaven_forge', 32.5, 0], ['solhaven_lamp', 36.5, 0],
   ['signpost', 37.6, 0],
-  ['solhaven_lamp', 54.5, 3], ['solhaven_fountain', 60, 3], ['solhaven_lamp', 63.8, 3], ['signpost', 66.3, 3],
-  ['solhaven_hall', 87, 6], ['solhaven_lamp', 91.5, 6], ['solhaven_apothecary', 96, 6], ['solhaven_lamp', 99, 6], ['signpost', 102.3, 6],
+  ['solhaven_tree', 54.8, 3], ['solhaven_lamp', 54.5, 3], ['solhaven_banner', 57.6, 3], ['solhaven_fountain', 60, 3], ['solhaven_banner', 62.4, 3], ['solhaven_bench', 64.6, 3], ['solhaven_lamp', 63.8, 3], ['signpost', 66.3, 3],
+  ['solhaven_banner', 83.2, 6], ['solhaven_hall', 87, 6], ['solhaven_banner', 89.9, 6], ['solhaven_lamp', 91.5, 6], ['solhaven_planter', 92.5, 6], ['solhaven_apothecary', 96, 6], ['solhaven_lamp', 99, 6], ['signpost', 102.3, 6],
   ['solhaven_lamp', 121, 0], ['signpost', 123.3, 0],
 ];
-const SOLHAVEN_ART = ['hall', 'forge', 'apothecary', 'house_a', 'house_b', 'gate', 'fountain', 'lamp'];
+/** v0.5.37b: painted-size multipliers (buildings 1.35-1.5x so they read against the 50-unit Hero; the dressing props are sized to the Hero). Painted order back to front: tree, banners, bench. */
+const SOL_SCALE: Record<string, number> = { solhaven_hall: 1.5, solhaven_forge: 1.5, solhaven_apothecary: 1.4, solhaven_house_a: 1.4, solhaven_house_b: 1.35, solhaven_fountain: 1.5, solhaven_tree: 1.6, solhaven_banner: 1.4, solhaven_bench: 0.95 };
+const SOL_BEHIND = new Set(['solhaven_tree', 'solhaven_banner', 'solhaven_bench']); // behind the lamps and signposts
+const SOLHAVEN_ART = ['hall', 'forge', 'apothecary', 'house_a', 'house_b', 'gate', 'fountain', 'lamp', 'bench', 'planter', 'banner', 'tree'];
 
 const LAYOUT: Partial<Record<KitId, Prop[]>> = {
   // Layout table of meadow-town/KIT.md (4800 px street). Pell, Mara, Calden, Ila and Tamsin stand at its x values.
@@ -83,12 +87,12 @@ const Y_OFF: Record<string, number> = {
 /** v0.5.35: every prop sinks this far below the walking line, into the grass_front band (physTop + 1..5), so the front grass tucks its base. */
 export const GROUND_SINK = 4;
 /** v0.5.33: big ground props get a soft contact shadow so they sit on the grass. */
-const SHADOWED = new Set(['solhaven_hall', 'solhaven_forge', 'solhaven_apothecary', 'solhaven_house_a', 'solhaven_house_b', 'solhaven_fountain', 'camp_tent', 'campfire', 'tree_blossom', 'tree_round', 'tree_tall', 'oak_old', 'oak_dark', 'dead_tree', 'hollow_oak', 'ruined_arch', 'rock_large', 'bank_rock', 'haystack', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'well', 'shop_goods', 'shop_market']);
+const SHADOWED = new Set(['solhaven_hall', 'solhaven_forge', 'solhaven_apothecary', 'solhaven_house_a', 'solhaven_house_b', 'solhaven_fountain', 'solhaven_tree', 'solhaven_bench', 'solhaven_planter', 'camp_tent', 'campfire', 'tree_blossom', 'tree_round', 'tree_tall', 'oak_old', 'oak_dark', 'dead_tree', 'hollow_oak', 'ruined_arch', 'rock_large', 'bank_rock', 'haystack', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'well', 'shop_goods', 'shop_market']);
 
 /** Place a decor prop with its base at (x, baseY): bottom-centre, painted scale, per-prop offset, optional soft shadow. */
 function put(scene: WorldScene, name: string, x: number, baseY: number, depth = 1.6, sink = GROUND_SINK): Phaser.GameObjects.Image {
   const y = baseY + sink + (sink === GROUND_SINK ? (Y_OFF[name] ?? 0) : 0);
-  const img = scene.add.image(x, y, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(depth);
+  const img = scene.add.image(x, y, `decor.${name}`).setOrigin(0.5, 1).setScale(ART * (SOL_SCALE[name] ?? 1)).setDepth(depth);
   if (SHADOWED.has(name)) scene.add.ellipse(x, y - 3, img.displayWidth * 0.62, Math.max(4, img.displayHeight * 0.045), 0x000000, 0.14).setDepth(Math.min(depth - 0.05, 1.55));
   return img;
 }
@@ -141,7 +145,7 @@ export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
     put(scene, name, kitX(px), physTop);
   }
   if (kit === 'meadow_west') for (const [name, x, h] of scene.areaId === 'sunlit_hollow' ? HOLLOW : WEST) put(scene, name, x * TILE, physTop - (h ?? groundAt(scene.geo, x)) * TILE);
-  if (kit === 'solhaven') for (const [name, x, h] of SOLHAVEN) put(scene, name, x * TILE, physTop - (h ?? 0) * TILE, name === 'solhaven_lamp' ? 1.7 : 1.6);
+  if (kit === 'solhaven') for (const [name, x, h] of SOLHAVEN) put(scene, name, x * TILE, physTop - (h ?? 0) * TILE, name === 'solhaven_lamp' ? 1.7 : SOL_BEHIND.has(name) ? 1.5 : 1.6);
   // v0.5.36: hidden landmarks stand on their ground, hill or ledge (same sink as the area's other props)
   for (const sc of scene.geo.secrets ?? []) {
     const y = sc.y ?? groundAt(scene.geo, sc.x), ledge = scene.geo.platforms.some((p) => p.y === y && sc.x >= p.x && sc.x <= p.x + p.w);

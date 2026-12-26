@@ -17,9 +17,7 @@ const BANKS_TILES = ['ground_top', 'ground_top_256', 'ground_fill', 'ground_fill
 
 /** East (the cave) draws its tiles, ledges and props tinted so the sunlit clay sits in the cave light. */
 export const CAVE_TINT = 0xd8b4b0;
-/** v0.5.37: Solhaven's golden-twilight tints (ground tiles, sky, hills). */
-export const SOL_TINT = 0xffe3b8, SOL_SKY_TINT = 0xffcf9a, SOL_HILL_TINT = 0xffc58c;
-export const caveTint = (scene: WorldScene): number | undefined => (scene.geo.kit === 'dirt_banks' && scene.geo.ambient === 'cave' ? CAVE_TINT : scene.geo.kit === 'solhaven' ? SOL_TINT : undefined);
+export const caveTint = (scene: WorldScene): number | undefined => (scene.geo.kit === 'dirt_banks' && scene.geo.ambient === 'cave' ? CAVE_TINT : undefined);
 
 export function preloadBanks(scene: Phaser.Scene): void {
   for (const n of BANKS_TILES) scene.load.image(`banks.${n}`, `art/banks/${n}.png`);
