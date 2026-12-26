@@ -15,7 +15,8 @@ import type { WorldScene } from '../WorldScene';
  */
 const PROPS = ['barrel', 'bush_berries', 'bush_round', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'crate', 'fence', 'flowers_pink', 'flowers_white',
   'lamp_post', 'practice_post_v3', 'practice_post_v3_hit1', 'practice_post_v3_hit2', 'practice_post_v3_hit3', 'rock_large', 'rocks_small', 'bank_rock', 'clod', 'river_stones', 'shop_goods', 'shop_market', 'signpost', 'tree_blossom', 'tree_round', 'tree_tall', 'well',
-  'farm_gate_v2', 'haystack', 'hay_bale', 'scarecrow', 'water_trough', 'oak_old', 'camp_tent', 'campfire', 'oak_dark', 'fern', 'mushrooms', 'reeds', 'dead_tree'];
+  'farm_gate_v2', 'haystack', 'hay_bale', 'scarecrow', 'water_trough', 'oak_old', 'camp_tent', 'campfire', 'oak_dark', 'fern', 'mushrooms', 'reeds', 'dead_tree',
+  'hollow_oak', 'ruined_arch', 'lantern_shrine'];
 
 /** x in kit px (Town, West) or, for `tiles` kits, in tiles; h = height in tiles of the surface the prop stands on (v0.5.6). */
 type Prop = [name: string, x: number, h?: number];
@@ -38,20 +39,20 @@ const EAST: Prop[] = [
   ['tree_tall', 69, 11], ['tree_round', 79, 11], ['tree_tall', 86, 11], ['signpost', 89, 11],
 ];
 
+/** v0.5.36: Meadow West on its terraced hills (x in tiles, h = ledge height; none = the ground or hill under x). Clear of ladders 24/29/54/62/75, rope 59 and the Hollow Oak (39). */
+const WEST: Prop[] = [
+  ['flowers_pink', 2.2], ['signpost', 4.7], ['bush_round', 9], ['flowers_white', 12], ['tree_tall', 19], ['bush_berries', 32.5], ['flowers_pink', 35],
+  ['bush_round', 42.5], ['rocks_small', 45.5], ['tree_tall', 49], ['flowers_white', 64.5], ['bush_berries', 68], ['flowers_pink', 71.5], ['tree_tall', 83],
+  ['tree_round', 19, 6], ['bush_round', 26, 6], ['bush_round', 57, 6], ['tree_round', 72, 6], ['tree_round', 56, 11],
+  ['fence', 86.5], ['rock_large', 84.5],
+];
+
 const LAYOUT: Partial<Record<KitId, Prop[]>> = {
   // Layout table of meadow-town/KIT.md (4800 px street). Pell, Mara, Calden, Ila and Tamsin stand at its x values.
   meadow_town: [
     ['fence', 250], ['signpost', 380], ['cottage_red', 640], ['lamp_post', 1040], ['shop_goods', 1240], ['crate', 1350], ['barrel', 1410],
     ['well', 1800], ['tree_round', 2150], ['fence', 2420], ['cottage_blue', 2700], ['shop_market', 3220], ['barrel', 3335], ['lamp_post', 3500],
     ['tree_blossom', 3720], ['cottage_thatch', 4080], ['signpost', 4520], ['fence', 4620],
-  ],
-  // Light field set (meadow-west proof): fence and signpost by the west portal, a tall tree, a bush and flowers
-  // along the path, rocks near the east portal. West is 9421 px wide; the low ledge and its ladder are at 3891-4531.
-  meadow_west: [
-    ['flowers_pink', 220], ['fence', 330], ['signpost', 485], ['tree_tall', 760], ['bush_round', 880], ['flowers_white', 960],
-    ['bush_berries', 1900], ['tree_tall', 2500], ['flowers_pink', 3050], ['bush_round', 3400],
-    ['flowers_white', 5150], ['tree_tall', 5700], ['bush_berries', 6500], ['flowers_pink', 6900], ['fence', 7300], ['tree_tall', 7900],
-    ['bush_round', 8300], ['rock_large', 8930], ['rocks_small', 9040], ['flowers_white', 8700],
   ],
 };
 
@@ -64,7 +65,7 @@ const Y_OFF: Record<string, number> = {
 /** v0.5.35: every prop sinks this far below the walking line, into the grass_front band (physTop + 1..5), so the front grass tucks its base. */
 export const GROUND_SINK = 4;
 /** v0.5.33: big ground props get a soft contact shadow so they sit on the grass. */
-const SHADOWED = new Set(['camp_tent', 'campfire', 'tree_blossom', 'tree_round', 'tree_tall', 'oak_old', 'oak_dark', 'dead_tree', 'rock_large', 'bank_rock', 'haystack', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'well', 'shop_goods', 'shop_market']);
+const SHADOWED = new Set(['camp_tent', 'campfire', 'tree_blossom', 'tree_round', 'tree_tall', 'oak_old', 'oak_dark', 'dead_tree', 'hollow_oak', 'ruined_arch', 'rock_large', 'bank_rock', 'haystack', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'well', 'shop_goods', 'shop_market']);
 
 /** Place a decor prop with its base at (x, baseY): bottom-centre, painted scale, per-prop offset, optional soft shadow. */
 function put(scene: WorldScene, name: string, x: number, baseY: number, depth = 1.6, sink = GROUND_SINK): Phaser.GameObjects.Image {
@@ -86,7 +87,8 @@ const BANKS_SLOT: Record<string, string> = { 'deco.rock': 'bank_rock', 'deco.clo
 /** v0.5.6: Whisperwood's slot mapping (whisperwood/KIT.md). */
 const WOOD_SLOT: Record<string, string> = { 'deco.tent': 'camp_tent', 'deco.campfire': 'campfire', 'deco.sign': 'signpost', 'deco.old_tree': 'oak_dark', 'deco.fern': 'fern',
   'deco.mushroom': 'mushrooms', 'deco.reeds': 'reeds', 'deco.dead_tree': 'dead_tree',
-  'deco.market': 'shop_market', 'deco.rock': 'rock_large', 'deco.rocks': 'rocks_small' }; // v0.5.29: the camps
+  'deco.market': 'shop_market', 'deco.rock': 'rock_large', 'deco.rocks': 'rocks_small',
+  'deco.lamp': 'lamp_post' }; // v0.5.36: lantern nooks // v0.5.29: the camps
 /** A few stones along the river (West only; optional in the spec). x in tiles. */
 const RIVER_STONES = [22, 47, 75, 98];
 
@@ -102,7 +104,7 @@ export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
   }
   if (kit === 'whisperwood') { // v0.5.6: the area's decor slots; ledge props stand on their ledge (its base is groundY - y tiles), others on a block or the ground
     for (const d of scene.geo.decor) {
-      const name = WOOD_SLOT[d.slot], y = d.y ?? 0;
+      const name = WOOD_SLOT[d.slot], y = d.y ?? groundAt(scene.geo, d.x); // v0.5.36: hills (blocks) under ground props
       if (!name) continue;
       const ledge = scene.geo.platforms.some((p) => p.y === y && d.x >= p.x && d.x <= p.x + p.w);
       put(scene, name, d.x * TILE, physTop - y * TILE, 1.6, ledge ? 2 : GROUND_SINK); // v0.5.35: thin branch ledges sink less
@@ -113,6 +115,12 @@ export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
   }
   for (const [name, px] of LAYOUT[kit] ?? []) {
     put(scene, name, kitX(px), physTop);
+  }
+  if (kit === 'meadow_west') for (const [name, x, h] of WEST) put(scene, name, x * TILE, physTop - (h ?? groundAt(scene.geo, x)) * TILE);
+  // v0.5.36: hidden landmarks stand on their ground, hill or ledge (same sink as the area's other props)
+  for (const sc of scene.geo.secrets ?? []) {
+    const y = sc.y ?? groundAt(scene.geo, sc.x), ledge = scene.geo.platforms.some((p) => p.y === y && sc.x >= p.x && sc.x <= p.x + p.w);
+    put(scene, sc.prop, sc.x * TILE, physTop - y * TILE, 1.55, ledge && kit === 'whisperwood' ? 2 : GROUND_SINK);
   }
   if (kit === 'meadow_east') { // v0.5.33: East had no props. x in tiles; ground height from the blocks, ledge props give h. Clear of ladders, ropes and portals.
     for (const [name, x, h] of EAST) put(scene, name, x * TILE, physTop - (h ?? groundAt(scene.geo, x)) * TILE);
