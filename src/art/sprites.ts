@@ -150,8 +150,9 @@ export function iconKey(itemId: string): string {
 export function iconUrl(itemId: string): string {
   return SPRITES[`icon.${itemId}`]?.file ?? '';
 }
+const SKILL_ICON_ALIAS: Record<string, string> = { soul_drain: 'soul_drain_v2', soul_crush: 'soul_crush_v2', spirit_flow: 'spirit_flow_v2' }; // v0.5.34: distinct Spirit skill icons
 export function skillIconUrl(skillId: string): string {
-  return `art/skills-chibi/${skillId}.png`;
+  return `art/skills-chibi/${SKILL_ICON_ALIAS[skillId] ?? skillId}.png`;
 }
 const NAMED_ALIAS: Record<string, string> = {
   wool_shoulder: 'monster.wool_sheep',
