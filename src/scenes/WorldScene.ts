@@ -5,7 +5,8 @@ import Phaser from 'phaser';
 import { NAME_K, VIEW_H, ZOOM, restScrollY } from '../view';
 import type { Puppet } from '../anim/Puppet';
 import { HERO_MORE, type ClipSet } from '../anim/clipMap';
-import { wobblePost } from './world/kitProps';
+import { wobblePost, preloadSolhaven } from './world/kitProps';
+import { gateOpen, GATE_CLOSED_MSG } from '../systems/solhaven';
 import { buildHero, updatePuppets, heroAttack, heroCast, heroSwordTip, heroHurt, newHeroState, type HeroState } from './world/puppets';
 import { queueRigs, ensureRigs } from '../anim/assets';
 import { rigsForArea, rigsForMob, backgroundRigs } from '../anim/areaRigs';
@@ -64,7 +65,7 @@ interface Bolt { kind: Fx.BoltKind; head: Phaser.GameObjects.Container; vx: numb
 /** v0.5.34: `spirit` = damage from Spirit Attack (Soul Drain / Soul Crush); `drain` = heal 15% of it and restore MP for 6%. */
 interface StrikeOpt { aoe?: number; wide?: number; burnS?: number; stun?: boolean; tint?: number; kbIf?: (m: Monster) => boolean; spirit?: boolean; drain?: boolean }
 
-const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'sunlit_hollow', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'canopy_sanctum', 'shrine_camp', 'veil_glade', 'stag_hollow'];
+const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'sunlit_hollow', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'solhaven', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'canopy_sanctum', 'shrine_camp', 'veil_glade', 'stag_hollow'];
 
 export class WorldScene extends Phaser.Scene {
   areaId = 'meadow_town';
@@ -172,7 +173,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** v0.4.3: only this area's rigs load before play; the other areas' load in the background (see `create`). */
-  preload() { queueRigs(this, rigsForArea(this.areaId)); }
+  preload() { queueRigs(this, rigsForArea(this.areaId)); preloadSolhaven(this, this.areaId); }
 
   create() {
     const W = this.geo.widthTiles * TILE;
@@ -605,7 +606,7 @@ export class WorldScene extends Phaser.Scene {
       const p = Game.player;
       const before = p.inventory[id] ?? 0;
       this.useItem(id);
-      // Welcome to Meadow Town: a berry eaten from the first consumable slot
+      // Welcome to Sunfield: a berry eaten from the first consumable slot
       if ((p.inventory[id] ?? 0) < before && (id === 'strawberry' || id === 'blueberry')) Q.onAction(p, 'eat_berry', slot);
     }
     else Game.toast('Empty slot', 'info');
@@ -1128,7 +1129,7 @@ export class WorldScene extends Phaser.Scene {
     if (Game.dead) return;
     if ((Game.cooldowns.potion ?? 0) > Date.now()) return;
     if (id === 'town_scroll') { // v0.5.33: fast travel to the nearest town / camp (not from one)
-      const stop = nearestStop(this.areaId);
+      const stop = nearestStop(this.areaId, p.level);
       if (stop === this.areaId) { Game.toast('You are already in a safe place', 'warn'); return; }
       if (!P.removeItem(p, id)) return;
       Game.toast(`Town Scroll: ${DB.areas[stop]?.name ?? 'town'}`, 'info');
@@ -1269,6 +1270,7 @@ export class WorldScene extends Phaser.Scene {
       if (!portal.target) { Game.toast('That path is not open yet.', 'info'); return; }
       // v0.3.0: the Whisperwood road opens with Mist on the North Road.
       if (portal.target === 'whisperwood' && !Q.roadOpen(Game.player)) { Game.toast('The mist is too thick to follow. Pell might know the way.', 'info'); return; }
+      if (portal.target === 'solhaven' && !gateOpen(Game.player.level)) { Game.toast(GATE_CLOSED_MSG, 'info'); return; } // v0.5.37: Solhaven's gate opens at Lv 10
       this.travel(portal.target, portal.arriveX, portal.arriveY);
     }
   }
@@ -1287,7 +1289,7 @@ export class WorldScene extends Phaser.Scene {
     else if (this.nearNpc()) text = `E: talk to ${this.nearNpc()!.name.split(' (')[0]}`;
     else if (this.nearChest()) text = 'E: open storage';
     else if (nearSecret(this)) text = nearSecret(this)!.to ? 'E: enter' : 'E: inspect';
-    else if (this.nearPortal()) text = !this.nearPortal()!.target ? 'Closed (later)' : this.nearPortal()!.target === 'whisperwood' && !Q.roadOpen(Game.player) ? 'Too misty' : 'E: enter';
+    else if (this.nearPortal()) text = !this.nearPortal()!.target ? 'Closed (later)' : this.nearPortal()!.target === 'whisperwood' && !Q.roadOpen(Game.player) ? 'Too misty' : this.nearPortal()!.target === 'solhaven' && !gateOpen(Game.player.level) ? 'Opens at Lv 10' : 'E: enter';
     const keyed = text.startsWith('E: ');
     const show = !!text && !Game.dead && !Game.menuOpen;
     // v0.5.21d: setText redraws the canvas + re-uploads the texture, so only on change; nothing to place while hidden

@@ -25,7 +25,7 @@ export function renderSkills(hud: Hud) {
   if (!paths.length) {
     $('#p-skills').classList.add('empty');
     $('#p-skills').innerHTML = `<div class="frame-title">Paths <small>(K)</small><button class="x" data-close="skills">×</button></div>
-      <p class="path-none">Calden in Meadow Town can set you on a Path.</p>${upgradeBtn(hud)}${hint('Esc close')}`;
+      <p class="path-none">Calden in Sunfield can set you on a Path.</p>${upgradeBtn(hud)}${hint('Esc close')}`;
     return;
   }
   $('#p-skills').classList.remove('empty');

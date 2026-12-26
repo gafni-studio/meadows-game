@@ -148,7 +148,7 @@ export function die(scene: WorldScene): void {
   Game.dead = true;
   const lost = P.applyDeathPenalty(p);
   (scene.player.body as Phaser.Physics.Arcade.Body).setVelocityX(0);
-  Game.toast(`You were defeated. Lost ${lost} XP. Returning to ${DB.areas[nearestStop(scene.areaId)]?.name ?? 'town'}…`, 'warn');
+  Game.toast(`You were defeated. Lost ${lost} XP. Returning to ${DB.areas[nearestStop(scene.areaId, Game.player.level)]?.name ?? 'town'}…`, 'warn');
   Game.events.emit('dead', true);
   Game.changed();
   scene.time.delayedCall(ASSUME.respawnDelayMs, () => {
@@ -165,7 +165,7 @@ function respawn(scene: WorldScene): void {
     p.mp = P.maxMp(p);
     Game.buffs = {};
     Game.events.emit('dead', false);
-    const stop = nearestStop(scene.areaId); // v0.5.33: nearest town / camp, not always Meadow Town
+    const stop = nearestStop(scene.areaId, Game.player.level); // v0.5.33: nearest town / camp, not always Sunfield
     scene.scene.restart({ area: stop, x: AREAS[stop].spawnX });
   }
 }

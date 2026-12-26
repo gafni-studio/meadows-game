@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { TILE } from '../../data/assumptions';
+import { ART, NAME_K, ZOOM } from '../../view';
 import type { WorldScene } from '../WorldScene';
 
 /**
@@ -19,6 +20,10 @@ export function buildSecrets(scene: WorldScene): void {
     // the shimmer sits low in the doorway / on the shrine's lamp, hidden until the Hero is near
     const glow = scene.add.circle(s.x * TILE, y - (s.prop === 'lantern_shrine' ? 46 : 22), 3, 0xfff2a8, 0.9).setDepth(3).setVisible(false);
     scene.tweens.add({ targets: glow, alpha: 0.25, scale: 1.8, yoyo: true, repeat: -1, duration: 700 });
+    if (s.label) { // v0.5.37: a sealed spoke arch is named over its top (the gate art is 442 kit px tall)
+      scene.worldLabels.push(scene.add.text(s.x * TILE, y + 4 - 442 * ART - 4, s.label, { fontFamily: 'monospace', fontSize: '11px', color: '#ffd7a0', stroke: '#000', strokeThickness: 3 })
+        .setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(4));
+    }
     scene.secrets.push({ id: s.id, x: s.x * TILE, y, to: s.to, arriveX: s.arriveX, arriveY: s.arriveY, glow });
   }
 }

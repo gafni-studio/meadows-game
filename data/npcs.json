@@ -1,6 +1,6 @@
 {
   "tab": "npcs",
-  "note": "NOTE: Player-facing NPC lines. `desc` is shown in the talk dialog (or kept for later if the role opens a window directly). `notes` is design-only and is never shown in game. v0.1.2-descs.  v0.2.8: Tamsin, the Magician Path tutorial giver in Meadow Town.  v0.3.0: Wren, the woodwarden, at the Whisperwood camp.  v0.5.29: Wren moved to Whisperwood Camp; Bramble (Leather trader) and the Shrine Keeper (travel, two quests).",
+  "note": "NOTE: Player-facing NPC lines. `desc` is shown in the talk dialog (or kept for later if the role opens a window directly). `notes` is design-only and is never shown in game. v0.1.2-descs.  v0.2.8: Tamsin, the Magician Path tutorial giver in Sunfield.  v0.3.0: Wren, the woodwarden, at the Whisperwood camp.  v0.5.29: Wren moved to Whisperwood Camp; Bramble (Leather trader) and the Shrine Keeper (travel, two quests).  v0.5.37: Orion, Torin, Lyra, Kestrel (Solhaven).",
   "columns": [
     "id",
     "name",
@@ -20,7 +20,7 @@
       "id": "pell",
       "name": "Pell",
       "role": "hint",
-      "desc": "Welcome to Meadow Town! Head out the west gate to Meadow West — mice and sheep leave you be unless you hit them. Later, the east gate leads to the hills and the Dirt Banks.",
+      "desc": "Welcome to Sunfield! Head out the west gate to Meadow West — mice and sheep leave you be unless you hit them. Later, the east gate leads to the hills and the Dirt Banks.",
       "notes": "Town greeter. Grants sq_welcome on first talk. Tutorial-length dialog is longer than item descs on purpose. v0.2.0: mentions the open dirt path to the Dirt Banks.  v0.2.4: After a first passive point, Pell offers The Dirt Path.  v0.2.5: gives What the Dirt Keeps after The Dirt Path. Multi-line dialogue at quest start and turn-in. Default greeting is a few short lore lines."
     },
     {
@@ -56,14 +56,42 @@
       "name": "Bramble",
       "role": "shop",
       "desc": "Leathers cut to fit, and a few things for the road.",
-      "notes": "v0.5.29. Trader at Whisperwood Camp. Sells the Leather set at 200c and a few consumables. Static sprite (art/camp/npc_bramble.png)."
+      "notes": "v0.5.29. Trader at Whisperwood Camp. Sells the Leather set at 200c and a few consumables. Rigged since v0.5.34."
     },
     {
       "id": "shrine_keeper",
       "name": "Shrine Keeper",
       "role": "travel",
       "desc": "The shrine keeps its own counsel. I keep the path.",
-      "notes": "v0.5.29. Keeper of the Shrine Camp. Two short quests; offers fast travel. Static sprite (art/camp/npc_shrine_keeper.png)."
+      "notes": "v0.5.29. Keeper of the Shrine Camp. Two short quests; offers fast travel. v0.5.37: rigged (idle, talk)."
+    },
+    {
+      "id": "orion",
+      "name": "Elder Orion",
+      "role": "hint",
+      "desc": "Solhaven's walls are old, and so are its stories. Sit a while.",
+      "notes": "v0.5.37. Council Elder and Lorekeeper of Solhaven; city welcome quest. Rigged (idle, talk)."
+    },
+    {
+      "id": "torin",
+      "name": "Master Torin",
+      "role": "smith",
+      "desc": "The anvil is hot. What do you need tempered?",
+      "notes": "v0.5.37. Solhaven Master Smith; Gear Upgrade window and a forge quest. Rigged."
+    },
+    {
+      "id": "lyra",
+      "name": "Lyra",
+      "role": "shop",
+      "desc": "Draughts, scrolls, and anything that glows.",
+      "notes": "v0.5.37. Solhaven Apothecary & Arcane Merchant: potions, Town Scrolls; spirit reagent quest. Rigged."
+    },
+    {
+      "id": "kestrel",
+      "name": "Captain Kestrel",
+      "role": "travel",
+      "desc": "The gate is open, the road is long. I can send you back to a place you have walked.",
+      "notes": "v0.5.37. Solhaven Gatewarden & Bounty Captain; fast travel and a bounty quest. Rigged."
     }
   ]
 }

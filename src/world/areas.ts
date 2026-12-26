@@ -14,7 +14,7 @@ export interface Platform { x: number; y: number; w: number }
 export interface Block { x: number; w: number; h: number }
 export interface Climb { x: number; y0: number; y1: number; kind: 'ladder' | 'rope' | 'vine' | 'root' }
 export interface SpawnZone { x: [number, number]; y?: number; n?: number; fly?: number }
-export type Ambient = 'meadow' | 'hills' | 'river' | 'cave' | 'forest' | 'veil';
+export type Ambient = 'meadow' | 'hills' | 'river' | 'cave' | 'forest' | 'veil' | 'solhaven';
 
 export interface AreaGeometry {
   widthTiles: number;
@@ -26,7 +26,7 @@ export interface AreaGeometry {
   hills?: [number, number];
   ambient?: Ambient;
   /** v0.3.2: draw this map from a painted tile kit (visuals only). */
-  kit: 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood';
+  kit: 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood' | 'solhaven';
   safe: boolean;
   /** v0.5.2: a town: the Hero walks (slower, `walk` clip) instead of running. */
   town?: boolean;
@@ -38,11 +38,12 @@ export interface AreaGeometry {
   /** Water drawn over the base ground (purely visual). */
   water?: { x: number; w: number; kind: 'river' | 'bog' }[];
   decor: { slot: string; x: number; y?: number }[];
-  npcs: { id: 'mara' | 'pell' | 'calden' | 'ila' | 'tamsin' | 'wren' | 'bramble' | 'shrine_keeper'; name: string; x: number; role: 'shop' | 'hint' | 'soon' | 'trainer' | 'exchange' | 'path' | 'travel' }[];
-  portals: { x: number; dir: 'east' | 'west' | 'north' | 'south'; arriveX: number; y?: number; arriveY?: number }[];
+  npcs: { id: 'mara' | 'pell' | 'calden' | 'ila' | 'tamsin' | 'wren' | 'bramble' | 'shrine_keeper' | 'orion' | 'torin' | 'lyra' | 'kestrel'; name: string; x: number; role: 'shop' | 'hint' | 'soon' | 'trainer' | 'exchange' | 'path' | 'travel' | 'smith' }[];
+  /** v0.5.37: `frame` draws a painted gate (public/art/solhaven) behind the portal ring. */
+  portals: { x: number; dir: 'east' | 'west' | 'north' | 'south'; arriveX: number; y?: number; arriveY?: number; frame?: 'solhaven_gate' }[];
   /** Where each monster type spawns. */
   spawnZones: Record<string, SpawnZone[]>;
-  /** Practice post x (tiles). Meadow Town, east gate. */
+  /** Practice post x (tiles). Sunfield, east gate. */
   practicePost?: number;
   /** Named quest foes: spawned only while their kill-step is active. */
   namedSpawns?: { id: string; x: number; y?: number }[];
@@ -55,8 +56,19 @@ export interface AreaGeometry {
   /** v0.5.34: painted-sign captions (x tiles, text) drawn over a `deco.sign`. */
   signs?: { x: number; text: string }[];
   /** v0.5.36: hidden landmarks (x tiles, `y` = ledge height): Up / E at one enters `to`, an `exit` returns, an `inspect` starts a quest. No portal ring. */
-  secrets?: { id: string; prop: 'hollow_oak' | 'ruined_arch' | 'lantern_shrine'; x: number; y?: number; to?: string; arriveX?: number; arriveY?: number }[];
+  /** v0.5.37: `solhaven_gate` props are sealed spoke arches (`label` over the arch; inspecting shows its lore, see systems/solhaven.ts). */
+  secrets?: { id: string; prop: 'hollow_oak' | 'ruined_arch' | 'lantern_shrine' | 'solhaven_gate'; label?: string; x: number; y?: number; to?: string; arriveX?: number; arriveY?: number }[];
 }
+
+/**
+ * v0.5.37: a stone terrace as nested half-tile steps (the auto step-up walks every one). Step k (height 0.5k) spans
+ * [left[k-1], right[k-1]); lefts rise and rights fall, so the steps stack into a stair-sided mound.
+ */
+function terraces(left: number[], right: number[]): Block[] {
+  return left.map((x, i) => ({ x, w: right[i] - x, h: (i + 1) * 0.5 }));
+}
+const SOL_LEFT = [42, 44, 46, 48, 50, 52, 72, 74, 76, 78, 80, 82]; // h 0.5..3 up to the Plaza (52), 3.5..6 up to the Terrace (82)
+const SOL_RIGHT = SOL_LEFT.map((_, i) => 108 + (11 - i)); // the Terrace ends at 108; steps fall one tile each to 119
 
 export const AREAS: Record<string, AreaGeometry> = {
   meadow_town: {
@@ -292,13 +304,50 @@ export const AREAS: Record<string, AreaGeometry> = {
       { slot: 'deco.rock', x: 24, y: 9 }, { slot: 'deco.rock', x: 100, y: 9 },
     ],
     npcs: [],
-    portals: [{ x: 2, y: 4, dir: 'west', arriveX: 108 }, { x: 110, y: 4, dir: 'east', arriveX: 3 }],
+    portals: [{ x: 2, y: 4, dir: 'west', arriveX: 108 }, { x: 110, y: 4, dir: 'east', arriveX: 6, frame: 'solhaven_gate' }], // v0.5.37: the far-east exit is Solhaven's gate (Lv 10+)
     spawnZones: {
       ember_beetle: [{ x: [6, 56], y: 4, n: 3 }, { x: [84, 106], y: 4, n: 1 }, { x: [9, 29], y: 9, n: 1 }, { x: [43, 57], y: 9, n: 1 }],
       spark_bug: [{ x: [20, 56], y: 4, n: 2 }, { x: [82, 106], y: 4, n: 1 }, { x: [87, 105], y: 9, n: 2 }],
       earth_sprite: [{ x: [12, 54], y: 4, n: 2 }, { x: [10, 28], y: 9, n: 1 }, { x: [88, 104], y: 9, n: 1 }],
     },
     namedSpawns: [{ id: 'bank_cracker', x: 70 }, { id: 'cinderback', x: 100, y: 9 }],
+  },
+
+  // v0.5.37: Solhaven, Meadows' first large city (Lv 10+), east of Dirt Banks East. Three tiers of stone terraces (stairs are half-tile steps):
+  // the Market & Gate Street (ground), the Spirit Fountain Plaza (3 tiles up) and the Council & Apothecary Terrace (6 up), with a rooftop nook on a
+  // ladder. Four sealed spoke arches (Pilgrim's Ascent, Highland Sanctum, Sunken Catacombs, Skybridge Terrace) wait for the Lv 10-15 expansion.
+  solhaven: {
+    widthTiles: 130,
+    heightTiles: 20,
+    sky: 0xf2c28a,
+    ground: 'grass',
+    hills: [0xd9a46a, 0xb98a5a],
+    ambient: 'solhaven',
+    kit: 'solhaven',
+    town: true,
+    safe: true,
+    spawnX: 7 * 32,
+    chest: 21.5,
+    blocks: terraces(SOL_LEFT, SOL_RIGHT),
+    // the rooftop nook over the Apothecary (width 128 + 256n px = 8.75 tiles)
+    platforms: [{ x: 93, y: 11, w: 8.75 }],
+    climbs: [{ x: 100.5, y0: 6, y1: 11, kind: 'ladder' }],
+    decor: [],
+    secrets: [
+      { id: 'solhaven_nook', prop: 'lantern_shrine', x: 97, y: 11 },
+      { id: 'spoke_vault', prop: 'solhaven_gate', label: 'Sunken Catacombs', x: 40 },
+      { id: 'spoke_north', prop: 'solhaven_gate', label: 'Highland Sanctum', x: 69.5, y: 3 },
+      { id: 'spoke_sky', prop: 'solhaven_gate', label: 'Skybridge Terrace', x: 105, y: 6 },
+      { id: 'spoke_east', prop: 'solhaven_gate', label: "Pilgrim's Ascent", x: 126 },
+    ],
+    npcs: [
+      { id: 'kestrel', name: 'Captain Kestrel (Gatewarden)', x: 8, role: 'travel' },
+      { id: 'torin', name: 'Master Torin (Smith)', x: 32.5, role: 'smith' },
+      { id: 'orion', name: 'Elder Orion', x: 87, role: 'hint' },
+      { id: 'lyra', name: 'Lyra (Apothecary)', x: 96, role: 'shop' },
+    ],
+    portals: [{ x: 3, dir: 'west', arriveX: 106, arriveY: 4, frame: 'solhaven_gate' }],
+    spawnZones: {},
   },
 
   // v0.3.0: the misty forest north of Meadow East. Wren's camp at the west edge; the forest floor (a raised

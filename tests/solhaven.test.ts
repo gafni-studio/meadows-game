@@ -1,0 +1,132 @@
+/** v0.5.37: the Sunfield rename, Solhaven (Lv 10+ city), its sealed spokes, the five rigged NPCs and the city quests. */
+import { describe, it, expect } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { DB } from '../src/data/db';
+import { AREAS } from '../src/world/areas';
+import { groundAt } from '../src/world/surface';
+import { NPC_RIGS } from '../src/anim/clipMap';
+import { rigsForArea } from '../src/anim/areaRigs';
+import { gateOpen, GATE_CLOSED_MSG, SPOKES, SOLHAVEN_LEVEL } from '../src/systems/solhaven';
+import { nearestStop, destinations, TRAVEL_STOPS } from '../src/systems/travel';
+import * as Q from '../src/systems/Quests';
+import * as P from '../src/systems/Player';
+import { freshHero, talk } from './helpers';
+
+const clipsOf = (rig: string): string[] => Object.keys(JSON.parse(readFileSync(`animations/${rig}.json`, 'utf8')).clips);
+
+describe('v0.5.37 Sunfield', () => {
+  it('shows Sunfield everywhere the player reads, keeps the area id', () => {
+    expect(DB.areas.meadow_town.name).toBe('Sunfield');
+    expect(AREAS.meadow_town).toBeTruthy();
+    const text = ['quest_dialogue', 'skill_quests', 'npcs', 'map_layout'].map((f) => readFileSync(`data/${f}.json`, 'utf8')).join('\n');
+    expect(text).not.toMatch(/Meadow Town/);
+  });
+});
+
+describe('v0.5.37 Solhaven gate and city', () => {
+  it('the gate opens at Level 10 and says so, warmly, below it', () => {
+    expect([9, 10].map(gateOpen)).toEqual([false, true]);
+    expect(SOLHAVEN_LEVEL).toBe(10);
+    expect(GATE_CLOSED_MSG).toMatch(/Level 10/);
+  });
+  it('Dirt Banks East leads east to Solhaven and back, through painted gates', () => {
+    expect(DB.areas.dirt_banks_east.links.east).toBe('solhaven');
+    expect(DB.areas.solhaven.links.west).toBe('dirt_banks_east');
+    expect(AREAS.dirt_banks_east.portals.find((p) => p.dir === 'east')?.frame).toBe('solhaven_gate');
+    expect(AREAS.solhaven.portals.find((p) => p.dir === 'west')?.frame).toBe('solhaven_gate');
+    for (const f of ['hall', 'forge', 'apothecary', 'house_a', 'house_b', 'gate', 'fountain', 'lamp']) expect(existsSync(`public/art/solhaven/solhaven_${f}.png`), f).toBe(true);
+  });
+  it('is a big safe multi-tier town with a Stash, music and a fast travel stop', () => {
+    const s = AREAS.solhaven;
+    expect(s.widthTiles).toBeGreaterThanOrEqual(115);
+    expect(s.widthTiles).toBeLessThanOrEqual(130);
+    expect(s.widthTiles).toBeGreaterThan(AREAS.meadow_town.widthTiles * 2);
+    expect([s.heightTiles, s.safe, s.town, s.chest != null]).toEqual([20, true, true, true]);
+    expect(Math.max(...(s.blocks ?? []).map((b) => b.h))).toBeGreaterThanOrEqual(6); // three tiers: street, plaza (3), terrace (6)
+    expect(TRAVEL_STOPS).toContain('solhaven');
+    expect(readFileSync('src/systems/Sfx.ts', 'utf8')).toMatch(/solhaven: 'meadow_town'/);
+  });
+  it('NPCs, arches and the nook stand on solid ground; ladders reach the nook', () => {
+    const s = AREAS.solhaven;
+    const want: Record<string, number> = { kestrel: 0, torin: 0, orion: 6, lyra: 6 };
+    for (const n of s.npcs) expect(groundAt(s, n.x), n.id).toBe(want[n.id]);
+    for (const a of s.secrets!.filter((x) => x.prop === 'solhaven_gate')) expect(groundAt(s, a.x), a.id).toBe(a.y ?? 0);
+    const nook = s.secrets!.find((x) => x.id === 'solhaven_nook')!;
+    const plat = s.platforms.find((p) => p.y === nook.y && nook.x >= p.x && nook.x <= p.x + p.w);
+    expect(plat).toBeTruthy();
+    expect(s.climbs!.some((c) => c.y1 === nook.y && c.y0 === groundAt(s, c.x) && c.x >= plat!.x && c.x <= plat!.x + plat!.w)).toBe(true);
+  });
+  it('four sealed spokes, each with lore', () => {
+    const arches = AREAS.solhaven.secrets!.filter((x) => x.prop === 'solhaven_gate');
+    expect(arches.map((a) => a.label).sort()).toEqual(['Highland Sanctum', "Pilgrim's Ascent", 'Skybridge Terrace', 'Sunken Catacombs']);
+    for (const a of arches) { expect(a.to, a.id).toBeUndefined(); expect(SPOKES[a.id].lore.length, a.id).toBeGreaterThan(20); }
+  });
+  it('a Lv 1-9 Hero never respawns or scrolls to Solhaven; a Lv 10 Hero from Dirt Banks East does', () => {
+    expect(nearestStop('dirt_banks_east', 9)).not.toBe('solhaven');
+    expect(nearestStop('dirt_banks_east', 10)).toBe('solhaven');
+    const { p } = freshHero();
+    expect(destinations(p, 'meadow_town').some((d) => d.id === 'solhaven')).toBe(false); // not visited yet
+  });
+});
+
+describe('v0.5.37 rigged NPCs', () => {
+  it('all five are rigged with idle and talk; the Solhaven area loads exactly them', () => {
+    for (const id of ['shrine_keeper', 'orion', 'torin', 'lyra', 'kestrel']) {
+      expect(NPC_RIGS[id], id).toBeTruthy();
+      expect(clipsOf(id), id).toEqual(expect.arrayContaining(['idle', 'talk']));
+      expect(existsSync(`rigs/${id}/atlas.png`), id).toBe(true);
+    }
+    expect(rigsForArea('solhaven')).toEqual(expect.arrayContaining(['orion', 'torin', 'lyra', 'kestrel']));
+    expect(rigsForArea('shrine_camp')).toContain('shrine_keeper');
+    for (const id of Object.keys(DB.npcs)) expect(NPC_RIGS[id], `${id} has no static sprite fallback`).toBeTruthy();
+  });
+  it("Lyra sells potions and Town Scrolls", () => {
+    const sells = DB.shop.filter((r) => r.vendor === 'lyra' && r.role === 'sell').map((r) => r.item_id);
+    expect(sells).toEqual(expect.arrayContaining(['spring_draught', 'mint_draught', 'town_scroll']));
+  });
+});
+
+describe('v0.5.37 Solhaven quests', () => {
+  it('nothing starts before the Hero has walked into Solhaven at Lv 10', () => {
+    const { p } = freshHero();
+    p.level = 10;
+    Q.offerAll(p, true);
+    expect(Q.state(p, 'ql_sol_welcome').step).toBe(0);
+    p.questFlags = { ...p.questFlags, visited_solhaven: true };
+    p.level = 9;
+    Q.offerAll(p, true);
+    expect(Q.state(p, 'ql_sol_welcome').step).toBe(0);
+  });
+  it('the welcome tour, then Torin, Lyra and Kestrel each have a quest the Hero can finish', () => {
+    const { p } = freshHero();
+    p.level = 10;
+    p.questFlags = { ...p.questFlags, visited_solhaven: true };
+    Q.offerAll(p, true);
+    expect(Q.markerFor(p, 'orion')).toBe('!');
+    for (const npc of ['orion', 'lyra', 'kestrel', 'orion']) talk(p, npc);
+    expect(Q.isDone(p, 'ql_sol_welcome')).toBe(true);
+    Q.offerAll(p, true);
+    for (const l of ['ql_sol_forge', 'ql_sol_reagent', 'ql_sol_bounty']) expect(Q.state(p, l).step, l).toBe(1);
+    talk(p, 'torin'); P.addItem(p, 'metal_scrap', 6); P.addItem(p, 'stone', 8);
+    expect(Q.markerFor(p, 'torin')).toBe('?');
+    talk(p, 'torin');
+    expect(Q.isDone(p, 'ql_sol_forge')).toBe(true);
+    talk(p, 'lyra'); P.addItem(p, 'wisp_dust', 6); P.addItem(p, 'spirit_essence', 3);
+    talk(p, 'lyra');
+    expect(Q.isDone(p, 'ql_sol_reagent')).toBe(true);
+    expect(p.inventory.town_scroll).toBe(2);
+    talk(p, 'kestrel');
+    for (let i = 0; i < 6; i++) { Q.onKill(p, 'briar_boar'); Q.onKill(p, 'moss_wolf'); }
+    talk(p, 'kestrel');
+    expect(Q.isDone(p, 'ql_sol_bounty')).toBe(true);
+  });
+  it('the rooftop nook is a hidden discovery: inspect starts it, an offering finishes it', () => {
+    const { p } = freshHero();
+    expect(Q.journal(p).some((j) => j.line === 'ql_sol_nook')).toBe(false);
+    Q.onInspect(p, 'solhaven_nook');
+    expect(Q.state(p, 'ql_sol_nook').step).toBe(1);
+    P.addItem(p, 'fiber', 2); P.addItem(p, 'wisp_dust', 2);
+    Q.onInspect(p, 'solhaven_nook');
+    expect(Q.isDone(p, 'ql_sol_nook')).toBe(true);
+  });
+});

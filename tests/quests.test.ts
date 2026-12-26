@@ -11,7 +11,7 @@ import { makeGear } from '../src/systems/Gear';
 import { COLLECT } from '../src/systems/quests/maps';
 import { furBonus, questWants } from '../src/systems/quests/wants';
 
-/** Play Welcome to Meadow Town to the end the way a player would. */
+/** Play Welcome to Sunfield to the end the way a player would. */
 function playIntro(p: P.PlayerData) {
   talk(p, 'pell');
   talk(p, 'mara');
@@ -33,7 +33,7 @@ function playWarrior(p: P.PlayerData) {
 }
 
 describe('a fresh Hero', () => {
-  it('sees only Welcome to Meadow Town, with Pell marked', () => {
+  it('sees only Welcome to Sunfield, with Pell marked', () => {
     const { p } = freshHero();
     expect(Object.keys(p.questLog!)).toEqual(['ql_intro']);
     expect(Q.markerFor(p, 'pell')).toBe('!');
@@ -49,7 +49,7 @@ describe('a fresh Hero', () => {
     const gifts = rewards.filter((r) => !r.final).map((r) => r.rows.join());
     expect(gifts).toEqual(['5 Copper', '2× Blueberry', '1× Meadow Dew', '1× Clear Dew', '2× Strawberry']); // v0.5.10: eight steps
     const done = rewards.find((r) => r.final)!;
-    expect(done.name).toBe('Welcome to Meadow Town');
+    expect(done.name).toBe('Welcome to Sunfield');
     expect(done.rows).toEqual(['30 XP']);
     expect(Q.isActive(p, 'ql_warrior')).toBe(true);
   });

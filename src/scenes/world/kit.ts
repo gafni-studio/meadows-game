@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { TILE } from '../../data/assumptions';
 import { ART, OFFX, OFFY, VIEW_W, restScrollY } from '../../view';
 import type { WorldScene } from '../WorldScene';
-import { caveTint, preloadBanks, riverSpans, riverBed, riverFront, rootClimb } from './banks';
+import { caveTint, SOL_SKY_TINT, SOL_HILL_TINT, preloadBanks, riverSpans, riverBed, riverFront, rootClimb } from './banks';
 import { preloadWood, bogSpans, bogBed, bogFront, vineClimb } from './wood';
 
 /**
@@ -15,11 +15,11 @@ import { preloadWood, bogSpans, bogBed, bogFront, vineClimb } from './wood';
  * characters, then `grass_front` over their feet.
  */
 /** Kit id -> asset folder and texture prefix (v0.4.2: West and Town use the same renderer as East). */
-export type KitId = 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood';
+export type KitId = 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood' | 'solhaven';
 /** v0.5.6: Sunny Pasture draws with Meadow West's tiles (its own near hills); Whisperwood has `wood`. */
-const PREFIX: Record<KitId, string> = { meadow_east: 'east', meadow_west: 'west', meadow_town: 'town', dirt_banks: 'banks', sunny_pasture: 'west', whisperwood: 'wood' };
+const PREFIX: Record<KitId, string> = { meadow_east: 'east', meadow_west: 'west', meadow_town: 'town', dirt_banks: 'banks', sunny_pasture: 'west', whisperwood: 'wood', solhaven: 'east' }; // v0.5.37: Solhaven's stone terraces are Meadow East's ledge, ladder and ground pieces, tinted golden
 /** Kits with their own preload (the rest load the common piece list below). */
-const OWN_PRELOAD = new Set<KitId>(['dirt_banks', 'sunny_pasture', 'whisperwood']);
+const OWN_PRELOAD = new Set<KitId>(['dirt_banks', 'sunny_pasture', 'whisperwood', 'solhaven']);
 /** Town is flat: its kit has no platform, ladder or rope pieces. */
 const FLAT = new Set(['platform_mid', 'platform_left', 'platform_right', 'platform_under_mid', 'platform_under_left', 'platform_under_right', 'ladder_top', 'ladder_mid', 'ladder_bottom', 'rope_top', 'rope_mid', 'rope_bottom']);
 const TILES = ['ground_top', 'ground_top_256', 'ground_fill', 'ground_fill_256', 'ground_cap_left', 'ground_cap_right', 'ground_fill_cap_left', 'ground_fill_cap_right',
@@ -52,6 +52,7 @@ export const kitPortalKey = (kit: KitId, cave = false) => (kit === 'dirt_banks' 
 const backdrop = (kit: KitId): [string, string, string] => {
   if (kit === 'dirt_banks') return ['west.sky', 'banks.far', 'banks.near'];
   if (kit === 'sunny_pasture') return ['west.sky', 'west.far', 'pasture.near'];
+  if (kit === 'solhaven') return ['town.sky', 'town.far', 'town.near']; // v0.5.37: the town backdrop, warmed to a golden twilight
   const p = PREFIX[kit];
   return [`${p}.sky`, `${p}.far`, `${p}.near`];
 };
@@ -75,12 +76,14 @@ export function kitParallax(scene: WorldScene, kit: KitId, W: number, H: number)
     return;
   }
   const [skyKey, farKey, nearKey] = backdrop(kit);
-  scene.add.image(OFFX, OFFY, skyKey).setOrigin(0, 0).setScale(S).setScrollFactor(0).setDepth(DEPTH.sky); // 1920x1080 = exactly the view
+  const dusk = kit === 'solhaven';
+  const sky = scene.add.image(OFFX, OFFY, skyKey).setOrigin(0, 0).setScale(S).setScrollFactor(0).setDepth(DEPTH.sky); // 1920x1080 = exactly the view
+  if (dusk) sky.setTint(SOL_SKY_TINT);
   const iw = 1920 * S; // 600 world units per hill picture
   for (const [key, sf, depth] of [[farKey, 0.2, DEPTH.far], [nearKey, 0.45, DEPTH.near]] as const) {
     const y = restScrollY(H) * sf + OFFY; // at rest on the base ground the layer's top is the screen's top
     const n = Math.ceil((W * sf + OFFX * 2 + VIEW_W) / iw) + 1;
-    for (let i = 0; i < n; i++) scene.add.image(i * iw, y, key).setOrigin(0, 0).setScale(S).setScrollFactor(sf, sf).setDepth(depth);
+    for (let i = 0; i < n; i++) { const h = scene.add.image(i * iw, y, key).setOrigin(0, 0).setScale(S).setScrollFactor(sf, sf).setDepth(depth); if (dusk) h.setTint(SOL_HILL_TINT); }
   }
 }
 

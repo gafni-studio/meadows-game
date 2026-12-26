@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.37
+Sunfield and Solhaven. Meadow Town is now **Sunfield** on screen (id `meadow_town`, saves unchanged). New Lv 10+ city **Solhaven** east of Dirt Banks East: three terrace tiers, the eight painted buildings and props, Stash, fast travel stop, four sealed spoke arches, a rooftop nook. Orion, Torin, Lyra, Kestrel and the Shrine Keeper are rigged (no static NPC sprites left). Five Solhaven quests. See `docs/v0.5.37.md`.
+
 ## v0.5.36
 Zone overhaul and secrets. Meadow West and Briar Trail rebuilt as multi-tier maps (hills, ledges, ladders / vines / ropes / roots); Hollow Oak and Ruined Arch landmarks; thick mossy bough ledges in Whisperwood, Briar Trail, Veil Glade. Two hidden zones with no portal ring (Up or E at the landmark): Sunlit Hollow (rare Golden Sheep) and Canopy Sanctum (Lantern Shrine). Three secret quests: Shrine in the Canopy (inspect), A Light Worth Mending (Cracked Lantern drop), A Quiet Nod (Antler Crown or Hunting / Meditation rank 2). See `docs/v0.5.36.md`.
 

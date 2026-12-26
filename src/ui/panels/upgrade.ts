@@ -9,7 +9,7 @@ import { reqBox } from '../req';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
 
-export function renderUpgrade(vendor: 'Calden' | 'Wren' = 'Calden'): void {
+export function renderUpgrade(vendor: 'Calden' | 'Wren' | 'Torin' = 'Calden'): void {
   const p = Game.player;
   const pieces = Object.values(p.gearItems).filter((g) => !U.cannotUpgrade(g) || U.levelOf(g) > 0);
   const worn = new Set(Object.values(p.equipment));
