@@ -20,3 +20,20 @@ export const visited = (p: P.PlayerData, area: string): boolean => area === 'mea
 export function destinations(p: P.PlayerData, here: string): { id: string; name: string; x: number }[] {
   return TRAVEL_STOPS.filter((a) => a !== here && AREAS[a] && visited(p, a)).map((a) => ({ id: a, name: DB.areas[a]?.name ?? a, x: AREAS[a].spawnX }));
 }
+
+/** v0.5.33: the nearest town / camp by walking distance over the area links (BFS). Town when nothing is found. Used by death and the Town Scroll. */
+export function nearestStop(from: string): string {
+  if (TRAVEL_STOPS.includes(from)) return from;
+  const seen = new Set([from]);
+  let wave = [from];
+  while (wave.length) {
+    const next: string[] = [];
+    for (const a of wave) for (const t of Object.values(DB.areas[a]?.links ?? {})) {
+      if (!t || seen.has(t) || !AREAS[t]) continue;
+      if (TRAVEL_STOPS.includes(t)) return t;
+      seen.add(t); next.push(t);
+    }
+    wave = next;
+  }
+  return 'meadow_town';
+}

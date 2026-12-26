@@ -143,7 +143,7 @@
       "monster_ids": "frost_moth, spark_bug, shrine_wisp",
       "spawn_counts": "frost_moth 5, spark_bug 4, shrine_wisp 3",
       "connections": "west: dirt_banks_east; east: dusk_margin",
-      "notes": "A small old shrine in a quieter part of the meadow. Frost Moths in the morning dew, Spark Bugs along the stones, Shrine Wisps close to the shrine itself. No new shop — return to town through the path."
+      "notes": "A small old shrine in a quieter part of the meadow. Frost Moths in the morning dew, Cave Bugs along the stones, Shrine Wisps close to the shrine itself. No new shop — return to town through the path."
     },
     {
       "id": "dusk_margin",
@@ -154,7 +154,7 @@
       "monster_ids": "angry_bull, spark_bug, dusk_wisp",
       "spawn_counts": "angry_bull 5, spark_bug 3, dusk_wisp 4",
       "connections": "west: meadow_shrine; north: stump_hollow",
-      "notes": "The dim eastern edge of the meadow. Meadow Boars root the brush, a few Spark Bugs still snap in the grass, and Dusk Wisps drift as the light falls. The path north leads to the boss clearing. Spark Bugs also appear at Meadow Shrine — overlapping, not the whole zone."
+      "notes": "The dim eastern edge of the meadow. Meadow Boars root the brush, a few Cave Bugs still snap in the grass, and Dusk Wisps drift as the light falls. The path north leads to the boss clearing. Cave Bugs also appear at Meadow Shrine — overlapping, not the whole zone."
     },
     {
       "id": "stump_hollow",

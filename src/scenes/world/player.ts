@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { playSfx } from '../../systems/Sfx';
-import { consumableEffect } from '../../data/db';
+import { consumableEffect, DB } from '../../data/db';
+import { nearestStop } from '../../systems/travel';
 import { ANIM, ASSUME, REGEN } from '../../data/assumptions';
 import { AREAS } from '../../world/areas';
 import { groundAt, stepUpTo } from '../../world/surface';
@@ -145,7 +146,7 @@ export function die(scene: WorldScene): void {
   Game.dead = true;
   const lost = P.applyDeathPenalty(p);
   (scene.player.body as Phaser.Physics.Arcade.Body).setVelocityX(0);
-  Game.toast(`You were defeated. Lost ${lost} XP. Returning to Meadow Town…`, 'warn');
+  Game.toast(`You were defeated. Lost ${lost} XP. Returning to ${DB.areas[nearestStop(scene.areaId)]?.name ?? 'town'}…`, 'warn');
   Game.events.emit('dead', true);
   Game.changed();
   scene.time.delayedCall(ASSUME.respawnDelayMs, () => {
@@ -162,7 +163,8 @@ function respawn(scene: WorldScene): void {
     p.mp = P.maxMp(p);
     Game.buffs = {};
     Game.events.emit('dead', false);
-    scene.scene.restart({ area: 'meadow_town', x: AREAS.meadow_town.spawnX });
+    const stop = nearestStop(scene.areaId); // v0.5.33: nearest town / camp, not always Meadow Town
+    scene.scene.restart({ area: stop, x: AREAS[stop].spawnX });
   }
 }
 

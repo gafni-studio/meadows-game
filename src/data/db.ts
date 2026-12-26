@@ -68,7 +68,7 @@ export interface AreaDef { id: string; name: string; level_range: string; monste
 export interface KV { key: string; value: unknown; notes: string; num: number | null }
 
 /** A consumable's effect, parsed from notes (and leftover description text). Never shown as flavor. */
-export interface ConsumableEffect { hp?: number; mp?: number; buff?: { speedPct: number; durationS: number } }
+export interface ConsumableEffect { travel?: boolean; hp?: number; mp?: number; buff?: { speedPct: number; durationS: number } }
 
 const byId = <T extends { id: string }>(rows: T[]) => Object.fromEntries(rows.map((r) => [r.id, r])) as Record<string, T>;
 
@@ -108,6 +108,7 @@ export function consumableEffect(itemId: string): ConsumableEffect {
   const mp = text.match(/Restores (\d+) MP/i);
   if (hp) eff.hp = Number(hp[1]);
   if (mp) eff.mp = Number(mp[1]);
+  if (/nearest town or camp/i.test(text)) eff.travel = true; // v0.5.33: Town Scroll
   const buff = text.match(/\+(\d+)% move and attack speed for (\d+)/i);
   if (buff) eff.buff = { speedPct: Number(buff[1]), durationS: Number(buff[2]) };
   return eff;

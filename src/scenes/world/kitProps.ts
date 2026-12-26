@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { ART } from '../../view';
 import { TILE } from '../../data/assumptions';
 import { caveTint } from './banks';
+import { groundAt } from '../../world/surface';
 import type { KitId } from './kit';
 import type { WorldScene } from '../WorldScene';
 
@@ -28,6 +29,15 @@ const PASTURE: Prop[] = [
   ['fence', 112.2, 0], ['fence', 114, 0], ['flowers_pink', 116.2, 0], ['signpost', 118, 0],
 ];
 
+/** v0.5.33: Meadow East layout (x in tiles, h = ledge height; none = the ground or block under x). Ladders at 24/32/60/74/97/104, ropes 72/95.5. */
+const EAST: Prop[] = [
+  ['signpost', 4], ['bush_round', 8.5], ['flowers_pink', 11], ['tree_round', 17], ['flowers_white', 21], ['rocks_small', 27.5],
+  ['bush_berries', 40], ['tree_tall', 44], ['flowers_pink', 47], ['rock_large', 49], ['tree_round', 56], ['bush_round', 63], ['flowers_white', 67], ['rocks_small', 77.5],
+  ['fence', 84], ['tree_round', 88], ['bush_berries', 90], ['tree_tall', 100.5], ['flowers_pink', 108], ['rock_large', 112], ['bush_round', 121], ['fence', 130], ['signpost', 136],
+  ['tree_tall', 28, 6], ['bush_round', 62, 6], ['tree_round', 100, 6],
+  ['tree_tall', 69, 11], ['tree_round', 79, 11], ['tree_tall', 86, 11], ['signpost', 89, 11],
+];
+
 const LAYOUT: Partial<Record<KitId, Prop[]>> = {
   // Layout table of meadow-town/KIT.md (4800 px street). Pell, Mara, Calden, Ila and Tamsin stand at its x values.
   meadow_town: [
@@ -44,6 +54,19 @@ const LAYOUT: Partial<Record<KitId, Prop[]>> = {
     ['bush_round', 8300], ['rock_large', 8930], ['rocks_small', 9040], ['flowers_white', 8700],
   ],
 };
+
+/** v0.5.33: per-prop Y offset (world units, + = down). The tent art has empty rows under its feet, so it hovered over the grass. */
+const Y_OFF: Record<string, number> = { camp_tent: 7 };
+/** v0.5.33: big ground props get a soft contact shadow so they sit on the grass. */
+const SHADOWED = new Set(['camp_tent', 'campfire', 'tree_blossom', 'tree_round', 'tree_tall', 'oak_old', 'oak_dark', 'dead_tree', 'rock_large', 'bank_rock', 'haystack', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'well', 'shop_goods', 'shop_market']);
+
+/** Place a decor prop with its base at (x, baseY): bottom-centre, painted scale, per-prop offset, optional soft shadow. */
+function put(scene: WorldScene, name: string, x: number, baseY: number, depth = 1.6): Phaser.GameObjects.Image {
+  const y = baseY + (Y_OFF[name] ?? 0);
+  const img = scene.add.image(x, y, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(depth);
+  if (SHADOWED.has(name)) scene.add.ellipse(x, y - 1, img.displayWidth * 0.62, Math.max(6, img.displayHeight * 0.07), 0x000000, 0.2).setDepth(depth - 0.05);
+  return img;
+}
 
 export function preloadProps(scene: Phaser.Scene): void {
   for (const n of PROPS) scene.load.image(`decor.${n}`, `art/decor/${n}.png`);
@@ -64,26 +87,29 @@ const RIVER_STONES = [22, 47, 75, 98];
 export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
   if (kit === 'dirt_banks') {
     const tint = caveTint(scene);
-    const put = (name: string, x: number, y: number, depth = 1.6) => {
-      const i = scene.add.image(x * TILE, physTop - y * TILE, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(depth); // base 16 kit px under the walking line
+    const putB = (name: string, x: number, y: number, depth = 1.6) => {
+      const i = put(scene, name, x * TILE, physTop - y * TILE, depth); // base 16 kit px under the walking line
       if (tint !== undefined) i.setTint(tint);
     };
-    for (const d of scene.geo.decor) if (BANKS_SLOT[d.slot]) put(BANKS_SLOT[d.slot], d.x, d.y ?? 0);
-    if (!tint) for (const x of RIVER_STONES) put('river_stones', x, 0, 10.6); // v0.5.6: on the walking line (was y -2 = 64 units below), in front of the water (10.5), on the pebble lip
+    for (const d of scene.geo.decor) if (BANKS_SLOT[d.slot]) putB(BANKS_SLOT[d.slot], d.x, d.y ?? 0);
+    if (!tint) for (const x of RIVER_STONES) putB('river_stones', x, 0, 10.6); // v0.5.6: on the walking line (was y -2 = 64 units below), in front of the water (10.5), on the pebble lip
   }
   if (kit === 'whisperwood') { // v0.5.6: the area's decor slots; ledge props stand on their ledge (its base is groundY - y tiles), others on a block or the ground
     for (const d of scene.geo.decor) {
       const name = WOOD_SLOT[d.slot], y = d.y ?? 0;
       if (!name) continue;
       const ledge = scene.geo.platforms.some((p) => p.y === y && d.x >= p.x && d.x <= p.x + p.w);
-      scene.add.image(d.x * TILE, (ledge ? scene.groundY : physTop) - y * TILE, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
+      put(scene, name, d.x * TILE, (ledge ? scene.groundY : physTop) - y * TILE);
     }
   }
   if (kit === 'sunny_pasture') { // x in tiles, per-prop surface height
-    for (const [name, x, h] of PASTURE) scene.add.image(x * TILE, physTop - (h ?? 0) * TILE, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
+    for (const [name, x, h] of PASTURE) put(scene, name, x * TILE, physTop - (h ?? 0) * TILE);
   }
   for (const [name, px] of LAYOUT[kit] ?? []) {
-    scene.add.image(kitX(px), physTop, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
+    put(scene, name, kitX(px), physTop);
+  }
+  if (kit === 'meadow_east') { // v0.5.33: East had no props. x in tiles; ground height from the blocks, ledge props give h. Clear of ladders, ropes and portals.
+    for (const [name, x, h] of EAST) put(scene, name, x * TILE, physTop - (h ?? groundAt(scene.geo, x)) * TILE);
   }
   // v0.5.4: practice post v3 (219x198 canvas, art leans right). Placed at the area's postX; wobbles on each counted hit.
   if (scene.postX !== null) scene.postImg = scene.add.image(scene.postX, physTop, 'decor.practice_post_v3').setOrigin(0.5, 1).setScale(ART).setDepth(1.6);

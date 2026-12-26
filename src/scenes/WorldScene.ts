@@ -35,6 +35,11 @@ import * as Q from '../systems/Quests';
 import { playSheet } from '../systems/fxChibi';
 import { declutterMobLabels, textBox } from './world/labels';
 import { bladeTrail, smashImpact } from './world/bladeFx';
+import { nearestStop } from '../systems/travel';
+import { isTwoHanded, TWO_HAND_CD_MUL } from '../systems/weaponClass';
+
+/** v0.5.33: item id of the wielded weapon, if any. */
+const wornWeaponId = () => { const p = Game.player; return p.equipment.weapon ? P.inst(p, p.equipment.weapon)?.itemId : undefined; };
 import { hasSkillSheet, hitMs, playSkillSheet, reachMs } from './world/skillSheets';
 import * as Fx from '../systems/CombatFx';
 
@@ -57,6 +62,7 @@ const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'meadow_town', 'meadow_east'
 
 export class WorldScene extends Phaser.Scene {
   areaId = 'meadow_town';
+  private fullToastAt = 0;
   geo!: AreaGeometry;
   groundY = 0;
   ground!: Phaser.GameObjects.Rectangle;
@@ -272,8 +278,9 @@ export class WorldScene extends Phaser.Scene {
       this.floatPool.push(this.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: '12px', color: '#ffffff', stroke: '#000', strokeThickness: 4, fontStyle: 'bold' }).setOrigin(0.5).setDepth(40).setVisible(false));
     }
     // v0.5.28: keep the screen black and input held until the area's own rigs have been drawn and frames are smooth again
-    // (the first draws are where the multi-second GPU upload stalls land), then fade in. Capped at ENTRY_CAP_MS.
-    const ENTRY_CAP_MS = 4000, MIN_HOLD_MS = 300, SMOOTH_FRAMES = 6;
+    // then fade in. Capped at ENTRY_CAP_MS.
+    // v0.5.33: every rig is already uploaded behind the title (BootScene), so there is nothing to wait for: a short hold, never seconds.
+    const ENTRY_CAP_MS = 400, MIN_HOLD_MS = 150, SMOOTH_FRAMES = 2;
     const entryAt = this.time.now;
     this.entryHoldUntil = entryAt + ENTRY_CAP_MS;
     this.cameras.main.fadeOut(1, 0, 0, 0);
@@ -434,6 +441,7 @@ export class WorldScene extends Phaser.Scene {
         playSfx(step === 0 ? 'swing_1' : step === 1 ? 'swing_2' : 'swing_finisher');
       }
     }
+    if (kind === 'basic' && (!clip || clip === 'slash') && isTwoHanded(wornWeaponId())) clip = 'smash_v2'; // v0.5.33: 2H = smash only
     if (kind === 'power_strike') playSfx('swing_finisher');
     else if (kind === 'basic' && (o.dir || classic || !o.chain)) playSfx('swing_1'); // v0.5.20: up/down attacks, classic and non-chain swings
     this.swingReadyAt = now + recovery;
@@ -660,7 +668,7 @@ export class WorldScene extends Phaser.Scene {
     }
     if (ok && !melee) playSfx('cast'); // v0.5.20: buffs, bolts and strikes (melee swings play their own swing sound)
     // A press while a swing is still recovering is "not ready": ignored (classic) or, v0.5.18, kept if it is within 150 ms of ready.
-    if (ok) Game.cooldowns[id] = now + Sk.cooldownOf(id);
+    if (ok) Game.cooldowns[id] = now + Sk.cooldownOf(id) * (isTwoHanded(wornWeaponId()) ? TWO_HAND_CD_MUL : 1); // v0.5.33
     else if (!buffered && !classicCombat() && bufferable(this.swingReadyAt - Game.now)) this.bufSkill = { id, until: now + (this.swingReadyAt - Game.now) + 60 };
     Game.changed();
     return ok;
@@ -815,7 +823,10 @@ export class WorldScene extends Phaser.Scene {
     this.swingFx(kind);
     // v0.5.2: the painted sheets (feet pivot, belt height); the code-drawn effects stay as the fallback without the art
     const sheet = (kind === 'earthbreaker' || kind === 'flame_cleave' || kind === 'root_lash') && hasSkillSheet(this, kind);
-    if (sheet) playSkillSheet(this, kind as 'earthbreaker' | 'flame_cleave' | 'root_lash', this.player.x, this.feetY(), facing);
+    if (sheet) {
+      playSkillSheet(this, kind as 'earthbreaker' | 'flame_cleave' | 'root_lash', this.player.x, this.feetY(), facing);
+      if (kind === 'earthbreaker') Fx.earthShock(this, this.player.x, this.groundY, facing, opt.aoe ?? 90); // v0.5.33: crisp ground cracks + ring with the sheet
+    }
     else {
       if (kind === 'earthbreaker') Fx.earthShock(this, this.player.x, this.groundY, facing, opt.aoe ?? 90);
       if (kind === 'flame_cleave') Fx.flameFan(this, this.player.x, this.player.y - 24, facing, opt.wide ?? 110, this.groundY + 4);
@@ -1075,6 +1086,14 @@ export class WorldScene extends Phaser.Scene {
     const p = Game.player;
     if (Game.dead) return;
     if ((Game.cooldowns.potion ?? 0) > Date.now()) return;
+    if (id === 'town_scroll') { // v0.5.33: fast travel to the nearest town / camp (not from one)
+      const stop = nearestStop(this.areaId);
+      if (stop === this.areaId) { Game.toast('You are already in a safe place', 'warn'); return; }
+      if (!P.removeItem(p, id)) return;
+      Game.toast(`Town Scroll: ${DB.areas[stop]?.name ?? 'town'}`, 'info');
+      this.travel(stop, AREAS[stop].spawnX);
+      return;
+    }
     const eff = consumableEffect(id);
     if (!eff.hp && !eff.mp && !eff.buff) return;
     if (eff.buff && this.buffActive(id)) { Game.toast(`${DB.items[id].name} is already active`, 'warn'); return; }
@@ -1090,6 +1109,10 @@ export class WorldScene extends Phaser.Scene {
 
   /** Pop up, then fly to the player along a short arc (same bounce-y feel as a drop), then toast. */
   private pickupDrop(d: Drop, delay = 0) {
+    if (!P.canCarry(Game.player, d.itemId, !!d.inst)) { // v0.5.33: 40-slot bag
+      if (Game.now - this.fullToastAt > 1500) { this.fullToastAt = Game.now; Game.toast(`Inventory full (${P.bagUsed(Game.player)}/${P.BAG_CAP})`, 'warn'); }
+      return;
+    }
     d.picking = true;
     const body = d.body as Phaser.Physics.Arcade.Body | undefined;
     if (body) body.enable = false;

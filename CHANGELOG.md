@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.33
+Zone-entry lag: every rig atlas loads once behind the title (Boot), the entry hold is 400 ms at most. Town Scroll (Mara + Bramble) travels to the nearest town/camp; Bramble sells Mara's consumables and the Briar Staff. Two-handers (Greatsword, Double Axe): smash only, swing x1.6, skill cooldowns x1.28; Double Axe is now a rare drop. Camp tent sits on the grass, soft shadows under big props, Meadow East props. Cinderback Lv6 / 480 HP / 68 ATK. Wisps hover 1.55 tiles. One essence family per monster; Earth Sprite stone 40%, Burrow Mole 30%. Spark Bug is now Cave Bug (Nature essence, no shards). Bare fists when unarmed. 40-slot bag. Earthbreaker FX in front, bigger and bolder, with ground cracks. Death respawns at the nearest town/camp. Selective weaknesses (no blanket Nature/Elemental mirror). Flame Cleave 180% / 18 MP / 2.6 s. See `docs/v0.5.33.md`.
+
 ## v0.5.32
 Heartwood is now Log and Moss Fiber is Fiber (ids, icons, data, migration). New Charred Glade (Lv8-10) north of Whisperwood Camp with Ember Hound, Ash Golem and Cinder Wisp, ember ambience and its own music. Log, Metal Scrap and Leather Scrap fill the Briar Trail gaps; Fire Shard recipes restored on Flame Cleave / Fire Bolt / Rage. See `docs/v0.5.32.md`.
 

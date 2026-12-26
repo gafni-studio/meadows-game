@@ -363,7 +363,7 @@
     },
     {
       "key": "skill_cooldown_attacking",
-      "value": "power_strike 0.8s; earthbreaker 2.4s; flame_cleave 2.0s; root_lash 1.6s",
+      "value": "power_strike 0.8s; earthbreaker 2.4s; flame_cleave 2.6s; root_lash 1.6s",
       "notes": "v0.2.5: attacking-skill cooldowns cut ~20%. Rage (60s), Dig In (4s), and parked Soul Guard (30s) are unchanged. Source in play: src/data/assumptions.ts ASSUME.cooldownMs.",
       "num": 0.8
     },
