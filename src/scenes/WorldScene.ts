@@ -18,6 +18,7 @@ import { maraSlap } from './world/slap';
 import { groundAt, zoneBounds, splitCount, spawnHeight } from '../world/surface';
 import { createMonster } from '../entities/mobs';
 import { buildAmbient } from './world/ambient';
+import { buildSecrets, nearSecret, updateSecrets, type SecretSpot } from './world/secrets';
 import { SPRITES, iconKey, DROP_SIZE } from '../art/sprites';
 import { fitSlot, applyBody } from '../art/SpriteFactory';
 import { Monster } from '../entities/Monster';
@@ -63,7 +64,7 @@ interface Bolt { kind: Fx.BoltKind; head: Phaser.GameObjects.Container; vx: numb
 /** v0.5.34: `spirit` = damage from Spirit Attack (Soul Drain / Soul Crush); `drain` = heal 15% of it and restore MP for 6%. */
 interface StrikeOpt { aoe?: number; wide?: number; burnS?: number; stun?: boolean; tint?: number; kbIf?: (m: Monster) => boolean; spirit?: boolean; drain?: boolean }
 
-const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'shrine_camp', 'veil_glade', 'stag_hollow'];
+const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'sunlit_hollow', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'canopy_sanctum', 'shrine_camp', 'veil_glade', 'stag_hollow'];
 
 export class WorldScene extends Phaser.Scene {
   areaId = 'meadow_town';
@@ -92,6 +93,7 @@ export class WorldScene extends Phaser.Scene {
   private floatPool: Phaser.GameObjects.Text[] = [];
   private saveTimer?: Phaser.Time.TimerEvent;
   private savePending = false;
+  secrets: SecretSpot[] = []; // v0.5.36: hidden landmarks
   portals: { x: number; y: number; dir: string; arriveX: number; arriveY?: number; target?: string }[] = [];
   prompt!: Phaser.GameObjects.Text;
   promptBg!: Phaser.GameObjects.Graphics;
@@ -158,6 +160,7 @@ export class WorldScene extends Phaser.Scene {
     this.monsters = [];
     this.npcs = [];
     this.portals = [];
+    this.secrets = [];
     this.shots = [];
     this.bolts = [];
     this.burns = [];
@@ -243,6 +246,7 @@ export class WorldScene extends Phaser.Scene {
     this.physics.add.collider(this.drops, platforms);
     this.physics.add.collider(this.drops, this.blockGroup);
     buildAmbient(this);
+    buildSecrets(this);
 
     // v0.5.9: small dark rounded tag (drawn by drawPromptTag) with bold cream text at name-label size and an "E" key-cap.
     this.promptBg = this.add.graphics().setDepth(29).setVisible(false);
@@ -413,6 +417,7 @@ export class WorldScene extends Phaser.Scene {
     updateMarkers(this, time);
     updateBossShrine(this);
     this.updatePrompt();
+    updateSecrets(this);
     if (this.chestImg) {
       const ck = Game.storageOpen ? 'deco.chest_open' : 'deco.chest';
       if (this.chestImg.texture.key !== ck) this.chestImg.setTexture(ck); // v0.5.21d
@@ -1016,7 +1021,7 @@ export class WorldScene extends Phaser.Scene {
       this.floatText(...this.hitXY(m, 14), `+${back} MP`, '#8ad0ff', 10);
     }
     // v0.2.3: guaranteed 5–15 Copper on Wool-Shoulder, in on-kill so a droprate bonus cannot multiply it.
-    if (m.def.id === 'wool_shoulder') {
+    if (m.def.id === 'wool_shoulder' || m.def.id === 'golden_sheep') { // v0.5.36: the Golden Sheep pays the same small Copper bonus
       const n = 5 + Math.floor(Math.random() * 11);
       p.coins += n;
       playSfx('coin_pickup');
@@ -1253,6 +1258,12 @@ export class WorldScene extends Phaser.Scene {
     const npc = this.nearNpc();
     if (npc) { Game.events.emit('npc', npc.id, npc.role, npc.name); return; }
     if (this.nearChest()) { Game.events.emit('chest'); return; }
+    const sec = nearSecret(this); // v0.5.36: hidden landmark: enter (to) or inspect (a quest hook)
+    if (sec) {
+      if (sec.to) this.travel(sec.to, sec.arriveX! * TILE, sec.arriveY);
+      else Q.onInspect(Game.player, sec.id);
+      return;
+    }
     const portal = this.nearPortal();
     if (portal) {
       if (!portal.target) { Game.toast('That path is not open yet.', 'info'); return; }
@@ -1275,6 +1286,7 @@ export class WorldScene extends Phaser.Scene {
     else if (this.nearPost()) text = 'E: practice';
     else if (this.nearNpc()) text = `E: talk to ${this.nearNpc()!.name.split(' (')[0]}`;
     else if (this.nearChest()) text = 'E: open storage';
+    else if (nearSecret(this)) text = nearSecret(this)!.to ? 'E: enter' : 'E: inspect';
     else if (this.nearPortal()) text = !this.nearPortal()!.target ? 'Closed (later)' : this.nearPortal()!.target === 'whisperwood' && !Q.roadOpen(Game.player) ? 'Too misty' : 'E: enter';
     const keyed = text.startsWith('E: ');
     const show = !!text && !Game.dead && !Game.menuOpen;

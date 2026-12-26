@@ -1,6 +1,6 @@
 {
   "tab": "quest_dialogue",
-  "note": "NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages.",
+  "note": "NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.",
   "columns": [
     "key",
     "lines"
@@ -557,6 +557,64 @@
       "lines": [
         "Bramble said that? Ha. The road is not shorter going anywhere.",
         "Thank you. The lamps will burn tonight."
+      ]
+    },
+    {
+      "key": "ql_secret_shrine:1:done",
+      "lines": [
+        "The lantern flares, steady and warm.",
+        "Something in the canopy has noticed you. It leaves a circlet of pale wire at the foot of the shrine."
+      ]
+    },
+    {
+      "key": "ql_secret_lantern:1:need",
+      "lines": [
+        "A cracked lantern? Bring it here if you find one."
+      ]
+    },
+    {
+      "key": "ql_secret_lantern:1:ok",
+      "lines": [
+        "Now where did you find this? A wisp?",
+        "Hold still. A little wire, a little patience.",
+        "There. The light holds now. Take the mantle I stitched around it; it would only fray in a pocket."
+      ]
+    },
+    {
+      "key": "ql_secret_lantern:1:ok:tamsin",
+      "lines": [
+        "Oh. Oh, that is a pretty crack. One, two, three. Yes.",
+        "Light likes to be mended. A little spellwork and it will hold.",
+        "Take this. I wove it while it cooled. A mantle, so the glow stays close."
+      ]
+    },
+    {
+      "key": "ql_secret_nod:0:start:wren",
+      "lines": [
+        "You walk quiet, for a hunter. The wood has noticed.",
+        "The wisps are thick again, and the thornlings with them. Twelve and six would clear the path.",
+        "Tell me when it is done."
+      ]
+    },
+    {
+      "key": "ql_secret_nod:0:start:ila",
+      "lines": [
+        "You sit still better than most. I can see the training in you.",
+        "A small errand, if you want it. The wisps and thornlings in Whisperwood: twelve and six.",
+        "Wren knows the road. Tell either of us when it is done."
+      ]
+    },
+    {
+      "key": "ql_secret_nod:1:wait",
+      "lines": [
+        "Twelve wisps and six thornlings. Not yet."
+      ]
+    },
+    {
+      "key": "ql_secret_nod:1:done",
+      "lines": [
+        "Good. Steady work.",
+        "Wear these. A hand that keeps still is worth a good glove."
       ]
     }
   ]

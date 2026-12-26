@@ -34,12 +34,16 @@ export function rollDrops(monsterId: string, rateMul = 1, player?: P.PlayerData)
   return out;
 }
 
+/** v0.5.36: the Cracked Lantern drops only until it is held, in a quest, or restored. */
+const lanternSpent = (p: P.PlayerData) => (p.inventory.cracked_lantern ?? 0) > 0 || (p.questLog?.ql_secret_lantern?.step ?? 0) >= 1 || !!p.questLog?.ql_secret_lantern?.done;
+
 function rollOnce(monsterId: string, rateMul: number, player?: P.PlayerData): RolledDrop[] {
   const out: RolledDrop[] = [];
   const extra = Math.max(0, rateMul - 1);
   for (const row of dropsFor(monsterId)) {
     if (row.unlock_requirement_id) continue;
     if (!DB.items[row.item_id]) continue;
+    if (player && row.item_id === 'cracked_lantern' && lanternSpent(player)) continue; // v0.5.36: one Cracked Lantern, once
     const cat = player ? dropMulFor(player, row.item_id) : 1;
     const chance = row.drop_rate * rateMul * cat;
     if (Math.random() * 100 >= chance) continue;

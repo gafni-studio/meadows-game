@@ -54,6 +54,8 @@ export interface AreaGeometry {
   bossShrine?: { x: number; boss: string };
   /** v0.5.34: painted-sign captions (x tiles, text) drawn over a `deco.sign`. */
   signs?: { x: number; text: string }[];
+  /** v0.5.36: hidden landmarks (x tiles, `y` = ledge height): Up / E at one enters `to`, an `exit` returns, an `inspect` starts a quest. No portal ring. */
+  secrets?: { id: string; prop: 'hollow_oak' | 'ruined_arch' | 'lantern_shrine'; x: number; y?: number; to?: string; arriveX?: number; arriveY?: number }[];
 }
 
 export const AREAS: Record<string, AreaGeometry> = {
@@ -107,20 +109,67 @@ export const AREAS: Record<string, AreaGeometry> = {
   // v0.3.1: the gentle starter field, now west of town and mirrored: the town gate is on its east edge.
   // Mice by the gate, sheep further out, a couple of crows at the far-left end.
   meadow_west: {
+    // v0.5.36: terraced hills (two big mounds + a low east one), two tiers of ledges, ladders and a rope, and the Hollow Oak
+    // between the hills (the hidden way into the Sunlit Hollow). Ledge widths keep the kit rule 128 + 256n px.
     widthTiles: 92,
+    heightTiles: 20,
     sky: 0xaee3ff,
     ground: 'grass',
     ambient: 'meadow',
     kit: 'meadow_west',
     safe: false,
     spawnX: 88 * 32,
-    // v0.4.2: the ledge is a thick kit platform, 640 px (128 + 256*2) = 6.25 tiles, with a ladder on its left end.
-    platforms: [{ x: 38, y: 2, w: 6.25 }],
-    climbs: [{ x: 38.65, y0: 0, y1: 2, kind: 'ladder' }],
+    blocks: [
+      { x: 14, w: 20, h: 0.5 }, { x: 17, w: 14, h: 1 }, { x: 21, w: 6, h: 1.5 },
+      { x: 44, w: 22, h: 0.5 }, { x: 47, w: 16, h: 1 }, { x: 51, w: 10, h: 1.5 },
+      { x: 70, w: 14, h: 0.5 }, { x: 73, w: 8, h: 1 },
+    ],
+    platforms: [
+      { x: 6, y: 1.5, w: 6.25 },
+      { x: 16, y: 6, w: 13.75 }, { x: 50, y: 6, w: 13.75 }, { x: 70, y: 6, w: 8.75 },
+      { x: 52, y: 11, w: 8.75 },
+    ],
+    climbs: [
+      { x: 24, y0: 1.5, y1: 6, kind: 'ladder' }, { x: 29, y0: 1, y1: 6, kind: 'ladder' },
+      { x: 54, y0: 1.5, y1: 6, kind: 'ladder' }, { x: 62, y0: 1, y1: 6, kind: 'ladder' },
+      { x: 75, y0: 1, y1: 6, kind: 'ladder' },
+      { x: 59, y0: 6, y1: 11, kind: 'rope' },
+    ],
     decor: [],
+    // v0.5.36: the Hollow Oak (x tiles, on the ground)
+    secrets: [{ id: 'hollow_oak', prop: 'hollow_oak', x: 39, to: 'sunlit_hollow', arriveX: 4 }],
     npcs: [],
     portals: [{ x: 1, dir: 'west', arriveX: 120 }, { x: 90, dir: 'east', arriveX: 3 }],
-    spawnZones: { field_mouse: [{ x: [56, 86] }], wool_sheep: [{ x: [18, 62] }], crow: [{ x: [4, 16] }] },
+    spawnZones: {
+      field_mouse: [{ x: [18, 29], y: 6, n: 2 }, { x: [51, 63], y: 6, n: 1 }, { x: [71, 78], y: 6, n: 1 }, { x: [56, 86] }],
+      wool_sheep: [{ x: [53, 60], y: 11, n: 1 }, { x: [18, 62] }],
+      crow: [{ x: [4, 16] }, { x: [48, 70] }],
+    },
+  },
+
+  // v0.5.36: hidden grove behind the Hollow Oak in Meadow West (early game). No portal ring: Up / E at the oak (secrets).
+  // A compact meadow with denser Mice and Sheep, one rare Golden Sheep and a small nook on a high ledge at the east end.
+  sunlit_hollow: {
+    widthTiles: 56,
+    heightTiles: 14,
+    sky: 0xc4ecff,
+    ground: 'grass',
+    ambient: 'meadow',
+    kit: 'meadow_west',
+    safe: false,
+    spawnX: 6 * 32,
+    blocks: [{ x: 16, w: 22, h: 0.5 }, { x: 19, w: 16, h: 1 }, { x: 23, w: 8, h: 1.5 }],
+    platforms: [{ x: 17, y: 6, w: 11.25 }, { x: 42, y: 4, w: 6.25 }],
+    climbs: [{ x: 21, y0: 1, y1: 6, kind: 'ladder' }, { x: 25, y0: 1.5, y1: 6, kind: 'ladder' }, { x: 43, y0: 0, y1: 4, kind: 'ladder' }],
+    decor: [],
+    secrets: [{ id: 'hollow_oak_exit', prop: 'hollow_oak', x: 4, to: 'meadow_west', arriveX: 39 }],
+    npcs: [],
+    portals: [],
+    spawnZones: {
+      field_mouse: [{ x: [18, 27], y: 6, n: 2 }, { x: [43, 47], y: 4, n: 1 }, { x: [8, 40] }],
+      wool_sheep: [{ x: [18, 27], y: 6, n: 1 }, { x: [24, 52] }],
+      golden_sheep: [{ x: [30, 40] }],
+    },
   },
 
   // v0.3.0: hilly. Ground: rolling slopes (Crows, Wool-Shoulder at the far end). Middle: terraces, short
@@ -267,10 +316,11 @@ export const AREAS: Record<string, AreaGeometry> = {
     camp: [0, 15],
     blocks: [{ x: 0, w: 110, h: 1 }],
     water: [{ x: 112, w: 38, kind: 'bog' }],
+    // v0.5.36: bough ledge widths snap to the kit rule 128 + 256n px (1.25 + 2.5n tiles)
     platforms: [
-      { x: 20, y: 5, w: 16 }, { x: 38, y: 5, w: 16 }, { x: 56, y: 5, w: 16 }, { x: 74, y: 5, w: 16 }, { x: 92, y: 5, w: 12 },
-      { x: 26, y: 9, w: 16 }, { x: 44, y: 9, w: 16 }, { x: 62, y: 9, w: 16 }, { x: 80, y: 9, w: 14 },
-      { x: 36, y: 13, w: 14 }, { x: 52, y: 13, w: 16 }, { x: 70, y: 13, w: 14 },
+      { x: 20, y: 5, w: 16.25 }, { x: 38, y: 5, w: 16.25 }, { x: 56, y: 5, w: 16.25 }, { x: 74, y: 5, w: 16.25 }, { x: 92, y: 5, w: 11.25 },
+      { x: 26, y: 9, w: 16.25 }, { x: 44, y: 9, w: 16.25 }, { x: 62, y: 9, w: 16.25 }, { x: 80, y: 9, w: 13.75 },
+      { x: 36, y: 13, w: 13.75 }, { x: 52, y: 13, w: 16.25 }, { x: 70, y: 13, w: 13.75 },
     ],
     climbs: [
       { x: 22, y0: 1, y1: 5, kind: 'vine' }, { x: 100, y0: 1, y1: 5, kind: 'vine' },
@@ -324,7 +374,10 @@ export const AREAS: Record<string, AreaGeometry> = {
 
   // v0.5.29: the Lv7-10 trail between the camp and the shrine: three new mobs plus the Shrine Wisps.
   briar_trail: {
+    // v0.5.36: a wooded ridge, not a corridor: three mossy mounds (ground 0.5 / 1 / 1.5), bough ledges at 6, a high bough at 11 with the Ruined Arch
+    // (the hidden way into the Canopy Sanctum), vine / rope / root climbs and lantern nooks on the ledges.
     widthTiles: 130,
+    heightTiles: 20,
     sky: 0x5f7f78,
     ground: 'moss',
     hills: [0x4c6a5e, 0x3e5a4c],
@@ -332,21 +385,39 @@ export const AREAS: Record<string, AreaGeometry> = {
     kit: 'whisperwood',
     safe: false,
     spawnX: 3 * 32,
-    platforms: [{ x: 34, y: 1.5, w: 10 }, { x: 72, y: 1.5, w: 12 }],
-    decor: [
-      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 12 }, { slot: 'deco.fern', x: 22 }, { slot: 'deco.mushroom', x: 29 }, { slot: 'deco.old_tree', x: 48 },
-      { slot: 'deco.fern', x: 58 }, { slot: 'deco.old_tree', x: 66 }, { slot: 'deco.mushroom', x: 90 }, { slot: 'deco.old_tree', x: 98 }, { slot: 'deco.fern', x: 108 },
-      { slot: 'deco.dead_tree', x: 118 }, { slot: 'deco.sign', x: 126 },
+    blocks: [
+      { x: 10, w: 24, h: 0.5 }, { x: 13, w: 18, h: 1 }, { x: 17, w: 10, h: 1.5 },
+      { x: 52, w: 26, h: 0.5 }, { x: 55, w: 20, h: 1 }, { x: 59, w: 12, h: 1.5 },
+      { x: 94, w: 24, h: 0.5 }, { x: 97, w: 18, h: 1 }, { x: 101, w: 10, h: 1.5 },
     ],
+    platforms: [
+      { x: 14, y: 6, w: 18.75 }, { x: 54, y: 6, w: 21.25 }, { x: 96, y: 6, w: 18.75 },
+      { x: 58, y: 11, w: 16.25 }, { x: 100, y: 11, w: 11.25 },
+    ],
+    climbs: [
+      { x: 20, y0: 1.5, y1: 6, kind: 'vine' }, { x: 30, y0: 1, y1: 6, kind: 'root' },
+      { x: 62, y0: 1.5, y1: 6, kind: 'vine' }, { x: 72, y0: 1, y1: 6, kind: 'root' },
+      { x: 104, y0: 1.5, y1: 6, kind: 'vine' }, { x: 112, y0: 1, y1: 6, kind: 'root' },
+      { x: 60, y0: 6, y1: 11, kind: 'rope' }, { x: 70, y0: 6, y1: 11, kind: 'vine' },
+      { x: 106, y0: 6, y1: 11, kind: 'rope' },
+    ],
+    decor: [
+      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 8 }, { slot: 'deco.fern', x: 36 }, { slot: 'deco.mushroom', x: 42 }, { slot: 'deco.old_tree', x: 46 },
+      { slot: 'deco.fern', x: 78 }, { slot: 'deco.old_tree', x: 84 }, { slot: 'deco.mushroom', x: 90 }, { slot: 'deco.dead_tree', x: 120 }, { slot: 'deco.sign', x: 126 },
+      { slot: 'deco.old_tree', x: 16, y: 6 }, { slot: 'deco.lamp', x: 25, y: 6 }, { slot: 'deco.fern', x: 28, y: 6 },
+      { slot: 'deco.mushroom', x: 56, y: 6 }, { slot: 'deco.lamp', x: 66, y: 6 }, { slot: 'deco.old_tree', x: 98, y: 6 }, { slot: 'deco.lamp', x: 110, y: 6 },
+      { slot: 'deco.fern', x: 59, y: 11 }, { slot: 'deco.lamp', x: 72.5, y: 11 }, { slot: 'deco.mushroom', x: 102, y: 11 }, { slot: 'deco.lamp', x: 110, y: 11 },
+    ],
+    secrets: [{ id: 'ruined_arch', prop: 'ruined_arch', x: 65, y: 11, to: 'canopy_sanctum', arriveX: 4 }],
     npcs: [],
     portals: [{ x: 1, dir: 'west', arriveX: 40 }, { x: 128, dir: 'east', arriveX: 3 }],
     spawnZones: {
-      // v0.5.34: Lv7-10 forest roster (the Shrine Wisps stay for the shrine hunt)
+      // v0.5.34: Lv7-10 forest roster (the Shrine Wisps stay for the shrine hunt); v0.5.36: spread across the tiers
       moss_wolf: [{ x: [8, 60] }],
-      possessed_mouse: [{ x: [16, 70] }, { x: [35, 43], y: 1.5, n: 1 }],
-      soul_silk_widow: [{ x: [50, 100] }, { x: [73, 83], y: 1.5, n: 1 }],
+      possessed_mouse: [{ x: [15, 31], y: 6, n: 1 }, { x: [55, 73], y: 6, n: 1 }, { x: [16, 70] }],
+      soul_silk_widow: [{ x: [97, 113], y: 6, n: 1 }, { x: [59, 73], y: 11, n: 1 }, { x: [50, 100] }],
       briar_boar: [{ x: [68, 118] }],
-      lantern_wisp: [{ x: [30, 110], fly: 0.6 }],
+      lantern_wisp: [{ x: [101, 111], y: 11, n: 1, fly: 0.6 }, { x: [30, 110], fly: 0.6 }],
       wraith: [{ x: [90, 124] }],
       shrine_wisp: [{ x: [86, 124] }],
     },
@@ -366,9 +437,9 @@ export const AREAS: Record<string, AreaGeometry> = {
     safe: false,
     spawnX: 4 * 32,
     platforms: [
-      { x: 28, y: 1.5, w: 10 }, { x: 70, y: 1.5, w: 10 }, { x: 100, y: 1.5, w: 10 },
-      { x: 12, y: 5, w: 16 }, { x: 46, y: 5, w: 18 }, { x: 84, y: 5, w: 16 },
-      { x: 50, y: 9, w: 22 }, { x: 88, y: 9, w: 14 },
+      { x: 28, y: 1.5, w: 11.25 }, { x: 70, y: 1.5, w: 11.25 }, { x: 100, y: 1.5, w: 11.25 },
+      { x: 12, y: 5, w: 16.25 }, { x: 46, y: 5, w: 18.75 }, { x: 84, y: 5, w: 16.25 },
+      { x: 50, y: 9, w: 21.25 }, { x: 88, y: 9, w: 13.75 },
     ],
     climbs: [
       { x: 14, y0: 0, y1: 5, kind: 'vine' }, { x: 62, y0: 0, y1: 5, kind: 'rope' },
@@ -389,6 +460,40 @@ export const AREAS: Record<string, AreaGeometry> = {
       soul_silk_widow: [{ x: [13, 27], y: 5, n: 1 }, { x: [47, 63], y: 5, n: 2 }, { x: [85, 99], y: 5, n: 1 }],
       lantern_wisp: [{ x: [51, 71], y: 9, n: 1, fly: 0.6 }, { x: [89, 101], y: 9, n: 1, fly: 0.6 }, { x: [20, 100], n: 2, fly: 0.6 }],
       wraith: [{ x: [51, 71], y: 9, n: 1 }, { x: [89, 101], y: 9, n: 1 }, { x: [20, 100], n: 2 }],
+    },
+  },
+
+  // v0.5.36: the Canopy Sanctum (mid game), hidden behind the Ruined Arch on the Briar Trail. No portal ring: Up / E at the arch.
+  // Two bough tiers over a mossy floor; the Lantern Shrine glows on the high bough. Rich in Lantern Wisps and Shrine Wisps.
+  canopy_sanctum: {
+    widthTiles: 60,
+    heightTiles: 18,
+    sky: 0x4a6a68,
+    ground: 'moss',
+    hills: [0x4c6a5e, 0x3e5a4c],
+    ambient: 'forest',
+    kit: 'whisperwood',
+    safe: false,
+    spawnX: 6 * 32,
+    platforms: [{ x: 6, y: 5, w: 18.75 }, { x: 36, y: 5, w: 18.75 }, { x: 20, y: 10, w: 21.25 }],
+    climbs: [
+      { x: 9, y0: 0, y1: 5, kind: 'vine' }, { x: 51, y0: 0, y1: 5, kind: 'vine' },
+      { x: 22, y0: 5, y1: 10, kind: 'rope' }, { x: 38.5, y0: 5, y1: 10, kind: 'rope' },
+    ],
+    decor: [
+      { slot: 'deco.fern', x: 13 }, { slot: 'deco.mushroom', x: 17 }, { slot: 'deco.old_tree', x: 30 }, { slot: 'deco.fern', x: 45 }, { slot: 'deco.mushroom', x: 56 },
+      { slot: 'deco.lamp', x: 14, y: 5 }, { slot: 'deco.fern', x: 18, y: 5 }, { slot: 'deco.lamp', x: 44, y: 5 }, { slot: 'deco.mushroom', x: 48, y: 5 },
+      { slot: 'deco.lamp', x: 26.5, y: 10 }, { slot: 'deco.lamp', x: 35.5, y: 10 },
+    ],
+    secrets: [
+      { id: 'ruined_arch_exit', prop: 'ruined_arch', x: 3.5, to: 'briar_trail', arriveX: 65, arriveY: 11 },
+      { id: 'lantern_shrine', prop: 'lantern_shrine', x: 31, y: 10 },
+    ],
+    npcs: [],
+    portals: [],
+    spawnZones: {
+      lantern_wisp: [{ x: [7, 23], y: 5, n: 1, fly: 0.6 }, { x: [37, 53], y: 5, n: 1, fly: 0.6 }, { x: [21, 40], y: 10, n: 2, fly: 0.6 }, { x: [4, 56], n: 2, fly: 0.6 }],
+      shrine_wisp: [{ x: [8, 22], y: 5, n: 1 }, { x: [38, 52], y: 5, n: 1 }, { x: [4, 56], n: 2 }],
     },
   },
 

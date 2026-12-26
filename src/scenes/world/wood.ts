@@ -14,8 +14,8 @@ const TILES = ['ground_top', 'ground_top_256', 'ground_fill', 'ground_fill_256',
 
 export function preloadWood(scene: Phaser.Scene): void {
   for (const n of TILES) scene.load.image(`wood.${n}`, `art/wood/${n}.png`);
-  // The branch ledges load under the platform_* keys kit.ts draws ledges with.
-  for (const n of ['left', 'mid', 'right']) scene.load.image(`wood.platform_${n}`, `art/wood/branch_${n}.png`);
+  // v0.5.36: the thick mossy bough pieces (caps 64 x 117, mid 256 tiles seamlessly) load under the platform_* keys kit.ts draws ledges with.
+  for (const n of ['left', 'mid', 'right']) scene.load.image(`wood.platform_${n}`, `art/wood/branch_bough_${n}_v2.png`);
   scene.load.image('wood.sky', 'art/wood/sky.jpg');
   scene.load.image('wood.far', 'art/wood/far-trees-v2.png');
   scene.load.image('wood.near', 'art/wood/near-trees-v2.png');

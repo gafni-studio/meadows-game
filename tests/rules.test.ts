@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { xpToNext, DB } from '../src/data/db';
 import { AREAS, AREA_ALIAS } from '../src/world/areas';
-import { splitCount, surfaceSpan, zoneBounds, spawnHeight } from '../src/world/surface';
+import { splitCount, surfaceSpan, groundAt, zoneBounds, spawnHeight } from '../src/world/surface';
 import * as P from '../src/systems/Player';
 import * as Sk from '../src/systems/Skills';
 import * as Bar from '../src/systems/Bar';
@@ -193,8 +193,8 @@ describe('the split Meadows and Whisperwood (v0.3.0)', () => {
     expect(DB.areas.whisperwood.links.south).toBe('meadow_east');
     for (const id of Object.keys(HALVES)) for (const pt of AREAS[id].portals) expect(DB.areas[id].links[pt.dir], `${id} ${pt.dir}`).toBeTruthy();
   });
-  it('Sunny Pasture has no climbing, Meadow West one ladder, Town none; every other half has reachable upper levels', () => {
-    expect(AREAS.meadow_west.climbs!.map((c) => c.kind)).toEqual(['ladder']);
+  it('Sunny Pasture has no climbing, Meadow West ladders, Town none; every other half has reachable upper levels', () => {
+    expect(AREAS.meadow_west.climbs!.map((c) => c.kind)).toContain('ladder'); // v0.5.36: ladders + a rope
     expect(AREAS.meadow_town.climbs ?? []).toEqual([]);
     expect(AREAS.meadow_town.platforms).toEqual([]);
     expect(AREAS.sunny_pasture.climbs ?? []).toEqual([]);
@@ -348,11 +348,12 @@ describe('v0.5.12 Unique gear', () => {
   it('ten uniques, each with an item, an existing icon and one drop row', async () => {
     const { iconUrl } = await import('../src/art/sprites');
     const { existsSync } = await import('node:fs');
-    expect(uniques.length).toBe(12); // v0.5.34: + Antler Crown, Staghorn Blade
+    expect(uniques.length).toBe(15); // v0.5.34: + Antler Crown, Staghorn Blade; v0.5.36: + three secret-quest rewards
     for (const g of uniques) {
       expect(DB.items[g.item_id]).toBeTruthy();
       expect(existsSync(`public/${iconUrl(g.item_id)}`)).toBe(true);
-      expect(DB.drops.filter((d) => d.item_id === g.item_id).length).toBe(1);
+      const quest = ['lantern_circlet', 'glowlight_mantle', 'wardens_grip'].includes(g.item_id); // v0.5.36: quest rewards, no drop row
+      expect(DB.drops.filter((d) => d.item_id === g.item_id).length).toBe(quest ? 0 : 1);
     }
   });
   it('uniques never roll magic, even when forced', () => {
@@ -544,5 +545,35 @@ describe('v0.5.34', () => {
     expect(P.spiritAttack(p)).toBe(base + 10);
     expect(Sk.spiritFlow(1)).toEqual({ regenMul: 2, killMp: 3 });
     expect(Sk.spiritFlow(10).regenMul).toBeGreaterThan(Sk.spiritFlow(1).regenMul);
+  });
+});
+
+describe('v0.5.36 hidden zones', () => {
+  it('Hollow Oak and Ruined Arch open hidden zones that return to them; no portal rings, no links', () => {
+    for (const [from, hid, back] of [['meadow_west', 'sunlit_hollow', 'hollow_oak'], ['briar_trail', 'canopy_sanctum', 'ruined_arch']] as const) {
+      const entry = AREAS[from].secrets!.find((s) => s.to === hid)!;
+      expect(entry.prop, from).toBe(back);
+      const exit = AREAS[hid].secrets!.find((s) => s.to === from)!;
+      expect(exit.prop, hid).toBe(back);
+      expect(AREAS[hid].portals).toEqual([]);
+      expect(DB.areas[hid].links).toEqual({});
+      for (const s of [entry, exit]) { // the return lands within reach of the landmark, on a surface
+        const g = AREAS[s.to!], x = s.arriveX!;
+        expect(surfaceSpan(g, x, s.arriveY ?? groundAt(g, x)) ?? g.platforms.find((p) => p.y === s.arriveY && x >= p.x && x <= p.x + p.w), `${s.id} arrives`).toBeTruthy();
+      }
+      for (const s of AREAS[hid].secrets!) expect(surfaceSpan(AREAS[hid], s.x, s.y ?? groundAt(AREAS[hid], s.x)) ?? AREAS[hid].platforms.find((p) => p.y === s.y && s.x >= p.x && s.x <= p.x + p.w), s.id).toBeTruthy();
+    }
+    expect(AREAS.canopy_sanctum.secrets!.some((s) => s.prop === 'lantern_shrine' && !s.to)).toBe(true);
+  });
+  it('hidden zones list their mobs, each with a place to spawn; the rare Golden Sheep is one', () => {
+    for (const id of ['sunlit_hollow', 'canopy_sanctum']) for (const m of Object.keys(DB.areas[id].spawns)) expect(AREAS[id].spawnZones[m]?.length, `${id} ${m}`).toBeGreaterThan(0);
+    expect(DB.areas.sunlit_hollow.spawns.golden_sheep).toBe(1);
+    expect(DB.monsters.golden_sheep.respawn_s).toBeGreaterThanOrEqual(300);
+  });
+  it('Meadow West and Briar Trail are multi-tier now', () => {
+    for (const id of ['meadow_west', 'briar_trail']) {
+      expect(AREAS[id].blocks!.length, id).toBeGreaterThan(2);
+      expect(new Set([...AREAS[id].platforms.map((p) => p.y), ...AREAS[id].blocks!.map((b) => b.h)]).size, id).toBeGreaterThan(3); // distinct heights
+    }
   });
 });

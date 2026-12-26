@@ -156,6 +156,7 @@ export function skillIconUrl(skillId: string): string {
 }
 const NAMED_ALIAS: Record<string, string> = {
   wool_shoulder: 'monster.wool_sheep',
+  golden_sheep: 'monster.wool_sheep', // v0.5.36
   bank_cracker: 'monster.burrow_mole',
   cinderback: 'monster.ember_beetle',
 };

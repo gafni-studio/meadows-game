@@ -19,6 +19,7 @@ export const COLLECT: Record<string, Record<string, number>> = {
   'ql_branches:2': { fiber: 4 },
   'ql_hollow:4': { fiber: 3 },
   'ql_antlers:2': { hollow_antler: 1 },
+  'ql_secret_shrine:1': { wisp_dust: 3 }, // v0.5.36: offered at the Lantern Shrine (INSPECT), no NPC
 };
 /** Items shown as progress on a step before they are turned in (not consumed there). */
 export const PREVIEW: Record<string, Record<string, number>> = {
@@ -58,6 +59,7 @@ export const HUNT: Record<string, Record<string, number>> = {
   'ql_hunt_2:2': { thornling: 30 },
   'ql_hunt_3:2': { moss_lurker: 30 },
   'ql_shrine_hunt:2': { shrine_wisp: 8, moss_wolf: 6 },
+  'ql_secret_nod:1': { wisp: 12, thornling: 6 }, // v0.5.36
 };
 
 /** Place to reach: area and optional x-range in tiles. */
@@ -132,10 +134,25 @@ export const TALK_START: Record<string, (p: P.PlayerData) => boolean> = {
 export const ITEM_START: Record<string, { line: string; ok: (p: P.PlayerData) => boolean }> = {
   cracked_bank_stone: { line: 'ql_crack', ok: (p) => isDone(p, 'ql_dirt_path') },
   smoldering_scale: { line: 'ql_hot', ok: (p) => isDone(p, 'ql_crack') },
+  cracked_lantern: { line: 'ql_secret_lantern', ok: () => true }, // v0.5.36: rare Wisp / Lantern Wisp drop
 };
 /** The item a talk-started quest asks for on step 1 (consumed). */
-export const STEP1_ITEM: Record<string, string> = { ql_crack: 'cracked_bank_stone', ql_hot: 'smoldering_scale' };
+export const STEP1_ITEM: Record<string, string> = { ql_crack: 'cracked_bank_stone', ql_hot: 'smoldering_scale', ql_secret_lantern: 'cracked_lantern' };
 
 /** Lines that grant their skill at rank 1 on completion. Others only open training. */
 export const GRANT_RANK = new Set(['ql_blood']);
 export const PATH_REVEAL: Record<string, string> = { ql_warrior: 'Warrior Path revealed', ql_magician: 'Magician Path revealed' };
+
+// ───────────────────────── v0.5.36: secret quests ─────────────────────────
+// Hidden until triggered: no `!` anywhere beforehand (a line shows in the journal and over its NPC only once started).
+/** Inspecting a hidden landmark (secret id) starts / finishes this line. */
+export const INSPECT: Record<string, string> = { lantern_shrine: 'ql_secret_shrine' };
+/** A second NPC who takes a step (the step's `giver` is the first). */
+export const ALT_GIVER: Record<string, string[]> = { 'ql_secret_lantern:1': ['tamsin'], 'ql_secret_nod:1': ['ila'] };
+/** Passive nodes of Meditation (Ila) and Hunting (Wren); the secret nod wants any at rank 2+. */
+const TRAINED_NODES = ['nature_prod', 'elemental_prod', 'nature_eff_drops', 'elemental_eff_drops', 'hunters_luck'];
+export const TRAIN_RANK = 2;
+/** Lines started by talking to one of `npcs` once `ok` holds. */
+export const SECRET_TALK: Record<string, { npcs: string[]; ok: (p: P.PlayerData, wornHead: string | undefined) => boolean }> = {
+  ql_secret_nod: { npcs: ['wren', 'ila'], ok: (p, head) => head === 'antler_crown' || TRAINED_NODES.some((n) => (p.passiveRanks?.[n] ?? 0) >= TRAIN_RANK) },
+};
