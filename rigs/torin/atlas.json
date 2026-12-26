@@ -1,0 +1,148 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 552,
+    "y": 0,
+    "w": 111,
+    "h": 232
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 111,
+    "h": 232
+   },
+   "sourceSize": {
+    "w": 111,
+    "h": 232
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.55
+   }
+  },
+  "body_blink": {
+   "frame": {
+    "x": 665,
+    "y": 0,
+    "w": 110,
+    "h": 232
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 232
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 232
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.55
+   }
+  },
+  "body_hips": {
+   "frame": {
+    "x": 425,
+    "y": 0,
+    "w": 125,
+    "h": 233
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 233
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 233
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5519
+   }
+  },
+  "body_talk": {
+   "frame": {
+    "x": 107,
+    "y": 0,
+    "w": 158,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5739
+   }
+  },
+  "body_wave": {
+   "frame": {
+    "x": 267,
+    "y": 0,
+    "w": 156,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 156,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 156,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5739
+   }
+  },
+  "body_think": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 105,
+    "h": 246
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 105,
+    "h": 246
+   },
+   "sourceSize": {
+    "w": 105,
+    "h": 246
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5756
+   }
+  }
+ }
+}

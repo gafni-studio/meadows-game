@@ -1,39 +1,425 @@
 [
-  { "id": "hero", "name": "Hero", "clips": ["idle", "run", "combo"] },
-  { "id": "pell", "name": "Pell (NPC)", "clips": ["idle", "talk"] },
-  { "id": "mara", "name": "Mara (NPC)", "clips": ["idle", "talk"] },
-  { "id": "calden", "name": "Calden (NPC)", "clips": ["idle", "talk"] },
-  { "id": "ila", "name": "Ila (NPC)", "clips": ["idle", "talk"] },
-  { "id": "tamsin", "name": "Tamsin (NPC)", "clips": ["idle", "talk"] },
-  { "id": "field_mouse", "name": "Field Mouse (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "wool_sheep", "name": "Wool Sheep (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "crow", "name": "Crow (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "boar", "name": "Boar (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "angry_bull", "name": "Angry Bull (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "wool_shoulder", "name": "Wool-Shoulder (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "hero_climb", "name": "Hero climbing (back view)", "clips": ["climb_ladder", "climb_ladder_still", "climb_rope", "climb_rope_still"] },
-  { "id": "burrow_mole", "name": "Burrow Mole (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "bank_cracker", "name": "Bank Cracker (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "earth_sprite", "name": "Earth Sprite (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "ember_beetle", "name": "Ember Beetle (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "cinderback", "name": "Cinderback (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "frost_moth", "name": "Frost Moth (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "spark_bug", "name": "Spark Bug (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "shrine_wisp", "name": "Shrine Wisp (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "dusk_wisp", "name": "Dusk Wisp (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "wisp", "name": "Wisp (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "old_stump", "name": "Old Stump (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "night_stump", "name": "Night Stump (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "thornling", "name": "Thornling (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "moss_lurker", "name": "Moss Lurker (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "mire_toad", "name": "Mire Toad (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "hollow_stag", "name": "Hollow Stag (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "wren", "name": "Wren (NPC)", "clips": ["idle", "talk"] },
-  { "id": "bramble", "name": "Bramble (NPC)", "clips": ["idle", "talk"] },
-  { "id": "moss_wolf", "name": "Moss Wolf (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "briar_boar", "name": "Briar Boar (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "possessed_mouse", "name": "Possessed Mouse (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "lantern_wisp", "name": "Lantern Wisp (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "soul_silk_widow", "name": "Soul Silk Widow (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "wraith", "name": "Wraith (mob)", "clips": ["idle", "move", "attack", "hit", "death"] }
+  {
+    "id": "hero",
+    "name": "Hero",
+    "clips": [
+      "idle",
+      "run",
+      "combo"
+    ]
+  },
+  {
+    "id": "pell",
+    "name": "Pell (NPC)",
+    "clips": [
+      "idle",
+      "talk"
+    ]
+  },
+  {
+    "id": "mara",
+    "name": "Mara (NPC)",
+    "clips": [
+      "idle",
+      "talk"
+    ]
+  },
+  {
+    "id": "calden",
+    "name": "Calden (NPC)",
+    "clips": [
+      "idle",
+      "talk"
+    ]
+  },
+  {
+    "id": "ila",
+    "name": "Ila (NPC)",
+    "clips": [
+      "idle",
+      "talk"
+    ]
+  },
+  {
+    "id": "tamsin",
+    "name": "Tamsin (NPC)",
+    "clips": [
+      "idle",
+      "talk"
+    ]
+  },
+  {
+    "id": "field_mouse",
+    "name": "Field Mouse (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "wool_sheep",
+    "name": "Wool Sheep (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "crow",
+    "name": "Crow (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "boar",
+    "name": "Boar (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "angry_bull",
+    "name": "Angry Bull (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "wool_shoulder",
+    "name": "Wool-Shoulder (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "hero_climb",
+    "name": "Hero climbing (back view)",
+    "clips": [
+      "climb_ladder",
+      "climb_ladder_still",
+      "climb_rope",
+      "climb_rope_still"
+    ]
+  },
+  {
+    "id": "burrow_mole",
+    "name": "Burrow Mole (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "bank_cracker",
+    "name": "Bank Cracker (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "earth_sprite",
+    "name": "Earth Sprite (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "ember_beetle",
+    "name": "Ember Beetle (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "cinderback",
+    "name": "Cinderback (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "frost_moth",
+    "name": "Frost Moth (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "spark_bug",
+    "name": "Spark Bug (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "shrine_wisp",
+    "name": "Shrine Wisp (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "dusk_wisp",
+    "name": "Dusk Wisp (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "wisp",
+    "name": "Wisp (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "old_stump",
+    "name": "Old Stump (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "night_stump",
+    "name": "Night Stump (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "thornling",
+    "name": "Thornling (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "moss_lurker",
+    "name": "Moss Lurker (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "mire_toad",
+    "name": "Mire Toad (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "hollow_stag",
+    "name": "Hollow Stag (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "wren",
+    "name": "Wren (NPC)",
+    "clips": [
+      "idle",
+      "talk"
+    ]
+  },
+  {
+    "id": "bramble",
+    "name": "Bramble (NPC)",
+    "clips": [
+      "idle",
+      "talk"
+    ]
+  },
+  {
+    "id": "moss_wolf",
+    "name": "Moss Wolf (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "briar_boar",
+    "name": "Briar Boar (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "possessed_mouse",
+    "name": "Possessed Mouse (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "lantern_wisp",
+    "name": "Lantern Wisp (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "soul_silk_widow",
+    "name": "Soul Silk Widow (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "wraith",
+    "name": "Wraith (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "shrine_keeper",
+    "name": "Shrine Keeper (NPC)",
+    "clips": [
+      "idle",
+      "talk"
+    ]
+  },
+  {
+    "id": "orion",
+    "name": "Elder Orion (NPC)",
+    "clips": [
+      "idle",
+      "talk"
+    ]
+  },
+  {
+    "id": "torin",
+    "name": "Master Torin (NPC)",
+    "clips": [
+      "idle",
+      "talk"
+    ]
+  },
+  {
+    "id": "lyra",
+    "name": "Lyra (NPC)",
+    "clips": [
+      "idle",
+      "talk"
+    ]
+  },
+  {
+    "id": "kestrel",
+    "name": "Captain Kestrel (NPC)",
+    "clips": [
+      "idle",
+      "talk"
+    ]
+  }
 ]
