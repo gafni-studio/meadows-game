@@ -91,13 +91,13 @@ export const MONSTER_FEEL: Record<string, MonsterFeel> = {
   boar: { acc: 10, eva: 7, kbRes: 0.45, range: 34, windupMs: [400, 500] }, // v0.3.1: clear head-down wind-up
   old_stump: { acc: 13, eva: 5, kbRes: 0.9, range: 40, windupMs: [500, 800] },
   // v0.5.29: Moss Wolf quick and short wind-up; Bark Crawler heavy (knockback resistant); Briar Boar like the Boar with a longer head-down
-  moss_wolf: { acc: 13, eva: 12, kbRes: 0.2, range: 30, windupMs: [260, 400] },
+  moss_wolf: { acc: 13, eva: 12, kbRes: 0.4, range: 30, windupMs: [260, 400] },
   briar_boar: { acc: 12, eva: 7, kbRes: 0.55, range: 38, windupMs: [420, 540] },
   // v0.5.34: the mouse is quick, the lantern wisp floats and burns close, the widow bites from a short rear-up, the wraith drifts in slowly
-  possessed_mouse: { acc: 12, eva: 13, kbRes: 0.1, range: 24, windupMs: [240, 380] },
-  lantern_wisp: { acc: 13, eva: 14, kbRes: 0.1, range: 26, windupMs: [360, 520] },
-  soul_silk_widow: { acc: 13, eva: 9, kbRes: 0.3, range: 32, windupMs: [320, 480] },
-  wraith: { acc: 14, eva: 14, kbRes: 0.15, range: 28, windupMs: [420, 600] },
+  possessed_mouse: { acc: 12, eva: 13, kbRes: 0.25, range: 24, windupMs: [240, 380] },
+  lantern_wisp: { acc: 13, eva: 14, kbRes: 0.25, range: 26, windupMs: [360, 520] },
+  soul_silk_widow: { acc: 13, eva: 9, kbRes: 0.45, range: 32, windupMs: [320, 480] },
+  wraith: { acc: 14, eva: 14, kbRes: 0.35, range: 28, windupMs: [420, 600] },
   // v0.3.0 Whisperwood. Lurker: short pause, then a heavy lunge-bite (range ~30). Toad: tongue lash (range ~44).
   wisp: { acc: 11, eva: 12, kbRes: 0.1, range: 18, windupMs: [420, 620] },
   thornling: { acc: 12, eva: 12, kbRes: 0.2, range: 22, windupMs: [300, 480] },
@@ -163,17 +163,17 @@ export const ATTACK_FEEL: Record<string, { kb: number; hitstunMs: number }> = {
   // v0.1.2: ×3 (was basic 140, Power Strike 360).
   // v0.2.3: basic knockback halved (was 420). Specials keep the big push.
   basic: { kb: 210, hitstunMs: 320 },
-  power_strike: { kb: 1080, hitstunMs: 500 },
-  earthbreaker: { kb: 600, hitstunMs: 900 }, // AoE slam; the "short stun"
-  flame_cleave: { kb: 700, hitstunMs: 450 },
-  root_lash: { kb: 900, hitstunMs: 400 },
+  power_strike: { kb: 340, hitstunMs: 500 },
+  earthbreaker: { kb: 260, hitstunMs: 900 }, // AoE slam; the "short stun"
+  flame_cleave: { kb: 280, hitstunMs: 450 },
+  root_lash: { kb: 320, hitstunMs: 400 },
   // v0.2.8 Magician Path: projectiles push less than melee
   magic_bolt: { kb: 180, hitstunMs: 300 },
   fire_bolt: { kb: 320, hitstunMs: 380 },
   thorn_volley: { kb: 110, hitstunMs: 220 },
   chain_spark: { kb: 150, hitstunMs: 260 },
   soul_drain: { kb: 260, hitstunMs: 350 }, // v0.5.34
-  soul_crush: { kb: 700, hitstunMs: 700 },
+  soul_crush: { kb: 300, hitstunMs: 700 },
   dig_in: { kb: 0, hitstunMs: 0 },
   spirit_flow: { kb: 0, hitstunMs: 0 },
   rage: { kb: 0, hitstunMs: 0 },
