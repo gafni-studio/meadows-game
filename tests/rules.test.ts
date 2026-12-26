@@ -12,6 +12,10 @@ import * as Pa from '../src/systems/Passives';
 import { affinityOf, incomingDamage } from '../src/systems/Combat';
 import { makeGear } from '../src/systems/Gear';
 import { freshHero } from './helpers';
+import { isTwoHanded, ATTACK_RATE } from '../src/systems/weaponClass';
+import { nearestStop } from '../src/systems/travel';
+import { ASSUME } from '../src/data/assumptions';
+import { readFileSync } from 'node:fs';
 import { writeSave, loadSave } from '../src/systems/Save';
 
 describe('Hero stats', () => {
@@ -114,10 +118,12 @@ describe('Paths', () => {
 });
 
 describe('combat', () => {
-  it('affinity: Elemental is Weak on beasts and Immune on elemental mobs; basic is neutral', () => {
-    expect(affinityOf('field_mouse', 'elemental')).toBe('weak');
+  it('v0.5.33 affinity: plant/bug mobs weak to Elemental, elemental mobs immune to it but not weak to Nature, basic beasts neutral', () => {
+    expect(affinityOf('field_mouse', 'elemental')).toBe('normal');
+    for (const id of ['spark_bug', 'thornling', 'bark_crawler', 'old_stump']) expect(affinityOf(id, 'elemental')).toBe('weak');
     expect(affinityOf('earth_sprite', 'elemental')).toBe('immune');
-    expect(affinityOf('earth_sprite', 'nature')).toBe('weak');
+    expect(affinityOf('cinderback', 'elemental')).toBe('immune');
+    expect(affinityOf('earth_sprite', 'nature')).toBe('normal');
     expect(affinityOf('earth_sprite', 'basic')).toBe('normal');
   });
 });
@@ -235,8 +241,8 @@ describe('the split Meadows and Whisperwood (v0.3.0)', () => {
     expect(q.coins).toBeGreaterThanOrEqual(77);
     expect(q.questLog!.ql_intro.step).toBe(8);
   });
-  it('Whisperwood mobs: nature weak to Elemental, the Wisp to Nature, nothing immune', () => {
-    for (const id of ['thornling', 'moss_lurker', 'mire_toad', 'hollow_stag']) expect(affinityOf(id, 'elemental')).toBe('weak');
+  it('Whisperwood mobs: Thornling weak to Elemental, the Wisp to Nature, nothing immune', () => {
+    expect(affinityOf('thornling', 'elemental')).toBe('weak');
     expect(affinityOf('wisp', 'nature')).toBe('weak');
     for (const id of ['wisp', 'thornling', 'moss_lurker', 'mire_toad', 'hollow_stag']) for (const s of ['basic', 'nature', 'elemental'] as const) expect(affinityOf(id, s)).not.toBe('immune');
   });
@@ -457,5 +463,43 @@ describe('v0.5.29 Whisperwood Camp, Briar Trail, Shrine Camp', () => {
       expect(m.hp).toBeGreaterThanOrEqual(40 + 12 * lv);
       expect(m.attack).toBeGreaterThanOrEqual(6 + 4 * lv);
     }
+  });
+});
+
+const dropTable: { monster_id: string; item_id: string; drop_rate: number }[] = JSON.parse(readFileSync('data/drop_tables.json', 'utf8')).rows;
+const shopRows: { item_id: string; vendor?: string }[] = JSON.parse(readFileSync('data/npc_shop.json', 'utf8')).rows;
+describe('v0.5.33', () => {
+  const FAM = ['monster_essence', 'nature_essence', 'elemental_essence', 'spirit_essence'];
+  it('every mob drops exactly one essence family; Cave Bug has no shards', () => {
+    const by: Record<string, Set<string>> = {};
+    for (const r of dropTable) if (FAM.includes(r.item_id)) (by[r.monster_id] ??= new Set()).add(r.item_id);
+    for (const [m, s] of Object.entries(by)) expect(s.size, m).toBe(1);
+    expect([...by.spark_bug]).toEqual(['nature_essence']);
+    expect([...by.cinder_wisp]).toEqual(['spirit_essence']);
+    expect(dropTable.filter((r) => r.monster_id === 'spark_bug' && r.item_id.endsWith('_shard'))).toEqual([]);
+    expect(DB.monsters.spark_bug.name).toBe('Cave Bug');
+  });
+  it('stone rates, Cinderback, Flame Cleave', () => {
+    const rate = (m: string, i: string) => dropTable.find((r) => r.monster_id === m && r.item_id === i)?.drop_rate;
+    expect(rate('earth_sprite', 'stone')).toBe(40);
+    expect(rate('burrow_mole', 'stone')).toBe(30);
+    expect([DB.monsters.cinderback.level, DB.monsters.cinderback.hp, DB.monsters.cinderback.attack]).toEqual([6, 480, 68]);
+    expect([DB.skills.flame_cleave.damage_multiplier, DB.skills.flame_cleave.mp_cost, ASSUME.cooldownMs.flame_cleave]).toEqual([1.8, 18, 2600]);
+  });
+  it('Double Axe is a drop, not in Mara\'s shop; Town Scroll at both vendors', () => {
+    expect(shopRows.some((r: { item_id: string }) => r.item_id === 'double_axe')).toBe(false);
+    expect(dropTable.some((r) => r.item_id === 'double_axe')).toBe(true);
+    for (const v of [undefined, 'bramble']) expect(shopRows.some((r: { item_id: string; vendor?: string }) => r.item_id === 'town_scroll' && r.vendor === v)).toBe(true);
+  });
+  it('two-handers: slower, smash only, slower skills; nearest stop; bag cap', () => {
+    expect(isTwoHanded('greatsword') && isTwoHanded('double_axe') && !isTwoHanded('steel_sword')).toBe(true);
+    expect(ATTACK_RATE.greatsword).toBeGreaterThanOrEqual(1.55);
+    expect(nearestStop('briar_trail')).toBe('whisperwood_camp');
+    expect(nearestStop('meadow_west')).toBe('meadow_town');
+    const p = P.newPlayer();
+    for (let i = 0; i < 40; i++) p.inventory[`x${i}`] = 1;
+    expect(P.canCarry(p, 'x3')).toBe(true);
+    expect(P.canCarry(p, 'new_item')).toBe(false);
+    expect(P.canCarry(p, 'copper_coin')).toBe(true);
   });
 });

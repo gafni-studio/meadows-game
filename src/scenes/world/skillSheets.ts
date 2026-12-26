@@ -10,7 +10,7 @@ export type SkillSheet = 'power_strike' | 'earthbreaker' | 'root_lash' | 'flame_
 const ID: Record<SkillSheet, SheetId> = { power_strike: 'power_strike_v2', earthbreaker: 'earthbreaker_v2', root_lash: 'root_lash_v2', flame_cleave: 'flame_cleave_v2' };
 
 /** v0.5.2: Earthbreaker's wave is drawn at EB_SCALE so it ends about at its hit range (90 + a mob's half width); it ran ~118 units. */
-export const EB_SCALE = 0.83;
+export const EB_SCALE = 1.0; // v0.5.33: was 0.83, more readable
 const EB_REACH = 100;
 
 /** ms into the sheet at which the hit lands (frame 3 = after two frames). */

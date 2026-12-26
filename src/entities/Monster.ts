@@ -92,7 +92,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.ranged = def.attack_type === 'ranged';
     this.kind = MOB_KIND[def.id] ?? {};
     this.opts = opts;
-    if (this.kind.fly) groundY -= (opts.fly ?? 2) * TILE; // hovers over its surface
+    if (this.kind.fly) groundY -= (opts.fly ?? 1.55) * TILE; // hovers over its surface
     this.spawnY = groundY;
     this.dormant = !!this.kind.ambushTiles;
     scene.add.existing(this);

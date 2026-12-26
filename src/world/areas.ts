@@ -286,7 +286,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     // v0.5.29: the east exit sits on the ground right before the Hollow (the Stag's arena starts at tile 152), so the camp is reached through the bog but not through the boss.
     portals: [{ x: 1, y: 1, dir: 'south', arriveX: 90, arriveY: 11 }, { x: 150.5, dir: 'east', arriveX: 3 }],
     spawnZones: {
-      wisp: [{ x: [18, 80], y: 1, n: 6, fly: 2.2 }, { x: [45, 59], y: 9, n: 1, fly: 1.6 }, { x: [37, 49], y: 13, n: 1, fly: 1.6 }, { x: [71, 83], y: 13, n: 1, fly: 1.6 }],
+      wisp: [{ x: [18, 80], y: 1, n: 6, fly: 1.55 }, { x: [45, 59], y: 9, n: 1, fly: 1.55 }, { x: [37, 49], y: 13, n: 1, fly: 1.55 }, { x: [71, 83], y: 13, n: 1, fly: 1.55 }],
       thornling: [{ x: [56, 108], y: 1 }],
       mire_toad: [{ x: [113, 148] }],
       moss_lurker: [{ x: [57, 71], y: 5, n: 1 }, { x: [75, 89], y: 5, n: 1 }, { x: [27, 41], y: 9, n: 1 }, { x: [63, 77], y: 9, n: 1 }, { x: [53, 67], y: 13, n: 1 }],
@@ -375,7 +375,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnZones: {
       ember_hound: [{ x: [8, 110], n: 2 }, { x: [13, 27], y: 5, n: 1 }, { x: [47, 63], y: 5, n: 2 }, { x: [85, 99], y: 5, n: 1 }],
       ash_golem: [{ x: [30, 66], n: 2 }, { x: [29, 37], y: 1.5, n: 1 }, { x: [71, 79], y: 1.5, n: 1 }, { x: [101, 109], y: 1.5, n: 1 }],
-      cinder_wisp: [{ x: [51, 71], y: 9, n: 2, fly: 1.8 }, { x: [89, 101], y: 9, n: 1, fly: 1.8 }, { x: [20, 100], n: 1, fly: 2.2 }],
+      cinder_wisp: [{ x: [51, 71], y: 9, n: 2, fly: 1.55 }, { x: [89, 101], y: 9, n: 1, fly: 1.55 }, { x: [20, 100], n: 1, fly: 1.55 }],
     },
   },
 

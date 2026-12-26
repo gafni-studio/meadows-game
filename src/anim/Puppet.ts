@@ -134,6 +134,7 @@ export class Puppet {
       const img = this.parts.get(name);
       if (!img) return;
       const t = w[bones.get(name)!];
+      if (this.heldWeapon && name === 'sword' && !this.weapon) return; // v0.5.33: bare fists, no held weapon
       const tex = this.scene.textures.get(rigKey(this.id));
       const want = outfitFrame(name, pose.swap?.[name], this.worn, (f) => tex.has(f));
       let frame = want && tex.has(want) ? want : name;

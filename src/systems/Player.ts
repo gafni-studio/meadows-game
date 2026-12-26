@@ -175,6 +175,20 @@ export function attackIntervalMs(p: PlayerData): number {
   return (830 * attackRateOf(p.equipment.weapon ? inst(p, p.equipment.weapon)?.itemId : undefined)) / (1 + statOf(p, 'AGI') * 0.005);
 }
 
+/** v0.5.33: the bag holds 40 slots: one per stack plus one per carried (not worn) gear piece. */
+export const BAG_CAP = 40;
+export function bagUsed(p: PlayerData): number {
+  const worn = new Set(Object.values(p.equipment));
+  return Object.values(p.inventory).filter((n) => n > 0).length
+    + Object.values(p.gearItems).filter((g) => g.container === 'bag' && !worn.has(g.uid)).length;
+}
+/** Can this pick-up fit? Coins never use a slot; a stack that already exists always takes more. */
+export function canCarry(p: PlayerData, id: string, isInst = false): boolean {
+  if (id === 'copper_coin') return true;
+  if (!isInst && !isGear(id) && (p.inventory[id] ?? 0) > 0) return true;
+  return bagUsed(p) < BAG_CAP;
+}
+
 export function addItem(p: PlayerData, id: string, qty: number, opts?: { magic?: boolean }): void {
   if (id === 'copper_coin') { p.coins += qty; return; }
   if (isGear(id)) {

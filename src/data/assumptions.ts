@@ -21,7 +21,7 @@ export const ASSUME = {
   // Power Strike kills a Field Mouse in ~4 hits (sheet target: 3-5 hits).
   starterWeapon: 'club',
   // Not in sheet: skill cooldowns. The worked example assumes a 1s Power Strike cooldown.
-  cooldownMs: { power_strike: 800, rage: 60000, earthbreaker: 2400, flame_cleave: 2000, soul_guard: 30000, root_lash: 1600, dig_in: 4000, magic_bolt: 700, mana_shield: 20000, fire_bolt: 1600, thorn_volley: 2000, chain_spark: 2400 } as Record<string, number>,
+  cooldownMs: { power_strike: 800, rage: 60000, earthbreaker: 2400, flame_cleave: 2600, soul_guard: 30000, root_lash: 1600, dig_in: 4000, magic_bolt: 700, mana_shield: 20000, fire_bolt: 1600, thorn_volley: 2000, chain_spark: 2400 } as Record<string, number>,
   potionCooldownMs: 400,
   // Not in sheet: hurt invulnerability after taking a hit, monster swing interval and speeds.
   hurtInvulnMs: 1000, // v0.3.1: was 700, so a touching mob never lands two hits back to back
@@ -292,17 +292,14 @@ export const MOB_JUMP = { maxRisePx: 80, velocity: 470 };
 export type School = 'basic' | 'nature' | 'elemental';
 export const SKILL_SCHOOL: Record<string, School> = { earthbreaker: 'nature', root_lash: 'nature', flame_cleave: 'elemental', fire_bolt: 'elemental', thorn_volley: 'nature', chain_spark: 'elemental' };
 export const AFFINITY: Record<string, { weak?: School; immune?: School }> = {
-  field_mouse: { weak: 'elemental' }, wool_sheep: { weak: 'elemental' }, crow: { weak: 'elemental' },
-  burrow_mole: { weak: 'elemental' }, boar: { weak: 'elemental' }, angry_bull: { weak: 'elemental' }, old_stump: { weak: 'elemental' },
-  wool_shoulder: { weak: 'elemental' }, bank_cracker: { weak: 'elemental' },
-  earth_sprite: { weak: 'nature', immune: 'elemental' }, ember_beetle: { weak: 'nature', immune: 'elemental' },
-  spark_bug: { weak: 'nature', immune: 'elemental' }, cinderback: { weak: 'nature', immune: 'elemental' },
-  frost_moth: { weak: 'nature', immune: 'elemental' },
-  shrine_wisp: { weak: 'nature' }, dusk_wisp: { weak: 'nature' }, night_stump: { weak: 'nature' },
-  // v0.3.0 Whisperwood: nature mobs are weak to Elemental, the (spiritual) Wisp to Nature. Nothing is immune.
-  moss_wolf: { weak: 'elemental' }, bark_crawler: { weak: 'elemental' }, briar_boar: { weak: 'elemental' }, // v0.5.29
-  ember_hound: { weak: 'nature', immune: 'elemental' }, ash_golem: { weak: 'nature' }, cinder_wisp: { weak: 'nature', immune: 'elemental' }, // v0.5.32: fire mobs, like the Ember Beetle
-  wisp: { weak: 'nature' }, thornling: { weak: 'elemental' }, moss_lurker: { weak: 'elemental' }, mire_toad: { weak: 'elemental' }, hollow_stag: { weak: 'elemental' },
+  // v0.5.33: no blanket Nature <-> Elemental mirror. Basic beasts (mouse, sheep, crow, mole, boar, bull, briar boar) have no weakness.
+  // Plant / bug mobs burn: weak to Elemental. Elemental mobs resist their own school but are NOT weak to Nature.
+  old_stump: { weak: 'elemental' }, bank_cracker: { weak: 'elemental' },
+  spark_bug: { weak: 'elemental' }, thornling: { weak: 'elemental' }, bark_crawler: { weak: 'elemental' }, // spark_bug = Cave Bug
+  earth_sprite: { immune: 'elemental' }, ember_beetle: { immune: 'elemental' }, frost_moth: { immune: 'elemental' },
+  ember_hound: { immune: 'elemental' }, cinderback: { immune: 'elemental' }, cinder_wisp: { immune: 'elemental' },
+  // spirits keep their old Nature weakness
+  shrine_wisp: { weak: 'nature' }, dusk_wisp: { weak: 'nature' }, night_stump: { weak: 'nature' }, wisp: { weak: 'nature' },
 };
 export const WEAK_MUL = 1.5;
 

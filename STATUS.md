@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.33** (branch `claude/issue-99-20261226-1418`): zone-entry lag, Town Scroll, 2H weapons, essence families, Cave Bug, Cinderback buff, 40-slot bag, nearest-town respawn, selective weaknesses, Flame Cleave nerf. Only `npm run verify`; not checked by eye (Earthbreaker FX, prop shadows/tent offset, Meadow East layout, load time need a browser pass). See `docs/v0.5.33.md`.
 - **v0.5.32** (branch `claude/issue-97-20261225-2127`): Log / Fiber renames, Charred Glade (Lv8-10) + Ember Hound / Ash Golem / Cinder Wisp, Lv7-10 drop gaps, Fire Shard recipes restored. Only `npm run verify`; the new area, mob feel and embers need a browser pass. See `docs/v0.5.32.md`.
 - **v0.5.31** (branch `claude/issue-94-20261225-1837`): materials consolidated into families (Bark/Heartwood, Root/Moss Fiber, Stone, Earth Shard/Crystal, Metal Scrap, beasts), drops/recipes/exchange/quests remapped, save migration (`systems/migrateMaterials.ts`). Only `npm run verify`. See `docs/v0.5.31.md`.
 - **v0.5.29** (branch `claude/issue-91-20261225-1650`): Whisperwood Camp + Bramble, Hunting quest chain (tab hidden until done), Briar Trail (Lv7-10 mobs), Shrine Camp + 2 quests, fast travel. Only `npm run verify`; not checked by eye (new areas, static mob sprites and the travel menu need a browser pass). See `docs/v0.5.29.md`.

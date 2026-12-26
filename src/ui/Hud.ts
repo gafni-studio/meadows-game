@@ -908,6 +908,7 @@ export class Hud {
     const lines: string[] = [];
     if (eff.hp) lines.push(`+${eff.hp} HP`);
     if (eff.mp) lines.push(`+${eff.mp} MP`);
+    if (eff.travel) lines.push('Returns you to the nearest town or camp');
     if (eff.buff) lines.push(`+${eff.buff.speedPct}% move & attack speed, ${eff.buff.durationS}s`);
     if (g) {
       // v0.5.25: only the stats this piece itself gives, each with a delta against what is worn in the slot (no hero totals).
@@ -935,7 +936,7 @@ export class Hud {
     }
     const buy = shopPrice(id, this.shopVendor);
     const mode = el.dataset.mode ?? '';
-    const usable = it.item_type === 'consumable' && !!(eff.hp || eff.mp || eff.buff);
+    const usable = it.item_type === 'consumable' && !!(eff.hp || eff.mp || eff.buff || eff.travel);
     const btns: string[] = [];
     if (mode === 'buy' && buy !== null) btns.push(`<button data-buy="${id}">Buy 1 (${buy}c)</button>`);
     if (mode === 'sell' && vendorBuyPrice(id, piece) !== null) btns.push(`<button data-sell="${id}"${piece ? ` data-uid="${piece.uid}"` : ''}>Sell 1 (${vendorBuyPrice(id, piece)}c)</button>`);
@@ -993,7 +994,7 @@ export class Hud {
       return;
     }
     const eff = consumableEffect(id);
-    if (DB.items[id]?.item_type === 'consumable' && (eff.hp || eff.mp || eff.buff)) {
+    if (DB.items[id]?.item_type === 'consumable' && (eff.hp || eff.mp || eff.buff || eff.travel)) {
       Game.events.emit('use-item', id);
     }
   }

@@ -1,6 +1,6 @@
 {
   "tab": "gear",
-  "note": "v0.5.21: class_id is \"any\" on every row (no class locks). NOTE: item_id is a foreign key to items.id (item_type = gear). v0.1.2-gear: defense and weapon_damage are the typical (mid) values; defense_min/max and weapon_damage_min/max are rolled per dropped or bought instance and stored on the item (gear does not stack). A magic roll (~1/12 of gear drops) adds a prefix and 1-2 extra bonuses — see assumptions.MAGIC. Category infusion is later (Pitch Book B-003). Balance: at level 1 with 0 points, a mid-roll Meadows drop set (Meadow Blade 14×1.15 + Hide armor def 10) is about +45% attack and ~55% less damage taken from a Crow vs basic (Wooden Sword, no armor). Cloth is a weaker shop stepping-stone (mid def 6). Skill training remains the main power-up. Steel is ultra-rare. v0.1.2-descs: `desc` is player-facing flavor (no rolled ranges — those are shown as stats).  v0.2.6: shop gear is fixed (min = max): full cloth set is Defense 6, Short Sword weapon damage 13.  v0.4.9: Starter set (defense 0, any class).  v0.5.12: ten Unique gear rows (class_id any, unique: true, bonuses: {crit, hp, mp, mpRegen, def, nature, elemental}); no magic rolls.  v0.5.13: optional `family` (nature / elemental / spiritual) drives synergies and upgrade materials.  v0.5.27: magic_attack (fixed, spells only; absent = 0). Wands/staffs: low weapon_damage (~40% of the old value), old value moved to magic_attack.",
+  "note": "v0.5.21: class_id is \"any\" on every row (no class locks). NOTE: item_id is a foreign key to items.id (item_type = gear). v0.1.2-gear: defense and weapon_damage are the typical (mid) values; defense_min/max and weapon_damage_min/max are rolled per dropped or bought instance and stored on the item (gear does not stack). A magic roll (~1/12 of gear drops) adds a prefix and 1-2 extra bonuses — see assumptions.MAGIC. Category infusion is later (Pitch Book B-003). Balance: at level 1 with 0 points, a mid-roll Meadows drop set (Meadow Blade 14×1.15 + Hide armor def 10) is about +45% attack and ~55% less damage taken from a Crow vs basic (Wooden Sword, no armor). Cloth is a weaker shop stepping-stone (mid def 6). Skill training remains the main power-up. Steel is ultra-rare. v0.1.2-descs: `desc` is player-facing flavor (no rolled ranges — those are shown as stats).  v0.2.6: shop gear is fixed (min = max): full cloth set is Defense 6, Short Sword weapon damage 13.  v0.4.9: Starter set (defense 0, any class).  v0.5.12: ten Unique gear rows (class_id any, unique: true, bonuses: {crit, hp, mp, mpRegen, def, nature, elemental}); no magic rolls.  v0.5.13: optional `family` (nature / elemental / spiritual) drives synergies and upgrade materials.  v0.5.27: magic_attack (fixed, spells only; absent = 0). Wands/staffs: low weapon_damage (~40% of the old value), old value moved to magic_attack. v0.5.33: Briar Staff (INT 7).",
   "columns": [
     "item_id",
     "slot",
@@ -1005,6 +1005,23 @@
       "weapon_damage_min": 24,
       "weapon_damage_max": 28,
       "desc": "Two heads on one haft. It hits hard."
+    },
+    {
+      "item_id": "briar_staff",
+      "slot": "weapon",
+      "class_id": "any",
+      "required_stat": "INT",
+      "required_value": 7,
+      "stat_multiplier": 1.2,
+      "defense": 0,
+      "weapon_damage": 8,
+      "description": "A staff of knotted briar wood.",
+      "defense_min": 0,
+      "defense_max": 0,
+      "weapon_damage_min": 7,
+      "weapon_damage_max": 8,
+      "desc": "A staff of knotted briar wood.",
+      "magic_attack": 21
     }
   ]
 }

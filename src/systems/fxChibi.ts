@@ -15,7 +15,7 @@ export const SHEETS = {
   levelup_burst: { key: 'fx.levelup_burst', frames: 8, w: 256, h: 320, px: 128, py: 300, frameMs: 80, depth: 9.5 },
   // v0.5.2: skill sheets (SKILLS_V2.md). Pivot = the Hero's feet. Earthbreaker draws behind mobs (7.5), the rest in front.
   power_strike_v2: { key: 'fx.power_strike_v2', frames: 6, w: 320, h: 240, px: 90, py: 228, frameMs: 50, depth: 14 },
-  earthbreaker_v2: { key: 'fx.earthbreaker_v2', frames: 8, w: 448, h: 220, px: 70, py: 200, frameMs: 55, depth: 7.5 },
+  earthbreaker_v2: { key: 'fx.earthbreaker_v2', frames: 8, w: 448, h: 220, px: 70, py: 200, frameMs: 55, depth: 15 }, // v0.5.33: in front of the Hero (was 7.5, behind mobs and hidden by the grass)
   root_lash_v2: { key: 'fx.root_lash_v2', frames: 7, w: 448, h: 200, px: 70, py: 190, frameMs: 55, depth: 14 },
   flame_cleave_v2: { key: 'fx.flame_cleave_v2', frames: 7, w: 448, h: 260, px: 90, py: 245, frameMs: 50, depth: 14 },
 } as const satisfies Record<string, Sheet>;
@@ -37,6 +37,8 @@ const LOOKS: Partial<Record<SheetId, Look>> = {
   slash_arc: { keep: [100, 70, 320, 200], under: 0x4a9be0, core: 0xeaf7ff, boost: 3 },
   // smash: the right half of the ring (the downward stroke in front); the dust puff is kept from the original
   smash_arc: { keep: [118, 0, 320, 266], under: 0xd9840a, core: 0xffd34a, boost: 3, dustY: 266, dustBoost: 2 },
+  // v0.5.33: Earthbreaker's shockwave was pale and hid behind the grass: stacked to opaque, earthen brown edge, hot sand core
+  earthbreaker_v2: { keep: [0, 0, 448, 220], under: 0x5a3a14, core: 0xf0c878, boost: 3, dustY: 120, dustBoost: 2 },
   // v0.5.2: Power Strike's painted smear was very pale on the meadow: whole frame, stacked to opaque with a dark orange edge, the original's hot centre drawn back on top
   power_strike_v2: { keep: [0, 0, 320, 240], under: 0xc2410c, core: 0xff9f2e, boost: 4, dustY: 0, dustBoost: 2 },
 };

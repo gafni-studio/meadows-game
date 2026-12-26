@@ -27,7 +27,7 @@ export const WEAPON_ART: WeaponArt[] = [
 const ART_OF: Record<string, string> = {
   rusty_dagger: 'knife', bone_knife: 'knife', steel_dagger: 'knife', mole_claw_knife: 'knife',
   oak_wand: 'wand', ember_wand: 'wand', spark_touched_wand: 'wand',
-  worn_staff: 'staff', grove_staff: 'staff', steel_staff: 'staff', sprite_stone_staff: 'staff', elder_staff: 'staff',
+  worn_staff: 'staff', briar_staff: 'staff', grove_staff: 'staff', steel_staff: 'staff', sprite_stone_staff: 'staff', elder_staff: 'staff',
   steel_sword: 'steel_sword', greatsword: 'greatsword', double_axe: 'double_axe',
   club: 'club', stone_club: 'club', antler_greatclub: 'club',
 };
@@ -37,7 +37,8 @@ const HEAVY = new Set(['club', 'greatsword', 'double_axe']);
 /** The replacement picture for the rig's `sword` part frame (`sword`, `sword_smear_a`, `sword_smear_b`), given the equipped weapon item id. */
 export function heldWeaponArt(weaponId: string | undefined, frame: string): WeaponArt | undefined {
   if (!frame.startsWith('sword')) return undefined;
-  const art = (weaponId && ART_OF[weaponId]) || 'sword'; // wooden / practice / short swords and the Meadow Blade keep sword_v2
+  if (!weaponId) return undefined; // v0.5.33: unarmed = no held weapon (Puppet hides the part)
+  const art = ART_OF[weaponId] || 'sword'; // wooden / practice / short swords and the Meadow Blade keep sword_v2
   const smear = frame.replace('sword', HEAVY.has(art) ? 'club_v2' : 'sword_v2');
   const key = frame === 'sword' ? `weapon.${art}_v2` : `weapon.${smear}`;
   return WEAPON_ART.find((a) => a.key === key);

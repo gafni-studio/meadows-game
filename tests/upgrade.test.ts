@@ -116,7 +116,7 @@ describe('v0.5.27 weapon classes', () => {
     expect(P.attackIntervalMs(p)).toBeCloseTo(base * 1.2, 3);
     expect(P.magicAttack(p)).toBeGreaterThan(P.attack(p));
     give(p, 'greatsword');
-    expect(P.attackIntervalMs(p)).toBeCloseTo(base * 1.35, 3);
+    expect(P.attackIntervalMs(p)).toBeCloseTo(base * 1.6, 3);
     expect(P.magicAttack(p)).toBeLessThanOrEqual(P.attack(p));
   });
 });

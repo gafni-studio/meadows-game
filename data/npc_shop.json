@@ -1,6 +1,6 @@
 {
   "tab": "npc_shop",
-  "note": "DRAFT — Meadows town vendor (one NPC for now). Sells for Copper Coin only. Stock is unlimited in v0. Healing and MP drinks use meadow names (Meadow Dew, Clear Dew, Spring Draught, Mint Draught). Sell-back: misc with sellable_only = true (junk, curios, rare junk) at 100% of items.sell_price; consumables at 50% of shop price; gear at 50% of items.sell_price (or 50% of shop price if listed here). Materials and essences are not bought. Crafting is deferred. No leather or weapons in this shop — those stay as drops.  v0.2.3: Short Sword at 30 Copper (an exception to \"no weapons in this shop\"); Wild Apple replaced by Strawberry and Blueberry. v0.5.10: Meadow Dew 10 Copper.  v0.5.29: `vendor` column; rows without it are Mara's. Bramble (Whisperwood Camp) sells the Leather set at 200c plus a few consumables; buy-back always uses Mara's prices.",
+  "note": "DRAFT — Meadows town vendor (one NPC for now). Sells for Copper Coin only. Stock is unlimited in v0. Healing and MP drinks use meadow names (Meadow Dew, Clear Dew, Spring Draught, Mint Draught). Sell-back: misc with sellable_only = true (junk, curios, rare junk) at 100% of items.sell_price; consumables at 50% of shop price; gear at 50% of items.sell_price (or 50% of shop price if listed here). Materials and essences are not bought. Crafting is deferred. No leather or weapons in this shop — those stay as drops.  v0.2.3: Short Sword at 30 Copper (an exception to \"no weapons in this shop\"); Wild Apple replaced by Strawberry and Blueberry. v0.5.10: Meadow Dew 10 Copper.  v0.5.29: `vendor` column; rows without it are Mara's. Bramble (Whisperwood Camp) sells the Leather set at 200c plus a few consumables; buy-back always uses Mara's prices. v0.5.33: Town Scroll at Mara and Bramble; Bramble sells all of Mara's consumables and the Briar Staff; Double Axe is a rare drop, no longer sold.",
   "columns": [
     "id",
     "vendor",
@@ -193,15 +193,6 @@
       "notes": "v0.5.27: slow, heavy; needs STR 5."
     },
     {
-      "id": "shop_double_axe",
-      "item_id": "double_axe",
-      "role": "sell",
-      "price": 450,
-      "currency": "copper_coin",
-      "stock": "unlimited",
-      "notes": "v0.5.27: slow, heavy; needs STR 7."
-    },
-    {
       "id": "bramble_leather_cap",
       "vendor": "bramble",
       "item_id": "leather_cap",
@@ -270,6 +261,95 @@
       "currency": "copper_coin",
       "stock": "unlimited",
       "notes": "Restores 80 MP."
+    },
+    {
+      "id": "shop_town_scroll",
+      "item_id": "town_scroll",
+      "role": "sell",
+      "price": 60,
+      "currency": "copper_coin",
+      "stock": "unlimited",
+      "notes": "v0.5.33: to the nearest town or camp"
+    },
+    {
+      "id": "bramble_meadow_dew",
+      "vendor": "bramble",
+      "item_id": "meadow_dew",
+      "role": "sell",
+      "price": 10,
+      "currency": "copper_coin",
+      "stock": "unlimited",
+      "notes": "Same as Mara"
+    },
+    {
+      "id": "bramble_clear_dew",
+      "vendor": "bramble",
+      "item_id": "clear_dew",
+      "role": "sell",
+      "price": 15,
+      "currency": "copper_coin",
+      "stock": "unlimited",
+      "notes": "Same as Mara"
+    },
+    {
+      "id": "bramble_barley_cake",
+      "vendor": "bramble",
+      "item_id": "barley_cake",
+      "role": "sell",
+      "price": 6,
+      "currency": "copper_coin",
+      "stock": "unlimited",
+      "notes": "Same as Mara"
+    },
+    {
+      "id": "bramble_strawberry",
+      "vendor": "bramble",
+      "item_id": "strawberry",
+      "role": "sell",
+      "price": 5,
+      "currency": "copper_coin",
+      "stock": "unlimited",
+      "notes": "Same as Mara"
+    },
+    {
+      "id": "bramble_blueberry",
+      "vendor": "bramble",
+      "item_id": "blueberry",
+      "role": "sell",
+      "price": 5,
+      "currency": "copper_coin",
+      "stock": "unlimited",
+      "notes": "Same as Mara"
+    },
+    {
+      "id": "bramble_mint_sprig",
+      "vendor": "bramble",
+      "item_id": "mint_sprig",
+      "role": "sell",
+      "price": 25,
+      "currency": "copper_coin",
+      "stock": "unlimited",
+      "notes": "Same as Mara"
+    },
+    {
+      "id": "bramble_briar_staff",
+      "vendor": "bramble",
+      "item_id": "briar_staff",
+      "role": "sell",
+      "price": 700,
+      "currency": "copper_coin",
+      "stock": "unlimited",
+      "notes": "v0.5.33: Lv7-8 staff, INT 7."
+    },
+    {
+      "id": "bramble_town_scroll",
+      "vendor": "bramble",
+      "item_id": "town_scroll",
+      "role": "sell",
+      "price": 60,
+      "currency": "copper_coin",
+      "stock": "unlimited",
+      "notes": "v0.5.33: to the nearest town or camp"
     }
   ]
 }
