@@ -1,0 +1,49 @@
+{
+ "id": "briar_boar",
+ "name": "Briar Boar",
+ "atlas": "atlas.png",
+ "frames": "atlas.json",
+ "height": 150,
+ "bones": {
+  "root": {
+   "at": [
+    99.0,
+    150.0
+   ]
+  },
+  "body": {
+   "parent": "root",
+   "at": [
+    99.0,
+    82.5
+   ],
+   "tip": [
+    99.0,
+    8.0
+   ],
+   "kind": "move"
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "bone": "body"
+  }
+ ],
+ "swaps": {
+  "body": [
+   "body_idle_2",
+   "body_idle_3",
+   "body_move_1",
+   "body_move_2",
+   "body_move_3",
+   "body_move_4",
+   "body_windup",
+   "body_strike",
+   "body_recover",
+   "body_hurt",
+   "body_knock",
+   "body_dead"
+  ]
+ }
+}

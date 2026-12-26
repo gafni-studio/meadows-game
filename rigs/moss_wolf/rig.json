@@ -1,0 +1,49 @@
+{
+ "id": "moss_wolf",
+ "name": "Moss Wolf",
+ "atlas": "atlas.png",
+ "frames": "atlas.json",
+ "height": 160,
+ "bones": {
+  "root": {
+   "at": [
+    103.0,
+    160.0
+   ]
+  },
+  "body": {
+   "parent": "root",
+   "at": [
+    103.0,
+    88.0
+   ],
+   "tip": [
+    103.0,
+    8.0
+   ],
+   "kind": "move"
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "bone": "body"
+  }
+ ],
+ "swaps": {
+  "body": [
+   "body_idle_2",
+   "body_idle_3",
+   "body_move_1",
+   "body_move_2",
+   "body_move_3",
+   "body_move_4",
+   "body_windup",
+   "body_strike",
+   "body_recover",
+   "body_hurt",
+   "body_knock",
+   "body_dead"
+  ]
+ }
+}
