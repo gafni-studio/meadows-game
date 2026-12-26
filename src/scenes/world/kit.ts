@@ -170,7 +170,7 @@ export function kitClimbs(scene: WorldScene, kit: KitId): void {
     } else {
       const top = c.top - FEET - 8; // both rails hook over the lip (~8 px = kit 24-28 px)
       const bot = c.bottom + 6; // feet sit in the ground grass
-      img(scene, `${p}.ladder_top`, c.x, top, DEPTH.climb, 0.5);
+      img(scene, `${p}.ladder_top`, c.x, top + 3, DEPTH.climb, 0.5); // v0.5.35: tucked so the top rung sits flush with the grass
       run(scene, `${p}.ladder_mid`, c.x - 32 * S, top + 96 * S, 64 * S, bot - 64 * S - (top + 96 * S), DEPTH.climb);
       img(scene, `${p}.ladder_bottom`, c.x, bot - 64 * S, DEPTH.climb, 0.5);
     }

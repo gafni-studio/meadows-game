@@ -61,7 +61,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
   if (geo.chest !== undefined) {
     scene.chestX = geo.chest * TILE;
     // v0.4.4: chibi chest at native kit scale (like kitProps); open/closed share one canvas and anchor.
-    scene.chestImg = scene.add.image(scene.chestX, groundY, 'deco.chest').setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
+    scene.chestImg = scene.add.image(scene.chestX, groundY + 4, 'deco.chest').setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
     scene.worldLabels.push(scene.add.text(scene.chestX, groundY - 110 * ART - 22, 'Storage', { fontFamily: 'monospace', fontSize: '11px', color: '#fff6c2', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(4));
   }
   if (geo.practicePost != null) {

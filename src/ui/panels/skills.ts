@@ -23,7 +23,9 @@ export function renderSkills(hud: Hud) {
   // v0.5.24: Calden's menu is the Warrior Path only (the Magician tab lives with Tamsin and the K window).
   const paths = Sk.PATHS.filter((x) => Q.pathRevealed(p, x.id) && !(hud.atCalden && x.id === 'magician'));
   if (!paths.length) {
-    $('#p-skills').innerHTML = `<div class="frame-title">Paths <small>(K)</small><button class="x" data-close="skills">×</button></div>
+    $('#p-skills').classList.add('empty');
+    $('#p-skills').classList.remove('empty');
+  $('#p-skills').innerHTML = `<div class="frame-title">Paths <small>(K)</small><button class="x" data-close="skills">×</button></div>
       <p class="path-none">Calden in Meadow Town can set you on a Path.</p>${upgradeBtn(hud)}${hint('Esc close')}`;
     return;
   }

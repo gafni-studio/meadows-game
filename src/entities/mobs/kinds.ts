@@ -47,9 +47,9 @@ export function move(m: Monster, now: number, t: Target): void {
 
   // Hover and bob; when fighting, drift toward the player's height a little.
   if (m.kind.fly) {
-    const bob = Math.sin(now / 520 + m.spawnX) * 9;
+    const bob = Math.sin(now / 520 + m.spawnX) * 5;
     let ty = m.spawnY + bob;
-    if (m.engaged) ty = Math.max(m.spawnY - 50, Math.min(m.spawnY + 60, t.y - 46)) + bob;
+    if (m.engaged) ty = Math.max(m.spawnY - 50, Math.min(m.spawnY + 60, t.y - 24)) + bob;
     body.setVelocityY((ty - m.y) * 2.4);
     return;
   }

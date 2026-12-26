@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.35
+Visual polish: grounded Wraiths, lower Wisps, props sunk into the grass, boss-shrine label, ladder top, mole spawns, shop/Paths/Pause/Passives UI. See `docs/v0.5.35.md`.
+
 ## v0.5.34
 Rigged Bramble and the six forest / spirit mobs (no static PNG mobs left), v2 worn heads, v2 icons. Charred Glade is now the Veil Glade (Nature + Spirit, Lv7-10; old saves alias in); Ember Hound, Ash Golem, Bark Crawler, Cinder Wisp removed; Briar Trail and Glade run Moss Wolf, Briar Boar, Possessed Mouse, Soul Silk Widow, Lantern Wisp, Wraith. Soul Drain, Soul Crush, Spirit Flow (SPI). Hollow Stag has its own signposted room off the camp, 10 min respawn with a shrine timer, guaranteed Spirit Essence + 25-99 Copper, Antler Crown / Staghorn Blade, hybrid Magic Sword / Quarterstaff. Whisperwood spawns spread, camp Stash, Wren upgrades gear, passives "train". See `docs/v0.5.34.md`.
 

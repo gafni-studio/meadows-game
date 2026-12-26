@@ -210,7 +210,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     npcs: [],
     portals: [{ x: 2, dir: 'west', arriveX: 136 }, { x: 110, dir: 'east', arriveX: 3 }],
     spawnZones: {
-      burrow_mole: [{ x: [8, 104], n: 4 }, { x: [38, 62], y: 3, n: 2 }],
+      burrow_mole: [{ x: [2, 6], n: 1 }, { x: [106, 110], n: 1 }, { x: [9, 29], y: 3, n: 1 }, { x: [38, 62], y: 3, n: 2 }, { x: [72, 100], y: 3, n: 1 }], // v0.5.35: none in the river span (x 7-105)
       earth_sprite: [{ x: [9, 29], y: 3, n: 1 }, { x: [72, 100], y: 3, n: 1 }, { x: [15, 31], y: 8, n: 1 }, { x: [49, 67], y: 8, n: 1 }, { x: [85, 103], y: 8, n: 1 }],
     },
   },
@@ -289,7 +289,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     // v0.5.29: the east exit sits on the ground right before the Hollow (the Stag's arena starts at tile 152), so the camp is reached through the bog but not through the boss.
     portals: [{ x: 1, y: 1, dir: 'south', arriveX: 90, arriveY: 11 }, { x: 150.5, dir: 'east', arriveX: 3 }],
     spawnZones: {
-      wisp: [{ x: [18, 80], y: 1, n: 6, fly: 1.55 }, { x: [45, 59], y: 9, n: 1, fly: 1.55 }, { x: [37, 49], y: 13, n: 1, fly: 1.55 }, { x: [71, 83], y: 13, n: 1, fly: 1.55 }],
+      wisp: [{ x: [18, 80], n: 6, fly: 0.6 }, { x: [45, 59], y: 9, n: 1, fly: 0.6 }, { x: [37, 49], y: 13, n: 1, fly: 0.6 }, { x: [71, 83], y: 13, n: 1, fly: 0.6 }],
       // v0.5.34: spread along the whole floor / bog (were two lumps at one end)
       thornling: [{ x: [18, 34], y: 1 }, { x: [34, 52], y: 1 }, { x: [52, 70], y: 1 }, { x: [70, 88], y: 1 }, { x: [88, 108], y: 1 }],
       mire_toad: [{ x: [92, 108], y: 1, n: 1 }, { x: [113, 124], n: 1 }, { x: [126, 137], n: 1 }, { x: [139, 149], n: 1 }],
@@ -346,8 +346,8 @@ export const AREAS: Record<string, AreaGeometry> = {
       possessed_mouse: [{ x: [16, 70] }, { x: [35, 43], y: 1.5, n: 1 }],
       soul_silk_widow: [{ x: [50, 100] }, { x: [73, 83], y: 1.5, n: 1 }],
       briar_boar: [{ x: [68, 118] }],
-      lantern_wisp: [{ x: [30, 110], fly: 1.55 }],
-      wraith: [{ x: [90, 124], fly: 1.7 }],
+      lantern_wisp: [{ x: [30, 110], fly: 0.6 }],
+      wraith: [{ x: [90, 124] }],
       shrine_wisp: [{ x: [86, 124] }],
     },
   },
@@ -387,8 +387,8 @@ export const AREAS: Record<string, AreaGeometry> = {
       briar_boar: [{ x: [30, 66], n: 1 }, { x: [72, 110], n: 2 }],
       possessed_mouse: [{ x: [29, 37], y: 1.5, n: 1 }, { x: [71, 79], y: 1.5, n: 1 }, { x: [101, 109], y: 1.5, n: 1 }],
       soul_silk_widow: [{ x: [13, 27], y: 5, n: 1 }, { x: [47, 63], y: 5, n: 2 }, { x: [85, 99], y: 5, n: 1 }],
-      lantern_wisp: [{ x: [51, 71], y: 9, n: 1, fly: 1.55 }, { x: [89, 101], y: 9, n: 1, fly: 1.55 }, { x: [20, 100], n: 2, fly: 1.55 }],
-      wraith: [{ x: [51, 71], y: 9, n: 1, fly: 1.7 }, { x: [89, 101], y: 9, n: 1, fly: 1.7 }, { x: [20, 100], n: 2, fly: 1.7 }],
+      lantern_wisp: [{ x: [51, 71], y: 9, n: 1, fly: 0.6 }, { x: [89, 101], y: 9, n: 1, fly: 0.6 }, { x: [20, 100], n: 2, fly: 0.6 }],
+      wraith: [{ x: [51, 71], y: 9, n: 1 }, { x: [89, 101], y: 9, n: 1 }, { x: [20, 100], n: 2 }],
     },
   },
 

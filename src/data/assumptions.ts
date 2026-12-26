@@ -150,7 +150,6 @@ export const MOB_KIND: Record<string, MobKind> = {
   possessed_mouse: { lungeVx: 220 }, // v0.5.34
   soul_silk_widow: { lungeVx: 200 },
   lantern_wisp: { fly: true },
-  wraith: { fly: true },
   briar_boar: { lungeVx: 250 },
   angry_bull: { lungeVx: 260 },
 };

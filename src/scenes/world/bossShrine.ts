@@ -49,8 +49,8 @@ export function buildBossShrine(scene: WorldScene, groundY: number): void {
   const top = gy - stone.displayHeight;
   glowTexture(scene);
   const glow = scene.add.image(x, top - 12, GLOW).setDepth(2.6).setBlendMode(Phaser.BlendModes.ADD).setScale(0.75).setAlpha(0.95);
-  scene.worldLabels.push(txt(scene, x, top - 24, (DB.monsters[bs.boss]?.name ?? bs.boss) + ' Shrine', '#d8f0ff'));
-  const label = txt(scene, x, top - 36, '', '#ffe9a0');
+  scene.worldLabels.push(txt(scene, x, top - 36, (DB.monsters[bs.boss]?.name ?? bs.boss) + ' Shrine', '#d8f0ff'));
+  const label = txt(scene, x, top - 23, '', '#b9c9d6').setFontSize(9); // v0.5.35: small muted status line under the title
   scene.tweens.add({ targets: glow, scale: 1.3, alpha: 0.5, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   shrine = { boss: bs.boss, label, glow };
   scene.events.once('shutdown', () => { shrine = null; });
@@ -66,7 +66,6 @@ export function updateBossShrine(scene: WorldScene): void {
   if (!shrine) return;
   const m = scene.monsters.find((q) => q.def.id === shrine!.boss);
   const left = m && m.respawnAt > 0 ? m.respawnAt - scene.time.now : 0;
-  const name = DB.monsters[shrine.boss]?.name ?? shrine.boss;
-  shrine.label.setText(m && !m.alive && left > 0 ? `${name} returns in ${fmtCountdown(left)}` : `${name} is here`);
+  shrine.label.setText(m && !m.alive && left > 0 ? `Returns in ${fmtCountdown(left)}` : 'Active');
   shrine.glow.setTint(left > 0 ? 0x8a9aaa : 0xffffff).setAlpha(left > 0 ? 0.35 : 0.95);
 }

@@ -599,6 +599,11 @@ export class Hud {
     // v0.5.3: tutorial steps pre-select what they ask for: the Strawberry in Mara's shop, the Strawberry in the bag for Q
     const act = Q.introAction(Game.player);
     if (p === 'shop' && act === 'buy_strawberry' && !this.stack.includes(p)) this.sel.shop = 'buy:strawberry';
+    if (p === 'shop' && !this.stack.includes(p) && !this.sel.shop) { // v0.5.35: open with the first item selected so the detail pane is never empty
+      this.shopTab = 'buy';
+      const first = DB.shop.find((s) => s.role === 'sell' && DB.items[s.item_id] && (s.vendor ?? 'mara') === this.shopVendor);
+      if (first) this.sel.shop = `buy:${first.item_id}`;
+    }
     if (p === 'inventory' && act === 'eat_berry_q' && !this.stack.includes(p) && (Game.player.inventory.strawberry ?? 0) > 0) { this.invTab = 'all'; this.sel.inventory = 'inv:strawberry'; }
     if (p === 'skills' && this.rewardsPending && !this.afterRewardsOpen) return; // v0.5.3: wait for Continue on the Quest Complete card
     if (p === 'shop' && this.rewards) { this.rewardsHeld = true; this.stack = this.stack.filter((x) => x !== 'rewards'); }
@@ -746,8 +751,8 @@ export class Hud {
         <button data-nav data-key="save" data-act="save">Save now</button>
         <button data-nav data-key="keys" data-act="openkeys">Keybindings</button>
         <button data-nav data-key="mute" data-aud="mute">Sound: ${au.muted ? 'Off' : 'On'}</button>
-        <div class="aud-row"><button data-nav data-key="mdn" data-aud="music" data-step="-0.05">−</button> Music ${Math.round(au.music * 100)}% <button data-nav data-key="mup" data-aud="music" data-step="0.05">+</button></div>
-        <div class="aud-row"><button data-nav data-key="sdn" data-aud="sfx" data-step="-0.05">−</button> Effects ${Math.round(au.sfx * 100)}% <button data-nav data-key="sup" data-aud="sfx" data-step="0.05">+</button></div>
+        <div class="aud-row"><button class="step" data-nav data-key="mdn" data-aud="music" data-step="-0.05">−</button> Music ${Math.round(au.music * 100)}% <button class="step" data-nav data-key="mup" data-aud="music" data-step="0.05">+</button></div>
+        <div class="aud-row"><button class="step" data-nav data-key="sdn" data-aud="sfx" data-step="-0.05">−</button> Effects ${Math.round(au.sfx * 100)}% <button class="step" data-nav data-key="sup" data-aud="sfx" data-step="0.05">+</button></div>
         <button data-nav data-key="reset" data-act="reset">New game (erase save)</button></div>${hint('↑↓←→ select · Enter choose · Esc close')}`;
     }
     if (this.stack.includes('keys')) {
@@ -1043,6 +1048,8 @@ export class Hud {
         <img src="art/skills-chibi/${n.id}.png" alt="">
         <span class="qty">${up ? '…' : qty}</span><span class="price">${esc(n.name)}</span></button>`;
     }).join('');
+    // v0.5.35: a compact name + rank list under the icons
+    const list = Pa.nodesOf(tree).filter((n) => Pa.nodeUnlocked(p, n.id)).map((n) => `<li><img src="art/skills-chibi/${n.id}.png" alt=""><span>${esc(n.name)}</span><b>Rank ${Pa.rankOf(p, n.id)}/${n.max_rank ?? 10}</b></li>`).join('');
     let lead: string;
     if (tree === 'meditation') {
       const rates = Pa.nodesOf(tree).filter((n) => Pa.nodeUnlocked(p, n.id)).map((n) => {
@@ -1062,6 +1069,7 @@ export class Hud {
       <div class="tabs">${tab('meditation')}${Pa.featureUnlocked(p, 'hunting') ? tab('hunting') : ''}${this.atWren ? '<button data-nav data-key="gearup" data-act="openupgrade">Gear Upgrade</button>' : ''}</div>
       <p class="muted">${esc(lead)}</p>
       <div class="split"><div class="grid sk">${tiles}</div><div class="preview" id="passives-preview"></div></div>
+      <ul class="pass-list">${list}</ul>
       ${hint('←↑↓→ select · Enter train · Tab switch · Esc close')}`;
   }
 
