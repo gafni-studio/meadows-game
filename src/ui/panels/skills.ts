@@ -24,11 +24,11 @@ export function renderSkills(hud: Hud) {
   const paths = Sk.PATHS.filter((x) => Q.pathRevealed(p, x.id) && !(hud.atCalden && x.id === 'magician'));
   if (!paths.length) {
     $('#p-skills').classList.add('empty');
-    $('#p-skills').classList.remove('empty');
-  $('#p-skills').innerHTML = `<div class="frame-title">Paths <small>(K)</small><button class="x" data-close="skills">×</button></div>
+    $('#p-skills').innerHTML = `<div class="frame-title">Paths <small>(K)</small><button class="x" data-close="skills">×</button></div>
       <p class="path-none">Calden in Meadow Town can set you on a Path.</p>${upgradeBtn(hud)}${hint('Esc close')}`;
     return;
   }
+  $('#p-skills').classList.remove('empty');
   const path = paths.find((x) => x.id === hud.pathTab) ?? paths[0];
   hud.pathTab = path.id;
   const tabs = paths.map((x) => `<button data-nav data-key="ptab:${x.id}" data-ptab="${x.id}" class="${x.id === path.id ? 'on' : ''}">${esc(x.name)}</button>`).join('');
