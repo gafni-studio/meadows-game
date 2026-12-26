@@ -32,6 +32,21 @@ export function tickDormant(m: Monster, now: number, dx: number, sameLevel: bool
   return true;
 }
 
+/** v0.5.35: flyers periodically dip to skim the ground. Per-mob timers are staggered by a random first delay. */
+const FLY_DIP = { gapTiles: 0.2, everyMs: [5000, 10000], holdMs: [2500, 4000], easePerSec: 1.6 };
+const dips = new WeakMap<Monster, { next: number; end: number; k: number; at: number }>();
+const between = (r: number[]) => r[0] + Math.random() * (r[1] - r[0]);
+function dipAmount(m: Monster, now: number): number {
+  let d = dips.get(m);
+  if (!d) dips.set(m, d = { next: now + between([1000, FLY_DIP.everyMs[1]]), end: 0, k: 0, at: now });
+  if (!m.engaged && now >= d.next) { d.end = now + between(FLY_DIP.holdMs); d.next = d.end + between(FLY_DIP.everyMs); }
+  const want = !m.engaged && now < d.end ? 1 : 0;
+  const dt = Math.min(0.1, Math.max(0, (now - d.at) / 1000));
+  d.at = now;
+  d.k += (want - d.k) * Math.min(1, dt * FLY_DIP.easePerSec);
+  return d.k;
+}
+
 /** After the AI has picked a velocity: apply the mob's own way of moving. */
 export function move(m: Monster, now: number, t: Target): void {
   const body = m.body2;
@@ -47,9 +62,15 @@ export function move(m: Monster, now: number, t: Target): void {
 
   // Hover and bob; when fighting, drift toward the player's height a little.
   if (m.kind.fly) {
-    const bob = Math.sin(now / 520 + m.spawnX) * 9;
+    const bob = Math.sin(now / 520 + m.spawnX) * 5;
     let ty = m.spawnY + bob;
-    if (m.engaged) ty = Math.max(m.spawnY - 50, Math.min(m.spawnY + 60, t.y - 46)) + bob;
+    if (m.engaged) ty = Math.max(m.spawnY - 50, Math.min(m.spawnY + 60, t.y - 24)) + bob;
+    // v0.5.35: now and then skim just above the ground (melee reach); eased in and out, never while fighting.
+    const k = dipAmount(m, now);
+    if (k > 0.001) {
+      const low = m.spawnY + (m.opts.fly ?? 0.6) * TILE - FLY_DIP.gapTiles * TILE;
+      ty += (low + bob * (1 - 0.8 * k) - ty) * k; // lerp toward the skim line; the bob fades to ~1 px
+    }
     body.setVelocityY((ty - m.y) * 2.4);
     return;
   }

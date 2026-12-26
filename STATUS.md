@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.35** (branch `claude/issue-105-20261226-2012`): visual polish (prop grass-sink, Wraith/Wisp heights, labels, UI panels). Only `npm run verify`; not checked by eye. See `docs/v0.5.35.md`.
 - **v0.5.34** (branch `claude/issue-102-20261226-1809`): rigged Bramble + 6 forest/spirit mobs, Veil Glade (was Charred Glade), Soul Drain / Soul Crush / Spirit Flow, Stag's Hollow boss room (10 min respawn + shrine timer, Antler gear, hybrid weapons), spread Whisperwood spawns, camp Stash, Wren gear upgrades, passives "train". Only `npm run verify`; not checked by eye (new rigs' scale, Veil tint, boss room + shrine, Spirit FX). See `docs/v0.5.34.md`.
 - **v0.5.33** (branch `claude/issue-99-20261226-1418`): zone-entry lag, Town Scroll, 2H weapons, essence families, Cave Bug, Cinderback buff, 40-slot bag, nearest-town respawn, selective weaknesses, Flame Cleave nerf. Only `npm run verify`; not checked by eye (Earthbreaker FX, prop shadows/tent offset, Meadow East layout, load time need a browser pass). See `docs/v0.5.33.md`.
 - **v0.5.32** (branch `claude/issue-97-20261225-2127`): Log / Fiber renames, Charred Glade (Lv8-10) + Ember Hound / Ash Golem / Cinder Wisp, Lv7-10 drop gaps, Fire Shard recipes restored. Only `npm run verify`; the new area, mob feel and embers need a browser pass. See `docs/v0.5.32.md`.

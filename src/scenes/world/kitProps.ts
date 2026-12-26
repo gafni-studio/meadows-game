@@ -56,15 +56,21 @@ const LAYOUT: Partial<Record<KitId, Prop[]>> = {
 };
 
 /** v0.5.33: per-prop Y offset (world units, + = down). The tent art has empty rows under its feet, so it hovered over the grass. */
-const Y_OFF: Record<string, number> = { camp_tent: 7 };
+const Y_OFF: Record<string, number> = {
+  camp_tent: 8, campfire: 3, oak_dark: 4, oak_old: 4, tree_round: 3, tree_tall: 3, tree_blossom: 3, dead_tree: 3,
+  shop_market: 3, shop_goods: 3, cottage_blue: 3, cottage_red: 3, cottage_thatch: 3, well: 2, haystack: 2,
+  mushrooms: 1, fern: 1, bush_round: 1, bush_berries: 1, rock_large: 2, bank_rock: 2,
+};
+/** v0.5.35: every prop sinks this far below the walking line, into the grass_front band (physTop + 1..5), so the front grass tucks its base. */
+export const GROUND_SINK = 4;
 /** v0.5.33: big ground props get a soft contact shadow so they sit on the grass. */
 const SHADOWED = new Set(['camp_tent', 'campfire', 'tree_blossom', 'tree_round', 'tree_tall', 'oak_old', 'oak_dark', 'dead_tree', 'rock_large', 'bank_rock', 'haystack', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'well', 'shop_goods', 'shop_market']);
 
 /** Place a decor prop with its base at (x, baseY): bottom-centre, painted scale, per-prop offset, optional soft shadow. */
-function put(scene: WorldScene, name: string, x: number, baseY: number, depth = 1.6): Phaser.GameObjects.Image {
-  const y = baseY + (Y_OFF[name] ?? 0);
+function put(scene: WorldScene, name: string, x: number, baseY: number, depth = 1.6, sink = GROUND_SINK): Phaser.GameObjects.Image {
+  const y = baseY + sink + (sink === GROUND_SINK ? (Y_OFF[name] ?? 0) : 0);
   const img = scene.add.image(x, y, `decor.${name}`).setOrigin(0.5, 1).setScale(ART).setDepth(depth);
-  if (SHADOWED.has(name)) scene.add.ellipse(x, y - 1, img.displayWidth * 0.62, Math.max(6, img.displayHeight * 0.07), 0x000000, 0.2).setDepth(depth - 0.05);
+  if (SHADOWED.has(name)) scene.add.ellipse(x, y - 3, img.displayWidth * 0.62, Math.max(4, img.displayHeight * 0.045), 0x000000, 0.14).setDepth(Math.min(depth - 0.05, 1.55));
   return img;
 }
 
@@ -99,7 +105,7 @@ export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
       const name = WOOD_SLOT[d.slot], y = d.y ?? 0;
       if (!name) continue;
       const ledge = scene.geo.platforms.some((p) => p.y === y && d.x >= p.x && d.x <= p.x + p.w);
-      put(scene, name, d.x * TILE, (ledge ? scene.groundY : physTop) - y * TILE);
+      put(scene, name, d.x * TILE, physTop - y * TILE, 1.6, ledge ? 2 : GROUND_SINK); // v0.5.35: thin branch ledges sink less
     }
   }
   if (kit === 'sunny_pasture') { // x in tiles, per-prop surface height
@@ -112,7 +118,7 @@ export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
     for (const [name, x, h] of EAST) put(scene, name, x * TILE, physTop - (h ?? groundAt(scene.geo, x)) * TILE);
   }
   // v0.5.4: practice post v3 (219x198 canvas, art leans right). Placed at the area's postX; wobbles on each counted hit.
-  if (scene.postX !== null) scene.postImg = scene.add.image(scene.postX, physTop, 'decor.practice_post_v3').setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
+  if (scene.postX !== null) scene.postImg = scene.add.image(scene.postX, physTop + GROUND_SINK, 'decor.practice_post_v3').setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
 }
 
 /** v0.5.4: hit1 70 ms, hit2 90 ms, hit3 80 ms, back to idle; mirrored when the hero hits from the right. */

@@ -1273,7 +1273,7 @@ export class WorldScene extends Phaser.Scene {
     let text = '';
     if (this.nearbyDrops().some((d) => !d.picking && !this.autoPicks(d))) text = 'E: pick up';
     else if (this.nearPost()) text = 'E: practice';
-    else if (this.nearNpc()) text = `E: talk to ${this.nearNpc()!.name.split(' ')[0]}`;
+    else if (this.nearNpc()) text = `E: talk to ${this.nearNpc()!.name.split(' (')[0]}`;
     else if (this.nearChest()) text = 'E: open storage';
     else if (this.nearPortal()) text = !this.nearPortal()!.target ? 'Closed (later)' : this.nearPortal()!.target === 'whisperwood' && !Q.roadOpen(Game.player) ? 'Too misty' : 'E: enter';
     const keyed = text.startsWith('E: ');
