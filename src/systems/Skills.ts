@@ -237,11 +237,21 @@ export function rankPreview(id: string, rank: number): string {
   if (id === 'dig_in') {
     return `+50% defense for 60s`;
   }
+  if (id === 'spirit_flow') {
+    const f = (rk: number) => spiritFlow(Math.max(1, rk));
+    return `MP regen x${f(rank).regenMul.toFixed(1)} · +${f(rank).killMp} MP per kill → x${f(next).regenMul.toFixed(1)} · +${f(next).killMp}`;
+  }
   if (id === 'mana_shield') {
     const n = (rk: number) => Math.min(BOLT.shieldMaxPct, Math.round(BOLT.shieldBasePct * effectScale('mana_shield', rk)));
     return `${n(Math.max(1, rank))}% less damage → ${n(next)}%`;
   }
   return s.effect;
+}
+
+/** v0.5.34 Spirit Flow: MP regen multiplier and MP restored per kill, both growing with the Spirit rank scaling (x2 / 3 MP at rank 1). */
+export function spiritFlow(rank: number): { regenMul: number; killMp: number } {
+  const k = effectScale('spirit_flow', rank);
+  return { regenMul: Math.round(2 * k * 10) / 10, killMp: Math.round(3 * k) };
 }
 
 /** Dig In duration in ms (v0.2.5: a flat 60s buff, from skills.duration_s). */
@@ -262,11 +272,11 @@ export const TREE_LAYOUT: Record<string, { nodes: Record<string, TreeNodePos>; f
       power_strike: { c: 0, r: 1.5 },
       earthbreaker: { c: 1, r: 0.5 }, dig_in: { c: 1, r: 1.5 }, rage: { c: 1, r: 2.5 },
       root_lash: { c: 2, r: 0 }, flame_cleave: { c: 2, r: 1 },
+      // v0.5.34: the Spirit branch (Soul Guard's old empty slot and the slot under it)
+      soul_drain: { c: 2, r: 2 }, soul_crush: { c: 3, r: 2 }, spirit_flow: { c: 2, r: 3 },
     },
     future: [
       { c: 0, r: 2.9, from: 'power_strike', label: 'later', family: 'basic' },
-      { c: 2, r: 2, from: 'dig_in', label: 'Soul Guard', family: 'spiritual' },
-      { c: 2, r: 3, from: 'rage', label: 'later', family: 'basic' },
       { c: 3, r: 1, from: 'flame_cleave', label: 'later', family: 'spiritual' },
     ],
   },

@@ -152,6 +152,10 @@ export function attack(p: PlayerData): number {
   const mult = w ? w.statMultiplier : ASSUME.unarmedMultiplier;
   return Math.floor(dmg * mult) + Math.floor(mainStat(p) / 2) + (p.cheats?.atk ?? 0);
 }
+/** v0.5.34: Spirit Attack (Soul Drain, Soul Crush): 60% of Weapon Attack plus SPI x2, so putting points into Spirit pays off. */
+export function spiritAttack(p: PlayerData): number {
+  return Math.floor(attack(p) * 0.6) + statOf(p, 'SPI') * 2;
+}
 /** v0.5.27: Magic Attack (spell damage) is split from Weapon Attack. It comes only from the weapon's own `magic_attack`
  *  (wands and staffs; physical weapons give 0) + floor(INT / 2); bare hands count as unarmed so spells never fall below that. */
 export function magicAttack(p: PlayerData): number {

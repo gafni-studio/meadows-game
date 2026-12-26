@@ -1,6 +1,6 @@
 {
   "tab": "gear",
-  "note": "v0.5.21: class_id is \"any\" on every row (no class locks). NOTE: item_id is a foreign key to items.id (item_type = gear). v0.1.2-gear: defense and weapon_damage are the typical (mid) values; defense_min/max and weapon_damage_min/max are rolled per dropped or bought instance and stored on the item (gear does not stack). A magic roll (~1/12 of gear drops) adds a prefix and 1-2 extra bonuses — see assumptions.MAGIC. Category infusion is later (Pitch Book B-003). Balance: at level 1 with 0 points, a mid-roll Meadows drop set (Meadow Blade 14×1.15 + Hide armor def 10) is about +45% attack and ~55% less damage taken from a Crow vs basic (Wooden Sword, no armor). Cloth is a weaker shop stepping-stone (mid def 6). Skill training remains the main power-up. Steel is ultra-rare. v0.1.2-descs: `desc` is player-facing flavor (no rolled ranges — those are shown as stats).  v0.2.6: shop gear is fixed (min = max): full cloth set is Defense 6, Short Sword weapon damage 13.  v0.4.9: Starter set (defense 0, any class).  v0.5.12: ten Unique gear rows (class_id any, unique: true, bonuses: {crit, hp, mp, mpRegen, def, nature, elemental}); no magic rolls.  v0.5.13: optional `family` (nature / elemental / spiritual) drives synergies and upgrade materials.  v0.5.27: magic_attack (fixed, spells only; absent = 0). Wands/staffs: low weapon_damage (~40% of the old value), old value moved to magic_attack. v0.5.33: Briar Staff (INT 7).",
+  "note": "v0.5.34: Antler Crown, Staghorn Blade (uniques); Magic Sword and Quarterstaff (hybrid: weapon damage + magic attack). v0.5.21: class_id is \"any\" on every row (no class locks). NOTE: item_id is a foreign key to items.id (item_type = gear). v0.1.2-gear: defense and weapon_damage are the typical (mid) values; defense_min/max and weapon_damage_min/max are rolled per dropped or bought instance and stored on the item (gear does not stack). A magic roll (~1/12 of gear drops) adds a prefix and 1-2 extra bonuses — see assumptions.MAGIC. Category infusion is later (Pitch Book B-003). Balance: at level 1 with 0 points, a mid-roll Meadows drop set (Meadow Blade 14×1.15 + Hide armor def 10) is about +45% attack and ~55% less damage taken from a Crow vs basic (Wooden Sword, no armor). Cloth is a weaker shop stepping-stone (mid def 6). Skill training remains the main power-up. Steel is ultra-rare. v0.1.2-descs: `desc` is player-facing flavor (no rolled ranges — those are shown as stats).  v0.2.6: shop gear is fixed (min = max): full cloth set is Defense 6, Short Sword weapon damage 13.  v0.4.9: Starter set (defense 0, any class).  v0.5.12: ten Unique gear rows (class_id any, unique: true, bonuses: {crit, hp, mp, mpRegen, def, nature, elemental}); no magic rolls.  v0.5.13: optional `family` (nature / elemental / spiritual) drives synergies and upgrade materials.  v0.5.27: magic_attack (fixed, spells only; absent = 0). Wands/staffs: low weapon_damage (~40% of the old value), old value moved to magic_attack. v0.5.33: Briar Staff (INT 7).",
   "columns": [
     "item_id",
     "slot",
@@ -1022,6 +1022,84 @@
       "weapon_damage_max": 8,
       "desc": "A staff of knotted briar wood.",
       "magic_attack": 21
+    },
+    {
+      "item_id": "antler_crown",
+      "slot": "head",
+      "class_id": "any",
+      "required_stat": "any",
+      "required_value": 5,
+      "stat_multiplier": 1,
+      "defense": 3,
+      "weapon_damage": 0,
+      "description": "A crown of hollow antler. Moss-light still clings to it.",
+      "defense_min": 3,
+      "defense_max": 3,
+      "weapon_damage_min": 0,
+      "weapon_damage_max": 0,
+      "desc": "A crown of hollow antler. Moss-light still clings to it.",
+      "unique": true,
+      "bonuses": {
+        "hp": 20,
+        "nature": 8
+      },
+      "family": "nature"
+    },
+    {
+      "item_id": "staghorn_blade",
+      "slot": "weapon",
+      "class_id": "any",
+      "required_stat": "STR",
+      "required_value": 7,
+      "stat_multiplier": 1.2,
+      "defense": 0,
+      "weapon_damage": 22,
+      "description": "A blade ground from a stag horn. It hums in the mist.",
+      "defense_min": 0,
+      "defense_max": 0,
+      "weapon_damage_min": 20,
+      "weapon_damage_max": 24,
+      "desc": "A blade ground from a stag horn. It hums in the mist.",
+      "unique": true,
+      "bonuses": {
+        "nature": 10,
+        "crit": 2
+      },
+      "family": "nature"
+    },
+    {
+      "item_id": "magic_sword",
+      "slot": "weapon",
+      "class_id": "any",
+      "required_stat": "any",
+      "required_value": 7,
+      "stat_multiplier": 1.2,
+      "defense": 0,
+      "weapon_damage": 15,
+      "description": "A sword with a spell worked into the steel. It cuts and it casts.",
+      "defense_min": 0,
+      "defense_max": 0,
+      "weapon_damage_min": 14,
+      "weapon_damage_max": 16,
+      "desc": "A sword with a spell worked into the steel. It cuts and it casts.",
+      "magic_attack": 15
+    },
+    {
+      "item_id": "quarterstaff",
+      "slot": "weapon",
+      "class_id": "any",
+      "required_stat": "any",
+      "required_value": 7,
+      "stat_multiplier": 1.2,
+      "defense": 0,
+      "weapon_damage": 13,
+      "description": "A plain staff that is just as happy cracking a skull as channelling a spell.",
+      "defense_min": 0,
+      "defense_max": 0,
+      "weapon_damage_min": 12,
+      "weapon_damage_max": 14,
+      "desc": "A plain staff that is just as happy cracking a skull as channelling a spell.",
+      "magic_attack": 15
     }
   ]
 }

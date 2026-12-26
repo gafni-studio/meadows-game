@@ -23,8 +23,8 @@ const UNIQUE: Record<string, { slot: Slot } & Piece> = {
   moss_woven_mantle: { slot: 'torso', set: 'moss', item: 'mantle' },
   bullhide_girdle: { slot: 'legs', set: 'bullhide', item: 'girdle' },
   mire_hide_boots: { slot: 'boots', set: 'mire', item: 'boots' },
-  wisp_thread_cowl: { slot: 'head', set: 'wisp', item: 'cowl' },
-  shrine_light_charm: { slot: 'head', set: 'shrine', item: 'charm' },
+  wisp_thread_cowl: { slot: 'head', set: 'wisp', item: 'cowl_v2' }, // v0.5.34: v2 heads (with _blink / _hurt)
+  shrine_light_charm: { slot: 'head', set: 'shrine', item: 'charm_v2' },
 };
 
 export function outfitWorn(itemIds: (string | undefined)[]): Worn {

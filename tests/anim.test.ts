@@ -108,8 +108,8 @@ describe('v0.4.9 hero outfit', () => {
     expect(of('thigh_b', worn('bullhide_girdle'))).toBe('thigh_b_bullhide_girdle');
     expect(of('shin_f', worn('bullhide_girdle'))).toBe('shin_f_bullhide_pants_barefoot');
     expect(of('shin_b', worn('mire_hide_boots'))).toBe('shin_b_mire_boots_barelegs');
-    expect(of('head', worn('wisp_thread_cowl'), 'head_hurt')).toBe('head_wisp_cowl_hurt');
-    expect(of('head', worn('shrine_light_charm'), 'head_blink')).toBe('head_shrine_charm_blink');
+    expect(of('head', worn('wisp_thread_cowl'), 'head_hurt')).toBe('head_wisp_cowl_v2_hurt');
+    expect(of('head', worn('shrine_light_charm'), 'head_blink')).toBe('head_shrine_charm_v2_blink');
   });
   it('everything off: bare look, no scarf', () => {
     const w = worn();

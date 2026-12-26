@@ -65,14 +65,13 @@ export const SPRITES: Record<string, SpriteSlot> = {
   'monster.moss_lurker': char('monster_moss_lurker', 60, 48, 0x4a7a30, [15, 11, 2, 4], { frameW: 20, frameH: 16 }),
   'monster.mire_toad': char('monster_mire_toad', 60, 48, 0x6a8a3a, [17, 11, 1, 4], { frameW: 20, frameH: 16 }),
   'monster.hollow_stag': char('monster_hollow_stag', 128, 128, 0x8a8478, [20, 18, 4, 13], { frameW: 32, frameH: 32 }),
-  // v0.5.29: static painted mobs (no frames; Monster's wobble and the wind-up tweens are their only animation). Body in source px.
-  'monster.moss_wolf': { w: 46, h: 42, color: 0x5a6a4a, shape: 'roundrect', file: `${A}camp/mob_moss_wolf.png`, body: [260, 200, 45, 120] },
-  'monster.bark_crawler': { w: 34, h: 40, color: 0x6a5238, shape: 'roundrect', file: `${A}camp/mob_bark_crawler.png`, body: [200, 170, 37, 150] },
-  'monster.briar_boar': { w: 54, h: 42, color: 0x6a4a3a, shape: 'roundrect', file: `${A}camp/mob_briar_boar.png`, body: [310, 210, 50, 110] },
-  // v0.5.32: Charred Glade mobs (same scale rule: 42 px tall hound, body in source px)
-  'monster.ember_hound': { w: 55, h: 42, color: 0xc4561f, shape: 'roundrect', file: `${A}camp/mob_ember_hound.png`, body: [330, 200, 45, 120] },
-  'monster.ash_golem': { w: 41, h: 48, color: 0x6a625c, shape: 'roundrect', file: `${A}camp/mob_ash_golem.png`, body: [210, 240, 32, 80] },
-  'monster.cinder_wisp': { w: 29, h: 44, color: 0xff8a3a, shape: 'roundrect', file: `${A}camp/mob_cinder_wisp.png`, body: [130, 180, 39, 70] },
+  // v0.5.34: every forest / spirit mob is a rig now (rigs/<id>/); these slots only size the hit box and the puppet (no PNGs).
+  'monster.moss_wolf': { w: 46, h: 42, color: 0x5a6a4a, shape: 'roundrect' },
+  'monster.briar_boar': { w: 54, h: 42, color: 0x6a4a3a, shape: 'roundrect' },
+  'monster.possessed_mouse': { w: 30, h: 28, color: 0x8a7aa0, shape: 'roundrect' },
+  'monster.lantern_wisp': { w: 30, h: 42, color: 0xffd98a, shape: 'roundrect' },
+  'monster.soul_silk_widow': { w: 46, h: 36, color: 0x6a5a8a, shape: 'roundrect' },
+  'monster.wraith': { w: 38, h: 54, color: 0x9ab4c8, shape: 'roundrect' },
   'monster.default': { w: 32, h: 32, color: 0xcc3355, shape: 'roundrect' },
 
   // World
@@ -138,7 +137,7 @@ export const DROP_SIZE = 26;
 // v0.4.9: Leather and Hide gear use the leather2_* / hide2_* icons
 // v0.5.12: Unique gear reuses existing chibi icons (no new art)
 // v0.5.28: the 11 unique-item icons now ship in icons-chibi, so only short_sword still borrows one
-const ICON_ALIAS: Record<string, string> = { short_sword: 'wooden_sword' };
+const ICON_ALIAS: Record<string, string> = { short_sword: 'wooden_sword', briar_staff: 'briar_staff_v2', town_scroll: 'town_scroll_v2' }; // v0.5.34: v2 icons
 const iconName = (id: string) => ICON_ALIAS[id] ?? (DB.gear[id] ? id.replace(/^(leather|hide)_/, (_, s) => `${s}2_`) : id);
 for (const id of Object.keys(DB.items)) {
   SPRITES[`icon.${id}`] = { w: DROP_SIZE, h: DROP_SIZE, color: 0xbdbdbd, file: `${A}icons-chibi/${iconName(id)}.png` }; // v0.4.3: chibi icons

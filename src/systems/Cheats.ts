@@ -192,7 +192,7 @@ export const COMMANDS: Record<string, Cmd> = {
     run: ([m]) => { const v = Math.max(0, num(m, 'multiplier')); Game.player.cheats.dropMul = v; return `Drop rate ×${v}`; },
   },
   passive: {
-    usage: 'passive [list|rank|unlock|finish|wait] [id|hours]', help: 'List or drive Meditation and Hunting (unlock meditation|hunting|all, rank, finish upgrade, wait hours)', cheat: true,
+    usage: 'passive [list|rank|unlock|finish|wait] [id|hours]', help: 'List or drive Meditation and Hunting (unlock meditation|hunting|all, rank, finish training, wait hours)', cheat: true,
     run: ([op, a, b]) => {
       const p = Game.player;
       Pa.settle(p, Date.now(), true);
@@ -201,7 +201,7 @@ export const COMMANDS: Record<string, Cmd> = {
           const r = Pa.rankOf(p, n.id);
           const extra = n.effect_type === 'production' ? `  ${Pa.rateAt(r).toFixed(2)}/h  frac=${(Pa.fracToward(p, n.id)).toFixed(3)}` : '';
           return `${n.id}  ${n.name}  r${r}${extra}`;
-        }).join('\n') + [p.passiveUpgrade, p.huntUpgrade].filter((u) => !!u).map((u) => `\nupgrading ${u!.nodeId} → r${u!.targetRank} in ${Pa.formatDur(Math.max(0, u!.doneAt - Date.now()))}`).join('');
+        }).join('\n') + [p.passiveUpgrade, p.huntUpgrade].filter((u) => !!u).map((u) => `\ntraining ${u!.nodeId} → r${u!.targetRank} in ${Pa.formatDur(Math.max(0, u!.doneAt - Date.now()))}`).join('');
       }
       if (op === 'unlock') return Pa.unlock(p, a ?? 'all');
       if (op === 'finish') return Pa.finishUpgrade(p);

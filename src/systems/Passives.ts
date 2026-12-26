@@ -209,7 +209,7 @@ export function startUpgrade(p: P.PlayerData, id: string, now = Date.now()): str
   const n = node(id)!;
   const slot = slotKey(id);
   const busy = p[slot];
-  if (busy) return `Already upgrading ${node(busy.nodeId)?.name ?? busy.nodeId}`;
+  if (busy) return `Already training ${node(busy.nodeId)?.name ?? busy.nodeId}`;
   const cur = rankOf(p, id);
   const max = n.max_rank ?? 10;
   if (cur >= max) return 'Already at max rank';
@@ -218,7 +218,7 @@ export function startUpgrade(p: P.PlayerData, id: string, now = Date.now()): str
   if (!pay(p, costs)) return 'Missing materials';
   const ms = upgradeMinutes(cur + 1, id) * 60_000;
   p[slot] = { nodeId: id, targetRank: cur + 1, startedAt: now, doneAt: now + ms };
-  Game.toast(`Upgrading ${n.name} to rank ${cur + 1} — ${formatDur(ms)}`, 'info');
+  Game.toast(`Training ${n.name} to rank ${cur + 1} — ${formatDur(ms)}`, 'info');
   Q.onPassive(p);
   Game.changed();
   Game.save();
@@ -298,7 +298,7 @@ export function settle(p: P.PlayerData, now = Date.now(), silent = false): numbe
 /** Finish pending upgrades immediately (cheat / tests). */
 export function finishUpgrade(p: P.PlayerData): string {
   const ups = [p.passiveUpgrade, p.huntUpgrade].filter((x): x is Upgrade => !!x);
-  if (!ups.length) return 'No upgrade in progress';
+  if (!ups.length) return 'No training in progress';
   const names = ups.map((u) => node(u.nodeId)?.name ?? 'Node');
   for (const u of ups) u.doneAt = Date.now();
   settle(p);

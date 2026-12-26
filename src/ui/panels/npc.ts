@@ -49,7 +49,7 @@ export function routeNpc(hud: Hud, id: string, role: string, name: string): void
   // Quest start/turn-in talk (onFinish) still comes first; a mid-quest reminder (e.g. ql_lanterns "wait") does not block Hunting.
   if (id === 'wren' && Pa.featureUnlocked(Game.player, 'hunting')) {
     const t = Q.wantsTalk(Game.player, id) ? Q.talk(Game.player, id) : null;
-    if (!t?.onFinish) { hud.openPassives('hunting'); return; }
+    if (!t?.onFinish) { hud.atWren = true; hud.openPassives('hunting'); return; } // v0.5.34: + the Gear Upgrade button
   }
   // v0.3.0: any talk-only NPC (Pell, Wren) with a quest step to talk about.
   if (Q.wantsTalk(Game.player, id)) {
@@ -59,6 +59,7 @@ export function routeNpc(hud: Hud, id: string, role: string, name: string): void
   const lines: Record<string, string> = {};
   for (const n of Object.values(DB.npcs ?? {})) if (n.desc) lines[n.id] = n.desc;
   const greet = Q.greeting(id);
+  if (greet && id === 'wren') { greet.onFinish = () => { hud.upgradeVendor = 'Wren'; hud.open('upgrade'); }; hud.openTalk(greet); return; } // v0.5.34: before Hunting, his bench is the gear upgrade
   if (greet) { hud.openTalk(greet); return; }
   hud.dialogHtml = `<h3>${esc(name)}</h3><p>${esc(lines[id] ?? '...')}</p>`;
   hud.sel.dialog = undefined;
