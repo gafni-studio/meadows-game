@@ -120,7 +120,7 @@ describe('Paths', () => {
 describe('combat', () => {
   it('v0.5.33 affinity: plant/bug mobs weak to Elemental, elemental mobs immune to it but not weak to Nature, basic beasts neutral', () => {
     expect(affinityOf('field_mouse', 'elemental')).toBe('normal');
-    for (const id of ['spark_bug', 'thornling', 'bark_crawler', 'old_stump']) expect(affinityOf(id, 'elemental')).toBe('weak');
+    for (const id of ['spark_bug', 'thornling', 'soul_silk_widow', 'old_stump']) expect(affinityOf(id, 'elemental')).toBe('weak');
     expect(affinityOf('earth_sprite', 'elemental')).toBe('immune');
     expect(affinityOf('cinderback', 'elemental')).toBe('immune');
     expect(affinityOf('earth_sprite', 'nature')).toBe('normal');
@@ -156,7 +156,7 @@ describe('the split Meadows and Whisperwood (v0.3.0)', () => {
     meadow_east: ['crow', 'wool_sheep', 'boar', 'angry_bull'],
     dirt_banks_west: ['burrow_mole', 'earth_sprite'],
     dirt_banks_east: ['ember_beetle', 'spark_bug', 'earth_sprite'],
-    whisperwood: ['wisp', 'thornling', 'mire_toad', 'moss_lurker', 'hollow_stag'],
+    whisperwood: ['wisp', 'thornling', 'mire_toad', 'moss_lurker'], // v0.5.34: the Stag has its own room (stag_hollow)
   };
   it('every half has its listed mobs and no others, each with a place to spawn', () => {
     for (const [id, mobs] of Object.entries(HALVES)) {
@@ -222,7 +222,7 @@ describe('the split Meadows and Whisperwood (v0.3.0)', () => {
     expect(spawnHeight(g, 60, 6)).toBe(6);
   });
   it('old saves in Dirt Banks land in the matching half', () => {
-    expect(AREA_ALIAS).toEqual({ dirt_banks: 'dirt_banks_west' });
+    expect(AREA_ALIAS).toEqual({ dirt_banks: 'dirt_banks_west', charred_glade: 'veil_glade' });
     for (const [old, now] of Object.entries(AREA_ALIAS)) {
       const p = P.newPlayer();
       p.area = old;
@@ -305,7 +305,7 @@ describe('v0.5.11 Meditation and Hunting', () => {
     for (const [id, n] of Object.entries({ stone: 99, bark: 99, nature_essence: 99, fur: 99, feather: 99, fiber: 99 })) p.inventory[id] = n;
     expect(Pa.startUpgrade(p, 'nature_prod')).toBeNull();
     expect(Pa.startUpgrade(p, 'nature_eff_drops')).toBeNull(); // not blocked by Meditation
-    expect(Pa.startUpgrade(p, 'hunters_luck')).toMatch(/Already upgrading/);
+    expect(Pa.startUpgrade(p, 'hunters_luck')).toMatch(/Already training/);
   });
   it('locks: Hunting needs ql_hunt_3, Elemental needs the lesson done; the bonuses are +4% and +2% per rank', () => {
     const p = hero();
@@ -348,7 +348,7 @@ describe('v0.5.12 Unique gear', () => {
   it('ten uniques, each with an item, an existing icon and one drop row', async () => {
     const { iconUrl } = await import('../src/art/sprites');
     const { existsSync } = await import('node:fs');
-    expect(uniques.length).toBe(10);
+    expect(uniques.length).toBe(12); // v0.5.34: + Antler Crown, Staghorn Blade
     for (const g of uniques) {
       expect(DB.items[g.item_id]).toBeTruthy();
       expect(existsSync(`public/${iconUrl(g.item_id)}`)).toBe(true);
@@ -439,7 +439,7 @@ describe('v0.5.29 Whisperwood Camp, Briar Trail, Shrine Camp', () => {
     for (const id of ['whisperwood', 'whisperwood_camp', 'briar_trail', 'shrine_camp']) for (const pt of AREAS[id].portals) expect(DB.areas[id].links[pt.dir], `${id} ${pt.dir}`).toBeTruthy();
     expect(AREAS.whisperwood_camp.npcs.map((n) => n.id).sort()).toEqual(['bramble', 'wren']);
     expect(AREAS.whisperwood.npcs).toEqual([]);
-    expect(Object.keys(DB.areas.briar_trail.spawns).sort()).toEqual(['bark_crawler', 'briar_boar', 'moss_wolf', 'shrine_wisp']);
+    expect(Object.keys(DB.areas.briar_trail.spawns).sort()).toEqual(['briar_boar', 'lantern_wisp', 'moss_wolf', 'possessed_mouse', 'shrine_wisp', 'soul_silk_widow', 'wraith']);
     for (const m of Object.keys(DB.areas.briar_trail.spawns)) expect(AREAS.briar_trail.spawnZones[m]?.length, m).toBeGreaterThan(0);
     // fast travel: only to places already visited
     const p = P.newPlayer();
@@ -457,7 +457,7 @@ describe('v0.5.29 Whisperwood Camp, Briar Trail, Shrine Camp', () => {
     }
   });
   it('the new mobs follow the level curve', () => {
-    for (const [id, lv] of [['moss_wolf', 7], ['bark_crawler', 8], ['briar_boar', 9]] as const) {
+    for (const [id, lv] of [['moss_wolf', 7], ['possessed_mouse', 7], ['soul_silk_widow', 8], ['briar_boar', 9], ['lantern_wisp', 9], ['wraith', 10]] as const) {
       const m = DB.monsters[id];
       expect(m.level).toBe(lv);
       expect(m.hp).toBeGreaterThanOrEqual(40 + 12 * lv);
@@ -475,7 +475,7 @@ describe('v0.5.33', () => {
     for (const r of dropTable) if (FAM.includes(r.item_id)) (by[r.monster_id] ??= new Set()).add(r.item_id);
     for (const [m, s] of Object.entries(by)) expect(s.size, m).toBe(1);
     expect([...by.spark_bug]).toEqual(['nature_essence']);
-    expect([...by.cinder_wisp]).toEqual(['spirit_essence']);
+    expect([...by.lantern_wisp]).toEqual(['spirit_essence']);
     expect(dropTable.filter((r) => r.monster_id === 'spark_bug' && r.item_id.endsWith('_shard'))).toEqual([]);
     expect(DB.monsters.spark_bug.name).toBe('Cave Bug');
   });
@@ -501,5 +501,48 @@ describe('v0.5.33', () => {
     expect(P.canCarry(p, 'x3')).toBe(true);
     expect(P.canCarry(p, 'new_item')).toBe(false);
     expect(P.canCarry(p, 'copper_coin')).toBe(true);
+  });
+});
+
+describe('v0.5.34', () => {
+  it('the four fire / ash mobs are gone; the forest roster is all rigs', async () => {
+    const { MOB_RIGS, NPC_RIGS } = await import('../src/anim/clipMap');
+    for (const id of ['ember_hound', 'ash_golem', 'bark_crawler', 'cinder_wisp']) expect(DB.monsters[id], id).toBeUndefined();
+    for (const id of ['moss_wolf', 'briar_boar', 'possessed_mouse', 'lantern_wisp', 'soul_silk_widow', 'wraith']) expect(MOB_RIGS[id], id).toBeTruthy();
+    expect(NPC_RIGS.bramble.height).toBe(150);
+    for (const a of ['briar_trail', 'veil_glade']) for (const m of Object.keys(DB.areas[a].spawns)) expect(AREAS[a].spawnZones[m]?.length, `${a} ${m}`).toBeGreaterThan(0);
+    expect(Object.keys(DB.areas.veil_glade.spawns).sort()).toEqual(['briar_boar', 'lantern_wisp', 'moss_wolf', 'possessed_mouse', 'soul_silk_widow', 'wraith']);
+    expect(AREAS.charred_glade).toBeUndefined();
+  });
+  it('Hollow Stag: own room off the camp, 10 min respawn, guaranteed Spirit Essence + 25-99 Copper, no second essence', () => {
+    expect(DB.monsters.hollow_stag.respawn_s).toBe(600);
+    expect(DB.areas.whisperwood_camp.links.south).toBe('stag_hollow');
+    expect(AREAS.stag_hollow.bossShrine?.boss).toBe('hollow_stag');
+    expect(AREAS.stag_hollow.spawnZones.hollow_stag?.length).toBeGreaterThan(0);
+    const t = dropTable.filter((r) => r.monster_id === 'hollow_stag') as (typeof dropTable[number] & { min_qty: number; max_qty: number })[];
+    const cu = t.find((r) => r.item_id === 'copper_coin')!;
+    expect([cu.drop_rate, cu.min_qty, cu.max_qty]).toEqual([100, 25, 99]);
+    expect(t.find((r) => r.item_id === 'spirit_essence')!.drop_rate).toBe(100);
+    expect(t.some((r) => r.item_id === 'nature_essence')).toBe(false);
+    for (const id of ['antler_crown', 'staghorn_blade']) expect(DB.gear[id].unique, id).toBe(true);
+    for (const id of ['magic_sword', 'quarterstaff']) { expect(DB.gear[id].weapon_damage, id).toBeGreaterThan(0); expect(DB.gear[id].magic_attack, id).toBeGreaterThan(0); }
+  });
+  it('camp fixes: a Stash, Whisperwood spawns spread over five thornling and four toad zones', () => {
+    expect(AREAS.whisperwood_camp.chest).toBeTruthy();
+    expect(AREAS.whisperwood.spawnZones.thornling.length).toBeGreaterThanOrEqual(5);
+    expect(AREAS.whisperwood.spawnZones.mire_toad.length).toBeGreaterThanOrEqual(4);
+  });
+  it('Spirit skills: Soul Drain, Soul Crush, Spirit Flow (no Spirit Bolt / Soul Ritual)', () => {
+    for (const id of ['soul_drain', 'soul_crush', 'spirit_flow']) { expect(DB.skills[id].branch, id).toBe('spiritual'); expect(DB.skills[id].scaling_stat, id).toBe('SPI'); }
+    expect(DB.skills.spirit_flow.type).toBe('buff');
+    expect(DB.skills.spirit_flow.duration_s).toBe(60);
+    expect(DB.skills.spirit_bolt).toBeUndefined();
+    expect(DB.skills.soul_ritual).toBeUndefined();
+    const p = P.newPlayer();
+    const base = P.spiritAttack(p);
+    p.stats.SPI += 5;
+    expect(P.spiritAttack(p)).toBe(base + 10);
+    expect(Sk.spiritFlow(1)).toEqual({ regenMul: 2, killMp: 3 });
+    expect(Sk.spiritFlow(10).regenMul).toBeGreaterThan(Sk.spiritFlow(1).regenMul);
   });
 });

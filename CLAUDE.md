@@ -40,9 +40,10 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/systems/Player.ts`, `Skills.ts`, `Bar.ts`, `Passives.ts` | stats/inventory, skills and Paths, hotbar slots, passive trees |
 | `src/systems/Upgrade.ts`, `ui/panels/upgrade.ts` | gear upgrades (+1..+5), family synergies; data in `gear_upgrades` / `gear_materials` / `gear_synergies` |
 | `src/systems/Loot.ts`, `Combat.ts`, `Gear.ts`, `CombatFx.ts` | drops, damage/affinity, gear rolls, attack visuals (`onImpact`) |
+| `src/systems/spiritFx.ts` | v0.5.34 code-drawn FX for Soul Drain / Soul Crush / Spirit Flow |
 | `src/systems/fxChibi.ts` | painted FX sheets (arcs, hit spark, level-up burst): frame table + `playSheet` |
 | `src/scenes/WorldScene.ts` | scene shell, combat resolution, drops |
-| `src/scenes/world/` | `terrain.ts`, `kit.ts` (the painted tile kit, every area; `banks.ts` / `wood.ts` hold the Dirt Banks and Whisperwood pieces; `kitProps.ts` places the chibi props, Pasture layout table with per-prop height), `puppets.ts` (Hero/NPC clip choice), `npcs.ts`, `player.ts` (input, climbing), `ambient.ts`, `projectiles.ts` |
+| `src/scenes/world/` | `bossShrine.ts` (v0.5.34 signpost captions + boss respawn countdown), `terrain.ts`, `kit.ts` (the painted tile kit, every area; `banks.ts` / `wood.ts` hold the Dirt Banks and Whisperwood pieces; `kitProps.ts` places the chibi props, Pasture layout table with per-prop height), `puppets.ts` (Hero/NPC clip choice), `npcs.ts`, `player.ts` (input, climbing), `ambient.ts`, `projectiles.ts` |
 | `src/view.ts` | screen 1920x1080, camera `ZOOM` 3.2 (world units unchanged; 160 px Hero = 50 units) |
 | `src/anim/` | `Puppet.ts` (draws a rig from a clip), `assets.ts` (bundles `rigs/` + `animations/`, loads atlases on demand), `areaRigs.ts` (which rigs an area needs), `clipMap.ts` (clip mapping), `rig.ts` + `clip.ts` (shared with the Studio) |
 | `src/world/areas.ts`, `surface.ts` | area geometry (blocks, platforms, climbs, portals, spawns); ground/ledge queries |

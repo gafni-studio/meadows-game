@@ -37,7 +37,7 @@ describe('recipes (v0.2.6 rules)', () => {
 });
 
 describe('recipes follow the map (v0.3.0 rules)', () => {
-  const ESS = ['monster_essence', 'nature_essence', 'elemental_essence'];
+  const ESS = ['monster_essence', 'nature_essence', 'elemental_essence', 'spirit_essence']; // v0.5.34: + the Spirit skills
   const WOOD = ['wisp_dust', 'fiber'];
   const rank = (id: string, rk: number) => skillCosts.filter((r) => r.skill_id === id && r.rank === rk);
   it('no rank from 3 up uses Fur, Wool or Feather; Bark waits for rank 3 up', () => {
@@ -128,7 +128,7 @@ describe('quests and dialogue', () => {
 describe('art exists for what the data references', () => {
   it('every item has an icon', () => {
     // v0.5.27: the five new weapons only have chibi icons (the old icons/ folder is legacy)
-    const NEW = new Set(['oak_wand', 'ember_wand', 'elder_staff', 'greatsword', 'double_axe']);
+    const NEW = new Set(['oak_wand', 'ember_wand', 'elder_staff', 'greatsword', 'double_axe', 'magic_sword', 'quarterstaff']); // v0.5.34
     const missing = Object.keys(DB.items).filter((id) => !NEW.has(id) && !DB.gear[id]?.unique && !existsSync(`public/art/icons/${id}.png`));
     expect(missing).toEqual([]);
   });
@@ -163,6 +163,6 @@ describe('material families (v0.5.31)', () => {
     expect(used.filter((id) => !DB.items[id])).toEqual([]);
   });
   it('Bark drops only from tree and forest mobs', () => {
-    expect(drops.filter((d) => d.item_id === 'bark').map((d) => d.monster_id).sort()).toEqual(['bark_crawler', 'old_stump', 'thornling']);
+    expect(drops.filter((d) => d.item_id === 'bark').map((d) => d.monster_id).sort()).toEqual(['old_stump', 'thornling']);
   });
 });

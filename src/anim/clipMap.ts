@@ -63,6 +63,7 @@ export const NPC_RIGS: Record<string, { clips: ClipSet; height: number }> = {
   pell: { clips: NPC, height: 150 }, mara: { clips: NPC, height: 150 }, calden: { clips: NPC, height: 150 },
   ila: { clips: NPC, height: 150 }, tamsin: { clips: NPC, height: 150 },
   wren: { clips: NPC, height: 150 }, // v0.4.3: idle, and talk while his dialogue is open
+  bramble: { clips: NPC, height: 150 }, // v0.5.34: the camp trader, rigged (was a static sprite)
 };
 
 /** Mobs: monster id -> rig id. Display height (screen px) follows the old slot height; see Monster. */
@@ -71,7 +72,9 @@ export const MOB_RIGS: Record<string, { rig: string; clips: ClipSet; size: numbe
   // v0.4.3: the other sixteen. Same sizing rule (old slot x 0.85), so relative sizes stay: the Stag is big, mice and wisps small.
   'burrow_mole', 'bank_cracker', 'earth_sprite', 'ember_beetle', 'cinderback', 'frost_moth', 'spark_bug', 'shrine_wisp',
   'dusk_wisp', 'wisp', 'old_stump', 'night_stump', 'thornling', 'moss_lurker', 'mire_toad', 'hollow_stag',
-].map((id) => [id, { rig: id, clips: MOB, size: 0.85 }]));
+  // v0.5.34: the forest / spirit mobs, all rigged (no static PNG mobs remain)
+  'moss_wolf', 'briar_boar', 'possessed_mouse', 'lantern_wisp', 'soul_silk_widow', 'wraith',
+].map((id) => [id, { rig: id === 'moss_wolf' ? 'wolf' : id, clips: MOB, size: 0.85 }])); // v0.5.34: the Wolf (id moss_wolf) uses the plain wolf rig
 
 /** v0.5.28: every clip that counts as a swing in progress (random basics + the up-attack); the down strike reuses smash_v2. */
 export const isAttackClip = (name: string): boolean => HERO_MORE.attacks.includes(name) || name === HERO_MORE.attackUp;

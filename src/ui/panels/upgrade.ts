@@ -1,4 +1,4 @@
-/** v0.5.13: Calden's Gear Upgrade window (opened from his training window). Lists owned gear, next cost, have / need. */
+/** v0.5.13: Calden's Gear Upgrade window (opened from his training window; v0.5.34: Wren's too). Lists owned gear, next cost, have / need. */
 import { DB } from '../../data/db';
 import { Game } from '../../systems/GameState';
 import { displayName } from '../../systems/Gear';
@@ -9,7 +9,7 @@ import { reqBox } from '../req';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
 
-export function renderUpgrade(): void {
+export function renderUpgrade(vendor: 'Calden' | 'Wren' = 'Calden'): void {
   const p = Game.player;
   const pieces = Object.values(p.gearItems).filter((g) => !U.cannotUpgrade(g) || U.levelOf(g) > 0);
   const worn = new Set(Object.values(p.equipment));
@@ -20,7 +20,7 @@ export function renderUpgrade(): void {
     return `<button class="tile t-gear${cls}" data-nav data-key="up:${g.uid}" data-upg="${g.uid}">
       <img src="${iconUrl(g.itemId)}" alt=""><span class="qty">${worn.has(g.uid) ? 'worn' : ''}</span><span class="price">${esc(tail)}</span></button>`;
   }).join('');
-  $('#p-upgrade').innerHTML = `<div class="frame-title">Calden's Gear Upgrade<button class="x" data-close="upgrade">×</button></div>
+  $('#p-upgrade').innerHTML = `<div class="frame-title">${vendor}'s Gear Upgrade<button class="x" data-close="upgrade">×</button></div>
     <p class="muted">Up to +${U.MAX_UPGRADE}. Always works. Copper: ${p.coins}</p>
     <div class="split"><div class="grid sk">${rows || '<p class="muted">No gear to improve.</p>'}</div><div class="preview" id="upgrade-preview"></div></div>
     ${hint('←↑↓→ select · Enter upgrade · Esc close')}`;

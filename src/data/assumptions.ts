@@ -21,7 +21,7 @@ export const ASSUME = {
   // Power Strike kills a Field Mouse in ~4 hits (sheet target: 3-5 hits).
   starterWeapon: 'club',
   // Not in sheet: skill cooldowns. The worked example assumes a 1s Power Strike cooldown.
-  cooldownMs: { power_strike: 800, rage: 60000, earthbreaker: 2400, flame_cleave: 2600, soul_guard: 30000, root_lash: 1600, dig_in: 4000, magic_bolt: 700, mana_shield: 20000, fire_bolt: 1600, thorn_volley: 2000, chain_spark: 2400 } as Record<string, number>,
+  cooldownMs: { power_strike: 800, rage: 60000, earthbreaker: 2400, flame_cleave: 2600, soul_guard: 30000, root_lash: 1600, dig_in: 4000, magic_bolt: 700, mana_shield: 20000, fire_bolt: 1600, thorn_volley: 2000, chain_spark: 2400, soul_drain: 1800, soul_crush: 3200, spirit_flow: 8000 } as Record<string, number>,
   potionCooldownMs: 400,
   // Not in sheet: hurt invulnerability after taking a hit, monster swing interval and speeds.
   hurtInvulnMs: 1000, // v0.3.1: was 700, so a touching mob never lands two hits back to back
@@ -31,9 +31,9 @@ export const ASSUME = {
     // v0.3.0 Whisperwood: Wisp and Thornling about the Crow's speed; the Lurker is slow (its lunge is not); the Toad hops.
     wisp: 52, thornling: 54, moss_lurker: 22, mire_toad: 34, hollow_stag: 40,
     // v0.5.29: the wolf is fast, the crawler slow, the Briar Boar walks like a Boar
-    moss_wolf: 62, bark_crawler: 20, briar_boar: 42,
-    // v0.5.32: the hound is the quickest, the golem a slow heavy stride, the wisp drifts
-    ember_hound: 70, ash_golem: 24, cinder_wisp: 44, default: 36 } as Record<string, number>,
+    moss_wolf: 62, briar_boar: 42,
+    // v0.5.34: the mouse scurries, the lantern wisp and the wraith drift, the widow skitters
+    possessed_mouse: 50, lantern_wisp: 44, soul_silk_widow: 46, wraith: 40, default: 36 } as Record<string, number>,
   // Player movement (px/s, px/s², px/s). v0.1.3: 148 (was 190, ≈−22%).
   playerSpeed: 111, // v0.5.0: 25% slower (was 148)
   townSpeed: 78, // v0.5.2: walking pace in towns (areas with `town: true`)
@@ -91,12 +91,12 @@ export const MONSTER_FEEL: Record<string, MonsterFeel> = {
   old_stump: { acc: 13, eva: 5, kbRes: 0.9, range: 40, windupMs: [500, 800] },
   // v0.5.29: Moss Wolf quick and short wind-up; Bark Crawler heavy (knockback resistant); Briar Boar like the Boar with a longer head-down
   moss_wolf: { acc: 13, eva: 12, kbRes: 0.2, range: 30, windupMs: [260, 400] },
-  bark_crawler: { acc: 12, eva: 4, kbRes: 0.85, range: 28, windupMs: [420, 620] },
   briar_boar: { acc: 12, eva: 7, kbRes: 0.55, range: 38, windupMs: [420, 540] },
-  // v0.5.32: Ember Hound short wind-up; Ash Golem very heavy; Cinder Wisp floats and burns close
-  ember_hound: { acc: 13, eva: 12, kbRes: 0.25, range: 32, windupMs: [240, 380] },
-  ash_golem: { acc: 12, eva: 3, kbRes: 0.9, range: 30, windupMs: [480, 680] },
-  cinder_wisp: { acc: 13, eva: 14, kbRes: 0.1, range: 24, windupMs: [360, 520] },
+  // v0.5.34: the mouse is quick, the lantern wisp floats and burns close, the widow bites from a short rear-up, the wraith drifts in slowly
+  possessed_mouse: { acc: 12, eva: 13, kbRes: 0.1, range: 24, windupMs: [240, 380] },
+  lantern_wisp: { acc: 13, eva: 14, kbRes: 0.1, range: 26, windupMs: [360, 520] },
+  soul_silk_widow: { acc: 13, eva: 9, kbRes: 0.3, range: 32, windupMs: [320, 480] },
+  wraith: { acc: 14, eva: 14, kbRes: 0.15, range: 28, windupMs: [420, 600] },
   // v0.3.0 Whisperwood. Lurker: short pause, then a heavy lunge-bite (range ~30). Toad: tongue lash (range ~44).
   wisp: { acc: 11, eva: 12, kbRes: 0.1, range: 18, windupMs: [420, 620] },
   thornling: { acc: 12, eva: 12, kbRes: 0.2, range: 22, windupMs: [300, 480] },
@@ -147,8 +147,10 @@ export const MOB_KIND: Record<string, MobKind> = {
   // v0.3.1: short charges
   boar: { lungeVx: 220 },
   moss_wolf: { lungeVx: 200 }, // v0.5.29
-  ember_hound: { lungeVx: 280 }, // v0.5.32: a quick lunge
-  cinder_wisp: { fly: true }, // v0.5.32
+  possessed_mouse: { lungeVx: 220 }, // v0.5.34
+  soul_silk_widow: { lungeVx: 200 },
+  lantern_wisp: { fly: true },
+  wraith: { fly: true },
   briar_boar: { lungeVx: 250 },
   angry_bull: { lungeVx: 260 },
 };
@@ -170,7 +172,10 @@ export const ATTACK_FEEL: Record<string, { kb: number; hitstunMs: number }> = {
   fire_bolt: { kb: 320, hitstunMs: 380 },
   thorn_volley: { kb: 110, hitstunMs: 220 },
   chain_spark: { kb: 150, hitstunMs: 260 },
+  soul_drain: { kb: 260, hitstunMs: 350 }, // v0.5.34
+  soul_crush: { kb: 700, hitstunMs: 700 },
   dig_in: { kb: 0, hitstunMs: 0 },
+  spirit_flow: { kb: 0, hitstunMs: 0 },
   rage: { kb: 0, hitstunMs: 0 },
 };
 
@@ -295,11 +300,12 @@ export const AFFINITY: Record<string, { weak?: School; immune?: School }> = {
   // v0.5.33: no blanket Nature <-> Elemental mirror. Basic beasts (mouse, sheep, crow, mole, boar, bull, briar boar) have no weakness.
   // Plant / bug mobs burn: weak to Elemental. Elemental mobs resist their own school but are NOT weak to Nature.
   old_stump: { weak: 'elemental' }, bank_cracker: { weak: 'elemental' },
-  spark_bug: { weak: 'elemental' }, thornling: { weak: 'elemental' }, bark_crawler: { weak: 'elemental' }, // spark_bug = Cave Bug
+  spark_bug: { weak: 'elemental' }, thornling: { weak: 'elemental' }, soul_silk_widow: { weak: 'elemental' }, // spark_bug = Cave Bug; v0.5.34: silk burns
   earth_sprite: { immune: 'elemental' }, ember_beetle: { immune: 'elemental' }, frost_moth: { immune: 'elemental' },
-  ember_hound: { immune: 'elemental' }, cinderback: { immune: 'elemental' }, cinder_wisp: { immune: 'elemental' },
+  cinderback: { immune: 'elemental' },
   // spirits keep their old Nature weakness
   shrine_wisp: { weak: 'nature' }, dusk_wisp: { weak: 'nature' }, night_stump: { weak: 'nature' }, wisp: { weak: 'nature' },
+  lantern_wisp: { weak: 'nature' }, wraith: { weak: 'nature' }, possessed_mouse: { weak: 'nature' }, // v0.5.34
 };
 export const WEAK_MUL = 1.5;
 

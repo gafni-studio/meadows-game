@@ -212,7 +212,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.bar.clear();
     this.label.setVisible(false);
     const rs = Number(this.def.respawn_s) || 0;
-    if (rs > 0) this.scene.time.delayedCall(rs * 1000, () => this.respawn());
+    if (rs > 0) { this.respawnAt = this.scene.time.now + rs * 1000; this.scene.time.delayedCall(rs * 1000, () => this.respawn()); }
   }
 
   /** Restore a named-mob tint (clearTint would wash out Wool-Shoulder etc.). */
@@ -221,8 +221,12 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     else this.clearTint();
   }
 
+  /** v0.5.34: scene-clock time it comes back (0 = alive); the boss shrine shows the countdown. */
+  respawnAt = 0;
+
   respawn() {
     if (!this.scene) return;
+    this.respawnAt = 0;
     this.hp = this.def.hp;
     this.set('idle');
     this.x = this.spawnX;

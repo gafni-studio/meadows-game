@@ -405,7 +405,7 @@ export class Hud {
       .map((n) => `${n.name.replace(' Essence', '')} ${Pa.rateAt(Pa.rankOf(p, n.id))}/h`);
     let prodHtml = prodBits.length ? `<div id="prod-track">${prodBits.join(' · ')}</div>` : '';
     for (const up of [p.passiveUpgrade, p.huntUpgrade]) {
-      if (up) prodHtml += `<div id="prod-track">Upgrading ${esc(Pa.node(up.nodeId)?.name ?? '')} ${Pa.formatDur(Math.max(0, up.doneAt - wall))}</div>`;
+      if (up) prodHtml += `<div id="prod-track">Training ${esc(Pa.node(up.nodeId)?.name ?? '')} ${Pa.formatDur(Math.max(0, up.doneAt - wall))}</div>`;
     }
     if (c.prod !== prodHtml) { c.prod = prodHtml; const line = $('#prod-line'); if (line) line.innerHTML = prodHtml; }
 
@@ -610,8 +610,12 @@ export class Hud {
   }
   /** v0.5.13: true while the Paths window was opened by talking to Calden (shows the Gear Upgrade button). */
   atCalden = false;
+  /** v0.5.34: Wren (Whisperwood Camp) also upgrades gear: true while her Hunting window was opened by talking to him; `upgradeVendor` names who is at the bench. */
+  atWren = false;
+  upgradeVendor: 'Calden' | 'Wren' = 'Calden';
   private close(p: Panel) {
     if (p === 'skills') this.atCalden = false;
+    if (p === 'passives') this.atWren = false;
     if (p === 'welcome' && !Game.player.welcomed) { Game.player.welcomed = true; Game.save(); } // v0.5.15
     if (p === 'dialog') { this.dialogTalk = null; this.enterGuardUntil = performance.now() + 350; }
     if (p === 'skills') this.highlightSkill = null;
@@ -702,7 +706,7 @@ export class Hud {
     if (this.stack.includes('journal')) renderJournal();
     if (this.stack.includes('passives')) this.renderPassives();
     if (this.stack.includes('exchange')) this.renderExchange();
-    if (this.stack.includes('upgrade')) renderUpgrade();
+    if (this.stack.includes('upgrade')) renderUpgrade(this.upgradeVendor);
     if (this.stack.includes('storage')) this.renderStorage();
     if (this.stack.includes('drop') && this.dropItem) {
       const id = this.dropItem;
@@ -1055,10 +1059,10 @@ export class Hud {
     }
     const tab = (f: Pa.Feature) => `<button data-nav data-key="tab:${f}" data-tree="${f}" class="${tree === f ? 'on' : ''}">${Pa.FEATURE_INFO[f].name}${Pa.featureUnlocked(p, f) ? '' : ' 🔒'}</button>`;
     $('#p-passives').innerHTML = `<div class="frame-title">${info.name} <small>(T) · taught by ${info.npcName}</small><button class="x" data-close="passives">×</button></div>
-      <div class="tabs">${tab('meditation')}${Pa.featureUnlocked(p, 'hunting') ? tab('hunting') : ''}</div>
+      <div class="tabs">${tab('meditation')}${Pa.featureUnlocked(p, 'hunting') ? tab('hunting') : ''}${this.atWren ? '<button data-nav data-key="gearup" data-act="openupgrade">Gear Upgrade</button>' : ''}</div>
       <p class="muted">${esc(lead)}</p>
       <div class="split"><div class="grid sk">${tiles}</div><div class="preview" id="passives-preview"></div></div>
-      ${hint('←↑↓→ select · Enter upgrade · Tab switch · Esc close')}`;
+      ${hint('←↑↓→ select · Enter train · Tab switch · Esc close')}`;
   }
 
   private renderPassivePreview(box: HTMLElement, el: HTMLElement) {
@@ -1084,13 +1088,13 @@ export class Hud {
     const f = Pa.featureOf(n.id)!;
     const up = Pa.upgradeOf(p, f);
     const lock = Pa.lockReason(p, n.id);
-    const act = lock ?? (r >= max ? 'Max rank' : (up ? (up.nodeId === n.id ? `Upgrading — ${Pa.formatDur(Pa.remainingMs(p, Date.now(), f))}` : `${Pa.FEATURE_INFO[f].name} is already upgrading`) : 'Enter: start upgrade'));
+    const act = lock ?? (r >= max ? 'Max rank' : (up ? (up.nodeId === n.id ? `Training — ${Pa.formatDur(Pa.remainingMs(p, Date.now(), f))}` : `${Pa.FEATURE_INFO[f].name} is already training`) : 'Enter: start training'));
     box.innerHTML = `<div class="pv-name">${esc(n.name)}</div>
       <div class="pv-type">${Pa.FEATURE_INFO[f].name} · rank ${r}/${max}</div>
       <p>${esc(Pa.flavor(n))}</p>
       <div class="pv-eff">${esc(Pa.preview(p, n.id))}</div>
       ${r < max && !lock ? `${reqBox(`Cost for rank ${r + 1} · ${Pa.formatDur(mins * 60000)} to finish`, costRows)}` : ''}
-      ${r < max && !lock && !up && costRows.every((c) => c.ok) ? `<div class="pv-btns"><button data-upgrade="${n.id}">Upgrade</button></div>` : ''}
+      ${r < max && !lock && !up && costRows.every((c) => c.ok) ? `<div class="pv-btns"><button data-upgrade="${n.id}">Train</button></div>` : ''}
       <div class="pv-act">${act}</div>`;
   }
 
@@ -1222,7 +1226,7 @@ export class Hud {
       if (err) this.toast(err, 'warn');
       else { this.toast(`${g ? displayName(g) : 'Gear'} upgraded`, 'rare'); playSfx('upgrade_success'); Game.changed(); Game.save(); }
     }
-    else if (d.act === 'openupgrade') { this.open('upgrade'); }
+    else if (d.act === 'openupgrade') { this.upgradeVendor = this.atWren ? 'Wren' : 'Calden'; this.open('upgrade'); }
     else if (d.act === 'opentravel') { this.close('shop'); this.openTravel(); }
     else if (d.act === 'travel' && d.to) { const dest = Tr.destinations(p, Game.areaId).find((x) => x.id === d.to); if (dest) Game.scene?.travel(dest.id, dest.x); }
     else if (d.act === 'openkeys') { this.rebinding = null; this.open('keys'); }

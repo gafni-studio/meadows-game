@@ -28,5 +28,12 @@
   { "id": "moss_lurker", "name": "Moss Lurker (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
   { "id": "mire_toad", "name": "Mire Toad (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
   { "id": "hollow_stag", "name": "Hollow Stag (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
-  { "id": "wren", "name": "Wren (NPC)", "clips": ["idle", "talk"] }
+  { "id": "wren", "name": "Wren (NPC)", "clips": ["idle", "talk"] },
+  { "id": "bramble", "name": "Bramble (NPC)", "clips": ["idle", "talk"] },
+  { "id": "moss_wolf", "name": "Moss Wolf (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
+  { "id": "briar_boar", "name": "Briar Boar (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
+  { "id": "possessed_mouse", "name": "Possessed Mouse (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
+  { "id": "lantern_wisp", "name": "Lantern Wisp (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
+  { "id": "soul_silk_widow", "name": "Soul Silk Widow (mob)", "clips": ["idle", "move", "attack", "hit", "death"] },
+  { "id": "wraith", "name": "Wraith (mob)", "clips": ["idle", "move", "attack", "hit", "death"] }
 ]

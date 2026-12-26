@@ -50,6 +50,8 @@ import { buildTerrain, GROUND_H } from './world/terrain';
 import { playerInput, regen, die } from './world/player';
 import { fireShot, updateShots } from './world/projectiles';
 import { buildNpcs, updateMarkers, ensureNamed } from './world/npcs';
+import { spiritBurst } from '../systems/spiritFx'; // v0.5.34
+import { buildSigns, buildBossShrine, updateBossShrine } from './world/bossShrine'; // v0.5.34
 
 
 interface Drop extends Phaser.Physics.Arcade.Image { itemId: string; qty: number; expireAt: number; rare: boolean; inst?: GearInstance; picking?: boolean; holdUntil?: number }
@@ -58,7 +60,10 @@ interface Shot { img: Phaser.GameObjects.Image; vx: number; vy: number; dieAt: n
 interface Bolt { kind: Fx.BoltKind; head: Phaser.GameObjects.Container; vx: number; vy: number; dir: number; mul: number; travelled: number }
 
 /** Areas left to right: the order background loading follows. */
-const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'shrine_camp', 'charred_glade'];
+/** v0.5.34: `spirit` = damage from Spirit Attack (Soul Drain / Soul Crush); `drain` = heal 15% of it and restore MP for 6%. */
+interface StrikeOpt { aoe?: number; wide?: number; burnS?: number; stun?: boolean; tint?: number; kbIf?: (m: Monster) => boolean; spirit?: boolean; drain?: boolean }
+
+const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'shrine_camp', 'veil_glade', 'stag_hollow'];
 
 export class WorldScene extends Phaser.Scene {
   areaId = 'meadow_town';
@@ -185,6 +190,8 @@ export class WorldScene extends Phaser.Scene {
     const { platforms, groundY } = buildTerrain(this, W, area);
 
     buildNpcs(this, groundY);
+    buildSigns(this, groundY);
+    buildBossShrine(this, groundY);
 
     // Player.
     const px = Phaser.Math.Clamp(Game.player.x, 40, W - 40);
@@ -374,7 +381,7 @@ export class WorldScene extends Phaser.Scene {
     if (!Game.dead && !menu) for (const d of this.nearbyDrops()) if (!d.picking && this.autoPicks(d)) this.pickupDrop(d);
 
     if (!Game.dead) {
-      p.mp = Math.min(P.maxMp(p), p.mp + (P.mpRegenPerSec(p) * delta) / 1000);
+      p.mp = Math.min(P.maxMp(p), p.mp + (P.mpRegenPerSec(p) * (this.buffActive('spirit_flow') ? Sk.spiritFlow(Sk.rankOf(p, 'spirit_flow')).regenMul : 1) * delta) / 1000); // v0.5.34 Spirit Flow
       regen(this, time, delta);
     }
 
@@ -404,6 +411,7 @@ export class WorldScene extends Phaser.Scene {
       ensureNamed(this);
     }
     updateMarkers(this, time);
+    updateBossShrine(this);
     this.updatePrompt();
     if (this.chestImg) {
       const ck = Game.storageOpen ? 'deco.chest_open' : 'deco.chest';
@@ -654,6 +662,18 @@ export class WorldScene extends Phaser.Scene {
       ok = this.castStrike(mul, s.mp_cost, 'flame_cleave', { wide: 110, burnS: s.duration_s ?? 3 });
     } else if (id === 'root_lash') {
       ok = this.castStrike(mul, s.mp_cost, 'root_lash', { wide: 110, tint: 0x5a8a3a, kbIf: (m) => !m.def.is_boss });
+    } else if (id === 'soul_drain') {
+      ok = this.castStrike(mul, s.mp_cost, 'soul_drain', { wide: 95, spirit: true, drain: true });
+    } else if (id === 'soul_crush') {
+      ok = this.castStrike(mul, s.mp_cost, 'soul_crush', { aoe: 80, spirit: true, stun: true });
+    } else if (id === 'spirit_flow') {
+      p.mp -= s.mp_cost;
+      this.lastCombatAt = Game.now;
+      Game.buffs.spirit_flow = now + (s.duration_s ?? 60) * 1000;
+      const f = Sk.spiritFlow(Sk.rankOf(p, id));
+      Game.toast(`Spirit Flow: MP regen x${f.regenMul.toFixed(1)}, +${f.killMp} MP per kill for ${s.duration_s}s`, 'info');
+      spiritBurst(this, this.player.x, this.player.y - 22, 'flow');
+      ok = true;
     } else if (id === 'dig_in') {
       p.mp -= s.mp_cost;
       this.lastCombatAt = Game.now;
@@ -811,7 +831,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Multi-target skill strike (Earthbreaker AoE, Flame Cleave wide swing). */
-  private castStrike(mul: number, mpCost: number, kind: keyof typeof ATTACK_FEEL, opt: { aoe?: number; wide?: number; burnS?: number; stun?: boolean; tint?: number; kbIf?: (m: Monster) => boolean }): boolean {
+  private castStrike(mul: number, mpCost: number, kind: keyof typeof ATTACK_FEEL, opt: StrikeOpt): boolean {
     const p = Game.player;
     const now = Game.now;
     if (now < this.swingReadyAt) return false;
@@ -828,6 +848,7 @@ export class WorldScene extends Phaser.Scene {
       if (kind === 'earthbreaker') Fx.earthShock(this, this.player.x, this.groundY, facing, opt.aoe ?? 90); // v0.5.33: crisp ground cracks + ring with the sheet
     }
     else {
+      if (kind === 'soul_drain' || kind === 'soul_crush') spiritBurst(this, this.player.x + (kind === 'soul_drain' ? facing * 30 : 0), this.player.y - 24, kind === 'soul_drain' ? 'drain' : 'crush', facing, opt.wide ?? opt.aoe);
       if (kind === 'earthbreaker') Fx.earthShock(this, this.player.x, this.groundY, facing, opt.aoe ?? 90);
       if (kind === 'flame_cleave') Fx.flameFan(this, this.player.x, this.player.y - 24, facing, opt.wide ?? 110, this.groundY + 4);
       if (kind === 'root_lash') Fx.rootWhip(this, this.player.x, this.groundY, facing, opt.wide ?? 110);
@@ -858,7 +879,7 @@ export class WorldScene extends Phaser.Scene {
     return true; // spent MP even if nobody was in range
   }
 
-  private resolveStrike(mul: number, kind: keyof typeof ATTACK_FEEL, facing: number, opt: { aoe?: number; wide?: number; burnS?: number; stun?: boolean; tint?: number; kbIf?: (m: Monster) => boolean }, only?: { targets: Monster[]; post: boolean }): void {
+  private resolveStrike(mul: number, kind: keyof typeof ATTACK_FEEL, facing: number, opt: StrikeOpt, only?: { targets: Monster[]; post: boolean }): void {
     if (Game.dead || !this.player) return;
     const p = Game.player;
     const feel = ATTACK_FEEL[kind] ?? ATTACK_FEEL.basic;
@@ -882,10 +903,11 @@ export class WorldScene extends Phaser.Scene {
         if (kind === 'flame_cleave') Fx.impactFlash(this, hitX, hitY, 0x9fd8ff, 14);
         continue;
       }
-      let { dmg, crit } = computeHit(P.attack(p) + rageAtk, mul, m.def.defense, P.critChance(p));
+      let { dmg, crit } = computeHit((opt.spirit ? P.spiritAttack(p) : P.attack(p)) + rageAtk, mul, m.def.defense, P.critChance(p));
       if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 9); }
       dmg = Math.round(dmg * (1 + P.schoolDamagePct(p, SKILL_SCHOOL[kind]) / 100)); // v0.5.12 Unique gear
-      this.floatText(...this.hitXY(m), `${dmg}`, crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : '#ffb070', crit ? 15 : aff === 'weak' ? 14 : 12);
+      this.floatText(...this.hitXY(m), `${dmg}`, crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : opt.spirit ? '#d6b8ff' : '#ffb070', crit ? 15 : aff === 'weak' ? 14 : 12);
+      if (opt.drain) this.siphon(dmg, m);
       const painted = (kind === 'flame_cleave' || kind === 'earthbreaker') && hasSkillSheet(this, kind); // v0.5.2: the sheet is the effect
       if (kind === 'flame_cleave' && !painted) Fx.fireBloom(this, hitX, hitY);
       const stun = feel.hitstunMs;
@@ -899,6 +921,15 @@ export class WorldScene extends Phaser.Scene {
     }
     if (any) Fx.hitStop(this, anyCrit ? Fx.FX.hitstopSkill + 20 : Fx.FX.hitstopSkill);
     if ((!only || only.post) && this.postInStrike(opt)) this.hitPost(mul, kind === 'basic' || kind === 'power_strike' ? kind : 'basic');
+  }
+
+  /** v0.5.34 Soul Drain: heal 15% and restore MP for 6% of the damage dealt. */
+  private siphon(dmg: number, m: Monster): void {
+    const p = Game.player;
+    const hp = Math.max(1, Math.round(dmg * 0.15)), mp = Math.max(1, Math.round(dmg * 0.06));
+    p.hp = Math.min(P.maxHp(p), p.hp + hp);
+    p.mp = Math.min(P.maxMp(p), p.mp + mp);
+    this.floatText(...this.hitXY(m, 22), `+${hp} HP +${mp} MP`, '#9fe8c0', 9);
   }
 
   private applyBurn(m: Monster, total: number, seconds: number) {
@@ -979,6 +1010,11 @@ export class WorldScene extends Phaser.Scene {
     if (lv > 0) this.levelUpFx(lv);
     Q.onKill(p, m.def.id);
     Q.onLevel(p);
+    if (this.buffActive('spirit_flow')) { // v0.5.34 Spirit Flow: MP back on every kill
+      const back = Sk.spiritFlow(Sk.rankOf(p, 'spirit_flow')).killMp;
+      p.mp = Math.min(P.maxMp(p), p.mp + back);
+      this.floatText(...this.hitXY(m, 14), `+${back} MP`, '#8ad0ff', 10);
+    }
     // v0.2.3: guaranteed 5–15 Copper on Wool-Shoulder, in on-kill so a droprate bonus cannot multiply it.
     if (m.def.id === 'wool_shoulder') {
       const n = 5 + Math.floor(Math.random() * 11);

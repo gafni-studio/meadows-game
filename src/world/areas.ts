@@ -14,7 +14,7 @@ export interface Platform { x: number; y: number; w: number }
 export interface Block { x: number; w: number; h: number }
 export interface Climb { x: number; y0: number; y1: number; kind: 'ladder' | 'rope' | 'vine' | 'root' }
 export interface SpawnZone { x: [number, number]; y?: number; n?: number; fly?: number }
-export type Ambient = 'meadow' | 'hills' | 'river' | 'cave' | 'forest' | 'embers';
+export type Ambient = 'meadow' | 'hills' | 'river' | 'cave' | 'forest' | 'veil';
 
 export interface AreaGeometry {
   widthTiles: number;
@@ -50,6 +50,10 @@ export interface AreaGeometry {
   camp?: [number, number];
   /** The Hollow (tiles): the Hollow Stag never leaves it. */
   arena?: [number, number];
+  /** v0.5.34: a boss respawn shrine (x tiles) with a countdown to that boss's return. */
+  bossShrine?: { x: number; boss: string };
+  /** v0.5.34: painted-sign captions (x tiles, text) drawn over a `deco.sign`. */
+  signs?: { x: number; text: string }[];
 }
 
 export const AREAS: Record<string, AreaGeometry> = {
@@ -261,7 +265,6 @@ export const AREAS: Record<string, AreaGeometry> = {
     safe: false,
     spawnX: 4 * 32,
     camp: [0, 15],
-    arena: [152, 180],
     blocks: [{ x: 0, w: 110, h: 1 }],
     water: [{ x: 112, w: 38, kind: 'bog' }],
     platforms: [
@@ -287,10 +290,10 @@ export const AREAS: Record<string, AreaGeometry> = {
     portals: [{ x: 1, y: 1, dir: 'south', arriveX: 90, arriveY: 11 }, { x: 150.5, dir: 'east', arriveX: 3 }],
     spawnZones: {
       wisp: [{ x: [18, 80], y: 1, n: 6, fly: 1.55 }, { x: [45, 59], y: 9, n: 1, fly: 1.55 }, { x: [37, 49], y: 13, n: 1, fly: 1.55 }, { x: [71, 83], y: 13, n: 1, fly: 1.55 }],
-      thornling: [{ x: [56, 108], y: 1 }],
-      mire_toad: [{ x: [113, 148] }],
+      // v0.5.34: spread along the whole floor / bog (were two lumps at one end)
+      thornling: [{ x: [18, 34], y: 1 }, { x: [34, 52], y: 1 }, { x: [52, 70], y: 1 }, { x: [70, 88], y: 1 }, { x: [88, 108], y: 1 }],
+      mire_toad: [{ x: [92, 108], y: 1, n: 1 }, { x: [113, 124], n: 1 }, { x: [126, 137], n: 1 }, { x: [139, 149], n: 1 }],
       moss_lurker: [{ x: [57, 71], y: 5, n: 1 }, { x: [75, 89], y: 5, n: 1 }, { x: [27, 41], y: 9, n: 1 }, { x: [63, 77], y: 9, n: 1 }, { x: [53, 67], y: 13, n: 1 }],
-      hollow_stag: [{ x: [158, 174] }],
     },
   },
 
@@ -304,16 +307,18 @@ export const AREAS: Record<string, AreaGeometry> = {
     kit: 'whisperwood',
     safe: true,
     spawnX: 4 * 32,
+    chest: 29, // v0.5.34: the camp Stash
+    signs: [{ x: 32, text: "Stag's Hollow\nBOSS: Hollow Stag" }],
     platforms: [],
     decor: [
       { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 6 }, { slot: 'deco.tent', x: 9 }, { slot: 'deco.fern', x: 13 }, { slot: 'deco.campfire', x: 16.5 },
-      { slot: 'deco.mushroom', x: 19 }, { slot: 'deco.market', x: 26.5 }, { slot: 'deco.fern', x: 31 }, { slot: 'deco.old_tree', x: 35 }, { slot: 'deco.mushroom', x: 38 }, { slot: 'deco.sign', x: 40 },
+      { slot: 'deco.mushroom', x: 19 }, { slot: 'deco.market', x: 26.5 }, { slot: 'deco.sign', x: 32 }, { slot: 'deco.old_tree', x: 37 }, { slot: 'deco.mushroom', x: 39 }, { slot: 'deco.sign', x: 41 },
     ],
     npcs: [
       { id: 'wren', name: 'Wren (Woodwarden)', x: 12, role: 'hint' },
       { id: 'bramble', name: 'Bramble (Trader)', x: 24, role: 'shop' },
     ],
-    portals: [{ x: 1, dir: 'west', arriveX: 148 }, { x: 21.5, dir: 'north', arriveX: 4 }, { x: 42.5, dir: 'east', arriveX: 3 }], // v0.5.32: north to the Charred Glade
+    portals: [{ x: 1, dir: 'west', arriveX: 148 }, { x: 21.5, dir: 'north', arriveX: 4 }, { x: 34.5, dir: 'south', arriveX: 4 }, { x: 42.5, dir: 'east', arriveX: 3 }], // v0.5.34: north to the Veil Glade, south to the Stag's Hollow
     spawnZones: {},
   },
 
@@ -336,22 +341,27 @@ export const AREAS: Record<string, AreaGeometry> = {
     npcs: [],
     portals: [{ x: 1, dir: 'west', arriveX: 40 }, { x: 128, dir: 'east', arriveX: 3 }],
     spawnZones: {
+      // v0.5.34: Lv7-10 forest roster (the Shrine Wisps stay for the shrine hunt)
       moss_wolf: [{ x: [8, 60] }],
-      bark_crawler: [{ x: [30, 90] }],
+      possessed_mouse: [{ x: [16, 70] }, { x: [35, 43], y: 1.5, n: 1 }],
+      soul_silk_widow: [{ x: [50, 100] }, { x: [73, 83], y: 1.5, n: 1 }],
       briar_boar: [{ x: [68, 118] }],
+      lantern_wisp: [{ x: [30, 110], fly: 1.55 }],
+      wraith: [{ x: [90, 124], fly: 1.7 }],
       shrine_wisp: [{ x: [86, 124] }],
     },
   },
 
-  // v0.5.32: the scorched Lv8-10 glade north of Whisperwood Camp. Three tiers: low stepping ledges (1.5 tiles, jumpable), a mid canopy (5, by vine/rope)
-  // and two upper ember overlooks (9). Ash Golems hold the floor and low ledges, Hounds the mid tier, Cinder Wisps hover over the overlooks.
-  charred_glade: {
+  // v0.5.34: the Veil Glade (was the Charred Glade, v0.5.32), a cozy-eerie misty deep forest north of Whisperwood Camp. Three tiers: low stepping ledges
+  // (1.5 tiles, jumpable), a mid canopy (5, by vine/rope) and two upper overlooks (9). Wolves and Boars hold the floor, Mice and Widows the ledges,
+  // Lantern Wisps and Wraiths drift over the canopy.
+  veil_glade: {
     widthTiles: 120,
     heightTiles: 16,
-    sky: 0x4a3a34,
+    sky: 0x4a5a78,
     ground: 'moss',
-    hills: [0x3a2e2c, 0x2c2322],
-    ambient: 'embers',
+    hills: [0x3a4a62, 0x2c3a52],
+    ambient: 'veil',
     kit: 'whisperwood',
     safe: false,
     spawnX: 4 * 32,
@@ -366,16 +376,19 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 52, y0: 5, y1: 9, kind: 'rope' }, { x: 90, y0: 5, y1: 9, kind: 'vine' },
     ],
     decor: [
-      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.dead_tree', x: 10 }, { slot: 'deco.rocks', x: 22 }, { slot: 'deco.dead_tree', x: 40 }, { slot: 'deco.rock', x: 56 },
-      { slot: 'deco.dead_tree', x: 76 }, { slot: 'deco.rocks', x: 94 }, { slot: 'deco.dead_tree', x: 112 },
-      { slot: 'deco.dead_tree', x: 20, y: 5 }, { slot: 'deco.rock', x: 56, y: 5 }, { slot: 'deco.rocks', x: 60, y: 9 }, { slot: 'deco.dead_tree', x: 92, y: 9 },
+      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 10 }, { slot: 'deco.mushroom', x: 22 }, { slot: 'deco.old_tree', x: 40 }, { slot: 'deco.fern', x: 56 },
+      { slot: 'deco.old_tree', x: 76 }, { slot: 'deco.mushroom', x: 94 }, { slot: 'deco.dead_tree', x: 112 },
+      { slot: 'deco.fern', x: 20, y: 5 }, { slot: 'deco.mushroom', x: 56, y: 5 }, { slot: 'deco.fern', x: 60, y: 9 }, { slot: 'deco.old_tree', x: 92, y: 9 },
     ],
     npcs: [],
     portals: [{ x: 1, dir: 'south', arriveX: 21.5 }],
     spawnZones: {
-      ember_hound: [{ x: [8, 110], n: 2 }, { x: [13, 27], y: 5, n: 1 }, { x: [47, 63], y: 5, n: 2 }, { x: [85, 99], y: 5, n: 1 }],
-      ash_golem: [{ x: [30, 66], n: 2 }, { x: [29, 37], y: 1.5, n: 1 }, { x: [71, 79], y: 1.5, n: 1 }, { x: [101, 109], y: 1.5, n: 1 }],
-      cinder_wisp: [{ x: [51, 71], y: 9, n: 2, fly: 1.55 }, { x: [89, 101], y: 9, n: 1, fly: 1.55 }, { x: [20, 100], n: 1, fly: 1.55 }],
+      moss_wolf: [{ x: [8, 55], n: 2 }, { x: [60, 112], n: 1 }],
+      briar_boar: [{ x: [30, 66], n: 1 }, { x: [72, 110], n: 2 }],
+      possessed_mouse: [{ x: [29, 37], y: 1.5, n: 1 }, { x: [71, 79], y: 1.5, n: 1 }, { x: [101, 109], y: 1.5, n: 1 }],
+      soul_silk_widow: [{ x: [13, 27], y: 5, n: 1 }, { x: [47, 63], y: 5, n: 2 }, { x: [85, 99], y: 5, n: 1 }],
+      lantern_wisp: [{ x: [51, 71], y: 9, n: 1, fly: 1.55 }, { x: [89, 101], y: 9, n: 1, fly: 1.55 }, { x: [20, 100], n: 2, fly: 1.55 }],
+      wraith: [{ x: [51, 71], y: 9, n: 1, fly: 1.7 }, { x: [89, 101], y: 9, n: 1, fly: 1.7 }, { x: [20, 100], n: 2, fly: 1.7 }],
     },
   },
 
@@ -398,8 +411,31 @@ export const AREAS: Record<string, AreaGeometry> = {
     portals: [{ x: 1, dir: 'west', arriveX: 126 }],
     spawnZones: {},
   },
+
+  // v0.5.34: the Hollow Stag's own room, off Whisperwood Camp (it used to stand at the end of the bog). Flat and closed; the Stag never leaves it.
+  // A respawn shrine by the entrance counts down to its return (10 minutes).
+  stag_hollow: {
+    widthTiles: 44,
+    sky: 0x3e5a58,
+    ground: 'moss',
+    hills: [0x3a5650, 0x2c4640],
+    ambient: 'forest',
+    kit: 'whisperwood',
+    safe: false,
+    spawnX: 4 * 32,
+    arena: [3, 42],
+    bossShrine: { x: 8, boss: 'hollow_stag' },
+    platforms: [],
+    decor: [
+      { slot: 'deco.old_tree', x: 5 }, { slot: 'deco.mushroom', x: 12 }, { slot: 'deco.dead_tree', x: 17 }, { slot: 'deco.fern', x: 23 },
+      { slot: 'deco.dead_tree', x: 29 }, { slot: 'deco.mushroom', x: 34 }, { slot: 'deco.dead_tree', x: 39 }, { slot: 'deco.old_tree', x: 42 },
+    ],
+    npcs: [],
+    portals: [{ x: 1, dir: 'north', arriveX: 32 }],
+    spawnZones: { hollow_stag: [{ x: [24, 38] }] },
+  },
 };
 
 /** Old area ids (before v0.3.0) → the half a save lands in. */
 // v0.3.1: sunny_pasture is a real area again (far west), so only the old Dirt Banks id is aliased.
-export const AREA_ALIAS: Record<string, string> = { dirt_banks: 'dirt_banks_west' };
+export const AREA_ALIAS: Record<string, string> = { dirt_banks: 'dirt_banks_west', charred_glade: 'veil_glade' }; // v0.5.34: Charred Glade saves land in the Veil Glade
