@@ -471,13 +471,13 @@ const dropTable: { monster_id: string; item_id: string; drop_rate: number }[] = 
 const shopRows: { item_id: string; vendor?: string }[] = JSON.parse(readFileSync('data/npc_shop.json', 'utf8')).rows;
 describe('v0.5.33', () => {
   const FAM = ['monster_essence', 'nature_essence', 'elemental_essence', 'spirit_essence'];
-  it('every mob drops exactly one essence family; Cave Bug has no shards', () => {
+  it('every mob drops exactly one essence family; Cave Bug drops only Lightning Shard (v0.5.38)', () => {
     const by: Record<string, Set<string>> = {};
     for (const r of dropTable) if (FAM.includes(r.item_id)) (by[r.monster_id] ??= new Set()).add(r.item_id);
     for (const [m, s] of Object.entries(by)) expect(s.size, m).toBe(1);
     expect([...by.spark_bug]).toEqual(['nature_essence']);
     expect([...by.lantern_wisp]).toEqual(['spirit_essence']);
-    expect(dropTable.filter((r) => r.monster_id === 'spark_bug' && r.item_id.endsWith('_shard'))).toEqual([]);
+    expect(dropTable.filter((r) => r.monster_id === 'spark_bug' && r.item_id.endsWith('_shard')).map((r) => r.item_id)).toEqual(['lightning_shard']); // v0.5.38: the only source
     expect(DB.monsters.spark_bug.name).toBe('Cave Bug');
   });
   it('stone rates, Cinderback, Flame Cleave', () => {
