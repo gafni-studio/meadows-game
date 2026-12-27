@@ -9,7 +9,7 @@ import { Game } from '../systems/GameState';
 import * as Q from '../systems/Quests';
 import { jumpToStep } from '../systems/quests/debug';
 import { clipsOf, ensureRigs } from '../anim/assets';
-import { HERO_CLIPS, HERO_CLIMB, MOB_RIGS, NPC_RIGS } from '../anim/clipMap';
+import { HERO_CLIPS, MOB_RIGS, NPC_RIGS } from '../anim/clipMap';
 import { SHEETS, playSheet, type SheetId } from '../systems/fxChibi';
 import { ClipViewer } from '../scenes/world/clipViewer';
 import type { Monster } from '../entities/Monster';
@@ -24,7 +24,6 @@ export function viewerCharacters(): { id: string; name: string }[] {
   const names = (id: string) => DB.npcs[id]?.name ?? DB.monsters[id]?.name ?? id;
   return [
     { id: 'hero', name: 'Hero' },
-    { id: HERO_CLIMB.rig, name: 'Hero (climbing, back view)' },
     ...Object.keys(NPC_RIGS).map((id) => ({ id, name: names(id) })),
     ...[...new Set(Object.values(MOB_RIGS).map((m) => m.rig))].map((id) => ({ id, name: names(id) })), // v0.5.36: one entry per rig (Golden Sheep shares the sheep's)
   ];

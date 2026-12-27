@@ -26,18 +26,11 @@ export const newHeroState = (): HeroState => ({ sitting: false, atk: 0, lastAtkA
 /** v0.4.0: the Hero is drawn by his rig; the physics sprite stays as the invisible truth. */
 export function buildHero(scene: WorldScene): void {
   scene.heroState = newHeroState();
-  scene.heroClimb = undefined;
   if (!rigReady(scene, 'hero')) return;
   hideHost(scene.player);
   scene.heroPuppet = new Puppet(scene, 'hero', HERO_HEIGHT, 10);
   scene.heroPuppet.play(HERO_CLIPS.stand);
   scene.heroPuppet.heldWeapon = true;
-  // v0.4.3: the back-view rig for ladders and ropes, same height, shown only while climbing
-  if (rigReady(scene, HERO_CLIMB.rig)) {
-    scene.heroClimb = new Puppet(scene, HERO_CLIMB.rig, HERO_HEIGHT, 10);
-    scene.heroClimb.setDepth(10.7); // v0.5.21: above DEPTH.front (10.5), so the grass overhang draws behind the climber
-    scene.heroClimb.visible = false;
-  }
   const cheer = () => heroCheer(scene);
   Game.events.on('quest-complete', cheer);
   scene.events.once('shutdown', () => Game.events.off('quest-complete', cheer));
@@ -129,10 +122,12 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     const st = scene.heroState;
     mirror(h, scene.player, scene.playerBaseScale);
     const grounded = body.blocked.down, vx = Math.abs(body.velocity.x), vy = body.velocity.y;
-    const climbing = !!scene.climbing && !!scene.heroClimb;
+    const climbing = !!scene.climbing;
     if (Game.dead) { st.sitting = false; h.play(HERO_CLIPS.death, { once: true }); }
     else if (climbing) {
       st.airSince = 0; st.sitting = false;
+      const set = scene.climbing!.kind === 'ladder' ? HERO_CLIMB.ladder : HERO_CLIMB.rope;
+      h.play(Math.abs(body.velocity.y) > 1 ? set.move : set.still);
     } else {
       // v0.5.21a: startDash cancels a swing already playing; one begun during the dash is kept (so no `!dashing` here)
       const dashing = Game.now < scene.dashUntil;
@@ -163,20 +158,10 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
         }
       }
     }
-    // back view on ladders and ropes, side view otherwise
-    const c = scene.heroClimb;
-    if (c && (climbing || c.visible)) {
-      if (climbing) {
-        const set = scene.climbing!.kind === 'ladder' ? HERO_CLIMB.ladder : HERO_CLIMB.rope;
-        c.play(Math.abs(body.velocity.y) > 1 ? set.move : set.still);
-      }
-      c.alpha = h.alpha;
-      c.visible = climbing && h.visible;
-      const cl = scene.climbing;
-      const feet = body.bottom, near = cl ? Math.min(1, Math.max(0, (HERO_CLIMB.lift.liftZone - (cl.bottom - feet)) / HERO_CLIMB.lift.liftZone)) : 0;
-      c.update(delta, scene.player.x, scene.player.y - (cl ? HERO_CLIMB.lift[cl.kind === 'ladder' ? 'ladder' : 'rope'] * near : 0));
-    }
-    if (climbing) h.visible = false;
+    // v0.5.40: on a ladder or rope the Hero keeps his own rig (worn gear shows), faces the climb, weapon tucked, above the grass overhang
+    h.hideWeapon = climbing;
+    h.setDepth(climbing ? HERO_CLIMB.depth : 10);
+    if (climbing) h.flip = false;
     // v0.4.7: read the worn gear every frame, so equip, unequip and load all show at once
     const eq = Game.player?.equipment, gi = Game.player?.gearItems;
     const ids = eq ? Object.values(eq).map((u) => (u ? gi?.[u]?.itemId : undefined)) : [];
