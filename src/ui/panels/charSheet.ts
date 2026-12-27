@@ -1,12 +1,10 @@
-/** v0.5.42: the paper-doll Character sheet (C): hero on a vignette framed by equipment slot tiles, core stats, derived grid. */
+/** v0.5.42: the paper-doll Character sheet (C): live-rig hero on a parchment vignette framed by equipment slot tiles, core stats, derived grid. */
 import { iconUrl } from '../../art/sprites';
 import * as P from '../../systems/Player';
 import { displayName } from '../../systems/Gear';
 import { rarityOf } from '../gearDiff';
 import { esc } from '../Hud';
-
-const rest = import.meta.glob('../../../rigs/hero/rest.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const HERO_URL = Object.values(rest)[0] ?? ''; // Vite emits a ./assets/... URL, so subpath hosting works
+import { DOLL_W, DOLL_H } from '../heroDoll';
 
 const SLOT_LABEL: Record<P.EquipSlot, string> = { head: 'Head', weapon: 'Weapon', torso: 'Torso', gloves: 'Gloves', legs: 'Legs', boots: 'Boots' };
 /** left column / right column of the doll */
@@ -16,13 +14,13 @@ export const DOLL_RIGHT: P.EquipSlot[] = ['weapon', 'legs', 'boots'];
 function slotTile(p: P.PlayerData, slot: P.EquipSlot, selected: boolean): string {
   const g = P.inst(p, p.equipment[slot]);
   const r = g ? rarityOf(g.itemId, g) : 'common';
-  return `<button class="doll-slot ro-${r}${g ? ' full' : ''}${selected ? ' sel' : ''}" data-dollslot="${slot}" data-item="${g?.itemId ?? ''}" data-mode="equipped" data-slot="${slot}"${g ? ` data-uid="${g.uid}"` : ''} title="${esc(g ? displayName(g) : SLOT_LABEL[slot])}">
-    ${g ? `<img src="${iconUrl(g.itemId)}" alt="">` : ''}<span class="ds-l">${SLOT_LABEL[slot]}</span></button>`;
+  return `<div class="doll-cell"><button class="doll-slot ro-${r}${g ? ' full' : ''}${selected ? ' sel' : ''}" data-dollslot="${slot}" data-item="${g?.itemId ?? ''}" data-mode="equipped" data-slot="${slot}"${g ? ` data-uid="${g.uid}"` : ''} title="${esc(g ? displayName(g) : SLOT_LABEL[slot])}">
+    ${g ? `<img src="${iconUrl(g.itemId)}" alt="">` : ''}</button><span class="dc-l">${SLOT_LABEL[slot]}</span></div>`;
 }
 
 export function dollHtml(p: P.PlayerData, sel: string | undefined): string {
   const col = (slots: P.EquipSlot[]) => `<div class="doll-col">${slots.map((s) => slotTile(p, s, sel === s)).join('')}</div>`;
-  return `<div class="doll">${col(DOLL_LEFT)}<div class="doll-hero"><img src="${HERO_URL}" alt="Hero"></div>${col(DOLL_RIGHT)}</div>`;
+  return `<div class="doll">${col(DOLL_LEFT)}<div class="doll-hero"><canvas class="doll-cv" width="${DOLL_W}" height="${DOLL_H}" aria-label="Hero"></canvas></div>${col(DOLL_RIGHT)}</div>`;
 }
 
 const CORE: Record<string, string> = { STR: 'Attack and max HP', INT: 'Max MP and magic damage', AGI: 'Speed and crit', SPI: 'HP and MP regen' };

@@ -8,7 +8,7 @@ import { freshHero } from './helpers';
 
 describe('menu tab bar', () => {
   it('has the five menus with hotkeys, marks the active one and cycles', () => {
-    expect(MENU_TABS.map((t) => t.key)).toEqual(['C', 'I', 'K', 'J', 'Esc']);
+    expect(MENU_TABS.map((t) => t.key)).toEqual(['C', 'I', 'K', 'J', '']); // Esc closes menus, so Settings has no badge
     expect(menuTabsHtml('skills')).toMatch(/data-menu="skills" role="tab" class="mtab on"/);
     expect(cycleMenu('pause', 1)).toBe('stats');
     expect(cycleMenu('stats', -1)).toBe('pause');
@@ -30,6 +30,13 @@ describe('rarity and gear diff', () => {
     expect(atk(a, b).diff).toBe(3);
     expect(atk(b, a).diff).toBe(-3);
     expect(gearChips(a, null).find((c) => c.key === 'atk')!.diff).toBe(0);
+  });
+  it('lists a stat lost against the worn piece as a red loss', () => {
+    const worn = makeGear('short_sword'), plain = makeGear('short_sword');
+    worn.affixes = [{ stat: 'STR', value: 1 }] as typeof worn.affixes; plain.affixes = [];
+    const str = gearChips(plain, worn).find((c) => c.label === 'STR')!;
+    expect(str.value).toBe(0);
+    expect(str.diff).toBe(-1);
   });
   it('shows a lock badge only when the requirement is unmet', () => {
     const { p } = freshHero();

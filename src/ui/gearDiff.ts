@@ -15,6 +15,9 @@ export function rarityOf(itemId: string, piece?: GearInstance | null, isQuest = 
   return r === 'rare' ? 'rare' : r === 'uncommon' ? 'uncommon' : 'common';
 }
 
+const round2 = (n: number) => Math.round(n * 100) / 100;
+const STAT_LABEL: Record<string, string> = { hp: 'HP', mp: 'MP', acc: 'ACC', crit: 'Crit', hpRegen: 'HP regen', mpRegen: 'MP regen', def: 'DEF', eva: 'EVA' };
+
 export interface Chip { key: string; label: string; value: number; diff: number }
 
 /** Stats a piece gives (weapon damage, magic attack, defense) incl. upgrade bonus, as chips with the delta against `worn`. */
@@ -27,10 +30,11 @@ export function gearChips(piece: GearInstance, worn?: GearInstance | null): Chip
   const a = stats(piece), b = worn && worn !== piece ? stats(worn) : null;
   const rows: [string, string, number, number][] = [['atk', 'ATK', a.atk, b?.atk ?? 0], ['matk', 'MATK', a.matk, b?.matk ?? 0], ['def', 'DEF', a.def, b?.def ?? 0]];
   const out: Chip[] = rows.filter(([, , v, o]) => v > 0 || (b && o > 0)).map(([key, label, v, o]) => ({ key, label, value: v, diff: b ? v - o : 0 }));
-  for (const af of piece.affixes) {
-    const w = b ? worn!.affixes.filter((x) => x.stat === af.stat).reduce((s, x) => s + x.value, 0) : 0;
-    out.push({ key: af.stat, label: String(af.stat).toUpperCase(), value: af.value, diff: b ? Math.round((af.value - w) * 100) / 100 : 0 });
-  }
+  const sum = (g: GearInstance | null | undefined, stat: string) => (g ? g.affixes.filter((x) => x.stat === stat).reduce((s, x) => s + x.value, 0) : 0);
+  const affStats = [...new Set(piece.affixes.map((x) => String(x.stat)))];
+  for (const stat of affStats) out.push({ key: stat, label: STAT_LABEL[stat] ?? stat.toUpperCase(), value: sum(piece, stat), diff: b ? round2(sum(piece, stat) - sum(worn, stat)) : 0 });
+  // v0.5.42: stats the worn piece has and this one lacks show as a red loss (value 0)
+  if (b) for (const stat of new Set(worn!.affixes.map((x) => String(x.stat)))) if (!affStats.includes(stat)) out.push({ key: stat, label: STAT_LABEL[stat] ?? stat.toUpperCase(), value: 0, diff: round2(-sum(worn, stat)) });
   return out;
 }
 

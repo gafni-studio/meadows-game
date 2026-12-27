@@ -22,6 +22,7 @@ import { playSfx, getAudio, setAudio } from '../systems/Sfx';
 import { routeNpc } from './panels/npc';
 import { renderSkills, renderSkillPreview } from './panels/skills';
 import { dollHtml, coreStatsHtml, derivedHtml } from './panels/charSheet';
+import { paintHeroDoll } from './heroDoll';
 import { menuTabsHtml, isMenuPanel, type MenuPanel } from './menuTabs';
 import { rarityOf, gearChips, wornFor, lockBadge } from './gearDiff';
 import { installListSelect, LIST_PANELS } from './select';
@@ -242,6 +243,9 @@ export class Hud {
     }
     if (!e.ctrlKey && !e.altKey && !e.metaKey) {
       if ((k === 'h' || k === 'H') && !top && !e.repeat) { this.helpOpen = !this.helpOpen; this.paintHelp(); return; }
+      // v0.5.42: a menu hotkey never opens on top of an NPC conversation
+      const talking = this.stack.includes('dialog');
+      if (talking && 'iIcCkKjJ'.includes(k) && k.length === 1) return;
       if (k === 'i' || k === 'I') { this.menuKey('inventory'); return; }
       if (k === 'c' || k === 'C') { this.menuKey('stats'); return; }
       if (k === 'k' || k === 'K') { this.menuKey('skills'); return; }
@@ -861,13 +865,13 @@ export class Hud {
       const saved = p.savedAt ? new Date(p.savedAt).toLocaleTimeString() : 'never';
       const au = getAudio();
       // v0.5.42: Settings tab of the unified menu: audio, keybind quick-reference, save / export / reset.
-      const quick = BIND_ROWS.slice(0, 6).map((r) => `<span class="kq"><kbd>${keyLabel(bindOf(r.action))}</kbd>${esc(r.label)}</span>`).join('');
-      $('#p-pause').innerHTML = `<div class="frame-title">Settings <small>(Esc)</small><button class="x" data-close="pause">×</button></div>${menuTabsHtml('pause')}
+      const quick = BIND_ROWS.slice(0, 6).map((r) => `<span class="kq"><kbd>${keyLabel(bindOf(r.action))}</kbd><span>${esc(r.label)}</span></span>`).join('');
+      $('#p-pause').innerHTML = `<div class="frame-title">Settings<button class="x" data-close="pause">×</button></div>${menuTabsHtml('pause')}
         <div class="set-grid"><section><h4>Audio</h4>
-        <div class="aud-row"><button data-nav data-key="mute" data-aud="mute">Sound: ${au.muted ? 'Off' : 'On'}</button></div>
-        <div class="aud-row"><button class="step" data-nav data-key="mdn" data-aud="music" data-step="-0.05">−</button> Music ${Math.round(au.music * 100)}% <button class="step" data-nav data-key="mup" data-aud="music" data-step="0.05">+</button></div>
-        <div class="aud-row"><button class="step" data-nav data-key="sdn" data-aud="sfx" data-step="-0.05">−</button> Effects ${Math.round(au.sfx * 100)}% <button class="step" data-nav data-key="sup" data-aud="sfx" data-step="0.05">+</button></div></section>
-        <section><h4>Keys</h4><div class="kquick">${quick}</div><div class="aud-row"><button data-nav data-key="keys" data-act="openkeys">Rebind keys</button></div></section>
+        <div class="set-row"><span class="sr-l">Sound</span><button data-nav data-key="mute" data-aud="mute" class="sr-wide">${au.muted ? 'Off' : 'On'}</button></div>
+        <div class="set-row"><span class="sr-l">Music</span><button class="step" data-nav data-key="mdn" data-aud="music" data-step="-0.05">−</button><span class="sr-v">${Math.round(au.music * 100)}%</span><button class="step" data-nav data-key="mup" data-aud="music" data-step="0.05">+</button></div>
+        <div class="set-row"><span class="sr-l">Effects</span><button class="step" data-nav data-key="sdn" data-aud="sfx" data-step="-0.05">−</button><span class="sr-v">${Math.round(au.sfx * 100)}%</span><button class="step" data-nav data-key="sup" data-aud="sfx" data-step="0.05">+</button></div></section>
+        <section><h4>Keys</h4><div class="kquick">${quick}</div><div class="set-row"><button data-nav data-key="keys" data-act="openkeys" class="sr-wide">Rebind keys</button></div></section>
         <section><h4>Save</h4><p class="muted">Last saved: ${saved}${p.cheated ? ' · <span class="warn">test console used</span>' : ''}</p>
         <div class="aud-row"><button data-nav data-key="save" data-act="save">Save now</button><button data-nav data-key="export" data-act="export">Export save</button></div>
         <div class="aud-row"><button data-nav data-key="reset" data-act="reset" class="danger">New game (erase save)</button></div></section></div>
@@ -891,9 +895,11 @@ export class Hud {
     const uni = inst && isUnique(inst.itemId);
     const magic = uni ? ' unique' : inst?.magic ? ' magic' : '';
     const rar = matRarity(it) ? ` r-${matRarity(it)}` : ''; // v0.5.39: uncommon / rare materials get a tint
+    const locked = !!itemId && mode !== 'equipped' && mode !== 'buy' && !!DB.gear[itemId] && !P.canEquip(Game.player, itemId).ok; // v0.5.42
     const ro = itemId ? ` ro-${rarityOf(itemId, inst, Q.questNeedsItem(Game.player, itemId))}` : ''; // v0.5.42: outline colour = rarity
-    return `<button class="tile${dim ? ' dim' : ''}${magic}${rar}${ro}${q ? ` q-${q}` : ''} t-${it?.item_type ?? 'empty'}" data-nav data-key="${key}" data-item="${itemId ?? ''}" data-mode="${mode}" ${extraAttr}>
+    return `<button class="tile${dim ? ' dim' : ''}${magic}${rar}${ro}${locked ? ' locked' : ''}${q ? ` q-${q}` : ''} t-${it?.item_type ?? 'empty'}" data-nav data-key="${key}" data-item="${itemId ?? ''}" data-mode="${mode}" ${extraAttr}>
       ${it ? `<img src="${iconUrl(itemId!)}" alt="">` : '<span class="empty"></span>'}
+      ${locked ? '<span class="lockmark" title="Requirement not met">🔒</span>' : ''}
       ${uni ? '<span class="spark uniq">★</span>' : inst?.magic ? '<span class="spark">✦</span>' : ''}
       ${mode === 'buy' && itemId && Q.questNeedsItem(Game.player, itemId) ? '<span class="qmark" title="Needed for a quest">!</span>' : ''}
       ${qty ? `<span class="qty">${qty}</span>` : ''}<span class="price">${price}</span></button>`;
@@ -944,7 +950,7 @@ export class Hud {
     const items = this.bagTiles();
     const tabBtn = (id: typeof this.invTab, label: string) =>
       `<button data-nav data-key="tab:${id}" data-invtab="${id}" class="${this.invTab === id ? 'on' : ''}">${label}</button>`;
-    $('#p-inventory').innerHTML = `<div class="frame-title">Inventory <small>(I)</small><button class="x" data-close="inventory">×</button></div>${menuTabsHtml('inventory')}
+    $('#p-inventory').innerHTML = `<div class="frame-title">Inventory<button class="x" data-close="inventory">×</button></div>${menuTabsHtml('inventory')}
       <div class="tabs"><span class="label">Equipped</span><span class="coins"><img src="${iconUrl('copper_coin')}"> ${p.coins}</span></div>
       <div class="grid eq">${eq}</div>
       <div class="tabs bagtabs">
@@ -1036,7 +1042,7 @@ export class Hud {
     const g = DB.gear[id];
     const piece = el.dataset.uid ? P.inst(p, el.dataset.uid) : undefined;
     const lines: string[] = [];
-    let chipsHtml = '', lockHtml = '';
+    let chipsHtml = '', lockHtml = '', lock: string | null = null;
     if (eff.hp) lines.push(`+${eff.hp} HP`);
     if (eff.mp) lines.push(`+${eff.mp} MP`);
     if (eff.travel) lines.push('Returns you to the nearest town or camp');
@@ -1045,12 +1051,12 @@ export class Hud {
       // v0.5.42: stat chips with green +X / red -X against the worn piece (gearDiff.ts); the detail lines below stay short.
       const cmp = piece && el.dataset.mode !== 'equipped' ? wornFor(p, piece) : undefined;
       if (piece) chipsHtml = gearChips(piece, cmp).map((c) => `<span class="chip chip-${c.key}"><b>${esc(c.label)}</b> ${c.value}${c.diff ? `<i class="${c.diff > 0 ? 'delta-up' : 'delta-down'}">${c.diff > 0 ? '+' : ''}${c.diff}</i>` : ''}</span>`).join('');
-      const lock = lockBadge(p, id);
+      lock = lockBadge(p, id);
       if (lock && el.dataset.mode !== 'equipped') lockHtml = `<span class="lock-badge">🔒 ${esc(lock)}</span>`;
       if (piece && U.levelOf(piece) > 0) lines.push(`Upgrade: +${U.levelOf(piece)} / +${U.MAX_UPGRADE}`);
       if (g.family) lines.push(`Family: ${U.FAMILY_NAME[g.family]}`);
       if (isUnique(id)) lines.push(`<span class="unique-tag">Unique</span>${uniqueLines(id).map((l) => `<br>${esc(l)}`).join('')}`);
-      if (piece?.magic) lines.push(`<span class="magic-tag">Magic · ${esc(piece.prefix ?? '')}</span>${piece.affixes.map((a) => `<br>${esc(formatAffix(a))}`).join('')}`);
+      if (piece?.magic) lines.push(`<span class="magic-tag">Magic · ${esc(piece.prefix ?? '')}</span>`);
       lines.push(`Slot: ${g.slot}`);
     }
     const buy = shopPrice(id, this.shopVendor);
@@ -1060,7 +1066,7 @@ export class Hud {
     if (mode === 'buy' && buy !== null) btns.push(`<button data-buy="${id}">Buy 1 (${buy}c)</button>`);
     if (mode === 'sell' && vendorBuyPrice(id, piece) !== null) btns.push(`<button data-sell="${id}"${piece ? ` data-uid="${piece.uid}"` : ''}>Sell 1 (${vendorBuyPrice(id, piece)}c)</button>`);
     if (mode === 'inv' && usable) btns.push(`<button data-use="${id}">Use</button>`);
-    if (mode === 'inv' && g && piece) btns.push(`<button data-equip="${piece.uid}">Equip</button>`);
+    if (mode === 'inv' && g && piece) btns.push(lock ? `<button disabled class="locked-btn" title="${esc(lock)}">Equip · ${esc(lock)}</button>` : `<button data-equip="${piece.uid}">Equip</button>`);
     if ((mode === 'storage' || mode === 'bagstore') && el.dataset.xfer) btns.push(`<button data-xfer="1" data-c="${el.dataset.c}" data-idx="${el.dataset.idx}">${mode === 'storage' ? 'Take' : 'Store'}</button>`);
     if (mode === 'equipped' && el.dataset.slot) btns.push(`<button data-unequip="${el.dataset.slot}">Unequip</button>`);
     if (mode === 'inv') {
@@ -1072,7 +1078,7 @@ export class Hud {
     const action: Record<string, string> = {
       buy: buy !== null ? (p.coins >= buy ? 'Enter: buy 1' : '<span class="warn">Not enough copper</span>') : '',
       sell: vendorBuyPrice(id, piece) !== null ? 'Enter: sell 1' : `<span class="warn">${this.shopVendor === 'bramble' ? 'Bramble' : this.shopVendor === 'lyra' ? 'Lyra' : 'Mara'} does not buy this</span>`,
-      inv: (usable ? 'Enter: use' : g ? 'Enter: equip' : '') + (mode === 'inv' ? ' · M: move · X: drop' : ''),
+      inv: (usable ? 'Enter: use' : g ? (lock ? '' : 'Enter: equip') : '') + (mode === 'inv' ? ' · M: move · X: drop' : ''),
       equipped: 'Enter: unequip',
       storage: 'Enter: take the stack · 1: take one',
       bagstore: 'Enter: store the stack · 1: store one',
@@ -1266,12 +1272,13 @@ export class Hud {
     const syn = U.synergies(p).map((x) => `<div class="muted syn${x.active ? ' on' : ''}">${esc(U.synergyLine(x))}</div>`).join('');
     const rage = Sk.rageNumbers(p);
     const selSlot = this.sel.stats?.startsWith('slot:') ? this.sel.stats.slice(5) : undefined;
-    $('#p-stats').innerHTML = `<div class="frame-title">Hero <small>(C)</small><button class="x" data-close="stats">×</button></div>${menuTabsHtml('stats')}
+    $('#p-stats').innerHTML = `<div class="frame-title">Character<button class="x" data-close="stats">×</button></div>${menuTabsHtml('stats')}
       <div class="charsheet"><div class="cs-left">${dollHtml(p, selSlot)}<div class="preview" id="stats-preview"><p class="muted">Pick a slot to inspect or unequip.</p></div></div>
       <div class="cs-right"><p class="pts-line">Level ${p.level} Hero · ${p.unspent ? `<span class="pts big">▲ ${p.unspent} point${p.unspent > 1 ? 's' : ''} to spend</span>` : 'No points to spend'}</p>
       <div class="statlist">${coreStatsHtml(p)}</div>${derivedHtml(p)}
       ${(Game.buffs.rage ?? 0) > Date.now() ? `<div class="muted">Rage: +${rage.atk} attack / -${rage.def} defense (active)</div>` : ''}
       ${gearBits.length ? `<div class="muted equip-total">From gear: ${esc(gearBits.join(' · '))}</div>` : ''}${syn}</div></div>${hint('↑↓ select · Enter +1 point · Esc close')}`;
+    paintHeroDoll(Game.scene, document.querySelector<HTMLCanvasElement>('#p-stats canvas.doll-cv')); // v0.5.42: live rig, so gear changes show at once
     if (selSlot) { const el = document.querySelector<HTMLElement>(`#p-stats [data-dollslot="${selSlot}"]`); if (el) this.renderPreview('stats', el); }
   }
 

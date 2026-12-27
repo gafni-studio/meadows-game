@@ -54,7 +54,7 @@ export function renderJournal(sel: string | undefined): string | undefined {
       <span class="jr-name">${esc(e.name)}</span><span class="jr-badge b-${st}">${STATUS_LABEL[st]}</span>${pin}</button>`;
   }).join('')}`).join('') || `<p class="muted jr-empty">${journalTab.current === 'active' ? 'No active quests. Talk to someone with a ! over their head.' : journalTab.current === 'available' ? 'Nothing waiting for you right now.' : 'No finished quests yet.'}</p>`;
 
-  $('#p-journal').innerHTML = `<div class="frame-title">Journal <small>(J)</small><button class="x" data-close="journal">×</button></div>${menuTabsHtml('journal')}
+  $('#p-journal').innerHTML = `<div class="frame-title">Journal<button class="x" data-close="journal">×</button></div>${menuTabsHtml('journal')}
     <div class="jr-book"><div class="jr-left"><div class="jr-tabs">${tabs}</div><div class="jr-list">${rows}</div></div>
     <div class="jr-spine"></div><div class="jr-right" id="jr-right">${line ? detailHtml(p, line) : '<p class="muted jr-empty">Select a quest.</p>'}</div></div>
     ${hint('↑↓ select · Tab / ←→ switch tab · P pin · Esc or J close')}`;
