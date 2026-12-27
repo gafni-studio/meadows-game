@@ -158,6 +158,7 @@ export function kitTerrain(scene: WorldScene, kit: KitId, W: number, H: number, 
     const x = pl.x * TILE, w = pl.w * TILE, line = scene.groundY - pl.y * TILE - FEET;
     if (kit === 'dirt_banks' && pl.w <= 3) { img(scene, 'banks.ledge_hop', x, line, DEPTH.platform); continue; } // v0.5.5: hop, no underside
     if (kit === 'whisperwood') { ground(scene, p, x, w, line, H, DEPTH.platform, [], 'platform', [], 117 * S); continue; } // v0.5.36: thick mossy bough (117 px, own underside), no front moss
+    if (scene.areaId === 'pilgrims_road') { ground(scene, 'ridge', x, w, line, H, DEPTH.platform, [], 'platform'); continue; } // v0.5.38b: trail ledges = the ridge's rough limestone slab (own ragged underside), not Solhaven's corbel balconies
     ground(scene, p, x, w, line, H, DEPTH.platform, [[x + CAP, x + w - CAP]], 'platform');
     const uy = line + TOP_H - 16 * S;
     img(scene, `${p}.platform_under_left`, x - 12 * S, uy, DEPTH.under); // v0.5.5: its art starts ~12 kit px in from the rounded cap; shift left to sit flush
@@ -181,7 +182,9 @@ export function kitClimbs(scene: WorldScene, kit: KitId): void {
       run(scene, `${p}.rope_mid`, c.x - 16 * S, top + 128 * S, 32 * S, bot - 96 * S - (top + 128 * S), DEPTH.climb);
       img(scene, `${p}.rope_bottom`, c.x, bot - 96 * S, DEPTH.climb, 0.5);
     } else {
-      const top = c.top - FEET - 8; // both rails hook over the lip (~8 px = kit 24-28 px)
+      // v0.5.38b: Solhaven's ladder_top is flat-topped (rails end at row 0, no hooks over the lip), so in Pilgrim's Ascent the top sits on the walking line
+      const flat = scene.areaId === 'pilgrims_road' || scene.areaId === 'sunlit_ridge' || scene.areaId === 'weeping_grotto';
+      const top = flat ? c.top - FEET - 3 : c.top - FEET - 8; // both rails hook over the lip (~8 px = kit 24-28 px)
       const bot = c.bottom + 6; // feet sit in the ground grass
       img(scene, `${p}.ladder_top`, c.x, top + 3, DEPTH.climb, 0.5); // v0.5.35: tucked so the top rung sits flush with the grass
       run(scene, `${p}.ladder_mid`, c.x - 32 * S, top + 96 * S, 64 * S, bot - 64 * S - (top + 96 * S), DEPTH.climb);
