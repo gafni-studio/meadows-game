@@ -2,6 +2,11 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.41: open-book journal and pinned tracker (Phase 2)
+- Journal (`J`) is a two-page book: Active / Available / Completed tabs with counts, quests grouped by zone with status badges and a pin icon; right page has the giver portrait, story, objectives with live bars, Pin / Unpin and reward chips (rarity tint). Keys: Up/Down, Tab / Left / Right, `P`, `Esc` / `J`.
+- HUD tracker shows at most 3 pinned quests (compact rows, `3/8 Wool`, "Ready — return to <NPC>"), `+N more (J)` footer. New quests auto-pin while there is room; unpins are remembered. Saved as `pins` / `unpinned` (old saves default to the first three).
+- See `docs/v0.5.41.md`.
+
 ## v0.5.40: UI foundation and NPC dialogue (Phase 1)
 - Bundled Fraunces + Nunito fonts, bigger type scale, primary / secondary / danger buttons, erase confirmation defaults to Cancel, HUD area name no longer clipped.
 - Wide bottom dialogue box with portraits (36 painted, 12 NPCs x 3 expressions), typewriter with soft blips (no skipping mid-line), E / Space / Enter / click advance, Backspace back, Esc close; quest tracker hidden and the NPC faces the hero while talking.

@@ -743,7 +743,7 @@ export function readyToTurnIn(p: P.PlayerData, line: string): boolean {
   return TALKSTEP.has(key) && s.step === lastStep(line) && s.step > 1;
 }
 
-export interface Objective { line: string; name: string; objective: string; counts: CountLine[]; ready: boolean; hint?: string }
+export interface Objective { line: string; name: string; objective: string; counts: CountLine[]; ready: boolean; hint?: string; giver?: string }
 /** v0.5.10: where a hunt step's foes live: the first area (in map order) with a spawn zone for any of them. */
 function huntHint(line: string, step: number): string | undefined {
   const hunt = HUNT[`${line}:${step}`];
@@ -758,7 +758,7 @@ export function currentObjectives(p: P.PlayerData): Objective[] {
     const r = currentRow(p, line);
     if (!r) continue;
     const step = state(p, line).step;
-    out.push({ line, name: r.name, objective: r.objective, counts: countsOf(p, line, step), ready: readyToTurnIn(p, line), hint: readyToTurnIn(p, line) ? undefined : huntHint(line, step) });
+    out.push({ line, name: r.name, objective: r.objective, counts: countsOf(p, line, step), ready: readyToTurnIn(p, line), hint: readyToTurnIn(p, line) ? undefined : huntHint(line, step), giver: r.giver ? npcName(r.giver) : undefined });
   }
   return out;
 }

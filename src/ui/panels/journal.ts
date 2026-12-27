@@ -1,47 +1,114 @@
-/** The journal window (J) and its quest preview (moved out of Hud). */
+/**
+ * v0.5.41: the open-book journal (J). Left page: Active / Available / Completed tabs with counts, quests grouped by zone,
+ * a status badge and a pin icon. Right page: the selected quest (giver portrait, story, objectives with live bars, Pin button,
+ * reward chips). The Hud owns the tab and the selected key and re-renders this on every change.
+ */
 import { DB } from '../../data/db';
 import { Game } from '../../systems/GameState';
 import { iconUrl, skillIconUrl } from '../../art/sprites';
 import * as Q from '../../systems/Quests';
+import * as Pins from '../../systems/pins';
 import { esc, hint } from '../Hud';
-import { reqRow } from '../req';
+import { portraitUrl } from '../dialogue';
+import { JTABS, type JTab, zoneOf, groupByZone, tabCounts, statusOf, flatLines, type JStatus } from './journalData';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
 
-export function renderJournal() {
-  const entries = Q.journal(Game.player);
-  const tile = (e: (typeof entries)[number]) => {
-    const tag = e.status === 'active' ? `s${e.step}` : e.status === 'done' ? 'done' : 'new';
-    return `<button class="jrow t-${e.status}" data-nav data-key="q:${e.line}" data-line="${e.line}" data-mode="quest">
-      <img src="${e.skill ? skillIconUrl(e.skill) : iconUrl(e.icon ?? 'training_scroll')}" alt="">
-      <span class="jname">${esc(e.name)}</span><span class="jtag">${tag}</span></button>`;
-  };
-  // v0.5.16: three sections, in the order a player works through them.
-  const SECTIONS: [string, string][] = [['available', 'Available'], ['active', 'In progress'], ['done', 'Completed']];
-  const tiles = SECTIONS.map(([st, label]) => {
-    const list = entries.filter((e) => e.status === st);
-    return list.length ? `<div class="sec-head">${label} <small>(${list.length})</small></div>${list.map(tile).join('')}` : '';
-  }).join('') || '<p class="muted">No quests yet. Reach level 2 to begin The Weight of a Swing.</p>';
-  $('#p-journal').innerHTML = `<div class="frame-title">Journal <small>(J)</small><button class="x" data-close="journal">×</button></div>
-    <p class="muted">Skill questlines. Calden finishes a step when you talk to him. Named foes appear only on their hunt step.</p>
-    <div class="split"><div class="grid sk jlist">${tiles}</div><div class="preview" id="journal-preview"></div></div>
-    ${hint('↑↓ select · Esc close · J toggle')}
-    <button class="obj-btn" data-nav data-key="objectives" data-act="objectives">Objectives (L)</button>`;
+/** Every image URL in this panel goes through BASE_URL, so the game works under an itch.io subpath. */
+const asset = (rel: string): string => (rel ? `${import.meta.env.BASE_URL}${rel.replace(/^\/+/, '')}` : '');
+const itemImg = (id: string): string => asset(iconUrl(id));
+
+/** The player's current zone name (to list it first). */
+const hereZone = (): string | undefined => DB.areas[Game.areaId]?.name;
+
+const PIN_SVG = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 2h6l-1 6 3 4v2h-4v6l-1 2-1-2v-6H7v-2l3-4z" fill="currentColor" stroke="#4a2c08" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+
+const STATUS_LABEL: Record<JStatus, string> = { ready: 'Ready to turn in', progress: 'In progress', available: 'Available', done: 'Complete' };
+
+export const journalTab = { current: 'active' as JTab };
+
+/** The selected quest if it is on this tab, else the first one. */
+function pickLine(lines: string[], sel: string | undefined): string | undefined {
+  const want = sel?.startsWith('q:') ? sel.slice(2) : undefined;
+  return want && lines.includes(want) ? want : lines[0];
 }
 
-export function renderJournalPreview(box: HTMLElement, el: HTMLElement) {
-  const line = el.dataset.line;
-  const e = Q.journal(Game.player).find((x) => x.line === line);
-  if (!e) { box.innerHTML = '<p class="muted">Select a quest.</p>'; return; }
-  const steps = e.steps.map((st) =>
-    // v0.3.1: the step's line, then one count line per mob or item underneath.
-  `<li class="${st.done ? 'done' : st.current ? 'current' : 'soon'}"><b>${st.n}.</b> ${esc(st.objective)}${st.counts?.length
-    ? `<ul class="j-counts">${st.counts.map((c) => reqRow({ ok: c.done, name: c.label, have: c.have, need: c.need }, 'li')).join('')}</ul>` : ''}</li>`
-  ).join('');
-  const status = e.status === 'active' ? 'In progress' : e.status === 'done' ? 'Complete' : 'Not started';
-  box.innerHTML = `<div class="pv-name">${esc(e.name)}</div>
-    <div class="pv-type">${status}${e.skill && DB.skills[e.skill] ? ' · unlocks ' + DB.skills[e.skill].name : ''}</div>
-    <p>${esc(e.desc)}</p>
-    <ol class="j-steps">${steps}</ol>
-    ${e.rewards ? `<div class="pv-eff">Reward: ${esc(e.rewards)}</div>` : ''}`;
+/** Draw the book. Returns the selected key (`q:<line>`) so the Hud can keep it. */
+export function renderJournal(sel: string | undefined): string | undefined {
+  const p = Game.player;
+  Pins.syncPins(p, Q.currentObjectives(p).map((o) => o.line)); // old saves: pin the first three on first look
+  const entries = Q.journal(p);
+  const counts = tabCounts(entries);
+  const groups = groupByZone(entries, journalTab.current, hereZone());
+  const lines = flatLines(groups);
+  const line = pickLine(lines, sel);
+
+  const tabs = JTABS.map((t) => `<button class="jr-tab${t.id === journalTab.current ? ' on' : ''}" data-jtab="${t.id}">${t.label} <b>${counts[t.id]}</b></button>`).join('');
+  const rows = groups.map((g) => `<div class="jr-zone">${esc(g.zone)}</div>${g.entries.map((e) => {
+    const st = statusOf(p, e);
+    const pin = e.status === 'active'
+      ? `<span class="jr-pin${Pins.isPinned(p, e.line) ? ' on' : ''}" data-pinrow="${e.line}" title="${Pins.isPinned(p, e.line) ? 'Unpin' : 'Pin to tracker'}">${PIN_SVG}</span>` : '';
+    return `<button class="jr-row st-${st}${e.line === line ? ' sel' : ''}" data-nav data-key="q:${e.line}" data-line="${e.line}">
+      <img src="${e.skill ? asset(skillIconUrl(e.skill)) : itemImg(e.icon ?? 'training_scroll')}" alt="">
+      <span class="jr-name">${esc(e.name)}</span><span class="jr-badge b-${st}">${STATUS_LABEL[st]}</span>${pin}</button>`;
+  }).join('')}`).join('') || `<p class="muted jr-empty">${journalTab.current === 'active' ? 'No active quests. Talk to someone with a ! over their head.' : journalTab.current === 'available' ? 'Nothing waiting for you right now.' : 'No finished quests yet.'}</p>`;
+
+  $('#p-journal').innerHTML = `<div class="frame-title">Journal <small>(J)</small><button class="x" data-close="journal">×</button></div>
+    <div class="jr-book"><div class="jr-left"><div class="jr-tabs">${tabs}</div><div class="jr-list">${rows}</div></div>
+    <div class="jr-spine"></div><div class="jr-right" id="jr-right">${line ? detailHtml(p, line) : '<p class="muted jr-empty">Select a quest.</p>'}</div></div>
+    ${hint('↑↓ select · Tab / ←→ switch tab · P pin · Esc or J close')}`;
+  return line ? `q:${line}` : undefined;
 }
+
+function detailHtml(p: typeof Game.player, line: string): string {
+  const e = Q.journal(p).find((x) => x.line === line);
+  if (!e) return '';
+  const st = statusOf(p, e);
+  const head = Q.rowsOf(line)[0];
+  const giverId = head?.giver ?? undefined;
+  const por = portraitUrl(giverId);
+  const giver = giverId ? DB.npcs[giverId]?.name ?? giverId : '';
+  const objectives = e.steps.map((s) => {
+    const cl = s.current && s.counts?.length
+      ? `<div class="jr-counts">${s.counts.map((c) => `<div class="jr-count${c.done ? ' ok' : ''}"><span>${esc(c.label)}</span><span>${c.have}/${c.need}</span>
+        <div class="jr-bar"><i style="width:${Math.round((c.need ? c.have / c.need : 1) * 100)}%"></i></div></div>`).join('')}</div>`
+      : s.current && s.progress ? `<div class="jr-prog">${esc(s.progress)}</div>` : '';
+    return `<li class="${s.done ? 'done' : s.current ? 'current' : 'soon'}"><span class="jr-box">${s.done ? '✓' : ''}</span><span>${esc(s.objective)}</span>${cl}</li>`;
+  }).join('');
+  const rewards = Q.offerCard(p, line).rewards.map((r) => {
+    const it = r.id ? DB.items[r.id] : undefined;
+    const rar = it?.rarity === 'uncommon' || it?.rarity === 'rare' ? ` r-${it.rarity}` : it?.item_type === 'gear' && !it.rarity ? ' r-unique' : ''; // named quest gear has no rarity: tint it unique
+    return `<span class="jr-chip${rar}">${r.id ? `<img src="${itemImg(r.id)}" alt="">` : '<i class="jr-star">✦</i>'}${esc(r.label)}</span>`;
+  }).join('');
+  const pin = e.status === 'active'
+    ? `<button class="jr-pinbtn" data-pin="${line}">${PIN_SVG} ${Pins.isPinned(p, line) ? 'Unpin (P)' : 'Pin to tracker (P)'}</button>` : '';
+  return `<div class="jr-who">${por ? `<img class="jr-portrait" src="${por}" alt="">` : `<img class="jr-portrait jr-nop" src="${asset('art/icons/shrine_pin.png')}" alt="">`}
+    <div><div class="jr-title">${esc(e.name)}</div><div class="jr-sub">${giver ? `${esc(giver)} · ` : ''}${esc(zoneOf(line))}</div>
+    <div class="jr-badge b-${st}">${STATUS_LABEL[st]}${e.skill && DB.skills[e.skill] ? ' · unlocks ' + esc(DB.skills[e.skill].name) : ''}</div></div></div>
+    <p class="jr-story">${esc(e.desc)}</p>
+    <div class="jr-h">Objectives</div><ul class="jr-steps">${objectives}</ul>
+    ${rewards ? `<div class="jr-h">Rewards</div><div class="jr-chips">${rewards}</div>` : ''}
+    <div class="jr-actions">${pin}</div>`;
+}
+
+/** Keys the Hud sends here while the journal is on top. Returns true when handled. */
+export function journalKey(k: string, sel: string | undefined): { handled: boolean; sel?: string } {
+  const entries = Q.journal(Game.player);
+  const lines = flatLines(groupByZone(entries, journalTab.current, hereZone()));
+  const at = lines.indexOf(sel?.startsWith('q:') ? sel.slice(2) : '');
+  if (k === 'ArrowDown' || k === 'ArrowUp') {
+    if (!lines.length) return { handled: true };
+    const n = at < 0 ? 0 : Math.max(0, Math.min(lines.length - 1, at + (k === 'ArrowDown' ? 1 : -1)));
+    return { handled: true, sel: `q:${lines[n]}` };
+  }
+  if (k === 'Tab' || k === 'ArrowRight' || k === 'ArrowLeft') {
+    const i = JTABS.findIndex((t) => t.id === journalTab.current);
+    const d = k === 'ArrowLeft' ? -1 : 1;
+    journalTab.current = JTABS[(i + d + JTABS.length) % JTABS.length].id;
+    return { handled: true, sel: '' };
+  }
+  return { handled: false };
+}
+
+/** Pin / unpin from the journal (button, row icon or P). Toasts through the Hud when the tracker is full. */
+export function pinLine(line: string): 'pinned' | 'unpinned' | 'full' { return Pins.togglePin(Game.player, line); }

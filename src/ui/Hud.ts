@@ -22,7 +22,8 @@ import { playSfx, getAudio, setAudio } from '../systems/Sfx';
 import { routeNpc } from './panels/npc';
 import { renderSkills, renderSkillPreview } from './panels/skills';
 import { installListSelect, LIST_PANELS } from './select';
-import { renderJournal, renderJournalPreview } from './panels/journal';
+import { renderJournal, journalKey, journalTab, pinLine } from './panels/journal';
+import type { JTab } from './panels/journalData';
 import { trackerHtml } from './panels/tracker';
 import * as Farm from '../systems/Farm';
 import { reqBox } from './req';
@@ -156,7 +157,7 @@ export class Hud {
     installListSelect({
       selected: (panel) => this.sel[panel as Panel],
       renderInto: (panel, box, el) => this.renderPreview(panel as Panel, el, box),
-      hoverSelect: (panel, el) => { if (this.sel[panel as Panel] !== el.dataset.key) { this.sel[panel as Panel] = el.dataset.key; this.applySelection(panel as Panel); } },
+      hoverSelect: (panel, el) => { if (panel !== 'journal' && this.sel[panel as Panel] !== el.dataset.key) { this.sel[panel as Panel] = el.dataset.key; this.applySelection(panel as Panel); } },
     });
     window.addEventListener('keydown', (e) => this.onKey(e));
     this.setupDrag();
@@ -252,6 +253,12 @@ export class Hud {
       }
     }
     if (!top) return;
+    // v0.5.41: the open-book journal: arrows pick a quest, Tab / left / right switch tab, P pins
+    if (top === 'journal' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      if (k === 'p' || k === 'P') { e.preventDefault(); const q = this.sel.journal?.slice(2); if (q) this.pinQuest(q); return; }
+      const r = journalKey(k, this.sel.journal);
+      if (r.handled) { e.preventDefault(); this.sel.journal = r.sel; this.renderPanels(); return; }
+    }
     if (top === 'dialog' && this.dialogTalk && (k === 'Backspace' || k === 'ArrowLeft')) { e.preventDefault(); this.backTalk(); return; }
     const dirs: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     if (dirs[k]) { e.preventDefault(); this.move(top, dirs[k]); return; }
@@ -356,7 +363,7 @@ export class Hud {
       this.renderPanels();
       return;
     }
-    if (cur && (panel === 'shop' || panel === 'inventory' || panel === 'storage' || panel === 'skills' || panel === 'journal' || panel === 'passives' || panel === 'exchange' || panel === 'upgrade')) this.renderPreview(panel, cur);
+    if (cur && (panel === 'shop' || panel === 'inventory' || panel === 'storage' || panel === 'skills' || panel === 'passives' || panel === 'exchange' || panel === 'upgrade')) this.renderPreview(panel, cur);
   }
 
   // ───────────────────────── HUD ─────────────────────────
@@ -402,7 +409,7 @@ export class Hud {
     const track = $('#quest-track');
     if (track) {
       // v0.3.1: count lines, ready quests and farm entries (panels/tracker.ts). Repaint only on change so ✕ clicks land.
-      const html = this.trackHidden || this.stack.includes('dialog') ? '' : trackerHtml(p, Game.areaId); // v0.5.40: hidden during dialogue
+      const html = this.trackHidden || this.stack.includes('dialog') ? '' : trackerHtml(p); // v0.5.40: hidden during dialogue
       if (track.hidden !== !html) track.hidden = !html;
       // v0.5.27: the help moved bottom-left, so the tracker sits at the top right (CSS)
       if (html && track.dataset.last !== html) { track.innerHTML = html; track.dataset.last = html; }
@@ -491,7 +498,16 @@ export class Hud {
     (this as unknown as { qT?: number }).qT = window.setTimeout(() => { el.hidden = true; el.classList.remove('show'); }, 2800);
   }
 
-  /** Show the objectives tracker (what L toggles). Used by the journal's Objectives button. */
+  /** v0.5.41: pin / unpin a quest (journal button, row icon, P). */
+  private pinQuest(line: string) {
+    const r = pinLine(line);
+    if (r === 'full') this.toast('Tracker is full (3). Unpin one first.', 'warn');
+    else this.toast(r === 'pinned' ? 'Pinned to tracker' : 'Unpinned', 'info');
+    Game.save();
+    this.renderPanels();
+  }
+
+  /** Show the objectives tracker (what L toggles). */
   private showTracker() {
     this.trackHidden = false;
     try { localStorage.setItem('meadows.trackHidden', '0'); } catch { /* ignore */ }
@@ -780,7 +796,7 @@ export class Hud {
     if (this.stack.includes('stats')) this.renderStats();
     if (this.stack.includes('shop')) this.renderShop();
     if (this.stack.includes('skills')) renderSkills(this);
-    if (this.stack.includes('journal')) renderJournal();
+    if (this.stack.includes('journal')) this.sel.journal = renderJournal(this.sel.journal);
     if (this.stack.includes('passives')) this.renderPassives();
     if (this.stack.includes('exchange')) this.renderExchange();
     if (this.stack.includes('upgrade')) renderUpgrade(this.upgradeVendor);
@@ -982,7 +998,6 @@ export class Hud {
     const box = into ?? $(`#${panel === 'inventory' ? 'inv' : panel}-preview`);
     if (!box) return;
     if (panel === 'skills') { renderSkillPreview(this, box, el); return; }
-    if (panel === 'journal') { renderJournalPreview(box, el); return; }
     if (panel === 'passives') { this.renderPassivePreview(box, el); return; }
     if (panel === 'exchange') { this.renderExchangePreview(box, el); return; }
     if (panel === 'upgrade') { renderUpgradePreview(box, el); return; }
@@ -1270,6 +1285,8 @@ export class Hud {
   }
 
   private onClick(e: MouseEvent) {
+    const pinEl = (e.target as HTMLElement).closest<HTMLElement>('[data-pinrow]'); // v0.5.41: the pin icon sits inside a row button
+    if (pinEl) { e.stopPropagation(); this.pinQuest(pinEl.dataset.pinrow!); return; }
     const t = (e.target as HTMLElement).closest('button') as HTMLButtonElement | null;
     if (!t) {
       if (this.dialogTalk && this.dlgMode === 'talk' && (e.target as HTMLElement).closest('#p-dialog')) this.advanceTalk();
@@ -1303,7 +1320,9 @@ export class Hud {
     if (d.dlg === 'notnow') { this.finishTalk(false); return; }
     if (d.dlg === 'opt') { const o = this.dlgMenu[Number(d.i)]; this.close('dialog'); o?.run(); return; }
     if (d.dlg === 'back') { this.backTalk(); t.blur(); return; }
-    if (d.close) this.close(d.close as Panel);
+    if (d.jtab) { journalTab.current = d.jtab as JTab; this.sel.journal = undefined; }
+    else if (d.pinrow || d.pin) { this.pinQuest((d.pinrow ?? d.pin)!); }
+    else if (d.close) this.close(d.close as Panel);
     else if (d.xfer) this.transfer(t);
     else if (d.train || (d.trainable && t.classList.contains('pnode'))) {
       const id = d.train ?? d.trainable!;
