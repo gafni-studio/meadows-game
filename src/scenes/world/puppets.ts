@@ -128,7 +128,10 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     else if (climbing) {
       st.airSince = 0; st.sitting = false;
       const set = scene.climbing!.kind === 'ladder' ? HERO_CLIMB.ladder : HERO_CLIMB.rope;
-      h.play(Math.abs(body.velocity.y) > 1 ? set.move : set.still);
+      const moving = Math.abs(body.velocity.y) > 1;
+      h.play(moving ? set.move : set.still);
+      // v0.5.41: phase follows height climbed (one cycle = two 10-unit rungs), so planted hands and feet stay put
+      h.drive = moving ? (-scene.player.y / HERO_CLIMB.cycleUnits) * h.lengthOf(set.move) : null;
     } else {
       // v0.5.21a: startDash cancels a swing already playing; one begun during the dash is kept (so no `!dashing` here)
       const dashing = Game.now < scene.dashUntil;
@@ -161,6 +164,7 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     }
     // v0.5.40: on a ladder or rope the Hero keeps his own rig (worn gear shows), faces the climb, weapon tucked, above the grass overhang
     h.hideWeapon = climbing;
+    if (!climbing) h.drive = null;
     h.setDepth(climbing ? HERO_CLIMB.depth : 10);
     if (climbing) h.flip = false;
     // v0.4.7: read the worn gear every frame, so equip, unequip and load all show at once

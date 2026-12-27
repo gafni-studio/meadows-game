@@ -63,6 +63,8 @@ export class Puppet {
   heldWeapon = false;
   /** v0.5.40: skip the held weapon (tucked away while climbing) */
   hideWeapon = false;
+  /** v0.5.41: when set, the clip time (ms) is driven from outside (climb phase follows distance) instead of the clock */
+  drive: number | null = null;
 
   constructor(private scene: Phaser.Scene, readonly id: string, screenHeight: number, private depth: number) {
     this.rig = rigDef(id);
@@ -117,7 +119,8 @@ export class Puppet {
     // v0.5.45: far off-screen and not mid-attack: hide and skip the solve (clip time still must not pile up events)
     if (this.culled && !this.busy) { if (this.shown) { this.parts.forEach((img) => img.setVisible(false)); this.shown = false; } return; }
     this.shown = true;
-    if (this.holdAt == null && !this.done) {
+    if (this.drive != null) this.t = this.drive;
+    else if (this.holdAt == null && !this.done) {
       const prev = this.t;
       this.t += dtMs * this.speed;
       const len = clipLength(clip);

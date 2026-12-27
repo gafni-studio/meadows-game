@@ -48,6 +48,8 @@ export const HERO_CLIMB = {
   rope: { move: 'climb_rope_1', still: 'climb_rope_still_1' },
   /** drawn above DEPTH.front (10.5) so the grass overhang stays behind the climber (the Hero's normal depth is 10) */
   depth: 10.7,
+  /** v0.5.41: world units climbed per full move-clip cycle (two rungs of 10) */
+  cycleUnits: 20,
 };
 /** Hero display height (screen px). */
 export const HERO_HEIGHT = 160;
