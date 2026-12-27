@@ -111,7 +111,7 @@
       "name": "Ten for One",
       "giver": "Ila",
       "area_id": "meadow_town",
-      "objective": "Bring 10 Nature commons (Bark, Stone, Root, Wool, Feather, or Fur, in any mix) to Ila and exchange them for 1 Nature Essence.",
+      "objective": "Bring 10 Nature commons (Wood, Stone, Wool, Feather, Fur, or Fiber, in any mix) to Ila and exchange them for 1 Nature Essence.",
       "reward_xp": 120,
       "reward_coins": 20,
       "reward_items": "nature_essence x35; stone x40; feather x30; earth_shard x5",

@@ -225,7 +225,7 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     expect(Q.isDone(p, 'ql_mist')).toBe(true);
     expect(rewards.at(-1)!.rows).toEqual(['90 XP', '6 Copper']);
 
-    // Lanterns That Wander: 6 Wisps and 4 Wisp Dust, consumed at the turn-in
+    // Lanterns That Wander: 6 Wisps and 4 Dust, consumed at the turn-in
     expect(Q.markerFor(p, 'wren')).toBe('!');
     talk(p, 'wren');
     for (let i = 0; i < 6; i++) Q.onKill(p, 'wisp');
@@ -402,7 +402,7 @@ describe('v0.5.29 Hunting chain and the Shrine Camp', () => {
     expect(Q.journal(p).some((j) => j.line.startsWith('ql_secret'))).toBe(false);
     expect(Q.secretOffer(p, 'wren')).toBeNull();
   });
-  it('Lantern Shrine: inspect starts it, three Wisp Dust finish it, once', () => {
+  it('Lantern Shrine: inspect starts it, three Dust finish it, once', () => {
     const { p } = freshHero();
     Q.onInspect(p, 'lantern_shrine');
     expect(Q.state(p, 'ql_secret_shrine').step).toBe(1);

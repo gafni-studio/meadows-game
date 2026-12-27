@@ -271,9 +271,9 @@ export const TREE_LAYOUT: Record<string, { nodes: Record<string, TreeNodePos>; f
     nodes: {
       power_strike: { c: 0, r: 1.5 },
       earthbreaker: { c: 1, r: 0.5 }, dig_in: { c: 1, r: 1.5 }, rage: { c: 1, r: 2.5 },
-      root_lash: { c: 2, r: 0 }, flame_cleave: { c: 2, r: 1 },
+      flame_cleave: { c: 2, r: 1 },
       // v0.5.34: the Spirit branch (Soul Guard's old empty slot and the slot under it)
-      soul_drain: { c: 2, r: 2 }, soul_crush: { c: 3, r: 2 }, spirit_flow: { c: 2, r: 3 },
+      soul_drain: { c: 2, r: 2 }, soul_crush: { c: 3, r: 2 },
     },
     future: [
       { c: 0, r: 2.9, from: 'power_strike', label: 'later', family: 'basic' },
@@ -286,6 +286,8 @@ export const TREE_LAYOUT: Record<string, { nodes: Record<string, TreeNodePos>; f
       mana_shield: { c: 1, r: 1 },
       fire_bolt: { c: 2, r: 0 }, thorn_volley: { c: 2, r: 2 },
       chain_spark: { c: 3, r: 2 },
+      // v0.5.39: Root Lash and Spirit Flow moved to the Magician
+      spirit_flow: { c: 2, r: 1 }, root_lash: { c: 3, r: 3 },
     },
     future: [
       { c: 3, r: 0, from: 'fire_bolt', label: 'later', family: 'elemental' },

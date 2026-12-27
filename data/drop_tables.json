@@ -2092,6 +2092,14 @@
     },
     {
       "monster_id": "wraith",
+      "item_id": "steel_dagger",
+      "drop_rate": 0.1,
+      "min_qty": 1,
+      "max_qty": 1,
+      "unlock_requirement_id": null
+    },
+    {
+      "monster_id": "wraith",
       "item_id": "rune_stone",
       "drop_rate": 3,
       "min_qty": 1,

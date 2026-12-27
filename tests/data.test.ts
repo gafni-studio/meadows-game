@@ -220,3 +220,14 @@ describe('22 materials and the drop rules (v0.5.39)', () => {
     expect(at('spirit_flow', 3)).toEqual({ spirit_essence: 60, dust: 20, fiber: 18, soul_shard: 8, rune_stone: 4 });
   });
 });
+
+describe('skill tree layout (v0.5.39)', () => {
+  it('every Warrior / Magician path skill has a TREE_LAYOUT node, and none sits in the wrong tree', async () => {
+    const Sk = await import('../src/systems/Skills');
+    for (const pid of ['warrior', 'magician']) {
+      const nodes = Object.keys(Sk.TREE_LAYOUT[pid].nodes).sort();
+      const skills = Sk.pathSkills(pid).map((s) => s.id).sort();
+      expect(nodes).toEqual(skills);
+    }
+  });
+});
