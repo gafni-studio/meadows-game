@@ -135,10 +135,7 @@ export const DROP_SIZE = 26;
 // v0.5.28: the 11 unique-item icons now ship in icons-chibi, so only short_sword still borrows one
 const ICON_ALIAS: Record<string, string> = { short_sword: 'wooden_sword', briar_staff: 'briar_staff_v2', town_scroll: 'town_scroll_v2' }; // v0.5.34: v2 icons
 const iconName = (id: string) => ICON_ALIAS[id] ?? (DB.gear[id] ? id.replace(/^(leather|hide)_/, (_, s) => `${s}2_`) : id);
-/** v0.5.39: items whose painted icon is not made yet (flagged, not faked): no sprite, so the bag shows the plain glow. */
-export const MISSING_ICONS = new Set(['bone', 'sharp_tooth', 'thick_hide', 'iron_ore', 'rune_stone', 'chieftains_sigil', 'diamond', 'ancient_relic']);
 for (const id of Object.keys(DB.items)) {
-  if (MISSING_ICONS.has(id)) continue;
   SPRITES[`icon.${id}`] = { w: DROP_SIZE, h: DROP_SIZE, color: 0xbdbdbd, file: `${A}icons-chibi/${iconName(id)}.png` }; // v0.4.3: chibi icons
 }
 
