@@ -463,10 +463,8 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnZones: {
       // v0.5.34: Lv7-10 forest roster (the Shrine Wisps stay for the shrine hunt); v0.5.36: spread across the tiers
       moss_wolf: [{ x: [8, 60] }],
-      possessed_mouse: [{ x: [15, 31], y: 6, n: 1 }, { x: [55, 73], y: 6, n: 1 }, { x: [16, 70] }],
       soul_silk_widow: [{ x: [97, 113], y: 6, n: 1 }, { x: [59, 73], y: 11, n: 1 }, { x: [50, 100] }],
       briar_boar: [{ x: [68, 118] }],
-      lantern_wisp: [{ x: [101, 111], y: 11, n: 1, fly: 0.6 }, { x: [30, 110], fly: 0.6 }],
       wraith: [{ x: [90, 124] }],
       shrine_wisp: [{ x: [86, 124] }],
     },
@@ -501,14 +499,46 @@ export const AREAS: Record<string, AreaGeometry> = {
       { slot: 'deco.fern', x: 20, y: 5 }, { slot: 'deco.mushroom', x: 56, y: 5 }, { slot: 'deco.fern', x: 60, y: 9 }, { slot: 'deco.old_tree', x: 92, y: 9 },
     ],
     npcs: [],
-    portals: [{ x: 1, dir: 'south', arriveX: 21.5 }],
+    portals: [{ x: 1, dir: 'south', arriveX: 21.5 }, { x: 118, dir: 'east', arriveX: 3 }], // v0.5.39: east gate to the Forest Shrine
     spawnZones: {
-      moss_wolf: [{ x: [8, 55], n: 2 }, { x: [60, 112], n: 1 }],
-      briar_boar: [{ x: [30, 66], n: 1 }, { x: [72, 110], n: 2 }],
-      possessed_mouse: [{ x: [29, 37], y: 1.5, n: 1 }, { x: [71, 79], y: 1.5, n: 1 }, { x: [101, 109], y: 1.5, n: 1 }],
+      moss_wolf: [{ x: [8, 55], n: 2 }, { x: [60, 112], n: 2 }],
+      briar_boar: [{ x: [30, 66], n: 2 }, { x: [72, 110], n: 2 }],
       soul_silk_widow: [{ x: [13, 27], y: 5, n: 1 }, { x: [47, 63], y: 5, n: 2 }, { x: [85, 99], y: 5, n: 1 }],
-      lantern_wisp: [{ x: [51, 71], y: 9, n: 1, fly: 0.6 }, { x: [89, 101], y: 9, n: 1, fly: 0.6 }, { x: [20, 100], n: 2, fly: 0.6 }],
-      wraith: [{ x: [51, 71], y: 9, n: 1 }, { x: [89, 101], y: 9, n: 1 }, { x: [20, 100], n: 2 }],
+      wraith: [{ x: [51, 71], y: 9, n: 1 }, { x: [89, 101], y: 9, n: 1 }, { x: [20, 100], n: 3 }],
+    },
+  },
+
+  // v0.5.39: the Forest Shrine (was the unbuilt Meadow Shrine), east of the Veil Glade. A mossy clearing with an old shrine: Frost Moths on the floor
+  // and low boughs, Wraiths by the shrine steps, one or two Old Stumps in the clearing. Two bough tiers (5, 9) by vine / rope.
+  forest_shrine: {
+    widthTiles: 96,
+    heightTiles: 14,
+    sky: 0x587a78,
+    ground: 'moss',
+    hills: [0x4a6a60, 0x3a5a4e],
+    ambient: 'forest',
+    kit: 'whisperwood',
+    safe: false,
+    spawnX: 4 * 32,
+    platforms: [{ x: 10, y: 5, w: 16.25 }, { x: 40, y: 5, w: 18.75 }, { x: 70, y: 5, w: 16.25 }, { x: 46, y: 9, w: 13.75 }],
+    climbs: [
+      { x: 12, y0: 0, y1: 5, kind: 'vine' }, { x: 42, y0: 0, y1: 5, kind: 'vine' }, { x: 84, y0: 0, y1: 5, kind: 'rope' },
+      { x: 50, y0: 5, y1: 9, kind: 'rope' },
+      // v0.5.39: second climb at the far end of each long platform (two-sided access)
+      { x: 24, y0: 0, y1: 5, kind: 'rope' }, { x: 56, y0: 0, y1: 5, kind: 'rope' }, { x: 72, y0: 0, y1: 5, kind: 'vine' },
+      { x: 56, y0: 5, y1: 9, kind: 'vine' },
+    ],
+    decor: [
+      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 9 }, { slot: 'deco.fern', x: 20 }, { slot: 'deco.mushroom', x: 30 }, { slot: 'deco.lamp', x: 47 },
+      { slot: 'deco.old_tree', x: 64 }, { slot: 'deco.fern', x: 76 }, { slot: 'deco.mushroom', x: 90 },
+      { slot: 'deco.fern', x: 18, y: 5 }, { slot: 'deco.lamp', x: 44, y: 5 }, { slot: 'deco.mushroom', x: 54, y: 5 }, { slot: 'deco.fern', x: 78, y: 5 }, { slot: 'deco.lamp', x: 55, y: 9 },
+    ],
+    npcs: [],
+    portals: [{ x: 1, dir: 'west', arriveX: 116 }],
+    spawnZones: {
+      frost_moth: [{ x: [12, 26], y: 5, n: 1 }, { x: [72, 86], y: 5, n: 1 }, { x: [8, 90], n: 4 }],
+      wraith: [{ x: [42, 58], y: 5, n: 1 }, { x: [30, 80], n: 3 }],
+      old_stump: [{ x: [20, 36], n: 1 }, { x: [60, 76], n: 1 }],
     },
   },
 
@@ -541,8 +571,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     npcs: [],
     portals: [],
     spawnZones: {
-      lantern_wisp: [{ x: [7, 23], y: 5, n: 1, fly: 0.6 }, { x: [37, 53], y: 5, n: 1, fly: 0.6 }, { x: [21, 40], y: 10, n: 2, fly: 0.6 }, { x: [4, 56], n: 2, fly: 0.6 }],
-      shrine_wisp: [{ x: [8, 22], y: 5, n: 1 }, { x: [38, 52], y: 5, n: 1 }, { x: [4, 56], n: 2 }],
+      shrine_wisp: [{ x: [8, 22], y: 5, n: 2 }, { x: [38, 52], y: 5, n: 2 }, { x: [4, 56], n: 4 }],
     },
   },
 
@@ -592,4 +621,4 @@ export const AREAS: Record<string, AreaGeometry> = {
 
 /** Old area ids (before v0.3.0) → the half a save lands in. */
 // v0.3.1: sunny_pasture is a real area again (far west), so only the old Dirt Banks id is aliased.
-export const AREA_ALIAS: Record<string, string> = { dirt_banks: 'dirt_banks_west', charred_glade: 'veil_glade' }; // v0.5.34: Charred Glade saves land in the Veil Glade
+export const AREA_ALIAS: Record<string, string> = { dirt_banks: 'dirt_banks_west', charred_glade: 'veil_glade', meadow_shrine: 'forest_shrine' }; // v0.5.34: Charred Glade saves land in the Veil Glade

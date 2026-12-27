@@ -11,14 +11,8 @@
     {
       "node_id": "spiritual_prod",
       "rank": 1,
-      "material_id": "holy_dust",
-      "quantity": 40
-    },
-    {
-      "node_id": "spiritual_prod",
-      "rank": 1,
-      "material_id": "soul_dust",
-      "quantity": 40
+      "material_id": "dust",
+      "quantity": 80
     },
     {
       "node_id": "spiritual_prod",
@@ -41,14 +35,8 @@
     {
       "node_id": "spiritual_prod",
       "rank": 2,
-      "material_id": "holy_dust",
-      "quantity": 40
-    },
-    {
-      "node_id": "spiritual_prod",
-      "rank": 2,
-      "material_id": "soul_dust",
-      "quantity": 40
+      "material_id": "dust",
+      "quantity": 80
     },
     {
       "node_id": "spiritual_prod",
@@ -71,14 +59,8 @@
     {
       "node_id": "spiritual_prod",
       "rank": 3,
-      "material_id": "holy_dust",
-      "quantity": 40
-    },
-    {
-      "node_id": "spiritual_prod",
-      "rank": 3,
-      "material_id": "soul_dust",
-      "quantity": 40
+      "material_id": "dust",
+      "quantity": 80
     },
     {
       "node_id": "spiritual_prod",
@@ -101,7 +83,7 @@
     {
       "node_id": "spiritual_prod",
       "rank": 5,
-      "material_id": "holy_essence",
+      "material_id": "soul_shard",
       "quantity": 1
     },
     {
@@ -113,14 +95,8 @@
     {
       "node_id": "spiritual_eff_drops",
       "rank": 1,
-      "material_id": "holy_dust",
-      "quantity": 40
-    },
-    {
-      "node_id": "spiritual_eff_drops",
-      "rank": 1,
-      "material_id": "soul_dust",
-      "quantity": 40
+      "material_id": "dust",
+      "quantity": 80
     },
     {
       "node_id": "spiritual_eff_drops",
@@ -143,14 +119,8 @@
     {
       "node_id": "spiritual_eff_drops",
       "rank": 2,
-      "material_id": "holy_dust",
-      "quantity": 40
-    },
-    {
-      "node_id": "spiritual_eff_drops",
-      "rank": 2,
-      "material_id": "soul_dust",
-      "quantity": 40
+      "material_id": "dust",
+      "quantity": 80
     },
     {
       "node_id": "spiritual_eff_drops",
@@ -173,14 +143,8 @@
     {
       "node_id": "spiritual_eff_drops",
       "rank": 3,
-      "material_id": "holy_dust",
-      "quantity": 40
-    },
-    {
-      "node_id": "spiritual_eff_drops",
-      "rank": 3,
-      "material_id": "soul_dust",
-      "quantity": 40
+      "material_id": "dust",
+      "quantity": 80
     },
     {
       "node_id": "spiritual_eff_drops",
@@ -203,7 +167,7 @@
     {
       "node_id": "spiritual_eff_drops",
       "rank": 5,
-      "material_id": "holy_essence",
+      "material_id": "soul_shard",
       "quantity": 1
     },
     {
@@ -318,7 +282,7 @@
       "node_id": "nature_prod",
       "rank": 5,
       "material_id": "earth_shard",
-      "quantity": 14
+      "quantity": 15
     },
     {
       "node_id": "nature_prod",
@@ -334,14 +298,8 @@
     },
     {
       "node_id": "nature_prod",
-      "rank": 5,
-      "material_id": "earth_crystal",
-      "quantity": 1
-    },
-    {
-      "node_id": "nature_prod",
       "rank": 6,
-      "material_id": "root",
+      "material_id": "wood",
       "quantity": 8
     },
     {
@@ -365,7 +323,7 @@
     {
       "node_id": "nature_prod",
       "rank": 7,
-      "material_id": "root",
+      "material_id": "wood",
       "quantity": 22
     },
     {
@@ -383,7 +341,7 @@
     {
       "node_id": "nature_prod",
       "rank": 8,
-      "material_id": "root",
+      "material_id": "wood",
       "quantity": 16
     },
     {
@@ -413,7 +371,7 @@
     {
       "node_id": "nature_prod",
       "rank": 9,
-      "material_id": "root",
+      "material_id": "wood",
       "quantity": 20
     },
     {
@@ -431,7 +389,7 @@
     {
       "node_id": "nature_prod",
       "rank": 10,
-      "material_id": "root",
+      "material_id": "wood",
       "quantity": 24
     },
     {
@@ -455,7 +413,7 @@
     {
       "node_id": "nature_prod",
       "rank": 10,
-      "material_id": "earth_crystal",
+      "material_id": "earth_shard",
       "quantity": 2
     },
     {
@@ -527,7 +485,7 @@
     {
       "node_id": "elemental_prod",
       "rank": 4,
-      "material_id": "ice_shard",
+      "material_id": "metal_scrap",
       "quantity": 8
     },
     {
@@ -552,7 +510,7 @@
       "node_id": "elemental_prod",
       "rank": 5,
       "material_id": "earth_shard",
-      "quantity": 14
+      "quantity": 15
     },
     {
       "node_id": "elemental_prod",
@@ -565,12 +523,6 @@
       "rank": 5,
       "material_id": "copper_coin",
       "quantity": 28
-    },
-    {
-      "node_id": "elemental_prod",
-      "rank": 5,
-      "material_id": "earth_crystal",
-      "quantity": 1
     },
     {
       "node_id": "elemental_prod",
@@ -599,13 +551,13 @@
     {
       "node_id": "elemental_prod",
       "rank": 7,
-      "material_id": "ice_shard",
+      "material_id": "metal_scrap",
       "quantity": 18
     },
     {
       "node_id": "elemental_prod",
       "rank": 7,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 10
     },
     {
@@ -623,7 +575,7 @@
     {
       "node_id": "elemental_prod",
       "rank": 8,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 16
     },
     {
@@ -647,7 +599,7 @@
     {
       "node_id": "elemental_prod",
       "rank": 9,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 20
     },
     {
@@ -671,7 +623,7 @@
     {
       "node_id": "elemental_prod",
       "rank": 10,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 24
     },
     {
@@ -695,7 +647,7 @@
     {
       "node_id": "elemental_prod",
       "rank": 10,
-      "material_id": "earth_crystal",
+      "material_id": "earth_shard",
       "quantity": 2
     },
     {
@@ -779,7 +731,7 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 5,
-      "material_id": "root",
+      "material_id": "wood",
       "quantity": 10
     },
     {
@@ -797,7 +749,7 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 5,
-      "material_id": "earth_crystal",
+      "material_id": "earth_shard",
       "quantity": 1
     },
     {
@@ -809,7 +761,7 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 6,
-      "material_id": "root",
+      "material_id": "wood",
       "quantity": 14
     },
     {
@@ -827,13 +779,13 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 7,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 14
     },
     {
       "node_id": "nature_eff_drops",
       "rank": 7,
-      "material_id": "root",
+      "material_id": "wood",
       "quantity": 18
     },
     {
@@ -851,7 +803,7 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 8,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 18
     },
     {
@@ -875,7 +827,7 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 9,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 22
     },
     {
@@ -899,7 +851,7 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 10,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 26
     },
     {
@@ -923,7 +875,7 @@
     {
       "node_id": "nature_eff_drops",
       "rank": 10,
-      "material_id": "earth_crystal",
+      "material_id": "earth_shard",
       "quantity": 2
     },
     {
@@ -941,7 +893,7 @@
     {
       "node_id": "elemental_eff_drops",
       "rank": 1,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 4
     },
     {
@@ -959,7 +911,7 @@
     {
       "node_id": "elemental_eff_drops",
       "rank": 2,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 8
     },
     {
@@ -971,7 +923,7 @@
     {
       "node_id": "elemental_eff_drops",
       "rank": 3,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 12
     },
     {
@@ -989,7 +941,7 @@
     {
       "node_id": "elemental_eff_drops",
       "rank": 4,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 16
     },
     {
@@ -1037,7 +989,7 @@
     {
       "node_id": "elemental_eff_drops",
       "rank": 5,
-      "material_id": "earth_crystal",
+      "material_id": "earth_shard",
       "quantity": 1
     },
     {
@@ -1049,7 +1001,7 @@
     {
       "node_id": "elemental_eff_drops",
       "rank": 6,
-      "material_id": "ice_shard",
+      "material_id": "metal_scrap",
       "quantity": 12
     },
     {
@@ -1067,7 +1019,7 @@
     {
       "node_id": "elemental_eff_drops",
       "rank": 7,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 14
     },
     {
@@ -1091,13 +1043,13 @@
     {
       "node_id": "elemental_eff_drops",
       "rank": 8,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 18
     },
     {
       "node_id": "elemental_eff_drops",
       "rank": 8,
-      "material_id": "ice_shard",
+      "material_id": "metal_scrap",
       "quantity": 18
     },
     {
@@ -1115,7 +1067,7 @@
     {
       "node_id": "elemental_eff_drops",
       "rank": 9,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 22
     },
     {
@@ -1139,7 +1091,7 @@
     {
       "node_id": "elemental_eff_drops",
       "rank": 10,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 26
     },
     {
@@ -1163,7 +1115,7 @@
     {
       "node_id": "elemental_eff_drops",
       "rank": 10,
-      "material_id": "earth_crystal",
+      "material_id": "earth_shard",
       "quantity": 2
     },
     {
@@ -1235,7 +1187,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 4,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 8
     },
     {
@@ -1265,7 +1217,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 5,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 12
     },
     {
@@ -1289,7 +1241,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 5,
-      "material_id": "earth_crystal",
+      "material_id": "earth_shard",
       "quantity": 1
     },
     {
@@ -1301,7 +1253,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 6,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 16
     },
     {
@@ -1325,7 +1277,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 7,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 20
     },
     {
@@ -1355,7 +1307,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 8,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 24
     },
     {
@@ -1385,7 +1337,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 9,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 28
     },
     {
@@ -1415,7 +1367,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 10,
-      "material_id": "wisp_dust",
+      "material_id": "dust",
       "quantity": 32
     },
     {
@@ -1445,7 +1397,7 @@
     {
       "node_id": "hunters_luck",
       "rank": 10,
-      "material_id": "earth_crystal",
+      "material_id": "earth_shard",
       "quantity": 2
     }
   ]

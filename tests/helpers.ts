@@ -24,5 +24,5 @@ export function talk(p: P.PlayerData, npc: string): string {
 }
 
 export const step = (p: P.PlayerData, line: string) => Q.state(p, line);
-export const MATERIALS = ['monster_essence', 'training_scroll', 'stone', 'nature_essence', 'elemental_essence', 'bark', 'fur', 'wool', 'feather', 'earth_shard'];
+export const MATERIALS = ['monster_essence', 'training_scroll', 'stone', 'nature_essence', 'elemental_essence', 'wood', 'fur', 'wool', 'feather', 'earth_shard'];
 export const bagOf = (p: P.PlayerData) => ({ ...p.inventory });
