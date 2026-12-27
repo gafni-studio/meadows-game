@@ -11,43 +11,11 @@
   ],
   "rows": [
     {
-      "id": "unlock_cursed_dust",
-      "target_type": "material",
-      "target_id": "cursed_dust",
-      "requirement_type": "item_owned",
-      "requirement_id": "log",
-      "requirement_value": 1
-    },
-    {
-      "id": "unlock_old_grove",
-      "target_type": "source",
-      "target_id": "src_old_grove",
-      "requirement_type": "item_owned",
-      "requirement_id": "log",
-      "requirement_value": 1
-    },
-    {
       "id": "unlock_hide_rack",
       "target_type": "source",
       "target_id": "src_hide_rack",
       "requirement_type": "item_owned",
       "requirement_id": "leather_scrap",
-      "requirement_value": 1
-    },
-    {
-      "id": "unlock_shard_vein",
-      "target_type": "source",
-      "target_id": "src_shard_vein",
-      "requirement_type": "item_owned",
-      "requirement_id": "earth_crystal",
-      "requirement_value": 1
-    },
-    {
-      "id": "unlock_shrine_spring",
-      "target_type": "source",
-      "target_id": "src_shrine_spring",
-      "requirement_type": "item_owned",
-      "requirement_id": "holy_essence",
       "requirement_value": 1
     },
     {

@@ -48,7 +48,7 @@ export function tab<T = Row>(name: string): T[] {
 
 export interface ItemDef {
   id: string; name: string; item_type: 'material' | 'gear' | 'currency' | 'misc' | 'consumable';
-  subtype_id: string | null; sellable_only: boolean; sell_price: number | null; description: string; desc?: string; notes?: string;
+  subtype_id: string | null; rarity?: 'common' | 'uncommon' | 'rare' | null; sellable_only: boolean; sell_price: number | null; description: string; desc?: string; notes?: string;
 }
 export interface MonsterDef {
   id: string; name: string; category_id: string; level: number; is_boss: boolean; description: string;

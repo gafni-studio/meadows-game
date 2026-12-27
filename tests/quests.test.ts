@@ -230,11 +230,11 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     talk(p, 'wren');
     for (let i = 0; i < 6; i++) Q.onKill(p, 'wisp');
     expect(Q.markerFor(p, 'wren')).toBe(null); // hunt done, dust missing
-    P.addItem(p, 'wisp_dust', 5);
+    P.addItem(p, 'dust', 5);
     expect(Q.markerFor(p, 'wren')).toBe('?');
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_lanterns')).toBe(true);
-    expect(p.inventory.wisp_dust).toBe(1);
+    expect(p.inventory.dust).toBe(1);
 
     // What Waits in the Branches only at level 7
     p.level = 6; Q.offerAll(p, true);
@@ -270,7 +270,7 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     expect(Q.isDone(p, 'ql_antlers')).toBe(true);
     expect(rewards.at(-1)!.rows).toEqual(['240 XP', '15 Copper', '3× Nature Essence']);
     const gained = Object.keys(p.inventory).filter((id) => (p.inventory[id] ?? 0) > (before[id] ?? 0));
-    expect(gained.filter((id) => !['wisp_dust', 'fiber', 'nature_essence', 'meadow_dew'].includes(id))).toEqual([]);
+    expect(gained.filter((id) => !['dust', 'fiber', 'nature_essence', 'meadow_dew'].includes(id))).toEqual([]);
   });
 });
 
@@ -408,10 +408,10 @@ describe('v0.5.29 Hunting chain and the Shrine Camp', () => {
     expect(Q.state(p, 'ql_secret_shrine').step).toBe(1);
     Q.onInspect(p, 'lantern_shrine'); // no dust yet
     expect(Q.isDone(p, 'ql_secret_shrine')).toBe(false);
-    P.addItem(p, 'wisp_dust', 3);
+    P.addItem(p, 'dust', 3);
     Q.onInspect(p, 'lantern_shrine');
     expect(Q.isDone(p, 'ql_secret_shrine')).toBe(true);
-    expect(p.inventory.wisp_dust ?? 0).toBe(0);
+    expect(p.inventory.dust ?? 0).toBe(0);
     expect(Object.keys(p.gearItems ?? {}).length + (p.bagSlots?.length ?? 0)).toBeGreaterThan(0);
   });
   it('Cracked Lantern: pickup starts it; Bramble or Tamsin restores it', () => {
@@ -429,10 +429,10 @@ describe('v0.5.29 Hunting chain and the Shrine Camp', () => {
   it('Cracked Lantern drops are rare and stop once the quest has it', async () => {
     const { DB } = await import('../src/data/db');
     const { rollDrops } = await import('../src/systems/Loot');
-    for (const m of ['wisp', 'lantern_wisp']) expect(DB.drops.find((d) => d.monster_id === m && d.item_id === 'cracked_lantern')!.drop_rate, m).toBeLessThanOrEqual(2);
+    for (const m of ['wisp']) expect(DB.drops.find((d) => d.monster_id === m && d.item_id === 'cracked_lantern')!.drop_rate, m).toBeLessThanOrEqual(2);
     const { p } = freshHero();
     Q.onItem(p, 'cracked_lantern'); // started
-    for (let i = 0; i < 500; i++) expect(rollDrops('lantern_wisp', 50, p).some((d) => d.itemId === 'cracked_lantern')).toBe(false);
+    for (let i = 0; i < 500; i++) expect(rollDrops('wisp', 50, p).some((d) => d.itemId === 'cracked_lantern')).toBe(false);
   });
   it('A Quiet Nod: Antler Crown or rank-2 training, from Wren or Ila; a hunt, then the reward', () => {
     const { p } = freshHero();

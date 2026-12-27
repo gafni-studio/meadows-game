@@ -58,7 +58,7 @@ function ext(): 'ogg' | 'mp3' {
   return a.canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3';
 }
 let fileExt: 'ogg' | 'mp3' | null = null;
-const MUSIC_FILE: Record<string, string> = { meadow_east: 'meadow_east_v2', whisperwood_camp: 'whisperwood', briar_trail: 'whisperwood', shrine_camp: 'whisperwood', stag_hollow: 'whisperwood', veil_glade: 'charred_glade', sunlit_hollow: 'meadow_west', canopy_sanctum: 'whisperwood', solhaven: 'meadow_town' }; // v0.5.36: hidden zones share their parent loop // v0.5.29: the camps share the forest loop
+const MUSIC_FILE: Record<string, string> = { meadow_east: 'meadow_east_v2', whisperwood_camp: 'whisperwood', briar_trail: 'whisperwood', shrine_camp: 'whisperwood', stag_hollow: 'whisperwood', veil_glade: 'charred_glade', forest_shrine: 'charred_glade', sunlit_hollow: 'meadow_west', canopy_sanctum: 'whisperwood', solhaven: 'meadow_town' }; // v0.5.36: hidden zones share their parent loop // v0.5.29: the camps share the forest loop
 const url = (kind: 'music' | 'sfx', name: string) => `${BASE}/${kind}/${kind === 'music' ? 'music_' : 'sfx_'}${kind === 'music' ? (MUSIC_FILE[name] ?? name) : name}.${(fileExt ??= ext())}`;
 
 // ───────────────────────────── music ─────────────────────────────
@@ -81,7 +81,7 @@ function musicEl(area: string): HTMLAudioElement {
   }
   return el;
 }
-const MUSIC_AREAS = ['meadow_town', 'meadow_west', 'meadow_east', 'sunny_pasture', 'whisperwood', 'dirt_banks_west', 'dirt_banks_east', 'veil_glade', 'solhaven'];
+const MUSIC_AREAS = ['meadow_town', 'meadow_west', 'meadow_east', 'sunny_pasture', 'whisperwood', 'dirt_banks_west', 'dirt_banks_east', 'veil_glade', 'forest_shrine', 'solhaven'];
 const SFX_ALL: SfxName[] = ['swing_1', 'swing_2', 'swing_finisher', 'hit', 'crit', 'miss', 'hurt', 'mob_death', 'jump', 'dash', 'cast',
   'loot_pickup', 'coin_pickup', 'sell', 'buy', 'add_attribute', 'ui_open', 'ui_close', 'ui_click', 'levelup', 'quest_accept', 'quest_complete', 'potion', 'upgrade_success', 'portal'];
 

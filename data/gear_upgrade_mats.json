@@ -10,12 +10,12 @@
     {
       "item_id": "wooden_sword",
       "mat_a": "fur",
-      "mat_b": "bark"
+      "mat_b": "wood"
     },
     {
       "item_id": "worn_staff",
       "mat_a": "fur",
-      "mat_b": "bark"
+      "mat_b": "wood"
     },
     {
       "item_id": "rusty_dagger",
@@ -80,7 +80,7 @@
     {
       "item_id": "steel_staff",
       "mat_a": "stone",
-      "mat_b": "bark"
+      "mat_b": "wood"
     },
     {
       "item_id": "steel_dagger",
@@ -94,38 +94,38 @@
     },
     {
       "item_id": "grove_staff",
-      "mat_a": "bark",
-      "mat_b": "root"
+      "mat_a": "wood",
+      "mat_b": "fiber"
     },
     {
       "item_id": "bone_knife",
       "mat_a": "metal_scrap",
-      "mat_b": "root"
+      "mat_b": "wood"
     },
     {
       "item_id": "hide_cap",
       "mat_a": "fur",
-      "mat_b": "root"
+      "mat_b": "wood"
     },
     {
       "item_id": "hide_vest",
       "mat_a": "fur",
-      "mat_b": "root"
+      "mat_b": "wood"
     },
     {
       "item_id": "hide_pants",
       "mat_a": "fur",
-      "mat_b": "root"
+      "mat_b": "wood"
     },
     {
       "item_id": "hide_boots",
       "mat_a": "fur",
-      "mat_b": "root"
+      "mat_b": "wood"
     },
     {
       "item_id": "hide_gloves",
       "mat_a": "fur",
-      "mat_b": "root"
+      "mat_b": "wood"
     },
     {
       "item_id": "linen_cap",
@@ -185,27 +185,27 @@
     {
       "item_id": "short_sword",
       "mat_a": "fur",
-      "mat_b": "bark"
+      "mat_b": "wood"
     },
     {
       "item_id": "club",
       "mat_a": "fur",
-      "mat_b": "bark"
+      "mat_b": "wood"
     },
     {
       "item_id": "mole_claw_knife",
-      "mat_a": "root",
+      "mat_a": "wood",
       "mat_b": "earth_shard"
     },
     {
       "item_id": "bullhide_girdle",
       "mat_a": "fur",
-      "mat_b": "root"
+      "mat_b": "wood"
     },
     {
       "item_id": "sprite_stone_staff",
       "mat_a": "earth_shard",
-      "mat_b": "bark"
+      "mat_b": "wood"
     },
     {
       "item_id": "ember_carapace",
@@ -215,12 +215,12 @@
     {
       "item_id": "spark_touched_wand",
       "mat_a": "lightning_shard",
-      "mat_b": "bark"
+      "mat_b": "wood"
     },
     {
       "item_id": "moss_woven_mantle",
       "mat_a": "fiber",
-      "mat_b": "root"
+      "mat_b": "wood"
     },
     {
       "item_id": "mire_hide_boots",
@@ -229,33 +229,33 @@
     },
     {
       "item_id": "wisp_thread_cowl",
-      "mat_a": "wisp_dust",
+      "mat_a": "dust",
       "mat_b": "fiber"
     },
     {
       "item_id": "shrine_light_charm",
-      "mat_a": "wisp_dust",
-      "mat_b": "holy_dust"
+      "mat_a": "dust",
+      "mat_b": "fiber"
     },
     {
       "item_id": "antler_greatclub",
       "mat_a": "hollow_antler",
-      "mat_b": "root"
+      "mat_b": "wood"
     },
     {
       "item_id": "oak_wand",
-      "mat_a": "bark",
+      "mat_a": "wood",
       "mat_b": "fur"
     },
     {
       "item_id": "ember_wand",
       "mat_a": "fire_shard",
-      "mat_b": "bark"
+      "mat_b": "wood"
     },
     {
       "item_id": "elder_staff",
-      "mat_a": "log",
-      "mat_b": "bark"
+      "mat_a": "wood",
+      "mat_b": "fiber"
     },
     {
       "item_id": "greatsword",
@@ -265,7 +265,7 @@
     {
       "item_id": "double_axe",
       "mat_a": "metal_scrap",
-      "mat_b": "log"
+      "mat_b": "wood"
     }
   ]
 }

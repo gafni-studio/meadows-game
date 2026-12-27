@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.39
+Materials, drops and recipes overhaul (issue #121). 22 crafting materials with `rarity` (9 common, 9 uncommon, 4 rare); Bark / Log / Root -> **Wood**, Wisp / Soul / Holy / Cursed Dust -> **Dust**, Earth Crystal -> Earth Shard; Ice Shard and Holy Essence removed; new Bone, Sharp Tooth, Thick Hide, Iron Ore, Rune Stone, Chieftain's Sigil, Diamond, Ancient Relic. Meadow Shrine is now the playable **Forest Shrine** east of the Veil Glade (Lv 8 Frost Moth, Wraith, 1-2 Old Stumps); Possessed Mouse, Night Stump, Dusk Wisp, Lantern Wisp removed. Drop tables reworked (Wood only on plant mobs, no Metal Scrap on animals, new uncommons). Root Lash and Spirit Flow move to the Magician: 7 + 7 skills. Ranks 1-5 of those 14 skills use the locked recipes; saves migrate old materials. Eight new items have no icon yet (see `docs/v0.5.39.md`).
+
 ## v0.5.37c
 Solhaven v2 art wired: the five buildings, Spirit Fountain and Sanctuary Tree use the `*_v2.png` carved-sandstone sprites (v1 files kept). Hall and Apothecary rescaled, plaza and terrace dressing respaced, rooftop nook lowered to match the shorter Apothecary. See `docs/v0.5.37c.md`.
 

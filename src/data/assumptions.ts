@@ -33,7 +33,7 @@ export const ASSUME = {
     // v0.5.29: the wolf is fast, the crawler slow, the Briar Boar walks like a Boar
     moss_wolf: 62, briar_boar: 42,
     // v0.5.34: the mouse scurries, the lantern wisp and the wraith drift, the widow skitters
-    possessed_mouse: 50, lantern_wisp: 44, soul_silk_widow: 46, wraith: 40, default: 36 } as Record<string, number>,
+    soul_silk_widow: 46, wraith: 40, default: 36 } as Record<string, number>,
   // Player movement (px/s, px/s², px/s). v0.1.3: 148 (was 190, ≈−22%).
   playerSpeed: 111, // v0.5.0: 25% slower (was 148)
   townSpeed: 78, // v0.5.2: walking pace in towns (areas with `town: true`)
@@ -94,8 +94,6 @@ export const MONSTER_FEEL: Record<string, MonsterFeel> = {
   moss_wolf: { acc: 13, eva: 12, kbRes: 0.4, range: 30, windupMs: [260, 400] },
   briar_boar: { acc: 12, eva: 7, kbRes: 0.55, range: 38, windupMs: [420, 540] },
   // v0.5.34: the mouse is quick, the lantern wisp floats and burns close, the widow bites from a short rear-up, the wraith drifts in slowly
-  possessed_mouse: { acc: 12, eva: 13, kbRes: 0.25, range: 24, windupMs: [240, 380] },
-  lantern_wisp: { acc: 13, eva: 14, kbRes: 0.25, range: 26, windupMs: [360, 520] },
   soul_silk_widow: { acc: 13, eva: 9, kbRes: 0.45, range: 32, windupMs: [320, 480] },
   wraith: { acc: 14, eva: 14, kbRes: 0.35, range: 28, windupMs: [420, 600] },
   // v0.3.0 Whisperwood. Lurker: short pause, then a heavy lunge-bite (range ~30). Toad: tongue lash (range ~44).
@@ -127,7 +125,6 @@ export const SHOT_KIND: Record<string, { speed: number; tex: string; spin: numbe
   wisp: { speed: 92, tex: 'fx.wisp_shot', spin: 0 },
   thornling: { speed: 150, tex: 'fx.thornling_shot', spin: 0 },
   shrine_wisp: { speed: 92, tex: 'fx.shrine_wisp_shot', spin: 0 },
-  dusk_wisp: { speed: 92, tex: 'fx.dusk_wisp_shot', spin: 0 },
   frost_moth: { speed: 92, tex: 'fx.frost_moth_shot', spin: 0 },
   mire_toad: { speed: 92, tex: 'fx.mire_toad_shot', spin: 0 },
 };
@@ -148,9 +145,7 @@ export const MOB_KIND: Record<string, MobKind> = {
   // v0.3.1: short charges
   boar: { lungeVx: 220 },
   moss_wolf: { lungeVx: 200 }, // v0.5.29
-  possessed_mouse: { lungeVx: 220 }, // v0.5.34
   soul_silk_widow: { lungeVx: 200 },
-  lantern_wisp: { fly: true },
   briar_boar: { lungeVx: 250 },
   angry_bull: { lungeVx: 260 },
 };
@@ -304,8 +299,8 @@ export const AFFINITY: Record<string, { weak?: School; immune?: School }> = {
   earth_sprite: { immune: 'elemental' }, ember_beetle: { immune: 'elemental' }, frost_moth: { immune: 'elemental' },
   cinderback: { immune: 'elemental' },
   // spirits keep their old Nature weakness
-  shrine_wisp: { weak: 'nature' }, dusk_wisp: { weak: 'nature' }, night_stump: { weak: 'nature' }, wisp: { weak: 'nature' },
-  lantern_wisp: { weak: 'nature' }, wraith: { weak: 'nature' }, possessed_mouse: { weak: 'nature' }, // v0.5.34
+  shrine_wisp: { weak: 'nature' }, wisp: { weak: 'nature' },
+  wraith: { weak: 'nature' }, // v0.5.34
 };
 export const WEAK_MUL = 1.5;
 

@@ -10,9 +10,9 @@ describe('v0.5.31/32 save migration', () => {
     p.storage = { pebble: 5, stone: 2, broken_twig: 1 };
     p.bagSlots = ['twig', 'fur', 'pebble', 'clay', null, 'iron_ore'];
     migrateMaterials(p);
-    expect(p.inventory).toEqual({ fur: 7, bark: 7, root: 5, stone: 9, earth_shard: 5, metal_scrap: 2, fiber: 5, log: 1, wool: 7 });
+    expect(p.inventory).toEqual({ fur: 7, wood: 13, stone: 9, earth_shard: 5, metal_scrap: 2, fiber: 5, iron_ore: 1, wool: 7 }); // v0.5.39: Bark/Root/Log -> Wood; Iron Ore is a live material again
     expect(p.storage).toEqual({ stone: 7 });
-    expect(p.bagSlots).toEqual(['fur', null, 'stone', null, null, null]);
+    expect(p.bagSlots).toEqual(['fur', null, 'stone', null, null, 'iron_ore']);
     for (const id of Object.keys(p.inventory)) expect(DB.items[id], id).toBeTruthy();
   });
 });

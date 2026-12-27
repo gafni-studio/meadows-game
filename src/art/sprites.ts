@@ -54,7 +54,6 @@ export const SPRITES: Record<string, SpriteSlot> = {
   'monster.frost_moth': char('monster_frost_moth', 40, 40, 0xbfe8ff, [10, 12, 3, 3]),
   'monster.spark_bug': char('monster_spark_bug', 36, 36, 0xf0d040, [10, 10, 3, 4]),
   'monster.shrine_wisp': char('monster_shrine_wisp', 36, 36, 0x9fe0ff, [10, 10, 3, 3]),
-  'monster.dusk_wisp': char('monster_dusk_wisp', 36, 36, 0x8a5ad0, [10, 10, 3, 3]),
   // v0.3.1: the Angry Bull (old Meadow Boar art, darker, a bit bigger) and the new Boar (scripts/draw-art-v031.py).
   'monster.angry_bull': char('monster_angry_bull', 58, 58, 0x5a2a1a, [14, 11, 1, 4]),
   'monster.boar': char('monster_boar', 44, 44, 0x7a5232, [14, 9, 1, 6], { frameW: 16, frameH: 16 }),
@@ -68,8 +67,6 @@ export const SPRITES: Record<string, SpriteSlot> = {
   // v0.5.34: every forest / spirit mob is a rig now (rigs/<id>/); these slots only size the hit box and the puppet (no PNGs).
   'monster.moss_wolf': { w: 46, h: 42, color: 0x5a6a4a, shape: 'roundrect' },
   'monster.briar_boar': { w: 54, h: 42, color: 0x6a4a3a, shape: 'roundrect' },
-  'monster.possessed_mouse': { w: 30, h: 28, color: 0x8a7aa0, shape: 'roundrect' },
-  'monster.lantern_wisp': { w: 30, h: 42, color: 0xffd98a, shape: 'roundrect' },
   'monster.soul_silk_widow': { w: 46, h: 36, color: 0x6a5a8a, shape: 'roundrect' },
   'monster.wraith': { w: 38, h: 54, color: 0x9ab4c8, shape: 'roundrect' },
   'monster.default': { w: 32, h: 32, color: 0xcc3355, shape: 'roundrect' },
@@ -125,7 +122,6 @@ export const SPRITES: Record<string, SpriteSlot> = {
   'fx.thornling_shot': { w: 28, h: 21, color: 0x8ac050, file: `${A}fx-chibi/thornling_shot.png` },
   'fx.wisp_shot': { w: 28, h: 17, color: 0xbfefff, shape: 'circle', file: `${A}fx-chibi/wisp_shot.png` },
   'fx.shrine_wisp_shot': { w: 30, h: 19, color: 0xbfefff, shape: 'circle', file: `${A}fx-chibi/shrine_wisp_shot.png` },
-  'fx.dusk_wisp_shot': { w: 26, h: 29, color: 0x9a7acc, shape: 'circle', file: `${A}fx-chibi/dusk_wisp_shot.png` },
   'fx.frost_moth_shot': { w: 24, h: 24, color: 0xbfefff, shape: 'circle', file: `${A}fx-chibi/frost_moth_shot.png` },
   'fx.mire_toad_shot': { w: 30, h: 14, color: 0x6a8a3a, shape: 'circle', file: `${A}fx-chibi/mire_toad_shot.png` },
   'fx.glow': { w: 16, h: 16, color: 0x7dff9b, shape: 'circle' },
@@ -139,7 +135,10 @@ export const DROP_SIZE = 26;
 // v0.5.28: the 11 unique-item icons now ship in icons-chibi, so only short_sword still borrows one
 const ICON_ALIAS: Record<string, string> = { short_sword: 'wooden_sword', briar_staff: 'briar_staff_v2', town_scroll: 'town_scroll_v2' }; // v0.5.34: v2 icons
 const iconName = (id: string) => ICON_ALIAS[id] ?? (DB.gear[id] ? id.replace(/^(leather|hide)_/, (_, s) => `${s}2_`) : id);
+/** v0.5.39: items whose painted icon is not made yet (flagged, not faked): no sprite, so the bag shows the plain glow. */
+export const MISSING_ICONS = new Set(['bone', 'sharp_tooth', 'thick_hide', 'iron_ore', 'rune_stone', 'chieftains_sigil', 'diamond', 'ancient_relic']);
 for (const id of Object.keys(DB.items)) {
+  if (MISSING_ICONS.has(id)) continue;
   SPRITES[`icon.${id}`] = { w: DROP_SIZE, h: DROP_SIZE, color: 0xbdbdbd, file: `${A}icons-chibi/${iconName(id)}.png` }; // v0.4.3: chibi icons
 }
 

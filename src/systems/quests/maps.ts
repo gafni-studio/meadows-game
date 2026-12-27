@@ -16,15 +16,15 @@ export const COLLECT: Record<string, Record<string, number>> = {
   'ql_warm_coat:2': { wool: 8, fur: 12 },
   'ql_dirt_keeps:2': { earth_shard: 8, stone: 4 },
   // v0.3.0 Whisperwood chain
-  'ql_lanterns:2': { wisp_dust: 4 },
+  'ql_lanterns:2': { dust: 4 },
   'ql_branches:2': { fiber: 4 },
   'ql_hollow:4': { fiber: 3 },
   'ql_antlers:2': { hollow_antler: 1 },
-  'ql_secret_shrine:1': { wisp_dust: 3 }, // v0.5.36: offered at the Lantern Shrine (INSPECT), no NPC
+  'ql_secret_shrine:1': { dust: 3 }, // v0.5.36: offered at the Lantern Shrine (INSPECT), no NPC
   // v0.5.37: Solhaven
   'ql_sol_forge:2': { metal_scrap: 6, stone: 8 },
-  'ql_sol_reagent:2': { wisp_dust: 6, spirit_essence: 3 },
-  'ql_sol_nook:1': { fiber: 2, wisp_dust: 2 }, // the rooftop nook shrine (INSPECT), no NPC
+  'ql_sol_reagent:2': { dust: 6, spirit_essence: 3 },
+  'ql_sol_nook:1': { fiber: 2, dust: 2 }, // the rooftop nook shrine (INSPECT), no NPC
 };
 /** Items shown as progress on a step before they are turned in (not consumed there). */
 export const PREVIEW: Record<string, Record<string, number>> = {

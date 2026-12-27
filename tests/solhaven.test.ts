@@ -111,7 +111,7 @@ describe('v0.5.37 Solhaven quests', () => {
     expect(Q.markerFor(p, 'torin')).toBe('?');
     talk(p, 'torin');
     expect(Q.isDone(p, 'ql_sol_forge')).toBe(true);
-    talk(p, 'lyra'); P.addItem(p, 'wisp_dust', 6); P.addItem(p, 'spirit_essence', 3);
+    talk(p, 'lyra'); P.addItem(p, 'dust', 6); P.addItem(p, 'spirit_essence', 3);
     talk(p, 'lyra');
     expect(Q.isDone(p, 'ql_sol_reagent')).toBe(true);
     expect(p.inventory.town_scroll).toBe(2);
@@ -125,7 +125,7 @@ describe('v0.5.37 Solhaven quests', () => {
     expect(Q.journal(p).some((j) => j.line === 'ql_sol_nook')).toBe(false);
     Q.onInspect(p, 'solhaven_nook');
     expect(Q.state(p, 'ql_sol_nook').step).toBe(1);
-    P.addItem(p, 'fiber', 2); P.addItem(p, 'wisp_dust', 2);
+    P.addItem(p, 'fiber', 2); P.addItem(p, 'dust', 2);
     Q.onInspect(p, 'solhaven_nook');
     expect(Q.isDone(p, 'ql_sol_nook')).toBe(true);
   });

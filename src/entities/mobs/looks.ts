@@ -56,10 +56,10 @@ export function idle(m: Monster, now: number): void {
       burst(m.scene, m.x + (Math.random() - 0.5) * 10, m.y - m.displayHeight * 0.4, 1, 0xe8fbff, { size: 1.6, spread: 10, fall: 14, ms: 900, add: true, depth: 7 });
     }
   }
-  if (id === 'lantern_wisp' || id === 'wraith') { // v0.5.34: a pale mote now and then (warm for the lantern, cold for the wraith)
+  if (id === 'wraith') { // v0.5.34: a pale mote now and then (cold for the wraith)
     if (now >= (e.nextMote ?? 0)) {
       e.nextMote = now + 300 + Math.random() * 300;
-      burst(m.scene, m.x + (Math.random() - 0.5) * 12, m.y - m.displayHeight * 0.5, 1, id === 'wraith' ? 0xbfd8f0 : 0xffd98a, { size: 1.6, spread: 6, up: 12, ms: 800, add: true, depth: 7 });
+      burst(m.scene, m.x + (Math.random() - 0.5) * 12, m.y - m.displayHeight * 0.5, 1, 0xbfd8f0, { size: 1.6, spread: 6, up: 12, ms: 800, add: true, depth: 7 });
     }
   }
   if (id === 'mire_toad' && e.throat) {
