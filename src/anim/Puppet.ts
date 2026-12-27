@@ -61,6 +61,8 @@ export class Puppet {
   /** held weapon: equipped weapon item id; undefined = the rig's own weapon art (everyone but the Hero) */
   weapon: string | undefined;
   heldWeapon = false;
+  /** v0.5.40: skip the held weapon (tucked away while climbing) */
+  hideWeapon = false;
 
   constructor(private scene: Phaser.Scene, readonly id: string, screenHeight: number, private depth: number) {
     this.rig = rigDef(id);
@@ -144,6 +146,7 @@ export class Puppet {
       const img = this.parts.get(name);
       if (!img) return;
       const t = w[bones.get(name)!];
+      if (this.hideWeapon && name === 'sword') return;
       if (this.heldWeapon && name === 'sword' && !this.weapon) return; // v0.5.33: bare fists, no held weapon
       const want = outfitFrame(name, pose.swap?.[name], this.worn, (f) => tex.has(f));
       let frame = want && tex.has(want) ? want : name;
