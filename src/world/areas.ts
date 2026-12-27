@@ -524,6 +524,9 @@ export const AREAS: Record<string, AreaGeometry> = {
     climbs: [
       { x: 12, y0: 0, y1: 5, kind: 'vine' }, { x: 42, y0: 0, y1: 5, kind: 'vine' }, { x: 84, y0: 0, y1: 5, kind: 'rope' },
       { x: 50, y0: 5, y1: 9, kind: 'rope' },
+      // v0.5.39: second climb at the far end of each long platform (two-sided access)
+      { x: 24, y0: 0, y1: 5, kind: 'rope' }, { x: 56, y0: 0, y1: 5, kind: 'rope' }, { x: 72, y0: 0, y1: 5, kind: 'vine' },
+      { x: 56, y0: 5, y1: 9, kind: 'vine' },
     ],
     decor: [
       { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 9 }, { slot: 'deco.fern', x: 20 }, { slot: 'deco.mushroom', x: 30 }, { slot: 'deco.lamp', x: 47 },

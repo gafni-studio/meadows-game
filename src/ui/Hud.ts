@@ -50,6 +50,12 @@ interface RewardPayload { line?: string; name: string; flavor: string; rows: str
 type Panel = 'inventory' | 'stats' | 'shop' | 'storage' | 'skills' | 'journal' | 'passives' | 'exchange' | 'upgrade' | 'dialog' | 'rewards' | 'pause' | 'keys' | 'confirm' | 'drop' | 'welcome';
 const PANELS: Panel[] = ['inventory', 'stats', 'shop', 'storage', 'skills', 'journal', 'passives', 'exchange', 'upgrade', 'dialog', 'rewards', 'pause', 'keys', 'confirm', 'drop', 'welcome'];
 const TYPE_ORDER = ['consumable', 'gear', 'currency', 'material', 'misc'];
+/** v0.5.39: 'uncommon' | 'rare' for materials, else ''. Commons stay plain. */
+const matRarity = (it?: { item_type: string; rarity?: string | null } | null): string => (it?.item_type === 'material' && (it.rarity === 'uncommon' || it.rarity === 'rare') ? it.rarity : '');
+const typeLabel = (it: { item_type: string; rarity?: string | null }): string => {
+  const base = TYPE_LABEL[it.item_type] ?? it.item_type;
+  return it.item_type === 'material' && it.rarity ? `${it.rarity[0].toUpperCase()}${it.rarity.slice(1)} ${base}` : base;
+};
 const TYPE_LABEL: Record<string, string> = { consumable: 'Consumable', gear: 'Gear', currency: 'Currency', material: 'Material', misc: 'Junk' };
 
 export class Hud {
@@ -772,7 +778,8 @@ export class Hud {
     const q = inst ? instanceQuality(inst) : '';
     const uni = inst && isUnique(inst.itemId);
     const magic = uni ? ' unique' : inst?.magic ? ' magic' : '';
-    return `<button class="tile${dim ? ' dim' : ''}${magic}${q ? ` q-${q}` : ''} t-${it?.item_type ?? 'empty'}" data-nav data-key="${key}" data-item="${itemId ?? ''}" data-mode="${mode}" ${extraAttr}>
+    const rar = matRarity(it) ? ` r-${matRarity(it)}` : ''; // v0.5.39: uncommon / rare materials get a tint
+    return `<button class="tile${dim ? ' dim' : ''}${magic}${rar}${q ? ` q-${q}` : ''} t-${it?.item_type ?? 'empty'}" data-nav data-key="${key}" data-item="${itemId ?? ''}" data-mode="${mode}" ${extraAttr}>
       ${it ? `<img src="${iconUrl(itemId!)}" alt="">` : '<span class="empty"></span>'}
       ${uni ? '<span class="spark uniq">★</span>' : inst?.magic ? '<span class="spark">✦</span>' : ''}
       ${mode === 'buy' && itemId && Q.questNeedsItem(Game.player, itemId) ? '<span class="qmark" title="Needed for a quest">!</span>' : ''}
@@ -970,7 +977,7 @@ export class Hud {
     const name = piece ? displayName(piece) : it.name;
     const ownedGear = isGear(id) ? P.gearCount(p, id) : 0;
     const worn = piece && Object.values(p.equipment).includes(piece.uid);
-    box.innerHTML = `<div class="pv-head"><img src="${iconUrl(id)}"><div><div class="pv-name${isUnique(id) ? ' unique' : piece?.magic ? ' magic' : ''}${piece ? ` q-${instanceQuality(piece)}` : ''}">${esc(name)}</div><div class="pv-type t-${it.item_type}">${TYPE_LABEL[it.item_type] ?? it.item_type}${piece ? ` · ${instanceQuality(piece)} roll` : ''}</div></div></div>
+    box.innerHTML = `<div class="pv-head"><img src="${iconUrl(id)}"><div><div class="pv-name${isUnique(id) ? ' unique' : piece?.magic ? ' magic' : ''}${piece ? ` q-${instanceQuality(piece)}` : ''}">${esc(name)}</div><div class="pv-type t-${it.item_type}${matRarity(it) ? ` r-${matRarity(it)}` : ''}">${typeLabel(it)}${piece ? ` · ${instanceQuality(piece)} roll` : ''}</div></div></div>
       <p>${esc(descOf(it))}</p>
       ${lines.length ? `<div class="pv-eff">${lines.join('<br>')}</div>` : ''}
       ${mode === 'buy' && buy !== null ? reqBox('Price', [{ ok: p.coins >= buy, name: 'Copper', have: p.coins, need: buy }]) : ''}
