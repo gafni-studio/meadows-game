@@ -62,6 +62,9 @@ export interface PlayerData {
   starterGear?: boolean;
   /** v0.5.15: the first-play Welcome notice was dismissed. Saves from before 0.5.15 count as welcomed. */
   welcomed?: boolean;
+  /** v0.5.41: quest lines pinned to the HUD tracker (max 3, in order) and the ones the player unpinned on purpose. Old saves: undefined. */
+  pins?: string[];
+  unpinned?: string[];
   /** v0.5.19: an open quest reward card, kept until claimed so a reload brings it back. */
   pendingReward?: { line?: string; name: string; flavor: string; rows: string[]; title?: string; final?: boolean } | null;
 }

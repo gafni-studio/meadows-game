@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.41** (branch `claude/issue-126-20261227-2228`): open-book Journal (tabs, zones, detail page, reward chips, `P` pin) and the 3-pin HUD tracker (`systems/pins.ts`, `ui/panels/journalData.ts`). Only `npm run verify`; not checked by eye (book layout at 1080p / 720p, tracker on parchment). See `docs/v0.5.41.md`.
 - **v0.5.40** (branch `art/ui-phase1-dialog`, PR #123): UI foundation (fonts, type scale, button hierarchy), wide bottom dialogue box with portraits + typewriter, NPC choice menu, Quest Offer / reward cards. Only `npm run verify`; not checked by eye (layout at 1080p / 720p, larger type in old windows). See `docs/v0.5.40.md`.
 - **v0.5.39** (branch `claude/issue-121-20261227-1946`): 22-material set with rarity, Forest Shrine (east of Veil Glade), four mobs removed, drop tables + 14 locked Rank 1-5 recipes, Root Lash / Spirit Flow to the Magician (7 + 7), save migration. Only `npm run verify`; not checked by eye (Forest Shrine layout, Magician tree layout). 8 item icons still to paint; Metal Scrap / Diamond / Bone / Sigil / Relic have no source until the Lv 10+ monsters. See `docs/v0.5.39.md`.
 - **v0.5.37c** (branch `claude/issue-116-20261227-0752`): Solhaven v2 sprites for 5 buildings, fountain, tree; rescaled/respaced props; rooftop nook 14 -> 11. Only `npm run verify`; not checked by eye. See `docs/v0.5.37c.md`.
