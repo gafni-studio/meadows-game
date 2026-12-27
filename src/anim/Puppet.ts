@@ -198,6 +198,9 @@ export class Puppet {
     return { x: d.x + d.f * cx * this.s * this.mulX, y: d.y + cy * this.s * this.mulY };
   }
 
+  /** v0.5.42: the part images in draw order (the Hero doll in the Character menu renders them into its own texture). */
+  partImages(): Phaser.GameObjects.Image[] { return [...this.parts.values()].sort((a, b) => a.depth - b.depth); }
+
   setDepth(d: number): void { this.depth = d; }
 
   destroy(): void { this.parts.forEach((i) => i.destroy()); this.parts.clear(); }

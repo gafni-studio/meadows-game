@@ -4,7 +4,7 @@ import { DB, xpToNext, shopPrice, vendorBuyPrice, consumableEffect, descOf } fro
 import { ASSUME } from '../data/assumptions';
 import { DEV_CONSOLE } from '../config';
 import { Game } from '../systems/GameState';
-import { resetAndReload } from '../systems/Save';
+import { resetAndReload, exportSave } from '../systems/Save';
 import { runCommand } from '../systems/Cheats';
 import * as P from '../systems/Player';
 import { iconUrl, skillIconUrl } from '../art/sprites';
@@ -21,6 +21,10 @@ import { renderUpgrade, renderUpgradePreview } from './panels/upgrade';
 import { playSfx, getAudio, setAudio } from '../systems/Sfx';
 import { routeNpc } from './panels/npc';
 import { renderSkills, renderSkillPreview } from './panels/skills';
+import { dollHtml, coreStatsHtml, derivedHtml } from './panels/charSheet';
+import { paintHeroDoll } from './heroDoll';
+import { menuTabsHtml, isMenuPanel, type MenuPanel } from './menuTabs';
+import { rarityOf, gearChips, wornFor, lockBadge } from './gearDiff';
 import { installListSelect, LIST_PANELS } from './select';
 import { renderJournal, journalKey, journalTab, pinLine } from './panels/journal';
 import type { JTab } from './panels/journalData';
@@ -102,7 +106,7 @@ export class Hud {
   private rebinding: BindAction | null = null;
   private dropItem: string | null = null;
   private dropUid: string | null = null;
-  private invTab: 'all' | 'gear' | 'consumable' | 'material' | 'misc' = 'all';
+  private invTab: 'all' | 'gear' | 'consumable' | 'material' | 'misc' | 'quest' = 'all';
   private helpOpen = false;
   private trackHidden = (typeof localStorage !== 'undefined' && localStorage.getItem('meadows.trackHidden') === '1');
 
@@ -239,10 +243,13 @@ export class Hud {
     }
     if (!e.ctrlKey && !e.altKey && !e.metaKey) {
       if ((k === 'h' || k === 'H') && !top && !e.repeat) { this.helpOpen = !this.helpOpen; this.paintHelp(); return; }
-      if (k === 'i' || k === 'I') { this.toggle('inventory'); return; }
-      if (k === 'c' || k === 'C') { this.toggle('stats'); return; }
-      if (k === 'k' || k === 'K') { this.toggle('skills'); return; }
-      if (k === 'j' || k === 'J') { this.toggle('journal'); return; }
+      // v0.5.42: a menu hotkey never opens on top of an NPC conversation
+      const talking = this.stack.includes('dialog');
+      if (talking && 'iIcCkKjJ'.includes(k) && k.length === 1) return;
+      if (k === 'i' || k === 'I') { this.menuKey('inventory'); return; }
+      if (k === 'c' || k === 'C') { this.menuKey('stats'); return; }
+      if (k === 'k' || k === 'K') { this.menuKey('skills'); return; }
+      if (k === 'j' || k === 'J') { this.menuKey('journal'); return; }
       if (k === 't' || k === 'T') { this.toggle('passives'); return; }
       if (k === 'l' || k === 'L') {
         e.preventDefault();
@@ -673,6 +680,18 @@ export class Hud {
     this.sel.skills = `sk:${hit[1]}`;
     setTimeout(() => { this.afterRewardsOpen = true; this.open('skills'); this.afterRewardsOpen = false; }, 0);
   }
+  /** v0.5.42: a menu-bar tab click (or a hotkey while another menu is open): swap the open menu window for the chosen one. */
+  switchMenu(to: MenuPanel): void {
+    for (const m of ['stats', 'inventory', 'skills', 'journal', 'pause'] as const) if (m !== to && this.stack.includes(m)) { this.stack = this.stack.filter((x) => x !== m); if (m === 'skills') this.atCalden = false; }
+    this.open(to);
+  }
+  /** The menu window on top, if any (for the shared tab bar). */
+  openMenu(): MenuPanel | undefined { return [...this.stack].reverse().find((x): x is MenuPanel => isMenuPanel(x)); }
+  /** v0.5.42: a menu hotkey closes its own window, swaps from another menu, or opens fresh. */
+  private menuKey(p: MenuPanel): void {
+    if (this.stack.includes(p)) { this.close(p); return; }
+    if (this.openMenu() && this.stack[this.stack.length - 1] === this.openMenu()) this.switchMenu(p); else this.open(p);
+  }
   private toggle(p: Panel) { if (this.stack.includes(p)) this.close(p); else this.open(p); }
 
   /** Open a multi-page talk. Enter, E, Space or click advances once the line has typed out; the last page runs onFinish (after the Offer card, for a quest offer). Esc closes without finishing. */
@@ -845,14 +864,18 @@ export class Hud {
     if (this.stack.includes('pause')) {
       const saved = p.savedAt ? new Date(p.savedAt).toLocaleTimeString() : 'never';
       const au = getAudio();
-      $('#p-pause').innerHTML = `<h3>Menu</h3><p>Last saved: ${saved}${p.cheated ? ' · <span class="warn">test console used</span>' : ''}</p>
-        <div class="btns col"><button data-nav data-key="resume" data-close="pause">Resume</button>
-        <button data-nav data-key="save" data-act="save">Save now</button>
-        <button data-nav data-key="keys" data-act="openkeys">Keybindings</button>
-        <button data-nav data-key="mute" data-aud="mute">Sound: ${au.muted ? 'Off' : 'On'}</button>
-        <div class="aud-row"><button class="step" data-nav data-key="mdn" data-aud="music" data-step="-0.05">−</button> Music ${Math.round(au.music * 100)}% <button class="step" data-nav data-key="mup" data-aud="music" data-step="0.05">+</button></div>
-        <div class="aud-row"><button class="step" data-nav data-key="sdn" data-aud="sfx" data-step="-0.05">−</button> Effects ${Math.round(au.sfx * 100)}% <button class="step" data-nav data-key="sup" data-aud="sfx" data-step="0.05">+</button></div>
-        <button data-nav data-key="reset" data-act="reset" class="danger">New game (erase save)</button></div>${hint('↑↓←→ select · Enter choose · Esc close')}`;
+      // v0.5.42: Settings tab of the unified menu: audio, keybind quick-reference, save / export / reset.
+      const quick = BIND_ROWS.slice(0, 6).map((r) => `<span class="kq"><kbd>${keyLabel(bindOf(r.action))}</kbd><span>${esc(r.label)}</span></span>`).join('');
+      $('#p-pause').innerHTML = `<div class="frame-title">Settings<button class="x" data-close="pause">×</button></div>${menuTabsHtml('pause')}
+        <div class="set-grid"><section><h4>Audio</h4>
+        <div class="set-row"><span class="sr-l">Sound</span><button data-nav data-key="mute" data-aud="mute" class="sr-wide">${au.muted ? 'Off' : 'On'}</button></div>
+        <div class="set-row"><span class="sr-l">Music</span><button class="step" data-nav data-key="mdn" data-aud="music" data-step="-0.05">−</button><span class="sr-v">${Math.round(au.music * 100)}%</span><button class="step" data-nav data-key="mup" data-aud="music" data-step="0.05">+</button></div>
+        <div class="set-row"><span class="sr-l">Effects</span><button class="step" data-nav data-key="sdn" data-aud="sfx" data-step="-0.05">−</button><span class="sr-v">${Math.round(au.sfx * 100)}%</span><button class="step" data-nav data-key="sup" data-aud="sfx" data-step="0.05">+</button></div></section>
+        <section><h4>Keys</h4><div class="kquick">${quick}</div><div class="set-row"><button data-nav data-key="keys" data-act="openkeys" class="sr-wide">Rebind keys</button></div></section>
+        <section><h4>Save</h4><p class="muted">Last saved: ${saved}${p.cheated ? ' · <span class="warn">test console used</span>' : ''}</p>
+        <div class="aud-row"><button data-nav data-key="save" data-act="save">Save now</button><button data-nav data-key="export" data-act="export">Export save</button></div>
+        <div class="aud-row"><button data-nav data-key="reset" data-act="reset" class="danger">New game (erase save)</button></div></section></div>
+        <div class="btns"><button data-nav data-key="resume" data-close="pause">Resume</button></div>${hint('↑↓←→ select · Enter choose · Esc close')}`;
     }
     if (this.stack.includes('keys')) {
       const rows = BIND_ROWS.map((r) => `<div class="aud-row">${r.label}: <button data-nav data-key="bind:${r.action}" data-act="rebind" data-bind="${r.action}">${this.rebinding === r.action ? 'press a key…' : keyLabel(bindOf(r.action))}</button></div>`).join('');
@@ -872,8 +895,11 @@ export class Hud {
     const uni = inst && isUnique(inst.itemId);
     const magic = uni ? ' unique' : inst?.magic ? ' magic' : '';
     const rar = matRarity(it) ? ` r-${matRarity(it)}` : ''; // v0.5.39: uncommon / rare materials get a tint
-    return `<button class="tile${dim ? ' dim' : ''}${magic}${rar}${q ? ` q-${q}` : ''} t-${it?.item_type ?? 'empty'}" data-nav data-key="${key}" data-item="${itemId ?? ''}" data-mode="${mode}" ${extraAttr}>
+    const locked = !!itemId && mode !== 'equipped' && mode !== 'buy' && !!DB.gear[itemId] && !P.canEquip(Game.player, itemId).ok; // v0.5.42
+    const ro = itemId ? ` ro-${rarityOf(itemId, inst, Q.questNeedsItem(Game.player, itemId))}` : ''; // v0.5.42: outline colour = rarity
+    return `<button class="tile${dim ? ' dim' : ''}${magic}${rar}${ro}${locked ? ' locked' : ''}${q ? ` q-${q}` : ''} t-${it?.item_type ?? 'empty'}" data-nav data-key="${key}" data-item="${itemId ?? ''}" data-mode="${mode}" ${extraAttr}>
       ${it ? `<img src="${iconUrl(itemId!)}" alt="">` : '<span class="empty"></span>'}
+      ${locked ? '<span class="lockmark" title="Requirement not met">🔒</span>' : ''}
       ${uni ? '<span class="spark uniq">★</span>' : inst?.magic ? '<span class="spark">✦</span>' : ''}
       ${mode === 'buy' && itemId && Q.questNeedsItem(Game.player, itemId) ? '<span class="qmark" title="Needed for a quest">!</span>' : ''}
       ${qty ? `<span class="qty">${qty}</span>` : ''}<span class="price">${price}</span></button>`;
@@ -924,11 +950,11 @@ export class Hud {
     const items = this.bagTiles();
     const tabBtn = (id: typeof this.invTab, label: string) =>
       `<button data-nav data-key="tab:${id}" data-invtab="${id}" class="${this.invTab === id ? 'on' : ''}">${label}</button>`;
-    $('#p-inventory').innerHTML = `<div class="frame-title">Inventory <small>(I)</small><button class="x" data-close="inventory">×</button></div>
+    $('#p-inventory').innerHTML = `<div class="frame-title">Inventory<button class="x" data-close="inventory">×</button></div>${menuTabsHtml('inventory')}
       <div class="tabs"><span class="label">Equipped</span><span class="coins"><img src="${iconUrl('copper_coin')}"> ${p.coins}</span></div>
       <div class="grid eq">${eq}</div>
       <div class="tabs bagtabs">
-        ${tabBtn('all', 'All')}${tabBtn('gear', 'Gear')}${tabBtn('consumable', 'Consumables')}${tabBtn('material', 'Materials')}${tabBtn('misc', 'Junk')}
+        ${tabBtn('all', 'All')}${tabBtn('gear', 'Gear')}${tabBtn('consumable', 'Consumables')}${tabBtn('material', 'Materials')}${tabBtn('misc', 'Junk')}${tabBtn('quest', 'Quest')}
       </div>
       <div class="split"><div class="grid bag">${items}</div><div class="preview" id="inv-preview"></div></div>
       ${hint(this.held ? 'Moving: ←↑↓→ pick a slot · Enter / M place · Esc cancel' : '←↑↓→ select · Enter use/equip · 2× click use · Tab filter · consumable key binds · M move · X drop · Esc close')}`;
@@ -950,8 +976,10 @@ export class Hud {
       if (tab === 'consumable') return ty === 'consumable';
       if (tab === 'material') return ty === 'material' || ty === 'currency';
       if (tab === 'misc') return ty === 'misc';
+      if (tab === 'quest') return Q.questNeedsItem(p, piece0(ref));
       return true;
     };
+    const piece0 = (ref: string) => p.gearItems[ref]?.itemId ?? ref;
     const attrFor = (_id: string, uid?: string) => uid ? `data-uid="${uid}"` : '';
     return P.layout(p, 'bag').map((ref, i) => {
       if (!match(ref)) return '';
@@ -1014,33 +1042,22 @@ export class Hud {
     const g = DB.gear[id];
     const piece = el.dataset.uid ? P.inst(p, el.dataset.uid) : undefined;
     const lines: string[] = [];
+    let chipsHtml = '', lockHtml = '', lock: string | null = null;
     if (eff.hp) lines.push(`+${eff.hp} HP`);
     if (eff.mp) lines.push(`+${eff.mp} MP`);
     if (eff.travel) lines.push('Returns you to the nearest town or camp');
     if (eff.buff) lines.push(`+${eff.buff.speedPct}% move & attack speed, ${eff.buff.durationS}s`);
     if (g) {
-      // v0.5.25: only the stats this piece itself gives, each with a delta against what is worn in the slot (no hero totals).
-      const q = piece ? instanceQuality(piece) : 'avg';
-      const worn = el.dataset.mode === 'equipped' ? undefined : P.inst(p, p.equipment[g.slot as P.EquipSlot] ?? '');
-      const wornG = worn && worn !== piece ? worn : undefined;
-      const wd = piece ? piece.weaponDamage : g.weapon_damage, df = piece ? piece.defense : g.defense;
-      const stat = (label: string, v: number, other: number, extra = '') => {
-        if (v <= 0 && !(wornG && other > 0)) return;
-        const d = wornG ? v - other : 0;
-        const dl = d ? ` <span class="${d > 0 ? 'delta-up' : 'delta-down'}">(${d > 0 ? '+' : ''}${d})</span>` : '';
-        lines.push(`${label} <span class="q-${q}">${label === 'Defense' ? '+' : ''}${v}</span>${extra}${dl}`);
-      };
-      stat('Weapon damage', wd, wornG?.weaponDamage ?? 0, ` ×${piece?.statMultiplier ?? g.stat_multiplier}`);
-      stat('Magic attack', g.magic_attack ?? 0, wornG ? (DB.gear[wornG.itemId]?.magic_attack ?? 0) : 0);
-      stat('Defense', df, wornG?.defense ?? 0);
+      // v0.5.42: stat chips with green +X / red -X against the worn piece (gearDiff.ts); the detail lines below stay short.
+      const cmp = piece && el.dataset.mode !== 'equipped' ? wornFor(p, piece) : undefined;
+      if (piece) chipsHtml = gearChips(piece, cmp).map((c) => `<span class="chip chip-${c.key}"><b>${esc(c.label)}</b> ${c.value}${c.diff ? `<i class="${c.diff > 0 ? 'delta-up' : 'delta-down'}">${c.diff > 0 ? '+' : ''}${c.diff}</i>` : ''}</span>`).join('');
+      lock = lockBadge(p, id);
+      if (lock && el.dataset.mode !== 'equipped') lockHtml = `<span class="lock-badge">🔒 ${esc(lock)}</span>`;
       if (piece && U.levelOf(piece) > 0) lines.push(`Upgrade: +${U.levelOf(piece)} / +${U.MAX_UPGRADE}`);
       if (g.family) lines.push(`Family: ${U.FAMILY_NAME[g.family]}`);
       if (isUnique(id)) lines.push(`<span class="unique-tag">Unique</span>${uniqueLines(id).map((l) => `<br>${esc(l)}`).join('')}`);
-      if (piece?.magic) lines.push(`<span class="magic-tag">Magic · ${esc(piece.prefix ?? '')}</span>${piece.affixes.map((a) => `<br>${esc(formatAffix(a))}`).join('')}`);
+      if (piece?.magic) lines.push(`<span class="magic-tag">Magic · ${esc(piece.prefix ?? '')}</span>`);
       lines.push(`Slot: ${g.slot}`);
-      if (g.required_stat && g.required_value > 0) lines.push(`Requires ${g.required_value} ${g.required_stat === 'any' ? 'total points' : g.required_stat}`);
-      const chk = P.canEquip(p, id);
-      if (!chk.ok && el.dataset.mode !== 'equipped') lines.push(`<span class="warn">${esc(chk.reason ?? '')}</span>`);
     }
     const buy = shopPrice(id, this.shopVendor);
     const mode = el.dataset.mode ?? '';
@@ -1049,7 +1066,7 @@ export class Hud {
     if (mode === 'buy' && buy !== null) btns.push(`<button data-buy="${id}">Buy 1 (${buy}c)</button>`);
     if (mode === 'sell' && vendorBuyPrice(id, piece) !== null) btns.push(`<button data-sell="${id}"${piece ? ` data-uid="${piece.uid}"` : ''}>Sell 1 (${vendorBuyPrice(id, piece)}c)</button>`);
     if (mode === 'inv' && usable) btns.push(`<button data-use="${id}">Use</button>`);
-    if (mode === 'inv' && g && piece) btns.push(`<button data-equip="${piece.uid}">Equip</button>`);
+    if (mode === 'inv' && g && piece) btns.push(lock ? `<button disabled class="locked-btn" title="${esc(lock)}">Equip · ${esc(lock)}</button>` : `<button data-equip="${piece.uid}">Equip</button>`);
     if ((mode === 'storage' || mode === 'bagstore') && el.dataset.xfer) btns.push(`<button data-xfer="1" data-c="${el.dataset.c}" data-idx="${el.dataset.idx}">${mode === 'storage' ? 'Take' : 'Store'}</button>`);
     if (mode === 'equipped' && el.dataset.slot) btns.push(`<button data-unequip="${el.dataset.slot}">Unequip</button>`);
     if (mode === 'inv') {
@@ -1061,7 +1078,7 @@ export class Hud {
     const action: Record<string, string> = {
       buy: buy !== null ? (p.coins >= buy ? 'Enter: buy 1' : '<span class="warn">Not enough copper</span>') : '',
       sell: vendorBuyPrice(id, piece) !== null ? 'Enter: sell 1' : `<span class="warn">${this.shopVendor === 'bramble' ? 'Bramble' : this.shopVendor === 'lyra' ? 'Lyra' : 'Mara'} does not buy this</span>`,
-      inv: (usable ? 'Enter: use' : g ? 'Enter: equip' : '') + (mode === 'inv' ? ' · M: move · X: drop' : ''),
+      inv: (usable ? 'Enter: use' : g ? (lock ? '' : 'Enter: equip') : '') + (mode === 'inv' ? ' · M: move · X: drop' : ''),
       equipped: 'Enter: unequip',
       storage: 'Enter: take the stack · 1: take one',
       bagstore: 'Enter: store the stack · 1: store one',
@@ -1069,7 +1086,9 @@ export class Hud {
     const name = piece ? displayName(piece) : it.name;
     const ownedGear = isGear(id) ? P.gearCount(p, id) : 0;
     const worn = piece && Object.values(p.equipment).includes(piece.uid);
-    box.innerHTML = `<div class="pv-head"><img src="${iconUrl(id)}"><div><div class="pv-name${isUnique(id) ? ' unique' : piece?.magic ? ' magic' : ''}${piece ? ` q-${instanceQuality(piece)}` : ''}">${esc(name)}</div><div class="pv-type t-${it.item_type}${matRarity(it) ? ` r-${matRarity(it)}` : ''}">${typeLabel(it)}${piece ? ` · ${instanceQuality(piece)} roll` : ''}</div></div></div>
+    box.innerHTML = `<div class="pv-head"><img src="${iconUrl(id)}"><div><div class="pv-name${isUnique(id) ? ' unique' : piece?.magic ? ' magic' : ''}${piece ? ` q-${instanceQuality(piece)}` : ''}">${esc(name)}</div><div class="pv-type t-${it.item_type}${matRarity(it) ? ` r-${matRarity(it)}` : ''}">${typeLabel(it)}${piece ? ` · ${instanceQuality(piece)} roll` : ''}</div>
+      <span class="rar-pill rp-${rarityOf(id, piece, Q.questNeedsItem(p, id))}">${rarityOf(id, piece, Q.questNeedsItem(p, id))}</span></div></div>
+      ${chipsHtml ? `<div class="chips">${chipsHtml}</div>` : ''}${lockHtml}
       <p>${esc(descOf(it))}</p>
       ${lines.length ? `<div class="pv-eff">${lines.join('<br>')}</div>` : ''}
       ${mode === 'buy' && buy !== null ? reqBox('Price', [{ ok: p.coins >= buy, name: 'Copper', have: p.coins, need: buy }]) : ''}
@@ -1238,22 +1257,7 @@ export class Hud {
 
   private renderStats() {
     const p = Game.player;
-    // v0.3.1: plain wording — what a stat raises, not by how much (numbers live on the character screen).
-    const desc: Record<string, string> = { STR: 'Raises attack and max HP.', INT: 'Raises max MP and magic damage.', AGI: 'Raises speed and crit.', SPI: 'Raises HP regen and MP regen.' };
-    // v0.2.6: the number is the TOTAL the player has (points + gear), with the gear part named next to it.
-    const rows = P.STATS.map((s) => {
-      const gearPts = P.affixBonus(p, s);
-      // v0.5.15: fixed columns + an always-present plus box (greyed when no points) so a click never moves the row
-      return `<button class="statrow${p.unspent ? ' can' : ''}" data-nav data-key="stat:${s}" data-stat="${s}" ${p.unspent ? '' : 'aria-disabled="true"'}>
-      <b>${s}</b><span class="v">${P.statOf(p, s)}${gearPts ? ` <em class="gear">(+${gearPts})</em>` : ''}</span><span class="plus">+</span><small>${desc[s]}</small></button>`;
-    }).join('');
-    const SLOT_NAME: Record<string, string> = { weapon: 'Weapon', head: 'Head', torso: 'Torso', legs: 'Legs', gloves: 'Gloves', boots: 'Boots' };
     const worn = P.EQUIP_SLOTS.map((slot) => ({ slot, g: P.inst(p, p.equipment[slot]) })).filter((x): x is { slot: P.EquipSlot; g: GearInstance } => !!x.g);
-    const equipRows = worn.map(({ slot, g }) => {
-      const base = g.weaponDamage > 0 ? `Weapon damage ${g.weaponDamage + U.weaponBonus(g)} (×${g.statMultiplier.toFixed(2)})` : g.defense > 0 ? `Defense +${g.defense + U.defenseBonus(g)}` : '';
-      const aff = g.affixes.map((a) => formatAffix(a)).join(', ');
-      return `<tr><td>${SLOT_NAME[slot]}</td><td><b>${esc(displayName(g))}</b> — ${[base, aff].filter(Boolean).join(' · ')}</td></tr>`;
-    }).join('');
     const gearDef = worn.reduce((a, x) => a + x.g.defense + U.defenseBonus(x.g), 0);
     const wpn = P.inst(p, p.equipment.weapon);
     const gearBits: string[] = [];
@@ -1266,22 +1270,16 @@ export class Hud {
       if (v) gearBits.push(formatAffix({ stat: a, value: Math.round(v * 100) / 100 }));
     }
     const syn = U.synergies(p).map((x) => `<div class="muted syn${x.active ? ' on' : ''}">${esc(U.synergyLine(x))}</div>`).join('');
-    const equipHtml = worn.length
-      ? `<div class="equip-title">Equipment</div><table class="derived equip">${equipRows}</table><div class="muted equip-total">From gear: ${esc(gearBits.join(' · ') || 'nothing')}</div>${syn ? `<div class="equip-title">Synergies</div>${syn}` : ''}`
-      : '';
     const rage = Sk.rageNumbers(p);
-    $('#p-stats').innerHTML = `<div class="frame-title">Hero <small>(C)</small><button class="x" data-close="stats">×</button></div>
-      <p class="pts-line">Level ${p.level} Hero · ${p.unspent ? `<span class="pts big">▲ ${p.unspent} point${p.unspent > 1 ? 's' : ''} to spend</span>` : 'No points to spend'}</p>
-      <div class="statlist">${rows}</div>
-      <table class="derived">
-        <tr><td>Attack</td><td>${P.attack(p)}</td></tr><tr><td>Magic attack</td><td>${P.magicAttack(p)}</td></tr><tr><td>Defense</td><td>${P.defense(p)}</td></tr>
-        <tr><td>Max HP / MP</td><td>${P.maxHp(p)} / ${P.maxMp(p)}</td></tr>
-        <tr><td>Accuracy / Evasion</td><td>${P.accuracy(p).toFixed(1)} / ${P.evasion(p).toFixed(1)}</td></tr>
-        <tr><td>MP regen</td><td>${P.mpRegenPerSec(p).toFixed(2)}/s</td></tr>
-        <tr><td>Crit chance</td><td>${P.critChance(p).toFixed(1)}%</td></tr>
-        <tr><td>Attack interval</td><td>${(P.attackIntervalMs(p) / 1000).toFixed(2)}s</td></tr>
-        ${(Game.buffs.rage ?? 0) > Date.now() ? `<tr><td>Rage</td><td>+${rage.atk} attack / -${rage.def} defense <em>(active)</em></td></tr>` : ''}
-      </table>${equipHtml}${hint('↑↓ select · Enter +1 point · Esc close')}`;
+    const selSlot = this.sel.stats?.startsWith('slot:') ? this.sel.stats.slice(5) : undefined;
+    $('#p-stats').innerHTML = `<div class="frame-title">Character<button class="x" data-close="stats">×</button></div>${menuTabsHtml('stats')}
+      <div class="charsheet"><div class="cs-left">${dollHtml(p, selSlot)}<div class="preview" id="stats-preview"><p class="muted">Pick a slot to inspect or unequip.</p></div></div>
+      <div class="cs-right"><p class="pts-line">Level ${p.level} Hero · ${p.unspent ? `<span class="pts big">▲ ${p.unspent} point${p.unspent > 1 ? 's' : ''} to spend</span>` : 'No points to spend'}</p>
+      <div class="statlist">${coreStatsHtml(p)}</div>${derivedHtml(p)}
+      ${(Game.buffs.rage ?? 0) > Date.now() ? `<div class="muted">Rage: +${rage.atk} attack / -${rage.def} defense (active)</div>` : ''}
+      ${gearBits.length ? `<div class="muted equip-total">From gear: ${esc(gearBits.join(' · '))}</div>` : ''}${syn}</div></div>${hint('↑↓ select · Enter +1 point · Esc close')}`;
+    paintHeroDoll(Game.scene, document.querySelector<HTMLCanvasElement>('#p-stats canvas.doll-cv')); // v0.5.42: live rig, so gear changes show at once
+    if (selSlot) { const el = document.querySelector<HTMLElement>(`#p-stats [data-dollslot="${selSlot}"]`); if (el) this.renderPreview('stats', el); }
   }
 
   private onClick(e: MouseEvent) {
@@ -1320,6 +1318,8 @@ export class Hud {
     if (d.dlg === 'notnow') { this.finishTalk(false); return; }
     if (d.dlg === 'opt') { const o = this.dlgMenu[Number(d.i)]; this.close('dialog'); o?.run(); return; }
     if (d.dlg === 'back') { this.backTalk(); t.blur(); return; }
+    if (d.dollslot) { this.sel.stats = `slot:${d.dollslot}`; this.renderPanels(); return; }
+    if (d.menu) { this.switchMenu(d.menu as MenuPanel); t.blur(); return; }
     if (d.jtab) { journalTab.current = d.jtab as JTab; this.sel.journal = undefined; }
     else if (d.pinrow || d.pin) { this.pinQuest((d.pinrow ?? d.pin)!); }
     else if (d.close) this.close(d.close as Panel);
@@ -1393,6 +1393,7 @@ export class Hud {
       const ok = price !== null && (uid ? !!P.removeGear(p, uid) : P.removeItem(p, d.sell));
       if (ok && price !== null) { p.coins += price; this.toast(`Sold ${DB.items[d.sell].name} for ${price}c`, 'loot'); playSfx('sell'); Game.save(); }
     } else if (d.act === 'save') { Game.save(); this.toast('Saved', 'info'); }
+    else if (d.act === 'export') { Game.save(); exportSave(p); this.toast('Save exported', 'info'); }
     else if (d.act === 'objectives') this.showTracker();
     else if (d.act === 'reset') { this.sel.confirm = 'no'; this.open('confirm'); }
     else if (d.act === 'erase') { resetAndReload(); }
