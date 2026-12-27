@@ -1,4 +1,4 @@
-/** v0.5.38: Pilgrim's Ascent: three zones, two rigged mobs, the quest arc, the forge and Sunburst Cleave. */
+/** v0.5.38: Pilgrim's Ascent: three zones, two rigged mobs, the quest arc, the forge and Crescent Cleave. */
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { DB } from '../src/data/db';
@@ -64,7 +64,7 @@ describe("v0.5.38 Pilgrim's Ascent zones", () => {
 });
 
 describe("v0.5.38 mobs and drops", () => {
-  it('both are rigs, follow the level curve, one essence family each, with a modest Sunstone Shard rate', () => {
+  it('both are rigs, follow the level curve, one essence family each, with a modest Citrine Shard rate', () => {
     for (const [id, lv] of [['sun_ram', 11], ['lantern_moth', 12]] as const) {
       const m = DB.monsters[id];
       expect(MOB_RIGS[id].rig).toBe(id);
@@ -88,14 +88,14 @@ describe("v0.5.38 mobs and drops", () => {
   });
 });
 
-describe("v0.5.38 quests, forge and Sunburst Cleave", () => {
+describe("v0.5.38 quests, forge and Crescent Cleave", () => {
   const welcomed = () => {
     const { p } = freshHero();
     p.level = 11;
     for (const l of ['ql_sol_welcome', 'ql_sol_bounty', 'ql_sol_forge', 'ql_sol_reagent']) p.questLog = { ...p.questLog, [l]: { step: 9, done: true } };
     return p;
   };
-  it('the arc runs Kestrel, then Torin and Lyra, then Orion, who opens Sunburst Cleave', () => {
+  it('the arc runs Kestrel, then Torin and Lyra, then Orion, who opens Crescent Cleave', () => {
     const p = welcomed();
     Q.offerAll(p, true);
     expect(Q.state(p, 'ql_pa_road').step).toBe(1);
@@ -131,13 +131,13 @@ describe("v0.5.38 quests, forge and Sunburst Cleave", () => {
     expect(Q.isDone(p, 'ql_pa_relic')).toBe(true);
     expect(p.inventory.grotto_relic).toBe(1);
   });
-  it('Sunburst Cleave: Warrior Path after Power Strike, 2200 ms cooldown, a recipe at every rank with Sunstone and Essence', () => {
+  it('Crescent Cleave: Warrior Path after Power Strike, 2200 ms cooldown, a recipe at every rank with Citrine and Essence', () => {
     const s = Sk.skill('sunburst_cleave')!;
     expect([s.path_id, s.prev_skill_id, s.type]).toEqual(['warrior', 'power_strike', 'active']);
     expect(Sk.cooldownOf('sunburst_cleave')).toBe(2200);
     for (let r = 1; r <= 10; r++) expect(Sk.nextCost('sunburst_cleave', r).map((c) => c.itemId)).toEqual(expect.arrayContaining(['monster_essence', 'sunstone_shard']));
   });
-  it('Torin forges the Sunstone gear only after Sunstone for the Forge, for materials and copper, at its level', () => {
+  it('Torin forges the Citrine gear only after Citrine for the Forge, for materials and copper, at its level', () => {
     const p = welcomed();
     expect(F.RECIPES.map((r) => r.itemId)).toEqual(['sunstone_blade', 'sunstone_vest', 'amber_charm']);
     for (const r of F.RECIPES) expect(DB.gear[r.itemId], r.itemId).toBeTruthy();
@@ -153,7 +153,7 @@ describe("v0.5.38 quests, forge and Sunburst Cleave", () => {
     p.level = 11;
     expect(F.craft(p, 'forge_amber_charm')).toMatch(/level 12/);
   });
-  it('Sunstone gear sits above the Lv 9-10 gear, conservatively', () => {
+  it('Citrine gear sits above the Lv 9-10 gear, conservatively', () => {
     expect(DB.gear.sunstone_blade.weapon_damage).toBeGreaterThan(DB.gear.steel_sword.weapon_damage);
     expect(DB.gear.sunstone_blade.weapon_damage).toBeLessThanOrEqual(DB.gear.staghorn_blade.weapon_damage + 2);
     expect(DB.gear.sunstone_vest.defense).toBeGreaterThan(DB.gear.moss_woven_mantle.defense);

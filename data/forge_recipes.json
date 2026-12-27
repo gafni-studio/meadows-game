@@ -1,6 +1,6 @@
 {
   "tab": "forge_recipes",
-  "note": "v0.5.38: Master Torin's forge (Solhaven). Craft Sunstone gear for copper and materials once Sunstone for the Forge is done. materials = item:qty list.",
+  "note": "v0.5.38: Master Torin's forge (Solhaven). Craft Citrine gear for copper and materials once Citrine for the Forge is done. materials = item:qty list.",
   "columns": [
     "id",
     "item_id",

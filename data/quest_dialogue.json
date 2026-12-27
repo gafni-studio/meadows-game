@@ -726,28 +726,28 @@
     {
       "key": "ql_pa_road:1:ok",
       "lines": [
-        "The arch is open. Pilgrim's Road runs east, up into the sun.",
-        "Sunhorn Rams have claimed it. They charge anything that walks by.",
+        "The arch is open. Pilgrim's Road runs east, over the stone mounds.",
+        "Crag Rams have claimed it. They charge anything that walks by.",
         "Eight of them, and the pilgrims can pass again."
       ]
     },
     {
       "key": "ql_pa_road:2:wait",
       "lines": [
-        "Eight Sunhorn Rams on Pilgrim's Road. The pilgrims are waiting."
+        "Eight Crag Rams on Pilgrim's Road. The pilgrims are waiting."
       ]
     },
     {
       "key": "ql_pa_road:2:done",
       "lines": [
         "The road is quiet. I could almost hear it breathe out.",
-        "Take these draughts. And go further east, if you dare: Sunlit Ridge."
+        "Take these draughts. And go further east, if you dare: Cairn Ridge."
       ]
     },
     {
       "key": "ql_pa_shards:1:ok",
       "lines": [
-        "Sunhorn horns shed a stone that holds the sun. Sunstone.",
+        "Crag Ram horns shed a golden stone. Citrine.",
         "Bring me eight Shards. Rams and the ridge moths carry them.",
         "Then I will show you what my anvil can make from them."
       ]
@@ -755,21 +755,21 @@
     {
       "key": "ql_pa_shards:2:wait",
       "lines": [
-        "Eight Sunstone Shards. The anvil is ready when you are."
+        "Eight Citrine Shards. The anvil is ready when you are."
       ]
     },
     {
       "key": "ql_pa_shards:2:done",
       "lines": [
         "Warm in the hand, and not a flaw in them.",
-        "Sunstone Blade, Sunstone Vest, Amber Charm. Bring me shards and materials and I will forge them.",
+        "Citrine Blade, Pilgrim's Vest, Amber Charm. Bring me shards and materials and I will forge them.",
         "Ask at the bench."
       ]
     },
     {
       "key": "ql_pa_moths:1:ok",
       "lines": [
-        "The moths on Sunlit Ridge glow like shrine lamps, and the pilgrims follow them off the path.",
+        "The moths on Cairn Ridge glow like shrine lamps, and the pilgrims follow them off the path.",
         "Eight of them should thin the glow. They dip low when they drift, so a good swing reaches them."
       ]
     },
@@ -789,21 +789,21 @@
     {
       "key": "ql_pa_sunburst:1:ok",
       "lines": [
-        "Sunstone remembers the sun. There is an old pilgrim cut that borrows it.",
-        "Bring me four Sunstone Shards and I will teach it."
+        "Citrine rings when it is struck. There is an old pilgrim cut that uses it.",
+        "Bring me four Citrine Shards and I will teach it."
       ]
     },
     {
       "key": "ql_pa_sunburst:2:wait",
       "lines": [
-        "Four Sunstone Shards, and the cut is yours."
+        "Four Citrine Shards, and the cut is yours."
       ]
     },
     {
       "key": "ql_pa_sunburst:2:done",
       "lines": [
         "Hold the light, then let it go. Do not chase it.",
-        "That is Sunburst Cleave. Train it in your Skills window, after Power Strike."
+        "That is Crescent Cleave. Train it in your Skills window, after Power Strike."
       ]
     },
     {

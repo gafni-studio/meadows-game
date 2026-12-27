@@ -100,7 +100,7 @@ export const MONSTER_FEEL: Record<string, MonsterFeel> = {
   lantern_wisp: { acc: 13, eva: 14, kbRes: 0.25, range: 26, windupMs: [360, 520] },
   soul_silk_widow: { acc: 13, eva: 9, kbRes: 0.45, range: 32, windupMs: [320, 480] },
   wraith: { acc: 14, eva: 14, kbRes: 0.35, range: 28, windupMs: [420, 600] },
-  // v0.5.38: the Sunhorn Ram lowers its head (long tell, sturdy); the moth is light and flutters in
+  // v0.5.38: the Crag Ram lowers its head (long tell, sturdy); the moth is light and flutters in
   sun_ram: { acc: 13, eva: 8, kbRes: 0.5, range: 40, windupMs: [440, 560] },
   lantern_moth: { acc: 14, eva: 14, kbRes: 0.2, range: 28, windupMs: [380, 540] },
   // v0.3.0 Whisperwood. Lurker: short pause, then a heavy lunge-bite (range ~30). Toad: tongue lash (range ~44).

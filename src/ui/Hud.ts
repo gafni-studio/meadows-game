@@ -1235,7 +1235,7 @@ export class Hud {
       if (err) this.toast(err, 'warn');
       else { this.toast(`${g ? displayName(g) : 'Gear'} upgraded`, 'rare'); playSfx('upgrade_success'); Game.changed(); Game.save(); }
     }
-    else if (d.forge) { // v0.5.38: Torin's Sunstone forge
+    else if (d.forge) { // v0.5.38: Torin's Citrine forge
       const err = F.craft(p, d.forge);
       if (err) this.toast(err, 'warn');
       else { this.toast(`Forged ${DB.items[F.RECIPES.find((r) => r.id === d.forge)!.itemId].name}`, 'rare'); playSfx('upgrade_success'); Game.changed(); Game.save(); }

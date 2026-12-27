@@ -1,5 +1,5 @@
 /**
- * v0.5.38: code-drawn Sunburst Cleave: a gold fan of rays out of the Hero's blade with a flash at the tip and a few warm motes.
+ * v0.5.38: code-drawn Crescent Cleave: a gold fan of rays out of the Hero's blade with a flash at the tip and a few warm motes.
  * No painted sheet yet (the spec has no art for it); the damage and knockback are in WorldScene.resolveStrike.
  */
 import Phaser from 'phaser';

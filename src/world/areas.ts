@@ -351,7 +351,7 @@ export const AREAS: Record<string, AreaGeometry> = {
   },
 
   // v0.5.38: Pilgrim's Ascent, 1/3 (Lv 10-11). East of Solhaven's arch, on Solhaven's own kit (sandstone, ladders, lamps): three stone mounds
-  // with ledges at 5 / 6 / 10 tiles, waystones, Sunhorn Rams. Ledge widths keep the kit rule 128 + 256n px.
+  // with ledges at 5 / 6 / 10 tiles, waystones, Crag Rams. Ledge widths keep the kit rule 128 + 256n px.
   pilgrims_road: {
     widthTiles: 120,
     heightTiles: 16,
@@ -382,7 +382,7 @@ export const AREAS: Record<string, AreaGeometry> = {
   },
 
   // v0.5.38: Pilgrim's Ascent, 2/3 (Lv 11-12). A breezy limestone ridge over golden grass: three tiers of ledges (6 / 11 / 15), the high overlook holds
-  // the Sun Arch Ruin (the hidden way into the Weeping Grotto). Sunhorn Rams below, Amber Shrine Moths drifting over every tier.
+  // the Overlook Arch (the hidden way into the Weeping Grotto). Crag Rams below, Amber Shrine Moths drifting over every tier.
   sunlit_ridge: {
     widthTiles: 130,
     heightTiles: 22,
@@ -421,7 +421,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     },
   },
 
-  // v0.5.38: Pilgrim's Ascent, 3/3: the Weeping Grotto (Lv 11-12), hidden behind the Sun Arch Ruin on Sunlit Ridge. No portal ring: Up / E at the arch.
+  // v0.5.38: Pilgrim's Ascent, 3/3: the Weeping Grotto (Lv 11-12), hidden behind the Overlook Arch on Cairn Ridge. No portal ring: Up / E at the arch.
   // A mossy cistern with two low mounds, two ledges and a high shelf; the lantern pool (and the Grotto Relic's secret quest) glows on the shelf.
   weeping_grotto: {
     widthTiles: 64,

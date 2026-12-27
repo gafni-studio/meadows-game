@@ -29,7 +29,7 @@ const TILES = ['ground_top', 'ground_top_256', 'ground_fill', 'ground_fill_256',
 /** v0.5.37b: Solhaven's own kit pieces (public/art/solhaven_kit). */
 const SOL_TILES = TILES.filter((n) => !/^(grass_front|rope_|portal)/.test(n)).concat(['sky', 'far', 'near']);
 
-/** v0.5.38: Pilgrim's Ascent. Pilgrim's Road draws with the Solhaven kit itself. Sunlit Ridge has its own ground, platforms and near hills (art/sunlit_ridge_kit) over Solhaven's sky,
+/** v0.5.38: Pilgrim's Ascent. Pilgrim's Road draws with the Solhaven kit itself. Cairn Ridge has its own ground, platforms and near hills (art/sunlit_ridge_kit) over Solhaven's sky,
  *  far hills and ladders; the Weeping Grotto has a full kit of its own (sky, far, near) over Solhaven's ladders. */
 const RIDGE_TILES = SOL_TILES.filter((n) => !/^(ladder_|sky$|far$)/.test(n));
 /** Kits with no grass_front strip over the characters' feet. */

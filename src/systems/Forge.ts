@@ -1,6 +1,6 @@
 /**
- * v0.5.38: Master Torin's forge (Solhaven). Sunstone gear is crafted for copper and materials (data/forge_recipes.json).
- * Opens once Sunstone for the Forge is done. Pure rules; the window is ui/panels/upgrade.ts.
+ * v0.5.38: Master Torin's forge (Solhaven). Citrine gear is crafted for copper and materials (data/forge_recipes.json).
+ * Opens once Citrine for the Forge is done. Pure rules; the window is ui/panels/upgrade.ts.
  */
 import { DB, tab } from '../data/db';
 import { makeGear } from './Gear';
@@ -19,7 +19,7 @@ export const RECIPES: Recipe[] = tab<Row>('forge_recipes').map((r) => ({
   mats: r.materials.split(',').map((m) => m.trim().split(':')).map(([id, n]) => [id, Number(n)] as [string, number]),
 }));
 
-/** Torin shows his Sunstone recipes only after the Sunstone for the Forge quest. */
+/** Torin shows his Citrine recipes only after the Citrine for the Forge quest. */
 export const forgeOpen = (p: PlayerData): boolean => isDone(p, FORGE_LINE);
 
 export interface Plan { recipe: Recipe; needs: Need[]; levelOk: boolean; copperOk: boolean; ok: boolean }
@@ -33,7 +33,7 @@ export function planFor(p: PlayerData, id: string): Plan | null {
 
 /** Pay and forge one piece. Returns an error line or null. */
 export function craft(p: PlayerData, id: string): string | null {
-  if (!forgeOpen(p)) return 'Torin has not shown you his Sunstone work yet';
+  if (!forgeOpen(p)) return 'Torin has not shown you his Citrine work yet';
   const plan = planFor(p, id);
   if (!plan) return 'No such recipe';
   if (!plan.levelOk) return `Needs level ${plan.recipe.level}`;
