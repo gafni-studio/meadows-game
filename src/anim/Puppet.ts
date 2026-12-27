@@ -58,6 +58,8 @@ export class Puppet {
   heldWeapon = false;
   /** v0.5.40: skip the held weapon (tucked away while climbing) */
   hideWeapon = false;
+  /** v0.5.41: when set, the clip time (ms) is driven from outside (climb phase follows distance) instead of the clock */
+  drive: number | null = null;
 
   constructor(private scene: Phaser.Scene, readonly id: string, screenHeight: number, private depth: number) {
     this.rig = rigDef(id);
@@ -108,7 +110,8 @@ export class Puppet {
   update(dtMs: number, x: number, y: number): void {
     const clip = this.clip;
     if (!clip) return;
-    if (this.holdAt == null && !this.done) {
+    if (this.drive != null) this.t = this.drive;
+    else if (this.holdAt == null && !this.done) {
       const prev = this.t;
       this.t += dtMs * this.speed;
       const len = clipLength(clip);
