@@ -18,6 +18,11 @@ const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
 const asset = (rel: string): string => (rel ? `${import.meta.env.BASE_URL}${rel.replace(/^\/+/, '')}` : '');
 const itemImg = (id: string): string => asset(iconUrl(id));
 
+/** The player's current zone name (to list it first). */
+const hereZone = (): string | undefined => DB.areas[Game.areaId]?.name;
+
+const PIN_SVG = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 2h6l-1 6 3 4v2h-4v6l-1 2-1-2v-6H7v-2l3-4z" fill="currentColor" stroke="#4a2c08" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+
 const STATUS_LABEL: Record<JStatus, string> = { ready: 'Ready to turn in', progress: 'In progress', available: 'Available', done: 'Complete' };
 
 export const journalTab = { current: 'active' as JTab };
@@ -34,7 +39,7 @@ export function renderJournal(sel: string | undefined): string | undefined {
   Pins.syncPins(p, Q.currentObjectives(p).map((o) => o.line)); // old saves: pin the first three on first look
   const entries = Q.journal(p);
   const counts = tabCounts(entries);
-  const groups = groupByZone(entries, journalTab.current);
+  const groups = groupByZone(entries, journalTab.current, hereZone());
   const lines = flatLines(groups);
   const line = pickLine(lines, sel);
 
@@ -42,7 +47,7 @@ export function renderJournal(sel: string | undefined): string | undefined {
   const rows = groups.map((g) => `<div class="jr-zone">${esc(g.zone)}</div>${g.entries.map((e) => {
     const st = statusOf(p, e);
     const pin = e.status === 'active'
-      ? `<span class="jr-pin${Pins.isPinned(p, e.line) ? ' on' : ''}" data-pinrow="${e.line}" title="${Pins.isPinned(p, e.line) ? 'Unpin' : 'Pin to tracker'}">📌</span>` : '';
+      ? `<span class="jr-pin${Pins.isPinned(p, e.line) ? ' on' : ''}" data-pinrow="${e.line}" title="${Pins.isPinned(p, e.line) ? 'Unpin' : 'Pin to tracker'}">${PIN_SVG}</span>` : '';
     return `<button class="jr-row st-${st}${e.line === line ? ' sel' : ''}" data-nav data-key="q:${e.line}" data-line="${e.line}">
       <img src="${e.skill ? asset(skillIconUrl(e.skill)) : itemImg(e.icon ?? 'training_scroll')}" alt="">
       <span class="jr-name">${esc(e.name)}</span><span class="jr-badge b-${st}">${STATUS_LABEL[st]}</span>${pin}</button>`;
@@ -72,12 +77,12 @@ function detailHtml(p: typeof Game.player, line: string): string {
   }).join('');
   const rewards = Q.offerCard(p, line).rewards.map((r) => {
     const it = r.id ? DB.items[r.id] : undefined;
-    const rar = it?.rarity === 'uncommon' || it?.rarity === 'rare' ? ` r-${it.rarity}` : '';
+    const rar = it?.rarity === 'uncommon' || it?.rarity === 'rare' ? ` r-${it.rarity}` : it?.item_type === 'gear' && !it.rarity ? ' r-unique' : ''; // named quest gear has no rarity: tint it unique
     return `<span class="jr-chip${rar}">${r.id ? `<img src="${itemImg(r.id)}" alt="">` : '<i class="jr-star">✦</i>'}${esc(r.label)}</span>`;
   }).join('');
   const pin = e.status === 'active'
-    ? `<button class="jr-pinbtn" data-pin="${line}">${Pins.isPinned(p, line) ? '📌 Unpin (P)' : '📌 Pin to tracker (P)'}</button>` : '';
-  return `<div class="jr-who">${por ? `<img class="jr-portrait" src="${por}" alt="">` : '<div class="jr-portrait jr-nop">?</div>'}
+    ? `<button class="jr-pinbtn" data-pin="${line}">${PIN_SVG} ${Pins.isPinned(p, line) ? 'Unpin (P)' : 'Pin to tracker (P)'}</button>` : '';
+  return `<div class="jr-who">${por ? `<img class="jr-portrait" src="${por}" alt="">` : `<img class="jr-portrait jr-nop" src="${asset('art/icons/shrine_pin.png')}" alt="">`}
     <div><div class="jr-title">${esc(e.name)}</div><div class="jr-sub">${giver ? `${esc(giver)} · ` : ''}${esc(zoneOf(line))}</div>
     <div class="jr-badge b-${st}">${STATUS_LABEL[st]}${e.skill && DB.skills[e.skill] ? ' · unlocks ' + esc(DB.skills[e.skill].name) : ''}</div></div></div>
     <p class="jr-story">${esc(e.desc)}</p>
@@ -89,7 +94,7 @@ function detailHtml(p: typeof Game.player, line: string): string {
 /** Keys the Hud sends here while the journal is on top. Returns true when handled. */
 export function journalKey(k: string, sel: string | undefined): { handled: boolean; sel?: string } {
   const entries = Q.journal(Game.player);
-  const lines = flatLines(groupByZone(entries, journalTab.current));
+  const lines = flatLines(groupByZone(entries, journalTab.current, hereZone()));
   const at = lines.indexOf(sel?.startsWith('q:') ? sel.slice(2) : '');
   if (k === 'ArrowDown' || k === 'ArrowUp') {
     if (!lines.length) return { handled: true };

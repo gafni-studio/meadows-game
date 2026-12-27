@@ -27,13 +27,15 @@ export function tabCounts(entries: Q.JournalEntry[]): Record<JTab, number> {
 }
 
 export interface ZoneGroup { zone: string; entries: Q.JournalEntry[] }
-/** The entries of one tab, grouped by zone (zones in first-seen order, quests keep their order inside). */
-export function groupByZone(entries: Q.JournalEntry[], tab: JTab): ZoneGroup[] {
+/** The entries of one tab, grouped by zone (the current zone first, then first-seen order, quests keep their order inside). */
+export function groupByZone(entries: Q.JournalEntry[], tab: JTab, here?: string): ZoneGroup[] {
   const groups: ZoneGroup[] = [];
   for (const e of entries.filter((x) => tabOf(x) === tab)) {
     const zone = zoneOf(e.line);
     (groups.find((g) => g.zone === zone) ?? groups[groups.push({ zone, entries: [] }) - 1]).entries.push(e);
   }
+  const at = groups.findIndex((g) => g.zone === here); // the player's current zone leads the list
+  if (at > 0) groups.unshift(...groups.splice(at, 1));
   return groups;
 }
 

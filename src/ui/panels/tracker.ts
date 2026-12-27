@@ -39,5 +39,5 @@ export function trackerHtml(p: PlayerData): string {
   const farms = farm.map((f) => `<div class="qt-quest farm"><div class="qt-name">Farm: ${esc(f.name)} rank ${f.rank}` +
     `<button class="qt-x" data-farmx="${f.skill}" title="Remove from farm list">✕</button></div>${countLines(f.counts)}</div>`).join('');
   return `<div class="qt-head"><span class="qt-title">Objectives</span><span class="qt-key">L hide</span></div>` +
-    `${quests}${more > 0 ? `<div class="qt-more">+${more} more (J)</div>` : ''}${farms ? `<div class="qt-sec">Farm list:</div>${farms}` : ''}`;
+    `${quests || (more > 0 ? '<div class="qt-none">No pinned quests</div>' : '')}${more > 0 ? `<div class="qt-more">+${more} more (J)</div>` : ''}${farms ? `<div class="qt-sec">Farm list:</div>${farms}` : ''}`;
 }

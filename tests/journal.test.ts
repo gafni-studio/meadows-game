@@ -34,15 +34,23 @@ describe('pinned tracker', () => {
     expect(p.pins!.length).toBe(3);
     expect(Pins.togglePin(p, 'ql_intro')).toBe('full');
   });
+  it('leaves a manually freed slot open (no refill from older active quests)', () => {
+    const p = heroWith(5);
+    trackedObjectives(p);
+    Pins.togglePin(p, 'ql_intro');
+    trackedObjectives(p);
+    expect(p.pins!.length).toBe(2);
+    expect(Pins.togglePin(p, 'ql_dirt_path')).toBe('pinned');
+  });
   it('survives a save round trip, and an old save (no pins) defaults to the first three', () => {
     const p = heroWith(4);
     trackedObjectives(p);
     Pins.togglePin(p, 'ql_warrior');
     const back = JSON.parse(JSON.stringify(p));
     expect(back.pins).toEqual(p.pins);
-    expect(back.unpinned).toEqual(['ql_warrior']);
+    expect(back.pinSeen).toEqual(p.pinSeen);
     const old = heroWith(4);
-    delete old.pins; delete old.unpinned;
+    delete old.pins; delete old.pinSeen;
     expect(trackedObjectives(old).shown.map((o) => o.line)).toEqual(LINES.slice(0, 3));
   });
   it('drops a pin when its quest is no longer active', () => {
