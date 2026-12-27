@@ -1,0 +1,139 @@
+{
+ "id": "sun_ram",
+ "name": "Sunhorn Ram",
+ "atlas": "atlas.png",
+ "frames": "atlas.json",
+ "height": 125,
+ "bones": {
+  "root": {
+   "at": [
+    100,
+    160
+   ]
+  },
+  "leg_br": {
+   "parent": "body",
+   "at": [
+    69,
+    117
+   ],
+   "tip": [
+    69,
+    157
+   ]
+  },
+  "leg_fr": {
+   "parent": "body",
+   "at": [
+    133,
+    117
+   ],
+   "tip": [
+    133,
+    157
+   ]
+  },
+  "leg_bl": {
+   "parent": "body",
+   "at": [
+    53,
+    119
+   ],
+   "tip": [
+    53,
+    160
+   ]
+  },
+  "leg_fl": {
+   "parent": "body",
+   "at": [
+    119,
+    119
+   ],
+   "tip": [
+    119,
+    160
+   ]
+  },
+  "tail": {
+   "parent": "body",
+   "at": [
+    39,
+    108
+   ],
+   "tip": [
+    19,
+    99
+   ]
+  },
+  "body": {
+   "parent": "root",
+   "at": [
+    90,
+    129
+   ],
+   "tip": [
+    90,
+    61
+   ],
+   "kind": "move"
+  },
+  "head": {
+   "parent": "body",
+   "at": [
+    144,
+    101
+   ],
+   "tip": [
+    195,
+    83
+   ]
+  }
+ },
+ "parts": [
+  {
+   "name": "leg_br",
+   "bone": "leg_br"
+  },
+  {
+   "name": "leg_fr",
+   "bone": "leg_fr"
+  },
+  {
+   "name": "leg_bl",
+   "bone": "leg_bl"
+  },
+  {
+   "name": "leg_fl",
+   "bone": "leg_fl"
+  },
+  {
+   "name": "tail",
+   "bone": "tail"
+  },
+  {
+   "name": "body",
+   "bone": "body"
+  },
+  {
+   "name": "head",
+   "bone": "head"
+  }
+ ],
+ "swaps": {
+  "head": [
+   "head_hurt",
+   "head_dead"
+  ]
+ },
+ "mirror": [
+  [
+   "leg_bl",
+   "leg_fl"
+  ],
+  [
+   "leg_br",
+   "leg_fr"
+  ]
+ ]
+}
