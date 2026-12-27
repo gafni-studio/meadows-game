@@ -60,13 +60,15 @@ const SOLHAVEN: Prop[] = [
   ['solhaven_lamp', 10.5, 0], ['solhaven_planter', 11.6, 0], ['solhaven_house_a', 14.5, 0], ['solhaven_planter', 17.6, 0], ['solhaven_lamp', 18.5, 0],
   ['solhaven_banner', 19.9, 0], ['solhaven_banner', 23.1, 0], ['solhaven_house_b', 25.5, 0], ['solhaven_planter', 28.4, 0], ['solhaven_forge', 32.5, 0], ['solhaven_lamp', 36.5, 0],
   ['signpost', 37.6, 0],
-  ['solhaven_tree', 54.8, 3], ['solhaven_lamp', 54.5, 3], ['solhaven_banner', 57.6, 3], ['solhaven_fountain', 60, 3], ['solhaven_banner', 62.4, 3], ['solhaven_bench', 64.6, 3], ['solhaven_lamp', 63.8, 3], ['signpost', 66.3, 3],
-  ['solhaven_banner', 83.2, 6], ['solhaven_hall', 87, 6], ['solhaven_banner', 89.9, 6], ['solhaven_lamp', 91.5, 6], ['solhaven_planter', 92.5, 6], ['solhaven_apothecary', 96, 6], ['solhaven_lamp', 99, 6], ['signpost', 102.3, 6],
+  ['solhaven_tree', 54.6, 3], ['solhaven_lamp', 57.9, 3], ['solhaven_banner', 58.6, 3], ['solhaven_fountain', 61, 3], ['solhaven_banner', 63.4, 3], ['solhaven_bench', 65, 3], ['solhaven_lamp', 64.2, 3], ['signpost', 66.8, 3],
+  ['solhaven_banner', 82.9, 6], ['solhaven_hall', 87, 6], ['solhaven_banner', 90.5, 6], ['solhaven_planter', 91.5, 6], ['solhaven_apothecary', 96, 6], ['solhaven_lamp', 99.4, 6], ['signpost', 102.3, 6],
   ['solhaven_lamp', 121, 0], ['signpost', 123.3, 0],
 ];
+/** v0.5.37c: the v2 carved-sandstone sprites (flat bottoms, no padding) replace the v1 buildings, fountain and tree; the wider Hall and Apothecary scale down so their footprints stay near v1's. */
 /** v0.5.37b: painted-size multipliers (buildings 1.35-1.5x so they read against the 50-unit Hero; the dressing props are sized to the Hero). Painted order back to front: tree, banners, bench. */
-const SOL_SCALE: Record<string, number> = { solhaven_hall: 1.5, solhaven_forge: 1.5, solhaven_apothecary: 1.4, solhaven_house_a: 1.4, solhaven_house_b: 1.35, solhaven_fountain: 1.5, solhaven_tree: 1.6, solhaven_banner: 1.4, solhaven_bench: 0.95 };
+const SOL_SCALE: Record<string, number> = { solhaven_hall: 1.3, solhaven_forge: 1.5, solhaven_apothecary: 1.2, solhaven_house_a: 1.4, solhaven_house_b: 1.35, solhaven_fountain: 1.5, solhaven_tree: 1.4, solhaven_banner: 1.4, solhaven_bench: 0.95 };
 const SOL_BEHIND = new Set(['solhaven_tree', 'solhaven_banner', 'solhaven_bench']); // behind the lamps and signposts
+const SOL_V2 = new Set(['hall', 'forge', 'apothecary', 'house_a', 'house_b', 'fountain', 'tree']); // v0.5.37c: v1 files stay in the repo
 const SOLHAVEN_ART = ['hall', 'forge', 'apothecary', 'house_a', 'house_b', 'gate', 'fountain', 'lamp', 'bench', 'planter', 'banner', 'tree'];
 
 const LAYOUT: Partial<Record<KitId, Prop[]>> = {
@@ -104,7 +106,7 @@ export function preloadProps(scene: Phaser.Scene): void {
 /** v0.5.37: Solhaven's painted buildings and props (1.9 MB): only the areas that show them load them (Solhaven and the Dirt Banks East gate). */
 export function preloadSolhaven(scene: Phaser.Scene, areaId: string): void {
   if (areaId !== 'solhaven' && areaId !== 'dirt_banks_east') return;
-  for (const n of SOLHAVEN_ART) scene.load.image(`decor.solhaven_${n}`, `art/solhaven/solhaven_${n}.png`);
+  for (const n of SOLHAVEN_ART) scene.load.image(`decor.solhaven_${n}`, `art/solhaven/solhaven_${n}${SOL_V2.has(n) ? '_v2' : ''}.png`);
 }
 
 /** World-unit x of a layout px value. */
