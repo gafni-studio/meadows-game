@@ -1,6 +1,6 @@
 {
   "tab": "gear_upgrade_mats",
-  "note": "v0.5.31: ids merged (Twig -> Fur, Branch -> Bark, Root, Stone, Metal Scrap). v0.5.27: the two specific materials each upgradeable piece needs (mat_a every step, mat_b from +3), plus Essence by family (see gear_upgrades).",
+  "note": "v0.5.38: Sunstone Blade / Vest, Amber Charm. v0.5.31: ids merged (Twig -> Fur, Branch -> Bark, Root, Stone, Metal Scrap). v0.5.27: the two specific materials each upgradeable piece needs (mat_a every step, mat_b from +3), plus Essence by family (see gear_upgrades).",
   "columns": [
     "item_id",
     "mat_a",
@@ -266,6 +266,21 @@
       "item_id": "double_axe",
       "mat_a": "metal_scrap",
       "mat_b": "log"
+    },
+    {
+      "item_id": "sunstone_blade",
+      "mat_a": "metal_scrap",
+      "mat_b": "stone"
+    },
+    {
+      "item_id": "sunstone_vest",
+      "mat_a": "fiber",
+      "mat_b": "stone"
+    },
+    {
+      "item_id": "amber_charm",
+      "mat_a": "wisp_dust",
+      "mat_b": "fiber"
     }
   ]
 }

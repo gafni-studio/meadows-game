@@ -128,7 +128,7 @@ describe('quests and dialogue', () => {
 describe('art exists for what the data references', () => {
   it('every item has an icon', () => {
     // v0.5.27: the five new weapons only have chibi icons (the old icons/ folder is legacy)
-    const NEW = new Set(['oak_wand', 'ember_wand', 'elder_staff', 'greatsword', 'double_axe', 'magic_sword', 'quarterstaff', 'cracked_lantern']); // v0.5.34
+    const NEW = new Set(['oak_wand', 'ember_wand', 'elder_staff', 'greatsword', 'double_axe', 'magic_sword', 'quarterstaff', 'cracked_lantern', 'sunstone_shard', 'grotto_relic', 'sunstone_blade', 'sunstone_vest', 'amber_charm']); // v0.5.34; v0.5.38: Pilgrim's Ascent items ship chibi-only
     const missing = Object.keys(DB.items).filter((id) => !NEW.has(id) && !DB.gear[id]?.unique && !existsSync(`public/art/icons/${id}.png`));
     expect(missing).toEqual([]);
   });

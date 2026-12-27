@@ -64,6 +64,29 @@ const SOLHAVEN: Prop[] = [
   ['solhaven_banner', 82.9, 6], ['solhaven_hall', 87, 6], ['solhaven_banner', 90.5, 6], ['solhaven_planter', 91.5, 6], ['solhaven_apothecary', 96, 6], ['solhaven_lamp', 99.4, 6], ['signpost', 102.3, 6],
   ['solhaven_lamp', 121, 0], ['signpost', 123.3, 0],
 ];
+/** v0.5.38: Pilgrim's Ascent (x in tiles, h = ledge height; none = the ground or mound under x). Clear of the ladders, portals and the arch / pool. */
+const PILGRIMS_ROAD: Prop[] = [
+  ['signpost', 4.5], ['solhaven_lamp', 8.5], ['pilgrim_waystone', 12.5], ['solhaven_bench', 20.5], ['solhaven_lamp', 33], ['pilgrim_waystone', 42], ['solhaven_banner', 47],
+  ['solhaven_lamp', 53.5], ['pilgrim_waystone', 82], ['solhaven_lamp', 90], ['pilgrim_waystone', 95], ['solhaven_lamp', 113], ['signpost', 116],
+  ['solhaven_lamp', 18.5, 5], ['pilgrim_waystone', 24.5, 5], ['solhaven_lamp', 60, 6], ['solhaven_bench', 74, 6], ['pilgrim_waystone', 68, 10], ['solhaven_lamp', 71, 10],
+  ['solhaven_lamp', 105, 5],
+];
+const SUNLIT_RIDGE: Prop[] = [
+  ['signpost', 4.5], ['pilgrim_waystone', 8.5], ['solhaven_lamp', 12], ['solhaven_bench', 18.5], ['pilgrim_waystone', 34], ['solhaven_lamp', 44], ['pilgrim_waystone', 52],
+  ['solhaven_lamp', 56.5], ['solhaven_bench', 74], ['pilgrim_waystone', 84], ['solhaven_lamp', 92], ['pilgrim_waystone', 100], ['solhaven_banner', 112], ['solhaven_lamp', 124],
+  ['solhaven_lamp', 17, 6], ['pilgrim_waystone', 25, 6], ['pilgrim_waystone', 26, 11], ['solhaven_lamp', 29.5, 11],
+  ['solhaven_lamp', 64, 6], ['solhaven_bench', 77, 6], ['pilgrim_waystone', 71, 11], ['solhaven_lamp', 77.5, 11], ['pilgrim_waystone', 70.9, 15], ['solhaven_lamp', 78.2, 15],
+  ['solhaven_lamp', 111, 6], ['pilgrim_waystone', 116, 6],
+];
+const GROTTO: Prop[] = [
+  ['solhaven_lamp', 9], ['pilgrim_waystone', 22.5], ['solhaven_lamp', 30], ['pilgrim_waystone', 52], ['solhaven_lamp', 58],
+  ['solhaven_lamp', 20, 5], ['solhaven_lamp', 41, 5], ['solhaven_lamp', 31.5, 9],
+];
+const PILGRIM_LAYOUT: Record<string, Prop[]> = { pilgrims_road: PILGRIMS_ROAD, sunlit_ridge: SUNLIT_RIDGE, weeping_grotto: GROTTO };
+/** The Pilgrim's Ascent areas: their painted waystone, ruin and pool (art/pilgrims) plus the Solhaven lamp / bench / banner they borrow. */
+const PILGRIM_AREAS = new Set(Object.keys(PILGRIM_LAYOUT));
+const PILGRIM_ART = ['pilgrim_waystone', 'sun_arch_ruin', 'grotto_lantern_pool'];
+
 /** v0.5.37c: the v2 carved-sandstone sprites (flat bottoms, no padding) replace the v1 buildings, fountain and tree; the wider Hall and Apothecary scale down so their footprints stay near v1's. */
 /** v0.5.37b: painted-size multipliers (buildings 1.35-1.5x so they read against the 50-unit Hero; the dressing props are sized to the Hero). Painted order back to front: tree, banners, bench. */
 const SOL_SCALE: Record<string, number> = { solhaven_hall: 1.3, solhaven_forge: 1.5, solhaven_apothecary: 1.2, solhaven_house_a: 1.4, solhaven_house_b: 1.35, solhaven_fountain: 1.5, solhaven_tree: 1.4, solhaven_banner: 1.4, solhaven_bench: 0.95 };
@@ -89,7 +112,7 @@ const Y_OFF: Record<string, number> = {
 /** v0.5.35: every prop sinks this far below the walking line, into the grass_front band (physTop + 1..5), so the front grass tucks its base. */
 export const GROUND_SINK = 4;
 /** v0.5.33: big ground props get a soft contact shadow so they sit on the grass. */
-const SHADOWED = new Set(['solhaven_hall', 'solhaven_forge', 'solhaven_apothecary', 'solhaven_house_a', 'solhaven_house_b', 'solhaven_fountain', 'solhaven_tree', 'solhaven_bench', 'solhaven_planter', 'camp_tent', 'campfire', 'tree_blossom', 'tree_round', 'tree_tall', 'oak_old', 'oak_dark', 'dead_tree', 'hollow_oak', 'ruined_arch', 'rock_large', 'bank_rock', 'haystack', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'well', 'shop_goods', 'shop_market']);
+const SHADOWED = new Set(['pilgrim_waystone', 'solhaven_hall', 'solhaven_forge', 'solhaven_apothecary', 'solhaven_house_a', 'solhaven_house_b', 'solhaven_fountain', 'solhaven_tree', 'solhaven_bench', 'solhaven_planter', 'camp_tent', 'campfire', 'tree_blossom', 'tree_round', 'tree_tall', 'oak_old', 'oak_dark', 'dead_tree', 'hollow_oak', 'ruined_arch', 'rock_large', 'bank_rock', 'haystack', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'well', 'shop_goods', 'shop_market']);
 
 /** Place a decor prop with its base at (x, baseY): bottom-centre, painted scale, per-prop offset, optional soft shadow. */
 function put(scene: WorldScene, name: string, x: number, baseY: number, depth = 1.6, sink = GROUND_SINK): Phaser.GameObjects.Image {
@@ -105,6 +128,11 @@ export function preloadProps(scene: Phaser.Scene): void {
 
 /** v0.5.37: Solhaven's painted buildings and props (1.9 MB): only the areas that show them load them (Solhaven and the Dirt Banks East gate). */
 export function preloadSolhaven(scene: Phaser.Scene, areaId: string): void {
+  if (PILGRIM_AREAS.has(areaId)) { // v0.5.38
+    for (const n of ['lamp', 'bench', 'banner']) scene.load.image(`decor.solhaven_${n}`, `art/solhaven/solhaven_${n}.png`);
+    for (const n of PILGRIM_ART) scene.load.image(`decor.${n}`, `art/pilgrims/${n}.png`);
+    return;
+  }
   if (areaId !== 'solhaven' && areaId !== 'dirt_banks_east') return;
   for (const n of SOLHAVEN_ART) scene.load.image(`decor.solhaven_${n}`, `art/solhaven/solhaven_${n}${SOL_V2.has(n) ? '_v2' : ''}.png`);
 }
@@ -147,7 +175,8 @@ export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
     put(scene, name, kitX(px), physTop);
   }
   if (kit === 'meadow_west') for (const [name, x, h] of scene.areaId === 'sunlit_hollow' ? HOLLOW : WEST) put(scene, name, x * TILE, physTop - (h ?? groundAt(scene.geo, x)) * TILE);
-  if (kit === 'solhaven') for (const [name, x, h] of SOLHAVEN) put(scene, name, x * TILE, physTop - (h ?? 0) * TILE, name === 'solhaven_lamp' ? 1.7 : SOL_BEHIND.has(name) ? 1.5 : 1.6);
+  if (PILGRIM_LAYOUT[scene.areaId]) for (const [name, x, h] of PILGRIM_LAYOUT[scene.areaId]) put(scene, name, x * TILE, physTop - (h ?? groundAt(scene.geo, x)) * TILE, name === 'solhaven_lamp' ? 1.7 : SOL_BEHIND.has(name) ? 1.5 : 1.6); // v0.5.38
+  else if (kit === 'solhaven') for (const [name, x, h] of SOLHAVEN) put(scene, name, x * TILE, physTop - (h ?? 0) * TILE, name === 'solhaven_lamp' ? 1.7 : SOL_BEHIND.has(name) ? 1.5 : 1.6);
   // v0.5.36: hidden landmarks stand on their ground, hill or ledge (same sink as the area's other props)
   for (const sc of scene.geo.secrets ?? []) {
     const y = sc.y ?? groundAt(scene.geo, sc.x), ledge = scene.geo.platforms.some((p) => p.y === y && sc.x >= p.x && sc.x <= p.x + p.w);

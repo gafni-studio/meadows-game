@@ -15,11 +15,11 @@ import { preloadWood, bogSpans, bogBed, bogFront, vineClimb } from './wood';
  * characters, then `grass_front` over their feet.
  */
 /** Kit id -> asset folder and texture prefix (v0.4.2: West and Town use the same renderer as East). */
-export type KitId = 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood' | 'solhaven';
+export type KitId = 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood' | 'solhaven' | 'sunlit_ridge' | 'weeping_grotto';
 /** v0.5.6: Sunny Pasture draws with Meadow West's tiles (its own near hills); Whisperwood has `wood`. */
-const PREFIX: Record<KitId, string> = { meadow_east: 'east', meadow_west: 'west', meadow_town: 'town', dirt_banks: 'banks', sunny_pasture: 'west', whisperwood: 'wood', solhaven: 'solhaven' }; // v0.5.37b: Solhaven has its own painted kit (art/solhaven_kit/), drawn untinted
+const PREFIX: Record<KitId, string> = { meadow_east: 'east', meadow_west: 'west', meadow_town: 'town', dirt_banks: 'banks', sunny_pasture: 'west', whisperwood: 'wood', solhaven: 'solhaven', sunlit_ridge: 'ridge', weeping_grotto: 'grotto' }; // v0.5.37b: Solhaven has its own painted kit (art/solhaven_kit/), drawn untinted
 /** Kits with their own preload (the rest load the common piece list below). */
-const OWN_PRELOAD = new Set<KitId>(['dirt_banks', 'sunny_pasture', 'whisperwood', 'solhaven']);
+const OWN_PRELOAD = new Set<KitId>(['dirt_banks', 'sunny_pasture', 'whisperwood', 'solhaven', 'sunlit_ridge', 'weeping_grotto']);
 /** Town is flat: its kit has no platform, ladder or rope pieces. */
 const FLAT = new Set(['platform_mid', 'platform_left', 'platform_right', 'platform_under_mid', 'platform_under_left', 'platform_under_right', 'ladder_top', 'ladder_mid', 'ladder_bottom', 'rope_top', 'rope_mid', 'rope_bottom']);
 const TILES = ['ground_top', 'ground_top_256', 'ground_fill', 'ground_fill_256', 'ground_cap_left', 'ground_cap_right', 'ground_fill_cap_left', 'ground_fill_cap_right',
@@ -28,6 +28,12 @@ const TILES = ['ground_top', 'ground_top_256', 'ground_fill', 'ground_fill_256',
 
 /** v0.5.37b: Solhaven's own kit pieces (public/art/solhaven_kit). */
 const SOL_TILES = TILES.filter((n) => !/^(grass_front|rope_|portal)/.test(n)).concat(['sky', 'far', 'near']);
+
+/** v0.5.38: Pilgrim's Ascent. Pilgrim's Road draws with the Solhaven kit itself. Sunlit Ridge has its own ground, platforms and near hills (art/sunlit_ridge_kit) over Solhaven's sky,
+ *  far hills and ladders; the Weeping Grotto has a full kit of its own (sky, far, near) over Solhaven's ladders. */
+const RIDGE_TILES = SOL_TILES.filter((n) => !/^(ladder_|sky$|far$)/.test(n));
+/** Kits with no grass_front strip over the characters' feet. */
+const NO_FRONT = new Set(['solhaven', 'ridge', 'grotto']);
 
 /** Feet stand 5 px (kit: 16-20 px at full scale) below the walking line, so the line sits 5 px above the physics top. */
 const S = ART; // world units per kit px (5/16)
@@ -39,6 +45,8 @@ export function preloadKits(scene: Phaser.Scene): void {
   preloadBanks(scene); // v0.5.5: Dirt Banks has its own piece list
   preloadWood(scene); // v0.5.6
   for (const n of SOL_TILES) scene.load.image(`solhaven.${n}`, `art/solhaven_kit/${n}.png`); // v0.5.37b: no grass_front, rope or portal pieces
+  for (const n of RIDGE_TILES) scene.load.image(`ridge.${n}`, `art/sunlit_ridge_kit/${n}.png`); // v0.5.38
+  for (const n of RIDGE_TILES.concat(['sky', 'far'])) scene.load.image(`grotto.${n}`, `art/weeping_grotto_kit/${n}.png`);
   scene.load.image('pasture.near', 'art/pasture/near-hills.png');
   for (const id of (Object.keys(PREFIX) as KitId[]).filter((k) => !OWN_PRELOAD.has(k))) {
     const p = PREFIX[id];
@@ -51,11 +59,12 @@ export function preloadKits(scene: Phaser.Scene): void {
 }
 /** v0.5.5: Dirt Banks has no portal piece of its own: West uses Meadow West's, the cave Meadow East's. */
 /** v0.5.6: Pasture and Whisperwood use Meadow West's portal too. */
-export const kitPortalKey = (kit: KitId, cave = false) => (kit === 'dirt_banks' ? (cave ? 'east.portal' : 'west.portal') : kit === 'whisperwood' ? 'west.portal' : kit === 'solhaven' ? 'east.portal' : `${PREFIX[kit]}.portal`); // v0.5.37b: Solhaven borrows East's portal ring
+export const kitPortalKey = (kit: KitId, cave = false) => (kit === 'dirt_banks' ? (cave ? 'east.portal' : 'west.portal') : kit === 'whisperwood' ? 'west.portal' : kit === 'solhaven' || kit === 'sunlit_ridge' || kit === 'weeping_grotto' ? 'east.portal' : `${PREFIX[kit]}.portal`); // v0.5.37b: Solhaven borrows East's portal ring
 /** Sky, far and near picture keys of a kit. */
 const backdrop = (kit: KitId): [string, string, string] => {
   if (kit === 'dirt_banks') return ['west.sky', 'banks.far', 'banks.near'];
   if (kit === 'sunny_pasture') return ['west.sky', 'west.far', 'pasture.near'];
+  if (kit === 'sunlit_ridge') return ['solhaven.sky', 'solhaven.far', 'ridge.near']; // v0.5.38
   const p = PREFIX[kit];
   return [`${p}.sky`, `${p}.far`, `${p}.near`];
 };
@@ -102,7 +111,7 @@ function ground(scene: WorldScene, p: string, x: number, w: number, line: number
     if (capped) { img(scene, `${p}.ground_fill_cap_left`, x, fy, depth); img(scene, `${p}.ground_fill_cap_right`, x + w - CAP, fy, depth); }
   }
   // Front grass: same x and phase as the top mid, in front of characters. Skip stretches a taller hill covers.
-  if (p !== 'solhaven') for (const [a, b] of front) run(scene, `${p}.grass_front`, a, line, b - a, 32 * S, DEPTH.front, x + capW);
+  if (!NO_FRONT.has(p)) for (const [a, b] of front) run(scene, `${p}.grass_front`, a, line, b - a, 32 * S, DEPTH.front, x + capW);
 }
 
 /** Subtract the covered x ranges from [a, b]. */
@@ -159,7 +168,7 @@ export function kitTerrain(scene: WorldScene, kit: KitId, W: number, H: number, 
 
 /** Ladders and ropes from top / mid / bottom pieces. `top` and `bottom` are the climb's walking lines (physics). */
 export function kitClimbs(scene: WorldScene, kit: KitId): void {
-  const p = kit === 'dirt_banks' || kit === 'whisperwood' ? 'east' : PREFIX[kit]; // v0.5.5/6: cave and forest ropes are Meadow East's
+  const p = kit === 'dirt_banks' || kit === 'whisperwood' ? 'east' : kit === 'sunlit_ridge' || kit === 'weeping_grotto' ? 'solhaven' : PREFIX[kit]; // v0.5.38: Pilgrim's Ascent ladders are Solhaven's // v0.5.5/6: cave and forest ropes are Meadow East's
   for (const c of scene.climbs) {
     if (kit === 'dirt_banks' && c.kind === 'root') {
       rootClimb((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d, ox = 0, oy = 0) => img(scene, k, x, y, d, ox, oy), c, FEET, DEPTH.climb);

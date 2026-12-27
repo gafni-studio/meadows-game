@@ -23,7 +23,7 @@ import { state, isDone, isActive, setState } from './quests/state';
 import { SPOKES } from './solhaven';
 import {
   COLLECT, PREVIEW, KILL, KILL_LINE, HUNT, REACH, DUMMY, DUMMY_MIN_DMG, TALKSTEP, WAIT_ONLY, ACTION, GIFT, AUTO_START, TALK_START, ITEM_START, STEP1_ITEM, GRANT_RANK, PATH_REVEAL, BAG_ADVANCE,
-  INSPECT, ALT_GIVER, SECRET_TALK,
+  INSPECT, INSPECT_LEVEL, ALT_GIVER, SECRET_TALK,
 } from './quests/maps';
 
 export { state, isDone, isActive };
@@ -860,6 +860,7 @@ export function onInspect(p: P.PlayerData, id: string): void {
   const need = COLLECT[`${line}:1`];
   if (isDone(p, line)) { Game.toast('The lantern glows, steady and warm.', 'info'); return; }
   if (state(p, line).step === 0) {
+    if (p.level < (INSPECT_LEVEL[line] ?? 0)) { Game.toast('The water shimmers, but it does not answer you yet.', 'info'); return; } // v0.5.38
     start(p, line);
     Game.toast(`The shrine is dark. It wants ${collectLabel(p, need)}.`, 'rare');
     return;

@@ -722,6 +722,96 @@
         "Somebody has been leaving offerings up here for a long time.",
         "A gift waits at its foot."
       ]
+    },
+    {
+      "key": "ql_pa_road:1:ok",
+      "lines": [
+        "The arch is open. Pilgrim's Road runs east, up into the sun.",
+        "Sunhorn Rams have claimed it. They charge anything that walks by.",
+        "Eight of them, and the pilgrims can pass again."
+      ]
+    },
+    {
+      "key": "ql_pa_road:2:wait",
+      "lines": [
+        "Eight Sunhorn Rams on Pilgrim's Road. The pilgrims are waiting."
+      ]
+    },
+    {
+      "key": "ql_pa_road:2:done",
+      "lines": [
+        "The road is quiet. I could almost hear it breathe out.",
+        "Take these draughts. And go further east, if you dare: Sunlit Ridge."
+      ]
+    },
+    {
+      "key": "ql_pa_shards:1:ok",
+      "lines": [
+        "Sunhorn horns shed a stone that holds the sun. Sunstone.",
+        "Bring me eight Shards. Rams and the ridge moths carry them.",
+        "Then I will show you what my anvil can make from them."
+      ]
+    },
+    {
+      "key": "ql_pa_shards:2:wait",
+      "lines": [
+        "Eight Sunstone Shards. The anvil is ready when you are."
+      ]
+    },
+    {
+      "key": "ql_pa_shards:2:done",
+      "lines": [
+        "Warm in the hand, and not a flaw in them.",
+        "Sunstone Blade, Sunstone Vest, Amber Charm. Bring me shards and materials and I will forge them.",
+        "Ask at the bench."
+      ]
+    },
+    {
+      "key": "ql_pa_moths:1:ok",
+      "lines": [
+        "The moths on Sunlit Ridge glow like shrine lamps, and the pilgrims follow them off the path.",
+        "Eight of them should thin the glow. They dip low when they drift, so a good swing reaches them."
+      ]
+    },
+    {
+      "key": "ql_pa_moths:2:wait",
+      "lines": [
+        "Eight Amber Shrine Moths. The ridge is still too bright."
+      ]
+    },
+    {
+      "key": "ql_pa_moths:2:done",
+      "lines": [
+        "The path is dim again, as it should be.",
+        "Here, something for the road. You have earned a rest."
+      ]
+    },
+    {
+      "key": "ql_pa_sunburst:1:ok",
+      "lines": [
+        "Sunstone remembers the sun. There is an old pilgrim cut that borrows it.",
+        "Bring me four Sunstone Shards and I will teach it."
+      ]
+    },
+    {
+      "key": "ql_pa_sunburst:2:wait",
+      "lines": [
+        "Four Sunstone Shards, and the cut is yours."
+      ]
+    },
+    {
+      "key": "ql_pa_sunburst:2:done",
+      "lines": [
+        "Hold the light, then let it go. Do not chase it.",
+        "That is Sunburst Cleave. Train it in your Skills window, after Power Strike."
+      ]
+    },
+    {
+      "key": "ql_pa_relic:1:done",
+      "lines": [
+        "The pool brightens, warm as a lantern.",
+        "Something small and amber rises through the water and settles in your hand."
+      ]
     }
   ]
 }

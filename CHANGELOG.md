@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.38
+Pilgrim's Ascent, the first outbound spoke (Lv 10-12). Solhaven's east arch is open: **Pilgrim's Road** (Solhaven kit, three mounds, ledges, ladders, waystones), **Sunlit Ridge** (own limestone kit, three ledge tiers) and the hidden **Weeping Grotto** (own cistern kit, behind the Sun Arch Ruin on the ridge's high overlook, with the Lantern Pool). Two rigged mobs: **Sunhorn Ram** (Lv 11, ground charger) and **Amber Shrine Moth** (Lv 12, flier that dips toward the ground). New material **Sunstone Shard**. Quest arc with Kestrel, Torin, Lyra and Orion, plus the secret Lantern Pool (Grotto Relic). Torin's forge crafts **Sunstone Blade / Vest** and **Amber Charm**; Orion opens **Sunburst Cleave** (Lv 11, radiant strike with strong knockback). See `docs/v0.5.38.md`.
+
 ## v0.5.37c
 Solhaven v2 art wired: the five buildings, Spirit Fountain and Sanctuary Tree use the `*_v2.png` carved-sandstone sprites (v1 files kept). Hall and Apothecary rescaled, plaza and terrace dressing respaced, rooftop nook lowered to match the shorter Apothecary. See `docs/v0.5.37c.md`.
 

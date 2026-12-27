@@ -17,6 +17,7 @@ import * as Pa from '../systems/Passives';
 import * as Ex from '../systems/Exchange';
 import * as U from '../systems/Upgrade';
 import { renderUpgrade, renderUpgradePreview } from './panels/upgrade';
+import * as F from '../systems/Forge';
 import { playSfx, getAudio, setAudio } from '../systems/Sfx';
 import { routeNpc } from './panels/npc';
 import { renderSkills, renderSkillPreview } from './panels/skills';
@@ -1205,7 +1206,7 @@ export class Hud {
       return;
     }
     // a plain click sound; buttons with their own sound (close, buy, sell, train, upgrade, +stat) skip it
-    if (!d.close && !d.buy && !d.sell && !d.train && !d.trainable && !d.upg && !d.stat) playSfx('ui_click');
+    if (!d.close && !d.buy && !d.sell && !d.train && !d.trainable && !d.upg && !d.forge && !d.stat) playSfx('ui_click');
     if (panel === 'skills' && this.highlightSkill) this.highlightSkill = null; // v0.3.1: the pulse ends on the first click
     if (panel && d.key) this.sel[panel] = d.key;
     // v0.5.16/v0.5.25: a mouse click on any list tile or node only selects it; Buy / Sell / Train / Upgrade / Exchange / Move are buttons in the detail pane.
@@ -1233,6 +1234,11 @@ export class Hud {
       const err = U.upgrade(p, d.upg);
       if (err) this.toast(err, 'warn');
       else { this.toast(`${g ? displayName(g) : 'Gear'} upgraded`, 'rare'); playSfx('upgrade_success'); Game.changed(); Game.save(); }
+    }
+    else if (d.forge) { // v0.5.38: Torin's Sunstone forge
+      const err = F.craft(p, d.forge);
+      if (err) this.toast(err, 'warn');
+      else { this.toast(`Forged ${DB.items[F.RECIPES.find((r) => r.id === d.forge)!.itemId].name}`, 'rare'); playSfx('upgrade_success'); Game.changed(); Game.save(); }
     }
     else if (d.act === 'openupgrade') { this.upgradeVendor = this.atWren ? 'Wren' : 'Calden'; this.open('upgrade'); }
     else if (d.act === 'opentravel') { this.close('shop'); this.openTravel(); }

@@ -25,6 +25,10 @@ export const COLLECT: Record<string, Record<string, number>> = {
   'ql_sol_forge:2': { metal_scrap: 6, stone: 8 },
   'ql_sol_reagent:2': { wisp_dust: 6, spirit_essence: 3 },
   'ql_sol_nook:1': { fiber: 2, wisp_dust: 2 }, // the rooftop nook shrine (INSPECT), no NPC
+  // v0.5.38: Pilgrim's Ascent
+  'ql_pa_shards:2': { sunstone_shard: 8 },
+  'ql_pa_sunburst:2': { sunstone_shard: 4 },
+  'ql_pa_relic:1': { sunstone_shard: 3 }, // the Weeping Grotto lantern pool (INSPECT), no NPC
 };
 /** Items shown as progress on a step before they are turned in (not consumed there). */
 export const PREVIEW: Record<string, Record<string, number>> = {
@@ -66,6 +70,8 @@ export const HUNT: Record<string, Record<string, number>> = {
   'ql_shrine_hunt:2': { shrine_wisp: 8, moss_wolf: 6 },
   'ql_secret_nod:1': { wisp: 12, thornling: 6 }, // v0.5.36
   'ql_sol_bounty:2': { briar_boar: 6, moss_wolf: 6 }, // v0.5.37
+  'ql_pa_road:2': { sun_ram: 8 }, // v0.5.38: Pilgrim's Ascent
+  'ql_pa_moths:2': { lantern_moth: 8 },
 };
 
 /** Place to reach: area and optional x-range in tiles. */
@@ -90,6 +96,7 @@ export const TALKSTEP = new Set([
   'ql_mist:1', 'ql_mist:3', 'ql_lanterns:1', 'ql_branches:1', 'ql_hollow:1', 'ql_antlers:1',
   'ql_hunt_1:1', 'ql_hunt_2:1', 'ql_hunt_3:1', 'ql_shrine_hunt:1', 'ql_shrine_word:1', 'ql_shrine_word:2', 'ql_shrine_word:3', // v0.5.29
   'ql_sol_welcome:1', 'ql_sol_welcome:2', 'ql_sol_welcome:3', 'ql_sol_welcome:4', 'ql_sol_forge:1', 'ql_sol_reagent:1', 'ql_sol_bounty:1', // v0.5.37: Solhaven
+  'ql_pa_road:1', 'ql_pa_shards:1', 'ql_pa_moths:1', 'ql_pa_sunburst:1', // v0.5.38: Pilgrim's Ascent
 ]);
 /** Steps where the NPC only answers "not yet" (the player is doing something). */
 export const WAIT_ONLY = new Set(['ql_quiet_work:2', 'ql_magician:2', 'ql_mist:2', 'ql_hollow:2', 'ql_hollow:3']);
@@ -136,6 +143,11 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   ql_sol_forge: (p) => isDone(p, 'ql_sol_welcome'),
   ql_sol_reagent: (p) => isDone(p, 'ql_sol_welcome'),
   ql_sol_bounty: (p) => isDone(p, 'ql_sol_welcome'),
+  // v0.5.38: Pilgrim's Ascent: Kestrel first (after Gate-Ready), then Torin and Lyra (Lv 11), then Orion's Sunburst lesson
+  ql_pa_road: (p) => p.level >= SOLHAVEN_LEVEL && isDone(p, 'ql_sol_bounty'),
+  ql_pa_shards: (p) => p.level >= 11 && isDone(p, 'ql_pa_road'),
+  ql_pa_moths: (p) => p.level >= 11 && isDone(p, 'ql_pa_road'),
+  ql_pa_sunburst: (p) => p.level >= 11 && isDone(p, 'ql_pa_shards') && isDone(p, 'ql_pa_moths'),
 };
 /** Quests Calden starts by talking (marker `!`), once the condition holds. */
 export const TALK_START: Record<string, (p: P.PlayerData) => boolean> = {
@@ -158,7 +170,9 @@ export const PATH_REVEAL: Record<string, string> = { ql_warrior: 'Warrior Path r
 // ───────────────────────── v0.5.36: secret quests ─────────────────────────
 // Hidden until triggered: no `!` anywhere beforehand (a line shows in the journal and over its NPC only once started).
 /** Inspecting a hidden landmark (secret id) starts / finishes this line. */
-export const INSPECT: Record<string, string> = { lantern_shrine: 'ql_secret_shrine', solhaven_nook: 'ql_sol_nook' }; // v0.5.37: + the Solhaven rooftop nook
+export const INSPECT: Record<string, string> = { lantern_shrine: 'ql_secret_shrine', solhaven_nook: 'ql_sol_nook', grotto_pool: 'ql_pa_relic' }; // v0.5.37: + the Solhaven rooftop nook; v0.5.38: + the Weeping Grotto pool
+/** v0.5.38: an inspect that only answers at a level (the pool wakes for a Lv 11+ Hero). */
+export const INSPECT_LEVEL: Record<string, number> = { ql_pa_relic: 11 };
 /** A second NPC who takes a step (the step's `giver` is the first). */
 export const ALT_GIVER: Record<string, string[]> = { 'ql_secret_lantern:1': ['tamsin'], 'ql_secret_nod:1': ['ila'] };
 /** Passive nodes of Meditation (Ila) and Hunting (Wren); the secret nod wants any at rank 2+. */

@@ -6,6 +6,7 @@ import * as Kind from './mobs/kinds';
 import * as Looks from './mobs/looks';
 import { monsterSlot, SPRITES } from '../art/sprites';
 import { fitSlot, applyBody } from '../art/SpriteFactory';
+import { dipLift } from './mobs/flight';
 import { Puppet, hideHost, mirror } from '../anim/Puppet';
 import { MOB_RIGS } from '../anim/clipMap';
 import { rigReady } from '../anim/assets';
@@ -41,6 +42,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   /** Where this mob was when it last went into combat; the leash is measured from here. */
   home: number;
   spawnY: number;
+  /** v0.5.38: where in its dip loop this mob starts (so a group does not bob in step). */
+  readonly dipPhase = Math.random() * Math.PI * 2;
   patrol: [number, number] | null;
   stuckMs = 0;
   lastTickAt = 0;
@@ -424,6 +427,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.setFrame(Math.floor(now / frameMs) % 2);
     }
     this.setAngle(moving && this.state !== 'windup' && !this.kind.hop ? Math.sin(this.animT * ANIM.mobWobble) * 6 : 0);
+    if (this.kind.dip && this.state !== 'hitstun') this.y = this.spawnY - dipLift(this.kind.dip, now, this.dipPhase); // v0.5.38: the moth's flight loop
     Looks.idle(this, now);
 
     this.drawUi();

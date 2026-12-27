@@ -19,6 +19,7 @@ export function buildAmbient(scene: WorldScene): void {
     case 'hills': if (!scene.geo.kit) hills(scene); break; // the kit scene has its own painted grass
     case 'cave': cave(scene); break;
     case 'solhaven': solhaven(scene); break; // v0.5.37
+    case 'grotto': solhaven(scene, 0xbfe8ff, false); break; // v0.5.38: cool lantern motes, no petals
   }
 }
 
@@ -65,15 +66,15 @@ function forest(scene: WorldScene, scorched = false): void {
 }
 
 /** v0.5.37: Solhaven's golden twilight: warm fireflies hovering over every terrace, and a few petals drifting down. */
-function solhaven(scene: WorldScene): void {
+function solhaven(scene: WorldScene, mote = 0xffe2a0, petals = true): void {
   const w = W(scene), gy = scene.groundY + 4;
   for (let i = 0; i < 70; i++) {
     const x = Math.random() * w, y = gy - groundAt(scene.geo, x / TILE) * TILE - 16 - Math.random() * 70;
-    const f = scene.add.circle(x, y, 1.6, 0xffe2a0, 0.9).setDepth(13).setBlendMode(Phaser.BlendModes.ADD);
+    const f = scene.add.circle(x, y, 1.6, mote, 0.9).setDepth(13).setBlendMode(Phaser.BlendModes.ADD);
     scene.tweens.add({ targets: f, x: x + (Math.random() - 0.5) * 90, y: y + (Math.random() - 0.5) * 40, duration: 4000 + Math.random() * 4000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     scene.tweens.add({ targets: f, alpha: 0.1, duration: 600 + Math.random() * 900, yoyo: true, repeat: -1, delay: Math.random() * 1000 });
   }
-  for (let i = 0; i < 36; i++) { // petals fall from above the Hero's view to the street and start again
+  for (let i = 0; petals && i < 36; i++) { // petals fall from above the Hero's view to the street and start again
     const x0 = Math.random() * w, top = gy - 230 - Math.random() * 60;
     const p = scene.add.ellipse(x0, top, 3, 1.8, i % 3 ? 0xffc8d8 : 0xfff0c0, 0.85).setDepth(13).setRotation(Math.random() * 3);
     const fall = () => {

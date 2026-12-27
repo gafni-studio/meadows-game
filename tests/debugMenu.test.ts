@@ -19,7 +19,7 @@ describe('v0.4.1 debug menu', () => {
     expect(Q.isDone(p, 'ql_intro')).toBe(true);
   });
   it('the clip viewer lists every character with clips', () => {
-    expect(viewerCharacters().length).toBe(1 + 1 + 12 + 28); // Hero, climb rig, twelve NPCs (with Wren, Bramble, the Shrine Keeper and Solhaven's four), every mob
+    expect(viewerCharacters().length).toBe(1 + 1 + 12 + 30); // Hero, climb rig, twelve NPCs (with Wren, Bramble, the Shrine Keeper and Solhaven's four), every mob (v0.5.38: + Sunhorn Ram, Amber Shrine Moth)
     expect(clipNames('hero')).toEqual(expect.arrayContaining(['jump', 'fall', 'land', 'slash', 'smash', 'death', 'sit', 'cheer']));
     for (const c of viewerCharacters()) expect(clipNames(c.id).length).toBeGreaterThan(1);
     expect(clipNames('hero')).toContain('run_1');

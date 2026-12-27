@@ -1,0 +1,38 @@
+{
+  "tab": "forge_recipes",
+  "note": "v0.5.38: Master Torin's forge (Solhaven). Craft Sunstone gear for copper and materials once Sunstone for the Forge is done. materials = item:qty list.",
+  "columns": [
+    "id",
+    "item_id",
+    "level",
+    "copper",
+    "materials",
+    "notes"
+  ],
+  "rows": [
+    {
+      "id": "forge_sunstone_blade",
+      "item_id": "sunstone_blade",
+      "level": 11,
+      "copper": 180,
+      "materials": "sunstone_shard:8, metal_scrap:10, stone:12",
+      "notes": "Weapon damage 21-25."
+    },
+    {
+      "id": "forge_sunstone_vest",
+      "item_id": "sunstone_vest",
+      "level": 11,
+      "copper": 140,
+      "materials": "sunstone_shard:6, fiber:12, leather_scrap:6",
+      "notes": "Defense 5-7."
+    },
+    {
+      "id": "forge_amber_charm",
+      "item_id": "amber_charm",
+      "level": 12,
+      "copper": 120,
+      "materials": "sunstone_shard:5, wisp_dust:8, metal_scrap:4",
+      "notes": "Defense 2-4. Gloves slot."
+    }
+  ]
+}
