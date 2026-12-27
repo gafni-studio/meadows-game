@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.42
+- Unified icon-tab menu bar (C / I / K / J / Settings), rarity-outlined inventory with gear diff chips and Quest filter, paper-doll Hero sheet, skill rank pips + hotbar badges, Settings tab with save export. See `docs/v0.5.42.md`.
+
 ## v0.5.41: open-book journal and pinned tracker (Phase 2)
 - Journal (`J`) is a two-page book: Active / Available / Completed tabs with counts, quests grouped by zone with status badges and a pin icon; right page has the giver portrait, story, objectives with live bars, Pin / Unpin and reward chips (rarity tint). Keys: Up/Down, Tab / Left / Right, `P`, `Esc` / `J`.
 - HUD tracker shows at most 3 pinned quests (compact rows, `3/8 Wool`, "Ready — return to <NPC>"), `+N more (J)` footer. New quests auto-pin while there is room; unpins are remembered. Saved as `pins` / `unpinned` (old saves default to the first three).

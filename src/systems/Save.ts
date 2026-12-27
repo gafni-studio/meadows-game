@@ -82,3 +82,11 @@ export function resetAndReload(): void {
   clearSave();
   location.reload();
 }
+
+/** v0.5.42: download the current save as a JSON file (Settings tab). */
+export function exportSave(p: PlayerData): void {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'meadows-save.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

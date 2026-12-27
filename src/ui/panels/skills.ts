@@ -8,6 +8,7 @@ import { slotKey } from '../../systems/Keybinds';
 import * as Q from '../../systems/Quests';
 import * as Farm from '../../systems/Farm';
 import { esc, hint } from '../Hud';
+import { menuTabsHtml } from '../menuTabs';
 import { reqBox, type Req } from '../req';
 import type { Hud } from '../Hud';
 
@@ -24,7 +25,7 @@ export function renderSkills(hud: Hud) {
   const paths = Sk.PATHS.filter((x) => Q.pathRevealed(p, x.id) && !(hud.atCalden && x.id === 'magician'));
   if (!paths.length) {
     $('#p-skills').classList.add('empty');
-    $('#p-skills').innerHTML = `<div class="frame-title">Paths <small>(K)</small><button class="x" data-close="skills">×</button></div>
+    $('#p-skills').innerHTML = `<div class="frame-title">Paths <small>(K)</small><button class="x" data-close="skills">×</button></div>${menuTabsHtml('skills')}
       <p class="path-none">Calden in Sunfield can set you on a Path.</p>${upgradeBtn(hud)}${hint('Esc close')}`;
     return;
   }
@@ -89,12 +90,12 @@ export function renderSkills(hud: Hud) {
       const extra = `${ready ? ' ready' : ''}${hud.highlightSkill === sk.id ? ' hl' : ''}`;
       nodes.push(`<button class="pnode st-${st} fam-${sk.branch}${st === 'available' && !afford ? ' poor' : ''}${extra}" style="left:${px(pos.c)}px;top:${py(pos.r)}px" data-nav data-key="sk:${sk.id}" ${attr}>
         ${ready ? '<span class="pn-up">▲</span>' : ''}<span class="pn-ico"><img src="${skillIconUrl(sk.id)}" alt=""></span>
-        <span class="pn-name">${esc(sk.name)}</span><span class="pn-state">${label}</span><span class="pn-fam">${FAMILY[sk.branch] ?? sk.branch}</span></button>`);
+        <span class="pn-name">${esc(sk.name)}</span><span class="pn-state">${label}</span>${r > 0 || max <= 5 ? `<span class="pn-pips">${r}/${max}</span>` : ''}${bar.includes(sk.id) ? `<span class="pn-slot">${slotKey(bar.indexOf(sk.id))}</span>` : ''}<span class="pn-fam">${FAMILY[sk.branch] ?? sk.branch}</span></button>`);
     }
     const W = px(maxC) + NW + PAD, Hh = py(maxR) + NH + PAD;
     tree = `<div class="pathtree" style="width:${W}px;height:${Hh}px"><svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">${lines.join('')}</svg>${nodes.join('')}</div>`;
   }
-  $('#p-skills').innerHTML = `<div class="frame-title">Paths <small>(K)</small><button class="x" data-close="skills">×</button></div>
+  $('#p-skills').innerHTML = `<div class="frame-title">Paths <small>(K)</small><button class="x" data-close="skills">×</button></div>${menuTabsHtml('skills')}
     <div class="tabs">${tabs}${hud.atCalden ? '<button data-nav data-key="gearup" data-act="openupgrade">Gear Upgrade</button>' : ''}</div>
     ${equip}
     <div class="split paths"><div class="treewrap">${tree}</div><div class="preview" id="skills-preview"></div></div>
