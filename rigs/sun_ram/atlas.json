@@ -1,0 +1,228 @@
+{
+ "frames": {
+  "leg_br": {
+   "frame": {
+    "x": 469,
+    "y": 0,
+    "w": 29,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 49
+   },
+   "pivot": {
+    "x": 0.4828,
+    "y": 0.1837
+   }
+  },
+  "leg_fr": {
+   "frame": {
+    "x": 0,
+    "y": 101,
+    "w": 29,
+    "h": 49
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 49
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 49
+   },
+   "pivot": {
+    "x": 0.4828,
+    "y": 0.1837
+   }
+  },
+  "leg_bl": {
+   "frame": {
+    "x": 407,
+    "y": 0,
+    "w": 29,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 50
+   },
+   "pivot": {
+    "x": 0.4828,
+    "y": 0.18
+   }
+  },
+  "leg_fl": {
+   "frame": {
+    "x": 438,
+    "y": 0,
+    "w": 29,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 50
+   },
+   "pivot": {
+    "x": 0.4828,
+    "y": 0.18
+   }
+  },
+  "tail": {
+   "frame": {
+    "x": 31,
+    "y": 101,
+    "w": 27,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 27,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 27,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.8519,
+    "y": 0.7083
+   }
+  },
+  "body": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 126,
+    "h": 99
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 126,
+    "h": 99
+   },
+   "sourceSize": {
+    "w": 126,
+    "h": 99
+   },
+   "pivot": {
+    "x": 0.4921,
+    "y": 0.7677
+   }
+  },
+  "head": {
+   "frame": {
+    "x": 128,
+    "y": 0,
+    "w": 91,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 91,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 91,
+    "h": 93
+   },
+   "pivot": {
+    "x": 0.2747,
+    "y": 0.7097
+   }
+  },
+  "head_hurt": {
+   "frame": {
+    "x": 221,
+    "y": 0,
+    "w": 91,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 91,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 91,
+    "h": 93
+   },
+   "pivot": {
+    "x": 0.2747,
+    "y": 0.7097
+   }
+  },
+  "head_dead": {
+   "frame": {
+    "x": 314,
+    "y": 0,
+    "w": 91,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 91,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 91,
+    "h": 93
+   },
+   "pivot": {
+    "x": 0.2747,
+    "y": 0.7097
+   }
+  }
+ },
+ "meta": {
+  "image": "atlas.png",
+  "size": {
+   "w": 512,
+   "h": 512
+  },
+  "scale": 1
+ }
+}
