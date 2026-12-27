@@ -2,6 +2,12 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.40: UI foundation and NPC dialogue (Phase 1)
+- Bundled Fraunces + Nunito fonts, bigger type scale, primary / secondary / danger buttons, erase confirmation defaults to Cancel, HUD area name no longer clipped.
+- Wide bottom dialogue box with portraits (36 painted, 12 NPCs x 3 expressions), typewriter with soft blips (no skipping mid-line), E / Space / Enter / click advance, Backspace back, Esc close; quest tracker hidden and the NPC faces the hero while talking.
+- NPC choice menu (turn-in, quest, Chat, service), Quest Offer card (Accept / Not now), reward icons and Equip on the completion card.
+- See `docs/v0.5.40.md`.
+
 ## v0.5.39
 Materials, drops and recipes overhaul (issue #121). 22 crafting materials with `rarity` (9 common, 9 uncommon, 4 rare); Bark / Log / Root -> **Wood**, Wisp / Soul / Holy / Cursed Dust -> **Dust**, Earth Crystal -> Earth Shard; Ice Shard and Holy Essence removed; new Bone, Sharp Tooth, Thick Hide, Iron Ore, Rune Stone, Chieftain's Sigil, Diamond, Ancient Relic. Meadow Shrine is now the playable **Forest Shrine** east of the Veil Glade (Lv 8 Frost Moth, Wraith, 1-2 Old Stumps); Possessed Mouse, Night Stump, Dusk Wisp, Lantern Wisp removed. Drop tables reworked (Wood only on plant mobs, no Metal Scrap on animals, new uncommons). Root Lash and Spirit Flow move to the Magician: 7 + 7 skills. Ranks 1-5 of those 14 skills use the locked recipes; saves migrate old materials. Eight new items have no icon yet (see `docs/v0.5.39.md`).
 

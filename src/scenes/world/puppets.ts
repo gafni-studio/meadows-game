@@ -9,6 +9,7 @@ import { classicCombat } from '../../systems/combatFeel';
 import type { WorldScene } from '../WorldScene';
 
 /** v0.4.3: what the Hero is doing for the animation choice (reset with every scene). */
+const homeFlip = new WeakMap<object, boolean>();
 export interface HeroState {
   sitting: boolean;
   /** index of the next basic attack clip (slash, smash, ...) and when the last one started (Date.now) */
@@ -192,6 +193,9 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
   const near = Game.talking ? scene.npcs.find((n) => Math.abs(n.x - scene.player.x) < 40) : undefined;
   for (const n of scene.npcs) {
     if (!n.puppet) continue;
+    // v0.5.40: the speaking NPC turns toward the hero, and goes back to their usual facing afterwards
+    if (!homeFlip.has(n)) homeFlip.set(n, n.puppet.flip);
+    n.puppet.flip = near === n ? scene.player.x < n.x : homeFlip.get(n)!;
     const talk = near === n && n.clips.talk;
     n.puppet.play(talk ? n.clips.talk : n.clips.stand);
     n.puppet.update(delta, n.x, scene.groundY + 4 - n.lift);

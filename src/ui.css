@@ -1,0 +1,73 @@
+/* v0.5.40: UI foundation. Bundled fonts, bigger type scale, button hierarchy, the wide bottom dialogue box and cards.
+   Loaded after skin.css, so it wins ties. The stage is scaled by ui/fit.ts, so one size set serves 1080p and 720p. */
+:root { --font-body: 'Nunito', system-ui, sans-serif; --font-head: 'Fraunces', Georgia, serif; }
+html, body, .panel, .panel button, #hud, #quest-track, .toast, .hb-group, .slot, .tabs button { font-family: var(--font-body); }
+.panel { font-size: 18px; line-height: 1.4; }
+.panel p { font-size: 18px; }
+.panel h3, #hud #area, #levelup .lv-title, .card-title, .panel h4, #p-dialog .dlg-name { font-family: var(--font-head); }
+.panel h3 { font-size: 24px; }
+.panel button { font-size: 18px; font-weight: 700; }
+.hint { font-size: 14px; }
+#quest-track { font-size: 16px; }
+.toast { font-size: 17px; }
+
+/* ───── button hierarchy: primary (the next step), secondary, danger ───── */
+.panel button.primary, .panel button.secondary, .panel button.danger { border-image: none !important; border-style: solid !important; border-width: 3px !important; border-radius: 10px; padding: 7px 20px 8px; min-width: 96px; text-shadow: none; cursor: pointer; }
+.panel button.primary { background: linear-gradient(#6aa14a, #47752f) !important; border-color: #2c4a1c !important; color: #fffbe8 !important; box-shadow: 0 0 0 2px #f2d36a, 0 3px 6px #0006; }
+.panel button.secondary { background: linear-gradient(#f1e2b5, #dcc48c) !important; border-color: #8a5a2f !important; color: #3a2410 !important; }
+.panel button.danger { background: linear-gradient(#c24a3c, #8f2a20) !important; border-color: #5a150e !important; color: #fff !important; }
+.panel button.primary.sel, .panel button.primary:hover { filter: brightness(1.12); }
+.panel button.secondary.sel, .panel button.secondary:hover { filter: brightness(1.06); }
+.panel button.danger.sel, .panel button.danger:hover { filter: brightness(1.15); }
+.panel button.sel { outline: 3px solid #fff3b0; outline-offset: 2px; }
+
+/* ───── HUD: area name on its own line above the level, so the points pill can never clip it ───── */
+#hud .row:first-child { flex-direction: column-reverse; align-items: flex-start; white-space: normal; gap: 2px; }
+#hud #area { font-size: 20px; font-weight: 700; }
+#hud #lvl { font-size: 17px; }
+#lvl .pts { white-space: normal; font-size: 14px; margin-left: 0; margin-top: 3px; }
+#hud { width: 320px; }
+
+/* ───── wide bottom dialogue box ───── */
+#p-dialog { left: 50%; top: auto; bottom: 34px; transform: translateX(-50%); width: min(1160px, 94vw); min-height: 210px; margin: 0; padding: 30px 40px 26px; }
+#p-dialog::after { display: none; }
+#p-dialog h3 { position: static; margin: 0 0 6px; min-width: 0; height: auto; line-height: 1.2; text-align: left; font-size: 24px; }
+.dlg-wide { display: flex; gap: 28px; align-items: stretch; }
+.dlg-who { flex: 0 0 170px; display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -78px; }
+.dlg-portrait { width: 170px; height: 170px; border: 5px solid #8a5a2f; border-radius: 16px; background: #f1e2b5; box-shadow: 0 4px 10px #0007, inset 0 0 0 3px #f2d36a99; overflow: hidden; }
+.dlg-portrait img { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; display: block; }
+.dlg-nop { display: block; line-height: 160px; font: 700 64px var(--font-head); color: #8a5a2f; }
+.dlg-name { margin-top: 8px; font-size: 24px; font-weight: 700; color: #3a2410; }
+.dlg-role { font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: #7a5a38; }
+.dlg-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#p-dialog .dlg-line { font-size: 24px; line-height: 1.45; min-height: 3.9em; margin: 0 0 10px; color: #3a2410; }
+.dlg-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; }
+.dlg-foot .btns { display: flex; gap: 10px; margin: 0; }
+#p-dialog .dlg-pager { position: static; display: block; font-size: 15px; color: #7a5a38; }
+#p-dialog .dlg-pager::after { display: none !important; }
+#p-dialog.typing button[data-dlg="next"] { opacity: .45; pointer-events: none; }
+#p-dialog.typing .dlg-pager { visibility: hidden; }
+#p-dialog:not(.typing) button[data-dlg="next"] { animation: dlgPulse 1.1s ease-in-out infinite; }
+@keyframes dlgPulse { 50% { transform: translateY(2px); } }
+.dlg-ask { font: 600 24px var(--font-head); color: #3a2410; margin-bottom: 12px; }
+.dlg-opts { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+.dlg-opts button { width: 100%; text-align: left; display: flex; justify-content: flex-start; align-items: center; gap: 14px; font-size: 20px; padding: 8px 16px; }
+.dlg-opts .o-act { flex: 0 0 auto; }
+.dlg-opts .o-sub { font-size: 16px; font-weight: 700; padding: 2px 12px; border-radius: 999px; background: #0000001f; }
+.dlg-opts button.primary .o-sub { background: #ffffff33; }
+#p-rewards .btns button:disabled { opacity: .6; cursor: default; }
+#p-dialog .hint { margin-top: 8px; text-align: right; }
+
+/* ───── Quest Offer / Reward cards ───── */
+.card-title { font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: #8a5a2f; }
+.dlg-main.card h4 { margin: 2px 0 6px; font-size: 26px; color: #3a2410; }
+.card-desc { margin: 0 0 8px; font-size: 18px; color: #4d3520; }
+.card-row { display: flex; gap: 14px; align-items: center; margin: 5px 0; font-size: 18px; color: #3a2410; }
+.card-row > b { flex: 0 0 120px; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: #8a5a2f; }
+.rw-chips { list-style: none; margin: 6px 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.rw-chips li { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; background: #f6e9c0; border: 2px solid #b98a4e; border-radius: 12px; font-size: 18px; font-weight: 700; color: #3a2410; }
+.rw-chips img { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; }
+.rw-star { width: 36px; height: 36px; line-height: 36px; text-align: center; font-style: normal; font-size: 22px; color: #e0a526; }
+#p-rewards { width: 560px; }
+#p-rewards .btns { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+@media (max-height: 760px) { #p-dialog { bottom: 20px; } }

@@ -1,7 +1,7 @@
 {
   "name": "meadows-game",
   "private": true,
-  "version": "0.5.39",
+  "version": "0.5.40",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,6 +19,8 @@
     "studio:build": "vite build --config studio/vite.config.ts"
   },
   "dependencies": {
+    "@fontsource/fraunces": "^6.0.1",
+    "@fontsource/nunito": "^6.0.1",
     "phaser": "^3.90.0"
   },
   "devDependencies": {

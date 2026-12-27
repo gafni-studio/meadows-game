@@ -42,10 +42,10 @@ export function showTitle(start: () => void): void {
   const paint = () => {
     if (confirming) {
       el.innerHTML = `<h3>Erase save?</h3><p>This deletes your character and starts over.</p>
-        <div class="btns"><button data-nav data-t="no">Cancel</button><button data-nav data-t="yes" class="danger">Erase save</button></div>${hint('Enter / Y erase · N / Esc cancel')}`;
+        <div class="btns"><button data-nav data-t="no" class="primary">Cancel</button><button data-nav data-t="yes" class="danger">Erase save</button></div>${hint('Enter choose · Y erase · N / Esc cancel')}`;
       sel = 0;
     } else {
-      el.innerHTML = `<div class="btns col">${saved ? '<button data-nav data-t="continue">Continue</button>' : ''}<button data-nav data-t="new">New game</button></div>${hint('↑↓ select · Enter choose')}`;
+      el.innerHTML = `<div class="btns col">${saved ? '<button data-nav data-t="continue" class="primary">Continue</button>' : ''}<button data-nav data-t="new" class="${saved ? 'secondary' : 'primary'}">New game</button></div>${hint('↑↓ select · Enter choose')}`;
     }
     buttons().forEach((b, i) => b.classList.toggle('sel', i === sel));
   };

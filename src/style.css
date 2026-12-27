@@ -338,7 +338,7 @@ img[src*="icons-chibi/"] { image-rendering: auto !important; }
 #p-welcome .pts-inline { color: #7a4a00; font-weight: bold; }
 /* v0.5.15: title hint solid and readable; stats panel wide enough for one-line descriptions, header fixed height */
 #p-title .hint { color: #3a2a08; opacity: 1; font-weight: bold; }
-#p-stats { width: 470px; } #p-stats .pts-line { display: flex; align-items: center; min-height: 32px; margin: 4px 0; }
+#p-stats { width: 540px; max-width: 96vw; } #p-stats .pts-line { display: flex; align-items: center; min-height: 32px; margin: 4px 0; }
 .statrow small { white-space: nowrap; }
 
 /* v0.5.16: fallbacks for the non-skinned rules (skin.css carries the final look) */
