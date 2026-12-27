@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.43
+- Ten sell-only junk drops, Forest Shrine altar (inspected for The Cold Shrine), Silk in the Veil, Carry the Warning East, Mire Toad Fiber fix, four Solhaven side quests (Cloaks for the Pass, Lamp-Post Repairs, Embers in the North, Quiet the Catacombs). Skeleton / Fire Imp / Stone Sentinel do not exist yet, so some items have no source and two hunts use stand-ins. See `docs/v0.5.43.md`.
+
 ## v0.5.42
 - Unified icon-tab menu bar (C / I / K / J / Settings), rarity-outlined inventory with gear diff chips and Quest filter, paper-doll Hero sheet, skill rank pips + hotbar badges, Settings tab with save export. See `docs/v0.5.42.md`.
 

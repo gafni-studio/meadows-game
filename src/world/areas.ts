@@ -57,7 +57,7 @@ export interface AreaGeometry {
   signs?: { x: number; text: string }[];
   /** v0.5.36: hidden landmarks (x tiles, `y` = ledge height): Up / E at one enters `to`, an `exit` returns, an `inspect` starts a quest. No portal ring. */
   /** v0.5.37: `solhaven_gate` props are sealed spoke arches (`label` over the arch; inspecting shows its lore, see systems/solhaven.ts). */
-  secrets?: { id: string; prop: 'hollow_oak' | 'ruined_arch' | 'lantern_shrine' | 'solhaven_gate'; label?: string; x: number; y?: number; to?: string; arriveX?: number; arriveY?: number }[];
+  secrets?: { id: string; prop: 'hollow_oak' | 'ruined_arch' | 'lantern_shrine' | 'solhaven_gate' | 'forest_shrine_altar'; label?: string; x: number; y?: number; to?: string; arriveX?: number; arriveY?: number }[];
 }
 
 /**
@@ -533,6 +533,8 @@ export const AREAS: Record<string, AreaGeometry> = {
       { slot: 'deco.old_tree', x: 64 }, { slot: 'deco.fern', x: 76 }, { slot: 'deco.mushroom', x: 90 },
       { slot: 'deco.fern', x: 18, y: 5 }, { slot: 'deco.lamp', x: 44, y: 5 }, { slot: 'deco.mushroom', x: 54, y: 5 }, { slot: 'deco.fern', x: 78, y: 5 }, { slot: 'deco.lamp', x: 55, y: 9 },
     ],
+    // v0.5.43: the mossy altar, inspected for The Cold Shrine (E / Up); clear of the ladders (12/24/42/56/72/84), lamp (47) and mushroom (30)
+    secrets: [{ id: 'cold_altar', prop: 'forest_shrine_altar', x: 35 }],
     npcs: [],
     portals: [{ x: 1, dir: 'west', arriveX: 116 }],
     spawnZones: {

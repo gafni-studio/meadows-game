@@ -1,6 +1,6 @@
 {
   "tab": "quest_dialogue",
-  "note": "NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.",
+  "note": "NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.  v0.5.43: pages for Silk in the Veil, The Cold Shrine, Carry the Warning East and the four Solhaven side quests.",
   "columns": [
     "key",
     "lines"
@@ -721,6 +721,136 @@
         "The little lantern brightens, warm as a hearth.",
         "Somebody has been leaving offerings up here for a long time.",
         "A gift waits at its foot."
+      ]
+    },
+    {
+      "key": "ql_silk_veil:1:ok",
+      "lines": [
+        "The Veil Glade is full of silk, and the widows that spin it are not shy.",
+        "Clear six of them. Bring me two wrapped parcels of their silk and I will pay for the trouble."
+      ]
+    },
+    {
+      "key": "ql_silk_veil:2:wait",
+      "lines": [
+        "Six widows, two parcels. The silk is up in the branches."
+      ]
+    },
+    {
+      "key": "ql_silk_veil:2:done",
+      "lines": [
+        "Good silk. Tight and clean.",
+        "The glade will be quieter now. Here, for your trouble."
+      ]
+    },
+    {
+      "key": "ql_cold_shrine:1:wait",
+      "lines": [
+        "The altar first, then the wraiths. Go and look."
+      ]
+    },
+    {
+      "key": "ql_cold_shrine:2:done",
+      "lines": [
+        "The altar was cold? And the wraiths gathered round it?",
+        "The old wards are growing quiet. Wild magic leaks where they thin.",
+        "Thank you. I should have gone myself, years ago."
+      ]
+    },
+    {
+      "key": "ql_warning_east:1:ok",
+      "lines": [
+        "Elder Orion should hear this, and I cannot leave the shrine.",
+        "Tell him the forest wards are growing quiet. Say it plainly.",
+        "Solhaven is east, past the Dirt Banks. Go carefully."
+      ]
+    },
+    {
+      "key": "ql_warning_east:2:done",
+      "lines": [
+        "The Keeper sent you? Sit, then. Tell me.",
+        "Quiet wards, a cold altar, wraiths that will not rest.",
+        "It is what I feared. Solhaven will hear of it. You have done well to carry it."
+      ]
+    },
+    {
+      "key": "ql_sol_cloaks:1:ok",
+      "lines": [
+        "Travelers go up into the highland pass in thin coats. They come back in worse.",
+        "Bring me eight Wool, eight Fur and two Thick Hide, and I will see them dressed."
+      ]
+    },
+    {
+      "key": "ql_sol_cloaks:2:wait",
+      "lines": [
+        "Eight Wool, eight Fur, two Thick Hide. The pass is cold."
+      ]
+    },
+    {
+      "key": "ql_sol_cloaks:2:done",
+      "lines": [
+        "Warm stuff. That will keep a traveler alive.",
+        "Take these. You have earned a good draught."
+      ]
+    },
+    {
+      "key": "ql_sol_lamps:1:ok",
+      "lines": [
+        "The eastern lamps flicker every night. It is the old fittings.",
+        "Two Iron Ore and eight Stone, and I will mend them."
+      ]
+    },
+    {
+      "key": "ql_sol_lamps:2:wait",
+      "lines": [
+        "Two Iron Ore, eight Stone. The lamps will keep."
+      ]
+    },
+    {
+      "key": "ql_sol_lamps:2:done",
+      "lines": [
+        "Sound ore, good stone. The lamps will burn steady now.",
+        "Take these. Thirsty work, mending."
+      ]
+    },
+    {
+      "key": "ql_sol_embers:1:ok",
+      "lines": [
+        "Embers have been drifting down from the northern ruins. They scorch my shelves.",
+        "Ten Ember Beetles should thin the glow. Tell me when it is done."
+      ]
+    },
+    {
+      "key": "ql_sol_embers:2:wait",
+      "lines": [
+        "Ten Ember Beetles. They burrow where it is warm."
+      ]
+    },
+    {
+      "key": "ql_sol_embers:2:done",
+      "lines": [
+        "The air smells cleaner already.",
+        "Here. A little something for your pack."
+      ]
+    },
+    {
+      "key": "ql_sol_catacombs:1:ok",
+      "lines": [
+        "The Catacombs below the city have been restless.",
+        "Shades drift up at night. Quiet eight of them, and the Council will sleep easier."
+      ]
+    },
+    {
+      "key": "ql_sol_catacombs:2:wait",
+      "lines": [
+        "Eight of the restless dead. Take your time, and your draughts."
+      ]
+    },
+    {
+      "key": "ql_sol_catacombs:2:done",
+      "lines": [
+        "The Catacombs are still. Solhaven thanks you.",
+        "The Council has set a little aside for you."
       ]
     }
   ]
