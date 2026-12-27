@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.37c
+Solhaven v2 art wired: the five buildings, Spirit Fountain and Sanctuary Tree use the `*_v2.png` carved-sandstone sprites (v1 files kept). Hall and Apothecary rescaled, plaza and terrace dressing respaced, rooftop nook lowered to match the shorter Apothecary. See `docs/v0.5.37c.md`.
+
 ## v0.5.37
 Sunfield and Solhaven. Meadow Town is now **Sunfield** on screen (id `meadow_town`, saves unchanged). New Lv 10+ city **Solhaven** east of Dirt Banks East: three terrace tiers, the eight painted buildings and props, Stash, fast travel stop, four sealed spoke arches, a rooftop nook. Orion, Torin, Lyra, Kestrel and the Shrine Keeper are rigged (no static NPC sprites left). Five Solhaven quests. See `docs/v0.5.37.md`.
 
