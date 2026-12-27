@@ -228,7 +228,9 @@ function skillRewardLabel(line: string, last: { unlock_skill?: string | null } |
 export function offerAll(p: P.PlayerData, silent = false): void {
   for (const line of LINES) {
     if (state(p, line).step >= 1 || isDone(p, line)) continue;
-    if (AUTO_START[line]?.(p)) start(p, line, silent);
+    if (AUTO_START[line]?.(p) && start(p, line, silent) && line !== 'ql_intro' && TALKSTEP.has(`${line}:1`)) {
+      setState(p, line, { ...state(p, line), pending: true }); // v0.5.40: offered, not accepted: hidden from tracker / journal until Accept
+    }
   }
 }
 export function onLevel(p: P.PlayerData, silent = false): void { offerAll(p, silent); }
@@ -475,6 +477,7 @@ function linesFor(line: string, step: number): string[] {
 function finishTalkStep(p: P.PlayerData, line: string, step: number, pages: string[]): void {
   const key = `${line}:${step}`;
   const last = step === lastStep(line);
+  if (state(p, line).pending) { const { pending: _p, ...rest } = state(p, line); setState(p, line, rest); }
   if (last) { complete(p, line); return; }
   advance(p, line);
   giveGift(p, line, key, pages[pages.length - 1] ?? '');
@@ -751,7 +754,7 @@ function huntHint(line: string, step: number): string | undefined {
 export function currentObjectives(p: P.PlayerData): Objective[] {
   const out: Objective[] = [];
   for (const line of LINES) {
-    if (!isActive(p, line)) continue;
+    if (!isActive(p, line) || state(p, line).pending) continue;
     const r = currentRow(p, line);
     if (!r) continue;
     const step = state(p, line).step;
@@ -777,7 +780,7 @@ export function journal(p: P.PlayerData): JournalEntry[] {
     const s = state(p, line);
     let status: JournalEntry['status'];
     if (s.done) status = 'done';
-    else if (s.step >= 1) status = 'active';
+    else if (s.step >= 1) status = s.pending ? 'available' : 'active';
     else if (line === offer) status = 'available';
     else continue;
     const last = steps.slice(-1)[0];

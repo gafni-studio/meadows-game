@@ -1,6 +1,6 @@
 import type * as P from '../Player';
 
-export interface QuestState { step: number; done: boolean; killed?: boolean; dummyHits?: number; kills?: Record<string, number>; chestIn?: boolean }
+export interface QuestState { step: number; done: boolean; killed?: boolean; dummyHits?: number; kills?: Record<string, number>; chestIn?: boolean; pending?: boolean }
 export type QuestLog = Record<string, QuestState>;
 
 export function state(p: P.PlayerData, line: string): QuestState {

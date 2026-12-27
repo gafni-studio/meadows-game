@@ -1,7 +1,7 @@
 import { Game } from '../../systems/GameState';
 import * as Q from '../../systems/Quests';
 import * as Pa from '../../systems/Passives';
-import { chatTalk } from '../dialogue';
+import { chatTalk, hasChat } from '../dialogue';
 import type { Hud } from '../Hud';
 
 interface Opt { label: string; sub?: string; primary?: boolean; run: () => void }
@@ -38,7 +38,7 @@ export function routeNpc(hud: Hud, id: string, role: string, _name: string): voi
     const label = t.turnin ? 'Turn in quest' : t.offer ? 'New quest' : t.onFinish ? 'Quest' : 'Ask about quest';
     opts.push({ label, sub: qn, primary: !!t.onFinish, run: () => hud.openTalk(t) });
   }
-  const chat = chatTalk(id);
+  const chat = hasChat(id);
   if (chat) opts.push({ label: 'Chat', run: () => hud.openTalk(chatTalk(id)) });
   const svc = service(hud, id, role);
   if (svc) opts.push({ label: svc.label, primary: !t && !chat, run: svc.run });

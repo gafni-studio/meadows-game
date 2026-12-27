@@ -15,7 +15,7 @@ const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', 
 export const ROLE_LABEL: Record<string, string> = { shop: 'Merchant', hint: 'Villager', trainer: 'Trainer', exchange: 'Exchange', path: 'Path guide', travel: 'Traveller\'s aid', smith: 'Smith' };
 
 export function portraitUrl(npc: string | undefined, expr: Expr = 'neutral'): string | null {
-  return npc && PORTRAITS.has(npc) ? `/art/portraits/${npc}_${expr}.png` : null;
+  return npc && PORTRAITS.has(npc) ? `${import.meta.env.BASE_URL}art/portraits/${npc}_${expr}.png` : null; // v0.5.40: works under an itch.io subpath
 }
 export function roleOf(npc: string | undefined): string { return ROLE_LABEL[DB.npcs?.[npc ?? '']?.role ?? ''] ?? ''; }
 
@@ -52,9 +52,14 @@ export function offerHtml(c: Q.OfferCard): string {
 
 /** v0.5.40: casual chat rotates through the NPC's lines (two pages at a time) so it is never the same greeting twice in a row. */
 const chatAt: Record<string, number> = {};
-export function chatTalk(npc: string): Q.TalkResult | null {
+function chatPool(npc: string): string[] {
   const g = Q.greeting(npc);
-  const pool = g?.pages ?? (DB.npcs?.[npc]?.desc ? [DB.npcs[npc].desc as string] : []);
+  return g?.pages ?? (DB.npcs?.[npc]?.desc ? [DB.npcs[npc].desc as string] : []);
+}
+/** Is there anything to chat about? Does not advance the rotation. */
+export const hasChat = (npc: string): boolean => chatPool(npc).length > 0;
+export function chatTalk(npc: string): Q.TalkResult | null {
+  const pool = chatPool(npc);
   if (!pool.length) return null;
   const i = chatAt[npc] ?? 0;
   const take = Math.min(2, pool.length);

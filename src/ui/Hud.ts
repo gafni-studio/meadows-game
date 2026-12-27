@@ -722,7 +722,7 @@ export class Hud {
     const talk = this.dialogTalk;
     if (!talk?.line) return;
     this.dlgMode = 'card';
-    this.sel.dialog = undefined;
+    this.sel.dialog = 'accept'; // Enter accepts, as the footer says
     this.dialogHtml = `<div class="dlg-wide">${speakerHtml(talk.npc, talk.speaker, 'happy')}
       <div class="dlg-main card">${offerHtml(Q.offerCard(Game.player, talk.line))}
       <div class="dlg-foot"><span></span><span class="btns"><button data-nav data-key="notnow" data-dlg="notnow" class="secondary">Not now</button><button data-nav data-key="accept" data-dlg="accept" class="primary">Accept</button></span></div>
@@ -804,7 +804,7 @@ export class Hud {
       else if (this.dlgMode === 'menu') {
         const nm = DB.npcs?.[this.dlgNpc ?? '']?.name ?? '';
         el.innerHTML = `<div class="dlg-wide">${speakerHtml(this.dlgNpc, nm, 'neutral')}<div class="dlg-main"><div class="dlg-ask">What would you like?</div>
-          <div class="dlg-opts">${this.dlgMenu.map((o, i) => `<button data-nav data-key="opt:${i}" data-dlg="opt" data-i="${i}" class="${o.primary ? 'primary' : 'secondary'}">${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`).join('')}</div>
+          <div class="dlg-opts">${this.dlgMenu.map((o, i) => `<button data-nav data-key="opt:${i}" data-dlg="opt" data-i="${i}" class="${o.primary ? 'primary' : 'secondary'}"><span class="o-act">${esc(o.label)}</span>${o.sub ? `<span class="o-sub">${esc(o.sub)}</span>` : ''}</button>`).join('')}</div>
           ${hint('↑↓ select · Enter choose · Esc close')}</div></div>`;
       } else {
         const nm = DB.npcs?.[this.dlgNpc ?? '']?.name ?? '';
@@ -817,7 +817,7 @@ export class Hud {
         <p class="rw-flavor">${esc(r.flavor)}</p>
         <div class="rw-title">Rewards</div>
         ${r.cards?.length ? rewardChips(r.cards) : `<ul class="rw-list">${r.rows.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`}
-        <div class="btns">${(r.cards ?? []).filter((c) => c.uid && Game.player.gearItems[c.uid] && !Object.values(Game.player.equipment).includes(c.uid)).map((c) => `<button data-nav data-key="eq:${c.uid}" data-equip="${c.uid}" class="secondary">Equip ${esc(DB.items[c.id ?? '']?.name ?? 'gear')}</button>`).join('')}<button data-nav data-key="ok" data-close="rewards" class="primary">Continue</button></div>${hint('Enter or click: Continue')}`;
+        <div class="btns">${(r.cards ?? []).filter((c) => c.uid && Game.player.gearItems[c.uid] && !Object.values(Game.player.equipment).includes(c.uid)).map((c) => { const nm = esc(DB.items[c.id ?? '']?.name ?? 'gear'); const chk = P.canEquip(Game.player, c.id ?? ''); return chk.ok ? `<button data-nav data-key="eq:${c.uid}" data-equip="${c.uid}" class="secondary">Equip ${nm}</button>` : `<button disabled class="secondary" title="${esc(chk.reason ?? '')}">${nm}: ${esc(chk.reason ?? 'Cannot equip')}</button>`; }).join('')}<button data-nav data-key="ok" data-close="rewards" class="primary">Continue</button></div>${hint('Enter or click: Continue')}`;
     }
     if (this.stack.includes('welcome')) {
       const n = p.unspent;
