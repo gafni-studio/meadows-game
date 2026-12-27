@@ -1,6 +1,6 @@
 {
   "tab": "items",
-  "note": "v0.5.38: Citrine Shard, Grotto Relic, Citrine Blade / Vest, Amber Charm. v0.5.34: added Antler Crown, Staghorn Blade (Hollow Stag uniques), Magic Sword, Quarterstaff (hybrid weapons). v0.5.31: removed Twig, Branch, Log, Dry/Tough Root, Pebble, Clay, Stone Chunk, Earth Grit, Copper Nail, Toad Gland, Iron Ore, Fire Crystal and five junk misc; added Root, Stone, Metal Scrap. NOTE: General item table. item_type = material | gear | currency | misc | consumable. subtype_id is used for materials only. Currencies: Nature / Elemental / Spirit Essence (category upgrades) and Monster Essence (basic skills only); Copper Coin is money. Consumables are meadow-flavored (Meadow Dew, Clear Dew, Spring Draught, Mint Draught, Barley Cake, Wild Apple, Mint Sprig). They can be bought from the Meadows vendor (npc_shop). Healing and MP drinks drop only from some thematically related monsters, not from every mob. Misc includes common junk, a few mid curios (found objects, hoarded things, byproducts — not a body-part trophy on every monster), and rare high-sell junk that only some monsters share. Crafting is deferred. Meadows leans earth. v0.1.2-descs: `desc` is the short player-facing line shown in tooltips (flavor only, no design notes). `notes` is design-only and is never shown in game. Mechanical consumable effects (\"Restores 40 HP\") live in notes and are shown as stats. `description` is kept in sync with `desc` for older exports.  v0.2.3: Wild Apple retired from shop and drops (kept so old bags still work). Strawberry restores HP, Blueberry restores MP; mouse and sheep each drop one, slightly above the old apple rate. Short Sword is a plain shop weapon at 30 Copper.  v0.2.4: Spark Shell (Spark Bug unique junk) and Pale Wing (Frost Moth unique junk).  v0.2.5: no new item ids (Stone Chunk, Branch, Earth Shard, Clay already existed). Drop and recipe changes only.  v0.3.0: Whisperwood materials Wisp Dust, Fiber, Toad Gland and the Hollow Antler trophy.  v0.4.9: five Starter gear items (Bandana, vest, pants, boots, gloves).  v0.5.27: Oak Wand, Ember Wand, Elder Staff, Greatsword, Double Axe. v0.5.33: Town Scroll, Briar Staff. v0.5.36: Cracked Lantern (secret quest drop); unique quest-reward gear Lantern Circlet, Glowlight Mantle, Warden’s Grip.",
+  "note": "v0.5.38: Grotto Relic, Pilgrim's Blade / Vest, Amber Charm. v0.5.34: added Antler Crown, Staghorn Blade (Hollow Stag uniques), Magic Sword, Quarterstaff (hybrid weapons). v0.5.31: removed Twig, Branch, Log, Dry/Tough Root, Pebble, Clay, Stone Chunk, Earth Grit, Copper Nail, Toad Gland, Iron Ore, Fire Crystal and five junk misc; added Root, Stone, Metal Scrap. NOTE: General item table. item_type = material | gear | currency | misc | consumable. subtype_id is used for materials only. Currencies: Nature / Elemental / Spirit Essence (category upgrades) and Monster Essence (basic skills only); Copper Coin is money. Consumables are meadow-flavored (Meadow Dew, Clear Dew, Spring Draught, Mint Draught, Barley Cake, Wild Apple, Mint Sprig). They can be bought from the Meadows vendor (npc_shop). Healing and MP drinks drop only from some thematically related monsters, not from every mob. Misc includes common junk, a few mid curios (found objects, hoarded things, byproducts — not a body-part trophy on every monster), and rare high-sell junk that only some monsters share. Crafting is deferred. Meadows leans earth. v0.1.2-descs: `desc` is the short player-facing line shown in tooltips (flavor only, no design notes). `notes` is design-only and is never shown in game. Mechanical consumable effects (\"Restores 40 HP\") live in notes and are shown as stats. `description` is kept in sync with `desc` for older exports.  v0.2.3: Wild Apple retired from shop and drops (kept so old bags still work). Strawberry restores HP, Blueberry restores MP; mouse and sheep each drop one, slightly above the old apple rate. Short Sword is a plain shop weapon at 30 Copper.  v0.2.4: Spark Shell (Spark Bug unique junk) and Pale Wing (Frost Moth unique junk).  v0.2.5: no new item ids (Stone Chunk, Branch, Earth Shard, Clay already existed). Drop and recipe changes only.  v0.3.0: Whisperwood materials Wisp Dust, Fiber, Toad Gland and the Hollow Antler trophy.  v0.4.9: five Starter gear items (Bandana, vest, pants, boots, gloves).  v0.5.27: Oak Wand, Ember Wand, Elder Staff, Greatsword, Double Axe. v0.5.33: Town Scroll, Briar Staff. v0.5.36: Cracked Lantern (secret quest drop); unique quest-reward gear Lantern Circlet, Glowlight Mantle, Warden’s Grip.",
   "columns": [
     "id",
     "name",
@@ -1654,19 +1654,6 @@
       "desc": "Worn gloves of a patient hand. Warm where it counts."
     },
     {
-      "id": "sunstone_shard",
-      "name": "Citrine Shard",
-      "item_type": "material",
-      "subtype_id": "stone",
-      "native_zone": "meadows",
-      "passively_gatherable": false,
-      "sellable_only": false,
-      "sell_price": 12,
-      "description": "A golden shard of citrine, sharp-edged and clear.",
-      "notes": "v0.5.38 Shrine Region material: Crag Rams and Amber Shrine Moths (Pilgrim's Ascent). Citrine gear, Torin's forge and Crescent Cleave.",
-      "desc": "A golden shard of citrine, sharp-edged and clear."
-    },
-    {
       "id": "grotto_relic",
       "name": "Grotto Relic",
       "item_type": "misc",
@@ -1681,16 +1668,16 @@
     },
     {
       "id": "sunstone_blade",
-      "name": "Citrine Blade",
+      "name": "Pilgrim's Blade",
       "item_type": "gear",
       "subtype_id": "weapon",
       "native_zone": "meadows",
       "passively_gatherable": false,
       "sellable_only": false,
       "sell_price": 210,
-      "description": "A bright blade set with a golden citrine shard.",
+      "description": "A plain, well-balanced blade of folded ridge steel.",
       "notes": "v0.5.38: forged at Master Torin's forge (Lv 11).",
-      "desc": "A bright blade set with a golden citrine shard."
+      "desc": "A plain, well-balanced blade of folded ridge steel."
     },
     {
       "id": "sunstone_vest",
@@ -1701,9 +1688,9 @@
       "passively_gatherable": false,
       "sellable_only": false,
       "sell_price": 180,
-      "description": "A fiber vest studded with citrine. It shrugs off the cold of the ridge.",
+      "description": "A fiber vest stitched with leather. It shrugs off the cold of the ridge.",
       "notes": "v0.5.38: forged at Master Torin's forge (Lv 11).",
-      "desc": "A fiber vest studded with citrine. It shrugs off the cold of the ridge."
+      "desc": "A fiber vest stitched with leather. It shrugs off the cold of the ridge."
     },
     {
       "id": "amber_charm",

@@ -21,14 +21,14 @@ export function renderUpgrade(vendor: 'Calden' | 'Wren' | 'Torin' = 'Calden'): v
     return `<button class="tile t-gear${cls}" data-nav data-key="up:${g.uid}" data-upg="${g.uid}">
       <img src="${iconUrl(g.itemId)}" alt=""><span class="qty">${worn.has(g.uid) ? 'worn' : ''}</span><span class="price">${esc(tail)}</span></button>`;
   }).join('');
-  // v0.5.38: Torin's forge: the Citrine recipes come first, once Citrine for the Forge is done
+  // v0.5.38: Torin's forge: the forge recipes come first, once Stone for the Forge is done
   const forge = vendor === 'Torin' && F.forgeOpen(p) ? F.RECIPES.map((r) => {
     const plan = F.planFor(p, r.id)!;
     return `<button class="tile t-gear${plan.ok ? '' : ' dim'}" data-nav data-key="fg:${r.id}" data-forge="${r.id}">
       <img src="${iconUrl(r.itemId)}" alt=""><span class="qty">forge</span><span class="price">${r.copper}c</span></button>`;
   }).join('') : '';
   $('#p-upgrade').innerHTML = `<div class="frame-title">${vendor}'s ${forge ? 'Forge &amp; ' : ''}Gear Upgrade<button class="x" data-close="upgrade">×</button></div>
-    <p class="muted">${forge ? 'Forge Citrine gear, or ' : ''}Upgrade up to +${U.MAX_UPGRADE}. Always works. Copper: ${p.coins}</p>
+    <p class="muted">${forge ? 'Forge gear, or ' : ''}Upgrade up to +${U.MAX_UPGRADE}. Always works. Copper: ${p.coins}</p>
     <div class="split"><div class="grid sk">${forge}${rows || (forge ? '' : '<p class="muted">No gear to improve.</p>')}</div><div class="preview" id="upgrade-preview"></div></div>
     ${hint('←↑↓→ select · Enter upgrade · Esc close')}`;
 }

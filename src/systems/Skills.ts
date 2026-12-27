@@ -269,13 +269,14 @@ export interface FutureSlot { c: number; r: number; from: string; label: string;
 export const TREE_LAYOUT: Record<string, { nodes: Record<string, TreeNodePos>; future: FutureSlot[] }> = {
   warrior: {
     nodes: {
-      power_strike: { c: 0, r: 1.5 }, sunburst_cleave: { c: 0, r: 2.9 }, // v0.5.38: the basic branch's 'later' slot, taught by Orion
+      power_strike: { c: 0, r: 1.5 },
       earthbreaker: { c: 1, r: 0.5 }, dig_in: { c: 1, r: 1.5 }, rage: { c: 1, r: 2.5 },
       root_lash: { c: 2, r: 0 }, flame_cleave: { c: 2, r: 1 },
       // v0.5.34: the Spirit branch (Soul Guard's old empty slot and the slot under it)
       soul_drain: { c: 2, r: 2 }, soul_crush: { c: 3, r: 2 }, spirit_flow: { c: 2, r: 3 },
     },
     future: [
+      { c: 0, r: 2.9, from: 'power_strike', label: 'later', family: 'basic' },
       { c: 3, r: 1, from: 'flame_cleave', label: 'later', family: 'spiritual' },
     ],
   },

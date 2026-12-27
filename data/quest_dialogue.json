@@ -747,22 +747,22 @@
     {
       "key": "ql_pa_shards:1:ok",
       "lines": [
-        "Crag Ram horns shed a golden stone. Citrine.",
-        "Bring me eight Shards. Rams and the ridge moths carry them.",
-        "Then I will show you what my anvil can make from them."
+        "The ridge gives good stone, and the rams grow good wool.",
+        "Bring me twelve Stone and twelve Wool.",
+        "Then I will show you what my anvil can make."
       ]
     },
     {
       "key": "ql_pa_shards:2:wait",
       "lines": [
-        "Eight Citrine Shards. The anvil is ready when you are."
+        "Twelve Stone and twelve Wool. The anvil is ready when you are."
       ]
     },
     {
       "key": "ql_pa_shards:2:done",
       "lines": [
-        "Warm in the hand, and not a flaw in them.",
-        "Citrine Blade, Pilgrim's Vest, Amber Charm. Bring me shards and materials and I will forge them.",
+        "Good stone, thick wool. Not a flaw in either.",
+        "Pilgrim's Blade, Pilgrim's Vest, Amber Charm. Bring me materials and I will forge them.",
         "Ask at the bench."
       ]
     },
@@ -784,26 +784,6 @@
       "lines": [
         "The path is dim again, as it should be.",
         "Here, something for the road. You have earned a rest."
-      ]
-    },
-    {
-      "key": "ql_pa_sunburst:1:ok",
-      "lines": [
-        "Citrine rings when it is struck. There is an old pilgrim cut that uses it.",
-        "Bring me four Citrine Shards and I will teach it."
-      ]
-    },
-    {
-      "key": "ql_pa_sunburst:2:wait",
-      "lines": [
-        "Four Citrine Shards, and the cut is yours."
-      ]
-    },
-    {
-      "key": "ql_pa_sunburst:2:done",
-      "lines": [
-        "Hold the light, then let it go. Do not chase it.",
-        "That is Crescent Cleave. Train it in your Skills window, after Power Strike."
       ]
     },
     {

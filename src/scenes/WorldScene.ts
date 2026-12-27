@@ -7,7 +7,6 @@ import type { Puppet } from '../anim/Puppet';
 import { HERO_MORE, type ClipSet } from '../anim/clipMap';
 import { wobblePost, preloadSolhaven } from './world/kitProps';
 import { gateOpen, GATE_CLOSED_MSG } from '../systems/solhaven';
-import { sunburstFx } from '../systems/sunFx';
 import { buildHero, updatePuppets, heroAttack, heroCast, heroSwordTip, heroHurt, newHeroState, type HeroState } from './world/puppets';
 import { queueRigs, ensureRigs } from '../anim/assets';
 import { rigsForArea, rigsForMob, backgroundRigs } from '../anim/areaRigs';
@@ -673,8 +672,6 @@ export class WorldScene extends Phaser.Scene {
       ok = this.castStrike(mul, s.mp_cost, 'soul_drain', { wide: 95, spirit: true, drain: true });
     } else if (id === 'soul_crush') {
       ok = this.castStrike(mul, s.mp_cost, 'soul_crush', { aoe: 80, spirit: true, stun: true });
-    } else if (id === 'sunburst_cleave') { // v0.5.38: Orion's radiant cut: a plain wide strike with a hard shove
-      ok = this.castStrike(mul, s.mp_cost, 'sunburst_cleave', { wide: 100 });
     } else if (id === 'spirit_flow') {
       p.mp -= s.mp_cost;
       this.lastCombatAt = Game.now;
@@ -861,7 +858,6 @@ export class WorldScene extends Phaser.Scene {
       if (kind === 'earthbreaker') Fx.earthShock(this, this.player.x, this.groundY, facing, opt.aoe ?? 90);
       if (kind === 'flame_cleave') Fx.flameFan(this, this.player.x, this.player.y - 24, facing, opt.wide ?? 110, this.groundY + 4);
       if (kind === 'root_lash') Fx.rootWhip(this, this.player.x, this.groundY, facing, opt.wide ?? 110);
-      if (kind === 'sunburst_cleave') sunburstFx(this, this.player.x, this.player.y - 24, facing, opt.wide ?? 100); // v0.5.38
     }
     if (kind === 'flame_cleave' || (kind === 'earthbreaker' && sheet)) {
       // v0.2.6: damage is timed to the effect reaching each target, not to the key press (v0.5.2: on the sheet's frames).
@@ -924,7 +920,7 @@ export class WorldScene extends Phaser.Scene {
       const kb = opt.kbIf && !opt.kbIf(m) ? 0 : feel.kb;
       if (m.hurt(dmg, this.player.x, kb, stun)) this.onKill(m);
       else if (opt.burnS && m.alive) this.applyBurn(m, Math.max(1, Math.floor(dmg * 0.35)), opt.burnS);
-      Fx.hitSparks(this, hitX, hitY, crit, kind === 'flame_cleave' ? 0xff8020 : kind === 'root_lash' ? 0x8abc4a : kind === 'sunburst_cleave' ? 0xffd870 : 0xe8d2a0);
+      Fx.hitSparks(this, hitX, hitY, crit, kind === 'flame_cleave' ? 0xff8020 : kind === 'root_lash' ? 0x8abc4a : 0xe8d2a0);
       if (kind === 'earthbreaker' && !painted) Fx.impactFlash(this, hitX, this.groundY - 8, 0xdbc08a, 26);
       any = true;
       if (crit) anyCrit = true;

@@ -1,4 +1,4 @@
-/** v0.5.38: Pilgrim's Ascent: three zones, two rigged mobs, the quest arc, the forge and Crescent Cleave. */
+/** v0.5.38: Pilgrim's Ascent: three zones, two rigged mobs, the quest arc, the forge and Pilgrim's gear. */
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { DB } from '../src/data/db';
@@ -64,7 +64,7 @@ describe("v0.5.38 Pilgrim's Ascent zones", () => {
 });
 
 describe("v0.5.38 mobs and drops", () => {
-  it('both are rigs, follow the level curve, one essence family each, with a modest Citrine Shard rate', () => {
+  it('both are rigs, follow the level curve, one essence family each, with generic materials and one rare each', () => {
     for (const [id, lv] of [['sun_ram', 11], ['lantern_moth', 12]] as const) {
       const m = DB.monsters[id];
       expect(MOB_RIGS[id].rig).toBe(id);
@@ -73,8 +73,9 @@ describe("v0.5.38 mobs and drops", () => {
       expect(m.hp).toBeGreaterThanOrEqual(40 + 12 * lv);
       expect(m.attack).toBeGreaterThanOrEqual(6 + 4 * lv);
       const drops = DB.drops.filter((d) => d.monster_id === id);
-      expect(drops.find((d) => d.item_id === 'sunstone_shard')!.drop_rate).toBeLessThanOrEqual(20);
-      expect(drops.filter((d) => d.item_id.endsWith('_essence')).map((d) => d.item_id)).toEqual([id === 'sun_ram' ? 'monster_essence' : 'spirit_essence']);
+      expect(drops.find((d) => d.item_id === (id === 'sun_ram' ? 'earth_crystal' : 'holy_essence'))!.drop_rate).toBeLessThanOrEqual(10);
+      expect(drops.some((d) => d.item_id === 'training_scroll')).toBe(true);
+      expect(drops.filter((d) => d.item_id.endsWith('_essence') && d.item_id !== 'holy_essence').map((d) => d.item_id)).toEqual([id === 'sun_ram' ? 'monster_essence' : 'spirit_essence']);
     }
     expect(rigsForArea('sunlit_ridge')).toEqual(expect.arrayContaining(['sun_ram', 'lantern_moth']));
   });
@@ -88,35 +89,30 @@ describe("v0.5.38 mobs and drops", () => {
   });
 });
 
-describe("v0.5.38 quests, forge and Crescent Cleave", () => {
+describe("v0.5.38 quests, forge and skill costs", () => {
   const welcomed = () => {
     const { p } = freshHero();
     p.level = 11;
     for (const l of ['ql_sol_welcome', 'ql_sol_bounty', 'ql_sol_forge', 'ql_sol_reagent']) p.questLog = { ...p.questLog, [l]: { step: 9, done: true } };
     return p;
   };
-  it('the arc runs Kestrel, then Torin and Lyra, then Orion, who opens Crescent Cleave', () => {
+  it('the arc runs Kestrel, then Torin and Lyra', () => {
     const p = welcomed();
     Q.offerAll(p, true);
     expect(Q.state(p, 'ql_pa_road').step).toBe(1);
-    for (const l of ['ql_pa_shards', 'ql_pa_moths', 'ql_pa_sunburst']) expect(Q.state(p, l).step, l).toBe(0);
+    for (const l of ['ql_pa_shards', 'ql_pa_moths']) expect(Q.state(p, l).step, l).toBe(0);
     talk(p, 'kestrel');
     for (let i = 0; i < 8; i++) Q.onKill(p, 'sun_ram');
     talk(p, 'kestrel');
     expect(Q.isDone(p, 'ql_pa_road')).toBe(true);
     Q.offerAll(p, true);
-    expect(Sk.unlockStatus(p, Sk.skill('sunburst_cleave')!).ok).toBe(false);
-    talk(p, 'torin'); P.addItem(p, 'sunstone_shard', 8); talk(p, 'torin');
+    talk(p, 'torin'); P.addItem(p, 'stone', 12); P.addItem(p, 'wool', 12); talk(p, 'torin');
     expect(Q.isDone(p, 'ql_pa_shards')).toBe(true);
     talk(p, 'lyra');
     for (let i = 0; i < 8; i++) Q.onKill(p, 'lantern_moth');
     talk(p, 'lyra');
     expect(Q.isDone(p, 'ql_pa_moths')).toBe(true);
-    Q.offerAll(p, true);
-    talk(p, 'orion'); P.addItem(p, 'sunstone_shard', 4); talk(p, 'orion');
-    expect(Q.isDone(p, 'ql_pa_sunburst')).toBe(true);
-    p.skillRanks.power_strike = 1;
-    expect(Sk.unlockStatus(p, Sk.skill('sunburst_cleave')!).ok).toBe(true);
+    expect(Sk.skill('sunburst_cleave')).toBeUndefined();
   });
   it('the Lantern Pool is a hidden Lv 11+ discovery: inspect, then an offering, pays the Grotto Relic', () => {
     const { p } = freshHero();
@@ -126,18 +122,22 @@ describe("v0.5.38 quests, forge and Crescent Cleave", () => {
     p.level = 11;
     Q.onInspect(p, 'grotto_pool');
     expect(Q.state(p, 'ql_pa_relic').step).toBe(1);
-    P.addItem(p, 'sunstone_shard', 3);
+    P.addItem(p, 'holy_essence', 1);
     Q.onInspect(p, 'grotto_pool');
     expect(Q.isDone(p, 'ql_pa_relic')).toBe(true);
     expect(p.inventory.grotto_relic).toBe(1);
   });
-  it('Crescent Cleave: Warrior Path after Power Strike, 2200 ms cooldown, a recipe at every rank with Citrine and Essence', () => {
-    const s = Sk.skill('sunburst_cleave')!;
-    expect([s.path_id, s.prev_skill_id, s.type]).toEqual(['warrior', 'power_strike', 'active']);
-    expect(Sk.cooldownOf('sunburst_cleave')).toBe(2200);
-    for (let r = 1; r <= 10; r++) expect(Sk.nextCost('sunburst_cleave', r).map((c) => c.itemId)).toEqual(expect.arrayContaining(['monster_essence', 'sunstone_shard']));
+  it('skill recipes grow smoothly: Essence 5 per rank, Scroll 1-10 on basic skills, rares only from rank 5', () => {
+    const cost = (id: string, r: number, item: string) => Sk.nextCost(id, r).find((c) => c.itemId === item)?.qty ?? 0;
+    for (let r = 1; r <= 10; r++) {
+      expect(cost('power_strike', r, 'monster_essence')).toBe(5 * r);
+      expect(cost('power_strike', r, 'training_scroll')).toBe(r);
+      expect(cost('earthbreaker', r, 'nature_essence')).toBe(5 * r);
+      if (r < 5) expect(['earth_crystal', 'soul_shard', 'holy_essence'].some((m) => cost('earthbreaker', r, m) + cost('soul_drain', r, m) > 0)).toBe(false);
+    }
+    expect(Sk.nextCost('power_strike', 10).reduce((n, c) => n + (c.itemId === 'training_scroll' ? c.qty : 0), 0)).toBe(10);
   });
-  it('Torin forges the Citrine gear only after Citrine for the Forge, for materials and copper, at its level', () => {
+  it('Torin forges the forged gear only after Stone for the Forge, for materials and copper, at its level', () => {
     const p = welcomed();
     expect(F.RECIPES.map((r) => r.itemId)).toEqual(['sunstone_blade', 'sunstone_vest', 'amber_charm']);
     for (const r of F.RECIPES) expect(DB.gear[r.itemId], r.itemId).toBeTruthy();
@@ -149,11 +149,11 @@ describe("v0.5.38 quests, forge and Crescent Cleave", () => {
     expect(F.craft(p, 'forge_sunstone_blade')).toBeNull();
     expect(Object.values(p.gearItems).some((g) => g.itemId === 'sunstone_blade')).toBe(true);
     expect(p.coins).toBe(500 - F.RECIPES[0].copper);
-    expect(p.inventory.sunstone_shard ?? 0).toBe(0);
+    expect(p.inventory.earth_crystal ?? 0).toBe(0);
     p.level = 11;
     expect(F.craft(p, 'forge_amber_charm')).toMatch(/level 12/);
   });
-  it('Citrine gear sits above the Lv 9-10 gear, conservatively', () => {
+  it('The forged gear sits above the Lv 9-10 gear, conservatively', () => {
     expect(DB.gear.sunstone_blade.weapon_damage).toBeGreaterThan(DB.gear.steel_sword.weapon_damage);
     expect(DB.gear.sunstone_blade.weapon_damage).toBeLessThanOrEqual(DB.gear.staghorn_blade.weapon_damage + 2);
     expect(DB.gear.sunstone_vest.defense).toBeGreaterThan(DB.gear.moss_woven_mantle.defense);

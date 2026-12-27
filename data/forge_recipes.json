@@ -1,6 +1,6 @@
 {
   "tab": "forge_recipes",
-  "note": "v0.5.38: Master Torin's forge (Solhaven). Craft Citrine gear for copper and materials once Citrine for the Forge is done. materials = item:qty list.",
+  "note": "v0.5.38: Master Torin's forge (Solhaven). Craft Pilgrim's gear for copper and common materials plus one rare once Stone for the Forge is done. materials = item:qty list.",
   "columns": [
     "id",
     "item_id",
@@ -15,7 +15,7 @@
       "item_id": "sunstone_blade",
       "level": 11,
       "copper": 180,
-      "materials": "sunstone_shard:8, metal_scrap:10, stone:12",
+      "materials": "stone:12, metal_scrap:10, earth_crystal:1",
       "notes": "Weapon damage 21-25."
     },
     {
@@ -23,7 +23,7 @@
       "item_id": "sunstone_vest",
       "level": 11,
       "copper": 140,
-      "materials": "sunstone_shard:6, fiber:12, leather_scrap:6",
+      "materials": "wool:12, fiber:10, leather_scrap:8",
       "notes": "Defense 5-7."
     },
     {
@@ -31,7 +31,7 @@
       "item_id": "amber_charm",
       "level": 12,
       "copper": 120,
-      "materials": "sunstone_shard:5, wisp_dust:8, metal_scrap:4",
+      "materials": "wisp_dust:10, metal_scrap:6, holy_essence:1",
       "notes": "Defense 2-4. Gloves slot."
     }
   ]
