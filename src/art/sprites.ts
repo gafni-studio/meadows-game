@@ -70,6 +70,9 @@ export const SPRITES: Record<string, SpriteSlot> = {
   'monster.briar_boar': { w: 54, h: 42, color: 0x6a4a3a, shape: 'roundrect' },
   'monster.possessed_mouse': { w: 30, h: 28, color: 0x8a7aa0, shape: 'roundrect' },
   'monster.lantern_wisp': { w: 30, h: 42, color: 0xffd98a, shape: 'roundrect' },
+  // v0.5.38: Pilgrim's Ascent rigs (~131 / ~109 px drawn: slot = px / 3.2 / 0.85)
+  'monster.sun_ram': { w: 52, h: 46, color: 0xd9b46a, shape: 'roundrect' },
+  'monster.lantern_moth': { w: 34, h: 38, color: 0xffc860, shape: 'roundrect' },
   'monster.soul_silk_widow': { w: 46, h: 36, color: 0x6a5a8a, shape: 'roundrect' },
   'monster.wraith': { w: 38, h: 54, color: 0x9ab4c8, shape: 'roundrect' },
   'monster.default': { w: 32, h: 32, color: 0xcc3355, shape: 'roundrect' },

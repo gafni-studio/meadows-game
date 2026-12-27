@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.38** (branch `claude/issue-119-20261227-0836`): Pilgrim's Ascent: Pilgrim's Road, Cairn Ridge, hidden Weeping Grotto, Crag Ram + Amber Shrine Moth rigs, quest arc, Torin's forge (Pilgrim's gear), skill-cost rebalance. Only `npm run verify`; not checked by eye (kit tiling, prop grounding, moth dip height). See `docs/v0.5.38.md`.
 - **v0.5.37c** (branch `claude/issue-116-20261227-0752`): Solhaven v2 sprites for 5 buildings, fountain, tree; rescaled/respaced props; rooftop nook 14 -> 11. Only `npm run verify`; not checked by eye. See `docs/v0.5.37c.md`.
 - **v0.5.37** (branch `claude/issue-112-20261226-2225`): Sunfield rename (id `meadow_town` kept), Solhaven (Lv 10+ city east of Dirt Banks East, 3 terrace tiers, 4 sealed spoke arches, rooftop nook), 5 rigged NPCs (Shrine Keeper, Orion, Torin, Lyra, Kestrel), 5 Solhaven quests. Only `npm run verify`; not checked by eye (building grounding, arch labels, tints, rig scale, nook ladder). See `docs/v0.5.37.md`.
 - **v0.5.36** (branch `claude/issue-108-20261226-2142`): zone overhaul (Meadow West, Briar Trail multi-tier; bough ledges), hidden Sunlit Hollow + Canopy Sanctum (`secrets` in `areas.ts`, `scenes/world/secrets.ts`), Golden Sheep, three secret quests. Only `npm run verify`; not checked by eye (layouts, bough ledge sit, landmark placement, shimmer, reward icons are borrowed). See `docs/v0.5.36.md`.

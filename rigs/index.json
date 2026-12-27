@@ -421,5 +421,27 @@
       "idle",
       "talk"
     ]
+  },
+  {
+    "id": "sun_ram",
+    "name": "Sunhorn Ram (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "lantern_moth",
+    "name": "Amber Shrine Moth (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
   }
 ]

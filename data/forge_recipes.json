@@ -1,0 +1,38 @@
+{
+  "tab": "forge_recipes",
+  "note": "v0.5.38: Master Torin's forge (Solhaven). Craft Pilgrim's gear for copper and common materials plus one rare once Stone for the Forge is done. materials = item:qty list.",
+  "columns": [
+    "id",
+    "item_id",
+    "level",
+    "copper",
+    "materials",
+    "notes"
+  ],
+  "rows": [
+    {
+      "id": "forge_sunstone_blade",
+      "item_id": "sunstone_blade",
+      "level": 11,
+      "copper": 180,
+      "materials": "stone:12, metal_scrap:10, earth_crystal:1",
+      "notes": "Weapon damage 21-25."
+    },
+    {
+      "id": "forge_sunstone_vest",
+      "item_id": "sunstone_vest",
+      "level": 11,
+      "copper": 140,
+      "materials": "wool:12, fiber:10, leather_scrap:8",
+      "notes": "Defense 5-7."
+    },
+    {
+      "id": "forge_amber_charm",
+      "item_id": "amber_charm",
+      "level": 12,
+      "copper": 120,
+      "materials": "wisp_dust:10, metal_scrap:6, holy_essence:1",
+      "notes": "Defense 2-4. Gloves slot."
+    }
+  ]
+}

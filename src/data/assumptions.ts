@@ -33,7 +33,9 @@ export const ASSUME = {
     // v0.5.29: the wolf is fast, the crawler slow, the Briar Boar walks like a Boar
     moss_wolf: 62, briar_boar: 42,
     // v0.5.34: the mouse scurries, the lantern wisp and the wraith drift, the widow skitters
-    possessed_mouse: 50, lantern_wisp: 44, soul_silk_widow: 46, wraith: 40, default: 36 } as Record<string, number>,
+    possessed_mouse: 50, lantern_wisp: 44, soul_silk_widow: 46, wraith: 40,
+    // v0.5.38: Pilgrim's Ascent: the ram plods, the moth drifts
+    sun_ram: 38, lantern_moth: 42, default: 36 } as Record<string, number>,
   // Player movement (px/s, px/s², px/s). v0.1.3: 148 (was 190, ≈−22%).
   playerSpeed: 111, // v0.5.0: 25% slower (was 148)
   townSpeed: 78, // v0.5.2: walking pace in towns (areas with `town: true`)
@@ -98,6 +100,9 @@ export const MONSTER_FEEL: Record<string, MonsterFeel> = {
   lantern_wisp: { acc: 13, eva: 14, kbRes: 0.25, range: 26, windupMs: [360, 520] },
   soul_silk_widow: { acc: 13, eva: 9, kbRes: 0.45, range: 32, windupMs: [320, 480] },
   wraith: { acc: 14, eva: 14, kbRes: 0.35, range: 28, windupMs: [420, 600] },
+  // v0.5.38: the Crag Ram lowers its head (long tell, sturdy); the moth is light and flutters in
+  sun_ram: { acc: 13, eva: 8, kbRes: 0.5, range: 40, windupMs: [440, 560] },
+  lantern_moth: { acc: 14, eva: 14, kbRes: 0.2, range: 28, windupMs: [380, 540] },
   // v0.3.0 Whisperwood. Lurker: short pause, then a heavy lunge-bite (range ~30). Toad: tongue lash (range ~44).
   wisp: { acc: 11, eva: 12, kbRes: 0.1, range: 18, windupMs: [420, 620] },
   thornling: { acc: 12, eva: 12, kbRes: 0.2, range: 22, windupMs: [300, 480] },
@@ -139,7 +144,7 @@ export const SHOT_KIND: Record<string, { speed: number; tex: string; spin: numbe
  *  meleePx: a ranged mob that scratches instead when the player is this close (edge to edge).
  *  lungeVx: forward speed of the strike lunge (default 90).
  */
-export interface MobKind { fly?: boolean; hop?: { vy: number; vxMul: number; everyMs: [number, number] }; ambushTiles?: number; meleePx?: number; lungeVx?: number }
+export interface MobKind { fly?: boolean; dip?: { tiles: number; periodMs: number }; hop?: { vy: number; vxMul: number; everyMs: [number, number] }; ambushTiles?: number; meleePx?: number; lungeVx?: number }
 export const MOB_KIND: Record<string, MobKind> = {
   wisp: { fly: true },
   thornling: { hop: { vy: 210, vxMul: 2.2, everyMs: [260, 520] }, meleePx: 26 },
@@ -151,6 +156,9 @@ export const MOB_KIND: Record<string, MobKind> = {
   possessed_mouse: { lungeVx: 220 }, // v0.5.34
   soul_silk_widow: { lungeVx: 200 },
   lantern_wisp: { fly: true },
+  // v0.5.38: the moth hovers low and dips toward the ground now and then (flight.ts), so melee reaches it
+  lantern_moth: { fly: true, dip: { tiles: 1.2, periodMs: 3400 } },
+  sun_ram: { lungeVx: 240 },
   briar_boar: { lungeVx: 250 },
   angry_bull: { lungeVx: 260 },
 };
@@ -306,6 +314,7 @@ export const AFFINITY: Record<string, { weak?: School; immune?: School }> = {
   // spirits keep their old Nature weakness
   shrine_wisp: { weak: 'nature' }, dusk_wisp: { weak: 'nature' }, night_stump: { weak: 'nature' }, wisp: { weak: 'nature' },
   lantern_wisp: { weak: 'nature' }, wraith: { weak: 'nature' }, possessed_mouse: { weak: 'nature' }, // v0.5.34
+  lantern_moth: { weak: 'nature' }, // v0.5.38: a spirit moth
 };
 export const WEAK_MUL = 1.5;
 

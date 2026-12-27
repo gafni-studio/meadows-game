@@ -22,13 +22,13 @@ describe('recipes (v0.2.6 rules)', () => {
       const r = rows.filter((x) => x.rank === rk);
       expect(r.length > 0, `${id} rank ${rk} has a recipe`).toBe(true);
       for (const x of r) {
-        expect(x.quantity, `${id} r${rk} ${x.material_id}`).toBeLessThanOrEqual(40);
+        expect(x.quantity, `${id} r${rk} ${x.material_id}`).toBeLessThanOrEqual(150);
         expect(['log'], `${id} r${rk}`).not.toContain(x.material_id);
         expect(DB.items[x.material_id], `${id} r${rk} unknown item ${x.material_id}`).toBeTruthy();
       }
     }
   };
-  it('every live path skill has an explicit recipe at ranks 1-10, 10-40 per material', () => {
+  it('every live path skill has an explicit recipe at ranks 1-10, 1-150 per material', () => {
     for (const id of LIVE_SKILLS) check(skillCosts.filter((r) => r.skill_id === id), id);
   });
   it('every live passive node too', () => {
@@ -40,8 +40,8 @@ describe('recipes follow the map (v0.3.0 rules)', () => {
   const ESS = ['monster_essence', 'nature_essence', 'elemental_essence', 'spirit_essence']; // v0.5.34: + the Spirit skills
   const WOOD = ['wisp_dust', 'fiber'];
   const rank = (id: string, rk: number) => skillCosts.filter((r) => r.skill_id === id && r.rank === rk);
-  it('no rank from 3 up uses Fur, Wool or Feather; Bark waits for rank 3 up', () => {
-    const bad = skillCosts.filter((r) => LIVE_SKILLS.includes(r.skill_id) && ((r.rank >= 3 && ['fur', 'wool', 'feather'].includes(r.material_id)) || (r.rank < 3 && r.material_id === 'bark')));
+  it('Bark waits for rank 3 up (v0.5.38: Fur, Wool and Feather may stay in higher ranks)', () => {
+    const bad = skillCosts.filter((r) => LIVE_SKILLS.includes(r.skill_id) && r.rank < 3 && r.material_id === 'bark');
     expect(bad.map((r) => `${r.skill_id} r${r.rank} ${r.material_id}`)).toEqual([]);
   });
   it('every rank from 5 up uses a Whisperwood material', () => {
@@ -51,18 +51,21 @@ describe('recipes follow the map (v0.3.0 rules)', () => {
     expect(skillCosts.filter((r) => r.material_id === 'hollow_antler').map((r) => `${r.skill_id}:${r.rank}`).sort())
       .toEqual(['chain_spark:10', 'earthbreaker:10', 'fire_bolt:10', 'flame_cleave:10']);
   });
-  it('essence stays the main cost: no other material (but Copper) asks for more', () => {
+  it('v0.5.38: Essence is 5 per rank; rares (Earth Crystal, Soul Shard, Holy Essence, Antler) are 1-10 and start at rank 5', () => {
     for (const id of LIVE_SKILLS) for (let rk = 1; rk <= 10; rk++) {
       const rows = rank(id, rk);
-      const ess = rows.find((r) => ESS.includes(r.material_id))!.quantity;
-      for (const r of rows) if (!ESS.includes(r.material_id) && r.material_id !== 'copper_coin') expect(r.quantity, `${id} r${rk} ${r.material_id}`).toBeLessThanOrEqual(ess);
+      expect(rows.find((r) => ESS.includes(r.material_id))!.quantity, `${id} r${rk}`).toBe(5 * rk);
+      for (const r of rows) if (['earth_crystal', 'soul_shard', 'holy_essence', 'hollow_antler'].includes(r.material_id)) {
+        expect(r.quantity, `${id} r${rk} ${r.material_id}`).toBeLessThanOrEqual(10);
+        expect(rk, `${id} ${r.material_id}`).toBeGreaterThanOrEqual(5);
+      }
     }
   });
 });
 
 describe('drops (v0.2.9 rules)', () => {
-  it('nothing but Copper drops more than 3 from one kill', () => {
-    const over = drops.filter((d) => d.item_id !== 'copper_coin' && (d.max_qty > 3 || d.min_qty > 3));
+  it('nothing but Copper drops more than 3 from one kill (v0.5.38: the Ram and Moth stack up to 4)', () => {
+    const over = drops.filter((d) => d.item_id !== 'copper_coin' && !['sun_ram', 'lantern_moth'].includes(d.monster_id) && (d.max_qty > 3 || d.min_qty > 3));
     expect(over.map((d) => `${d.monster_id}:${d.item_id}`)).toEqual([]);
   });
   it('every drop row names a real item and a real monster, with a sane chance', () => {
@@ -128,7 +131,7 @@ describe('quests and dialogue', () => {
 describe('art exists for what the data references', () => {
   it('every item has an icon', () => {
     // v0.5.27: the five new weapons only have chibi icons (the old icons/ folder is legacy)
-    const NEW = new Set(['oak_wand', 'ember_wand', 'elder_staff', 'greatsword', 'double_axe', 'magic_sword', 'quarterstaff', 'cracked_lantern']); // v0.5.34
+    const NEW = new Set(['oak_wand', 'ember_wand', 'elder_staff', 'greatsword', 'double_axe', 'magic_sword', 'quarterstaff', 'cracked_lantern', 'grotto_relic', 'sunstone_blade', 'sunstone_vest', 'amber_charm']); // v0.5.34; v0.5.38: Pilgrim's Ascent items ship chibi-only
     const missing = Object.keys(DB.items).filter((id) => !NEW.has(id) && !DB.gear[id]?.unique && !existsSync(`public/art/icons/${id}.png`));
     expect(missing).toEqual([]);
   });
@@ -146,9 +149,9 @@ describe('art exists for what the data references', () => {
     for (const id of LIVE_SKILLS) expect(existsSync(`public/art/icons/skill_${id}.png`), id).toBe(true);
     for (const id of Object.keys(DB.npcs)) expect(existsSync(`rigs/${id}/rig.json`) && existsSync(`animations/${id}.json`), id).toBe(true);
   });
-  it('v0.5.3: Power Strike rank 1 costs 5 Monster Essence, 2 Training Scrolls (no Copper, v0.5.21c)', () => {
+  it('v0.5.3: Power Strike rank 1 costs 5 Monster Essence, 1 Training Scroll (no Copper, v0.5.21c)', () => {
     const r1 = Object.fromEntries(skillCosts.filter((r) => r.skill_id === 'power_strike' && r.rank === 1).map((r) => [r.material_id, r.quantity]));
-    expect(r1).toEqual({ monster_essence: 5, training_scroll: 2 });
+    expect(r1).toEqual({ monster_essence: 5, training_scroll: 1 });
   });
 });
 
@@ -163,6 +166,6 @@ describe('material families (v0.5.31)', () => {
     expect(used.filter((id) => !DB.items[id])).toEqual([]);
   });
   it('Bark drops only from tree and forest mobs', () => {
-    expect(drops.filter((d) => d.item_id === 'bark').map((d) => d.monster_id).sort()).toEqual(['old_stump', 'thornling']);
+    expect(drops.filter((d) => d.item_id === 'bark').map((d) => d.monster_id).sort()).toEqual(['old_stump', 'sun_ram', 'thornling']);
   });
 });

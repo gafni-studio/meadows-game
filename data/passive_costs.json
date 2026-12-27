@@ -546,7 +546,7 @@
       "node_id": "elemental_prod",
       "rank": 5,
       "material_id": "lightning_shard",
-      "quantity": 10
+      "quantity": 4
     },
     {
       "node_id": "elemental_prod",
@@ -582,7 +582,7 @@
       "node_id": "elemental_prod",
       "rank": 6,
       "material_id": "lightning_shard",
-      "quantity": 14
+      "quantity": 5
     },
     {
       "node_id": "elemental_prod",
@@ -630,7 +630,7 @@
       "node_id": "elemental_prod",
       "rank": 8,
       "material_id": "lightning_shard",
-      "quantity": 18
+      "quantity": 6
     },
     {
       "node_id": "elemental_prod",
@@ -1020,7 +1020,7 @@
       "node_id": "elemental_eff_drops",
       "rank": 5,
       "material_id": "lightning_shard",
-      "quantity": 8
+      "quantity": 3
     },
     {
       "node_id": "elemental_eff_drops",
@@ -1074,7 +1074,7 @@
       "node_id": "elemental_eff_drops",
       "rank": 7,
       "material_id": "lightning_shard",
-      "quantity": 14
+      "quantity": 5
     },
     {
       "node_id": "elemental_eff_drops",
@@ -1146,7 +1146,7 @@
       "node_id": "elemental_eff_drops",
       "rank": 10,
       "material_id": "lightning_shard",
-      "quantity": 24
+      "quantity": 8
     },
     {
       "node_id": "elemental_eff_drops",

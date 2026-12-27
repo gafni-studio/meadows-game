@@ -36,6 +36,9 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/data/assumptions.ts` | numbers the sheet never had: cooldowns, mob speed/AI, contact, projectiles, knockback |
 | `src/systems/Quests.ts`, `quests/maps.ts`, `quests/state.ts` | quest engine: start/advance/complete, step mechanics (`TALKSTEP`, `HUNT`, `COLLECT`, `REACH`, ...), quest state (`setState`) |
 | `src/systems/solhaven.ts` | v0.5.37 Solhaven rules: Lv 10 gate (`gateOpen`), the four sealed spoke arches (`SPOKES`); geometry is `AREAS.solhaven` (`terraces()` builds the stair blocks), `ql_sol_*` quests |
+| `src/systems/Forge.ts`, `data/forge_recipes.json` | v0.5.38 Torin's forge: Pilgrim's gear recipes (opens after `ql_pa_shards`); window is `ui/panels/upgrade.ts` |
+| `src/entities/mobs/flight.ts` | v0.5.38 the Amber Shrine Moth's dip loop (`MOB_KIND.dip`) |
+| `AREAS.pilgrims_road / sunlit_ridge / weeping_grotto` | v0.5.38 Pilgrim's Ascent spoke (kits `solhaven` / `sunlit_ridge` / `weeping_grotto` in `scenes/world/kit.ts`, props in `kitProps.ts`); the grotto hides behind `sun_arch_ruin` |
 | `src/systems/travel.ts` | v0.5.29 fast travel: stops (town, Whisperwood Camp, Shrine Camp), `visited_<area>` flags, `destinations()` |
 | `src/systems/combatFeel.ts` | v0.5.18 combat feel numbers and pure rules (chain, aim, buffer, dash), `?combat=classic` switch |
 | `src/systems/Player.ts`, `Skills.ts`, `Bar.ts`, `Passives.ts` | stats/inventory, skills and Paths, hotbar slots, passive trees |

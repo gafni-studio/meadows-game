@@ -1,6 +1,6 @@
 {
   "tab": "gear",
-  "note": "v0.5.34: Antler Crown, Staghorn Blade (uniques); Magic Sword and Quarterstaff (hybrid: weapon damage + magic attack). v0.5.21: class_id is \"any\" on every row (no class locks). NOTE: item_id is a foreign key to items.id (item_type = gear). v0.1.2-gear: defense and weapon_damage are the typical (mid) values; defense_min/max and weapon_damage_min/max are rolled per dropped or bought instance and stored on the item (gear does not stack). A magic roll (~1/12 of gear drops) adds a prefix and 1-2 extra bonuses — see assumptions.MAGIC. Category infusion is later (Pitch Book B-003). Balance: at level 1 with 0 points, a mid-roll Meadows drop set (Meadow Blade 14×1.15 + Hide armor def 10) is about +45% attack and ~55% less damage taken from a Crow vs basic (Wooden Sword, no armor). Cloth is a weaker shop stepping-stone (mid def 6). Skill training remains the main power-up. Steel is ultra-rare. v0.1.2-descs: `desc` is player-facing flavor (no rolled ranges — those are shown as stats).  v0.2.6: shop gear is fixed (min = max): full cloth set is Defense 6, Short Sword weapon damage 13.  v0.4.9: Starter set (defense 0, any class).  v0.5.12: ten Unique gear rows (class_id any, unique: true, bonuses: {crit, hp, mp, mpRegen, def, nature, elemental}); no magic rolls.  v0.5.13: optional `family` (nature / elemental / spiritual) drives synergies and upgrade materials.  v0.5.27: magic_attack (fixed, spells only; absent = 0). Wands/staffs: low weapon_damage (~40% of the old value), old value moved to magic_attack. v0.5.33: Briar Staff (INT 7). v0.5.36: three quest-reward uniques (no drop row).",
+  "note": "v0.5.38: Pilgrim's Blade (23), Pilgrim's Vest (6), Amber Charm (3, gloves slot). v0.5.34: Antler Crown, Staghorn Blade (uniques); Magic Sword and Quarterstaff (hybrid: weapon damage + magic attack). v0.5.21: class_id is \"any\" on every row (no class locks). NOTE: item_id is a foreign key to items.id (item_type = gear). v0.1.2-gear: defense and weapon_damage are the typical (mid) values; defense_min/max and weapon_damage_min/max are rolled per dropped or bought instance and stored on the item (gear does not stack). A magic roll (~1/12 of gear drops) adds a prefix and 1-2 extra bonuses — see assumptions.MAGIC. Category infusion is later (Pitch Book B-003). Balance: at level 1 with 0 points, a mid-roll Meadows drop set (Meadow Blade 14×1.15 + Hide armor def 10) is about +45% attack and ~55% less damage taken from a Crow vs basic (Wooden Sword, no armor). Cloth is a weaker shop stepping-stone (mid def 6). Skill training remains the main power-up. Steel is ultra-rare. v0.1.2-descs: `desc` is player-facing flavor (no rolled ranges — those are shown as stats).  v0.2.6: shop gear is fixed (min = max): full cloth set is Defense 6, Short Sword weapon damage 13.  v0.4.9: Starter set (defense 0, any class).  v0.5.12: ten Unique gear rows (class_id any, unique: true, bonuses: {crit, hp, mp, mpRegen, def, nature, elemental}); no magic rolls.  v0.5.13: optional `family` (nature / elemental / spiritual) drives synergies and upgrade materials.  v0.5.27: magic_attack (fixed, spells only; absent = 0). Wands/staffs: low weapon_damage (~40% of the old value), old value moved to magic_attack. v0.5.33: Briar Staff (INT 7). v0.5.36: three quest-reward uniques (no drop row).",
   "columns": [
     "item_id",
     "slot",
@@ -1166,6 +1166,54 @@
         "hp": 10
       },
       "family": "nature"
+    },
+    {
+      "item_id": "sunstone_blade",
+      "slot": "weapon",
+      "class_id": "any",
+      "required_stat": "STR",
+      "required_value": 9,
+      "stat_multiplier": 1.2,
+      "defense": 0,
+      "weapon_damage": 23,
+      "description": "A plain, well-balanced blade of folded ridge steel.",
+      "defense_min": 0,
+      "defense_max": 0,
+      "weapon_damage_min": 21,
+      "weapon_damage_max": 25,
+      "desc": "A plain, well-balanced blade of folded ridge steel."
+    },
+    {
+      "item_id": "sunstone_vest",
+      "slot": "torso",
+      "class_id": "any",
+      "required_stat": "STR",
+      "required_value": 9,
+      "stat_multiplier": 1,
+      "defense": 6,
+      "weapon_damage": 0,
+      "description": "A fiber vest stitched with leather. It shrugs off the cold of the ridge.",
+      "defense_min": 5,
+      "defense_max": 7,
+      "weapon_damage_min": 0,
+      "weapon_damage_max": 0,
+      "desc": "A fiber vest stitched with leather. It shrugs off the cold of the ridge."
+    },
+    {
+      "item_id": "amber_charm",
+      "slot": "gloves",
+      "class_id": "any",
+      "required_stat": "any",
+      "required_value": 0,
+      "stat_multiplier": 1,
+      "defense": 3,
+      "weapon_damage": 0,
+      "description": "An amber charm on a wrist cord. A little light lives in it.",
+      "defense_min": 2,
+      "defense_max": 4,
+      "weapon_damage_min": 0,
+      "weapon_damage_max": 0,
+      "desc": "An amber charm on a wrist cord. A little light lives in it."
     }
   ]
 }
