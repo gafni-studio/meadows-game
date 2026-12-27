@@ -269,10 +269,10 @@ describe('v0.5.0 movement', () => {
 });
 
 describe('v0.5.2 hero motion and labels', () => {
-  it('only Meadow Town is a town (walk 78 px/s); the skill sheets hit on frame 3', async () => {
+  it('only Sunfield and Solhaven are towns (walk 78 px/s); the skill sheets hit on frame 3', async () => {
     const { ASSUME } = await import('../src/data/assumptions');
     const { SHEETS } = await import('../src/systems/fxChibi');
-    expect(Object.entries(AREAS).filter(([, a]) => a.town).map(([k]) => k)).toEqual(['meadow_town']);
+    expect(Object.entries(AREAS).filter(([, a]) => a.town).map(([k]) => k)).toEqual(['meadow_town', 'solhaven']);
     expect(ASSUME.townSpeed).toBe(78);
     expect(SHEETS.earthbreaker_v2.frames).toBe(8);
     expect(2 * SHEETS.root_lash_v2.frameMs).toBe(110);

@@ -82,7 +82,7 @@
     {
       "key": "death_penalty",
       "value": "lose 5% of current-level XP progress (not below 0); respawn in town; no item loss",
-      "notes": "On death, the player loses 5% of XP already earned toward the next level, floored at 0 progress for that level (they cannot drop a level). Respawn at Meadow Town after a short ~3s delay, with HP and MP restored to full. No items, coins, or essence are lost. This is the mild early-game / Meadows rule; later zones may be steeper. Placeholder.",
+      "notes": "On death, the player loses 5% of XP already earned toward the next level, floored at 0 progress for that level (they cannot drop a level). Respawn at Sunfield after a short ~3s delay, with HP and MP restored to full. No items, coins, or essence are lost. This is the mild early-game / Meadows rule; later zones may be steeper. Placeholder.",
       "num": 5
     },
     {

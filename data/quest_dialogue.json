@@ -1,6 +1,6 @@
 {
   "tab": "quest_dialogue",
-  "note": "NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.",
+  "note": "NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.",
   "columns": [
     "key",
     "lines"
@@ -9,7 +9,7 @@
     {
       "key": "ql_intro:1:ok",
       "lines": [
-        "Ah — a new face at the gate. Welcome to Meadow Town.",
+        "Ah — a new face at the gate. Welcome to Sunfield.",
         "Small place. Good people. Everyone here knows one thing worth knowing.",
         "See the mark over a head? That one’s got something for you.",
         "Here, five Copper. Mara at the counter will show you what it buys."
@@ -615,6 +615,112 @@
       "lines": [
         "Good. Steady work.",
         "Wear these. A hand that keeps still is worth a good glove."
+      ]
+    },
+    {
+      "key": "ql_sol_welcome:1:ok",
+      "lines": [
+        "Level ten, and you found our gate. Welcome to Solhaven.",
+        "I am Orion. I keep the Council Hall and the city's old stories.",
+        "Lyra keeps the Apothecary, just up the terrace. Captain Kestrel keeps the west gate. Go and say hello."
+      ]
+    },
+    {
+      "key": "ql_sol_welcome:2:ok",
+      "lines": [
+        "Orion sent you? Good. He sends everyone.",
+        "Draughts, scrolls, and anything that glows. That is my shelf.",
+        "Now go on to the gate. Kestrel likes to size people up."
+      ]
+    },
+    {
+      "key": "ql_sol_welcome:3:ok",
+      "lines": [
+        "Another one through the gate on their own feet. Good.",
+        "I keep this gate. I also keep a list of roads, and one of them is my business.",
+        "Tell Orion you passed inspection."
+      ]
+    },
+    {
+      "key": "ql_sol_welcome:4:done",
+      "lines": [
+        "Three words with three people. That is a city tour.",
+        "Torin at the forge, Lyra's shelf and Kestrel's list all have work for you now.",
+        "And the fountain is worth a look. Some say the terraces hide a nook or two."
+      ]
+    },
+    {
+      "key": "ql_sol_forge:1:ok",
+      "lines": [
+        "Hot iron waits for nobody.",
+        "I need Metal Scrap and Stone for the forge. Six scrap, eight stone.",
+        "Bring them and I will show you what my anvil can do for your gear."
+      ]
+    },
+    {
+      "key": "ql_sol_forge:2:wait",
+      "lines": [
+        "Six Metal Scrap, eight Stone. The anvil is cold until then."
+      ]
+    },
+    {
+      "key": "ql_sol_forge:2:done",
+      "lines": [
+        "Good stock. Clean, and heavy.",
+        "My anvil is yours: bring me gear and I will temper it for copper and materials.",
+        "Take these draughts. Smithing is thirsty work."
+      ]
+    },
+    {
+      "key": "ql_sol_reagent:1:ok",
+      "lines": [
+        "Oh, good, a pair of hands.",
+        "My shelf is bare. Wisp Dust, six pinches. Spirit Essence, three.",
+        "The wisps of the road carry both."
+      ]
+    },
+    {
+      "key": "ql_sol_reagent:2:wait",
+      "lines": [
+        "Six Wisp Dust and three Spirit Essence. The kettle is waiting."
+      ]
+    },
+    {
+      "key": "ql_sol_reagent:2:done",
+      "lines": [
+        "Bright, and not even singed. Lovely.",
+        "Take these Town Scrolls. They carry you to the nearest safe place.",
+        "Read one when the road turns sour."
+      ]
+    },
+    {
+      "key": "ql_sol_bounty:1:ok",
+      "lines": [
+        "Past my gate is a lot of road.",
+        "Before I wave anyone on, I want to know they can hold it.",
+        "Six Briar Boars, six Moss Wolves. The Briar Trail has plenty."
+      ]
+    },
+    {
+      "key": "ql_sol_bounty:2:wait",
+      "lines": [
+        "The trail is still thick with boars and wolves. Six of each."
+      ]
+    },
+    {
+      "key": "ql_sol_bounty:2:done",
+      "lines": [
+        "Twelve down. The roads are a little safer.",
+        "You are ready, in my book. When the arches open, you will be first to know.",
+        "Here, for the trouble."
+      ]
+    },
+    {
+      "key": "ql_sol_nook:1:done",
+      "lines": [
+        "The little lantern brightens, warm as a hearth.",
+        "Somebody has been leaving offerings up here for a long time.",
+        "A gift waits at its foot."
       ]
     }
   ]

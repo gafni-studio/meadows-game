@@ -5,7 +5,7 @@
  * (talk, action, dummy hits, reach, hunt, collect, named kill) live here, keyed by "line:step".
  *
  * New in v0.2.9:
- *  - Welcome to Meadow Town: a short intro chain, all in town, with tiny gifts.
+ *  - Welcome to Sunfield: a short intro chain, all in town, with tiny gifts.
  *  - Path of the Warrior / Path of the Magician replace The Weight of a Swing, The Hero's Paths, The Quiet Spell.
  *    Completing one reveals that Path's tree and opens training of its root skill (nothing is granted).
  *  - Quests appear gradually (AUTO_START / TALK_START). Locked quests are invisible.
@@ -20,6 +20,7 @@ import { playSfx } from './Sfx';
 import { isGear, makeGear } from './Gear';
 import { autoBind, barOf } from './Bar';
 import { state, isDone, isActive, setState } from './quests/state';
+import { SPOKES } from './solhaven';
 import {
   COLLECT, PREVIEW, KILL, KILL_LINE, HUNT, REACH, DUMMY, DUMMY_MIN_DMG, TALKSTEP, WAIT_ONLY, ACTION, GIFT, AUTO_START, TALK_START, ITEM_START, STEP1_ITEM, GRANT_RANK, PATH_REVEAL, BAG_ADVANCE,
   INSPECT, ALT_GIVER, SECRET_TALK,
@@ -556,7 +557,7 @@ export function greeting(npc: string): TalkResult | null {
   }
   if (npc === 'pell') {
     return say('pell', [
-      'Meadow Town sits easy, for now. Out the west gate is honest work — mice and sheep leave you be unless you hit them. Crows at the far end, though.',
+      'Sunfield sits easy, for now. Out the west gate is honest work — mice and sheep leave you be unless you hit them. Crows at the far end, though.',
       'Past the west meadow is Sunny Pasture. Same grass, rougher company. A boar or two.',
       'Out the east gate it’s all hills. Crows and sheep on the slopes, boars on the terraces, and a bull in the grove with a temper.',
       'Past that, the Banks: moles along the river, and a cave beyond it where the beetles keep a little warmth.',
@@ -571,6 +572,16 @@ export function greeting(npc: string): TalkResult | null {
   }
   if (npc === 'shrine_keeper') {
     return say('shrine_keeper', ['The shrine keeps its own counsel. I keep the path.', 'I can send you back to a place you have already walked to. No charge.']);
+  }
+  // v0.5.37: Solhaven
+  if (npc === 'orion') {
+    return say('orion', ['Solhaven was built in terraces so that every lantern could see the next.', 'Four old arches ring the city. The roads behind them are sealed, for now. The wardens will open them in their time.']);
+  }
+  if (npc === 'torin') {
+    return say('torin', ['Gear tells the truth about its owner. Bring me what you carry and I will make it stronger.']);
+  }
+  if (npc === 'kestrel') {
+    return say('kestrel', ['The gate is open, the road is long. Walk it well.', 'I can send you back to a place you have already walked to. No charge.']);
   }
   if (npc === 'calden') {
     return say('calden', [
@@ -842,6 +853,8 @@ export function secretOffer(p: P.PlayerData, npc: string): string | null {
 
 /** The Hero inspects a hidden landmark (E / Up at the Lantern Shrine): starts its quest, takes the offering, or just glows. */
 export function onInspect(p: P.PlayerData, id: string): void {
+  const spoke = SPOKES[id]; // v0.5.37: a sealed Solhaven spoke arch
+  if (spoke) { Game.toast(spoke.lore, 'info'); return; }
   const line = INSPECT[id];
   if (!line) return;
   const need = COLLECT[`${line}:1`];

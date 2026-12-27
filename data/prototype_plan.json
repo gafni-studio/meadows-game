@@ -55,7 +55,7 @@
       "id": "ms_v01_scope",
       "section": "scope",
       "milestone": "v0.1",
-      "recommendation": "One Meadows map using a subset of areas (Meadow Town + Sunny Pasture). Warrior only. 3-4 monsters: Field Mouse, Wool Sheep, Crow, and optionally Burrow Mole at the east edge. Drops and inventory. Leveling and ability points. Power Strike and Rage. Potions (at least Meadow Dew). Mara's NPC shop.",
+      "recommendation": "One Meadows map using a subset of areas (Sunfield + Sunny Pasture). Warrior only. 3-4 monsters: Field Mouse, Wool Sheep, Crow, and optionally Burrow Mole at the east edge. Drops and inventory. Leveling and ability points. Power Strike and Rage. Potions (at least Meadow Dew). Mara's NPC shop.",
       "notes": "Goal: a playable loop in the browser — walk out of town, fight, loot, sell/buy, drink a potion, level up, spend points, use Power Strike and Rage, and save. No Mage/Rogue, no skill ranking or passive tree yet, no exchange, no bosses, no Dirt Banks / Shrine / Dusk / Stump Hollow, no multiplayer. Placeholder art is fine. Combat math and item/drop/shop numbers come from the exported JSON."
     },
     {
@@ -76,7 +76,7 @@
       "id": "ms_v03",
       "section": "scope",
       "milestone": "v0.3",
-      "recommendation": "Stump Hollow with Old Stump (and Night Stump if the day/night toggle is ready), a second class (Mage or Rogue), and the first server-backed persistence: Node.js + Postgres, with GitHub + a host that can run a Node app (or a separate API host). Optional: very basic multiplayer presence in Meadow Town.",
+      "recommendation": "Stump Hollow with Old Stump (and Night Stump if the day/night toggle is ready), a second class (Mage or Rogue), and the first server-backed persistence: Node.js + Postgres, with GitHub + a host that can run a Node app (or a separate API host). Optional: very basic multiplayer presence in Sunfield.",
       "notes": "Authoritative inventory and character saves move off localStorage. Real-time combat sync can stay later than v0.3 if needed — character login and shared persistence are the milestone. Oded does any new signups (hosting, database)."
     }
   ]

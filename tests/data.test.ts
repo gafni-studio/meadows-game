@@ -142,9 +142,9 @@ describe('art exists for what the data references', () => {
     for (const f of ['decor/storage_chest_closed', 'decor/storage_chest_open', 'east/far-hills-v2', 'east/near-hills-v2', 'fx-chibi/slash_arc', 'fx-chibi/smash_arc', 'fx-chibi/hit_spark', 'fx-chibi/levelup_burst', 'fx-chibi/mote', 'fx-chibi/thorn'])
       expect(existsSync(`public/art/${f}.png`), f).toBe(true);
   });
-  it('every path skill has an icon, every NPC a sprite', () => {
+  it('every path skill has an icon, every NPC a rig (v0.5.37: no static NPC sprites remain)', () => {
     for (const id of LIVE_SKILLS) expect(existsSync(`public/art/icons/skill_${id}.png`), id).toBe(true);
-    for (const id of Object.keys(DB.npcs)) expect(existsSync(`public/art/chars/npc_${id}.png`) || existsSync(`public/art/camp/npc_${id}.png`), id).toBe(true); // v0.5.29: camp NPCs are static sprites
+    for (const id of Object.keys(DB.npcs)) expect(existsSync(`rigs/${id}/rig.json`) && existsSync(`animations/${id}.json`), id).toBe(true);
   });
   it('v0.5.3: Power Strike rank 1 costs 5 Monster Essence, 2 Training Scrolls (no Copper, v0.5.21c)', () => {
     const r1 = Object.fromEntries(skillCosts.filter((r) => r.skill_id === 'power_strike' && r.rank === 1).map((r) => [r.material_id, r.quantity]));

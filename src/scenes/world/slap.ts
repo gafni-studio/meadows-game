@@ -1,5 +1,5 @@
 /**
- * v0.3.1: Mara's slap in Welcome to Meadow Town. The HP loss itself happens in Quests (so it works in Node
+ * v0.3.1: Mara's slap in Welcome to Sunfield. The HP loss itself happens in Quests (so it works in Node
  * tests); this is only the look: a hand swipe from Mara's side, a red flash, the number and a small knockback.
  */
 import { Game } from '../../systems/GameState';

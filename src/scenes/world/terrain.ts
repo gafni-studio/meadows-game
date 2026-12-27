@@ -74,11 +74,13 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
     const target = area?.links?.[p.dir];
     const implemented = target && AREAS[target];
     const py = yOf(p.y ?? groundAt(geo, p.x));
+    // v0.5.37: a painted gate (Solhaven's) frames the portal; the ring glows in its doorway and the exit label rides above the arch
+    const frame = p.frame ? scene.add.image(p.x * TILE, py + 6, `decor.solhaven_${p.frame.replace('solhaven_', '')}`).setOrigin(0.5, 1).setScale(ART).setDepth(2.4) : undefined;
     const img = scene.add.image(p.x * TILE, py + 2, kitPortalKey(kitId, geo.ambient === 'cave')).setOrigin(0.5, 1).setScale(ART).setDepth(2.5).setAlpha(implemented ? 1 : 0.45); // glow base sits in the grass
     if (implemented) scene.tweens.add({ targets: img, alpha: 0.75, yoyo: true, repeat: -1, duration: 900 });
     const tname = target ? DB.areas[target]?.name ?? target : '—';
     // v0.5.9: just above the portal's top (a small gap), not up in the sky; clamped inside the world so edge portals keep the whole name
-    const plabel = scene.add.text(p.x * TILE, py + 2 - img.displayHeight - 4, implemented ? `→ ${tname}` : `${tname}\n(later)`, {
+    const plabel = scene.add.text(p.x * TILE, py + 2 - (frame ? frame.displayHeight + 4 : img.displayHeight) - 4, implemented ? `→ ${tname}` : `${tname}\n(later)`, {
       fontFamily: 'monospace', fontSize: '12px', color: '#fff', stroke: '#000', strokeThickness: 3, align: 'center',
     }).setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(3).setData('ax', p.x * TILE);
     const pbx = textBox(plabel);

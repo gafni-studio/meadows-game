@@ -121,7 +121,7 @@ export class Hud {
     Game.events.on('quest-rewards', (r: RewardPayload) => this.showRewards(r));
     Game.events.on('chest', () => {
       this.held = null;
-      // Welcome to Meadow Town: Mara's words about her chest come first, then the chest opens.
+      // Welcome to Sunfield: Mara's words about her chest come first, then the chest opens.
       if (Q.wantsTalk(Game.player, 'chest')) {
         const t = Q.talk(Game.player, 'chest');
         if (t) { const fin = t.onFinish; t.onFinish = () => { fin?.(); this.open('storage'); }; this.openTalk(t); return; }
@@ -617,7 +617,7 @@ export class Hud {
   atCalden = false;
   /** v0.5.34: Wren (Whisperwood Camp) also upgrades gear: true while her Hunting window was opened by talking to him; `upgradeVendor` names who is at the bench. */
   atWren = false;
-  upgradeVendor: 'Calden' | 'Wren' = 'Calden';
+  upgradeVendor: 'Calden' | 'Wren' | 'Torin' = 'Calden';
   private close(p: Panel) {
     if (p === 'skills') this.atCalden = false;
     if (p === 'passives') this.atWren = false;
@@ -739,7 +739,7 @@ export class Hud {
     if (this.stack.includes('welcome')) {
       const n = p.unspent;
       $('#p-welcome').innerHTML = `<h3>Welcome, Hero</h3>
-        <p>Meadows is a cozy meadow town at the edge of wilder lands. Help the townsfolk, and grow stronger as you go.</p>
+        <p>Sunfield is a cozy meadow town at the edge of wilder lands. Help the townsfolk, and grow stronger as you go.</p>
         <p>You start with <b class="pts-inline">${n} attribute point${n === 1 ? '' : 's'}</b> to spend. Press <b>C</b> to open your Hero sheet and choose.</p>
         <div class="btns"><button data-nav data-key="ok" data-close="welcome">Let's go</button></div>${hint('Enter or click: Let\'s go')}`;
     }
@@ -798,7 +798,7 @@ export class Hud {
       }
       if (!tiles) tiles = '<p class="muted">Nothing to sell yet.</p>';
     }
-    $('#p-shop').innerHTML = `<div class="frame-title">${this.shopVendor === 'bramble' ? "Bramble's Stall" : "Mara's Shop"}<button class="x" data-close="shop">×</button></div>
+    $('#p-shop').innerHTML = `<div class="frame-title">${this.shopVendor === 'bramble' ? "Bramble's Stall" : this.shopVendor === 'lyra' ? "Lyra's Apothecary" : "Mara's Shop"}<button class="x" data-close="shop">×</button></div>
       <div class="tabs"><button data-nav data-key="tab:buy" data-tab="buy" class="${this.shopTab === 'buy' ? 'on' : ''}">Buy</button><button data-nav data-key="tab:sell" data-tab="sell" class="${this.shopTab === 'sell' ? 'on' : ''}">Sell</button>${Tr.destinations(p, Game.areaId).length ? '<button data-nav data-key="travel" data-act="opentravel">Travel</button>' : ''}
       <span class="coins"><img src="${iconUrl('copper_coin')}"> ${p.coins}</span></div>
       <div class="split"><div class="grid">${tiles}</div><div class="preview" id="shop-preview"></div></div>
@@ -961,7 +961,7 @@ export class Hud {
     }
     const action: Record<string, string> = {
       buy: buy !== null ? (p.coins >= buy ? 'Enter: buy 1' : '<span class="warn">Not enough copper</span>') : '',
-      sell: vendorBuyPrice(id, piece) !== null ? 'Enter: sell 1' : `<span class="warn">${this.shopVendor === 'bramble' ? 'Bramble' : 'Mara'} does not buy this</span>`,
+      sell: vendorBuyPrice(id, piece) !== null ? 'Enter: sell 1' : `<span class="warn">${this.shopVendor === 'bramble' ? 'Bramble' : this.shopVendor === 'lyra' ? 'Lyra' : 'Mara'} does not buy this</span>`,
       inv: (usable ? 'Enter: use' : g ? 'Enter: equip' : '') + (mode === 'inv' ? ' · M: move · X: drop' : ''),
       equipped: 'Enter: unequip',
       storage: 'Enter: take the stack · 1: take one',

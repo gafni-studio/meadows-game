@@ -4,6 +4,7 @@
  */
 import type * as P from '../Player';
 import { isDone } from './state';
+import { SOLHAVEN_LEVEL } from '../solhaven';
 
 /** Materials turned in (consumed) at this step. Keyed by line+step. */
 export const COLLECT: Record<string, Record<string, number>> = {
@@ -20,6 +21,10 @@ export const COLLECT: Record<string, Record<string, number>> = {
   'ql_hollow:4': { fiber: 3 },
   'ql_antlers:2': { hollow_antler: 1 },
   'ql_secret_shrine:1': { wisp_dust: 3 }, // v0.5.36: offered at the Lantern Shrine (INSPECT), no NPC
+  // v0.5.37: Solhaven
+  'ql_sol_forge:2': { metal_scrap: 6, stone: 8 },
+  'ql_sol_reagent:2': { wisp_dust: 6, spirit_essence: 3 },
+  'ql_sol_nook:1': { fiber: 2, wisp_dust: 2 }, // the rooftop nook shrine (INSPECT), no NPC
 };
 /** Items shown as progress on a step before they are turned in (not consumed there). */
 export const PREVIEW: Record<string, Record<string, number>> = {
@@ -60,6 +65,7 @@ export const HUNT: Record<string, Record<string, number>> = {
   'ql_hunt_3:2': { moss_lurker: 30 },
   'ql_shrine_hunt:2': { shrine_wisp: 8, moss_wolf: 6 },
   'ql_secret_nod:1': { wisp: 12, thornling: 6 }, // v0.5.36
+  'ql_sol_bounty:2': { briar_boar: 6, moss_wolf: 6 }, // v0.5.37
 };
 
 /** Place to reach: area and optional x-range in tiles. */
@@ -83,6 +89,7 @@ export const TALKSTEP = new Set([
   'ql_warm_coat:1', 'ql_dirt_path:1', 'ql_blood:1', 'ql_dirt_keeps:1',
   'ql_mist:1', 'ql_mist:3', 'ql_lanterns:1', 'ql_branches:1', 'ql_hollow:1', 'ql_antlers:1',
   'ql_hunt_1:1', 'ql_hunt_2:1', 'ql_hunt_3:1', 'ql_shrine_hunt:1', 'ql_shrine_word:1', 'ql_shrine_word:2', 'ql_shrine_word:3', // v0.5.29
+  'ql_sol_welcome:1', 'ql_sol_welcome:2', 'ql_sol_welcome:3', 'ql_sol_welcome:4', 'ql_sol_forge:1', 'ql_sol_reagent:1', 'ql_sol_bounty:1', // v0.5.37: Solhaven
 ]);
 /** Steps where the NPC only answers "not yet" (the player is doing something). */
 export const WAIT_ONLY = new Set(['ql_quiet_work:2', 'ql_magician:2', 'ql_mist:2', 'ql_hollow:2', 'ql_hollow:3']);
@@ -124,6 +131,11 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   ql_hunt_3: (p) => isDone(p, 'ql_hunt_2'),
   ql_shrine_hunt: (p) => p.level >= 7 && isDone(p, 'ql_lanterns'),
   ql_shrine_word: (p) => isDone(p, 'ql_shrine_hunt'),
+  // v0.5.37: Solhaven: the welcome starts on arrival (Lv 10+); the three NPC quests follow it
+  ql_sol_welcome: (p) => p.level >= SOLHAVEN_LEVEL && !!p.questFlags?.visited_solhaven,
+  ql_sol_forge: (p) => isDone(p, 'ql_sol_welcome'),
+  ql_sol_reagent: (p) => isDone(p, 'ql_sol_welcome'),
+  ql_sol_bounty: (p) => isDone(p, 'ql_sol_welcome'),
 };
 /** Quests Calden starts by talking (marker `!`), once the condition holds. */
 export const TALK_START: Record<string, (p: P.PlayerData) => boolean> = {
@@ -146,7 +158,7 @@ export const PATH_REVEAL: Record<string, string> = { ql_warrior: 'Warrior Path r
 // ───────────────────────── v0.5.36: secret quests ─────────────────────────
 // Hidden until triggered: no `!` anywhere beforehand (a line shows in the journal and over its NPC only once started).
 /** Inspecting a hidden landmark (secret id) starts / finishes this line. */
-export const INSPECT: Record<string, string> = { lantern_shrine: 'ql_secret_shrine' };
+export const INSPECT: Record<string, string> = { lantern_shrine: 'ql_secret_shrine', solhaven_nook: 'ql_sol_nook' }; // v0.5.37: + the Solhaven rooftop nook
 /** A second NPC who takes a step (the step's `giver` is the first). */
 export const ALT_GIVER: Record<string, string[]> = { 'ql_secret_lantern:1': ['tamsin'], 'ql_secret_nod:1': ['ila'] };
 /** Passive nodes of Meditation (Ila) and Hunting (Wren); the secret nod wants any at rank 2+. */
