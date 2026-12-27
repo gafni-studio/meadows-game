@@ -8,6 +8,7 @@ import { resetAndReload } from '../systems/Save';
 import { runCommand } from '../systems/Cheats';
 import * as P from '../systems/Player';
 import { iconUrl, skillIconUrl } from '../art/sprites';
+import { Typewriter, parseLine, speakerHtml, offerHtml, rewardChips } from './dialogue';
 import { displayName, formatAffix, instanceQuality, isGear, isUnique, uniqueLines, makeGear, GearInstance } from '../systems/Gear';
 import * as Sk from '../systems/Skills';
 import { GROUP_SLOTS } from '../systems/Bar';
@@ -46,7 +47,7 @@ import { initStreakBadge } from './streakBadge';
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 export const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 /** The rewards screen: a quest's name, one flavor line and the rows. `final` = the quest is complete (banner first). */
-interface RewardPayload { line?: string; name: string; flavor: string; rows: string[]; title?: string; final?: boolean }
+interface RewardPayload { line?: string; name: string; flavor: string; rows: string[]; cards?: Q.RewardIcon[]; title?: string; final?: boolean }
 type Panel = 'inventory' | 'stats' | 'shop' | 'storage' | 'skills' | 'journal' | 'passives' | 'exchange' | 'upgrade' | 'dialog' | 'rewards' | 'pause' | 'keys' | 'confirm' | 'drop' | 'welcome';
 const PANELS: Panel[] = ['inventory', 'stats', 'shop', 'storage', 'skills', 'journal', 'passives', 'exchange', 'upgrade', 'dialog', 'rewards', 'pause', 'keys', 'confirm', 'drop', 'welcome'];
 const TYPE_ORDER = ['consumable', 'gear', 'currency', 'material', 'misc'];
@@ -76,6 +77,13 @@ export class Hud {
   dialogHtml = '';
   private dialogTalk: Q.TalkResult | null = null;
   private dialogPage = 0;
+  /** v0.5.40: 'talk' typed pages, 'menu' NPC choice list, 'card' Accept / Not now, 'info' plain text (travel list, notices). */
+  private dlgMode: 'talk' | 'menu' | 'card' | 'info' = 'info';
+  /** v0.5.40: NPC whose portrait the plain / menu dialogue shows (set by routeNpc). */
+  dlgNpc: string | undefined;
+  private dlgMenu: { label: string; sub?: string; primary?: boolean; run: () => void }[] = [];
+  private tw = new Typewriter();
+  private seen = new Set<number>();
   /** v0.5.3: an Enter that just advanced or closed a dialogue (or its key repeat) must not act in the window behind it (a shop buy). */
   private enterGuardUntil = 0;
   /** v0.5.3: a final reward card is on its way (banner delay) or open: the Paths window waits until it is closed. */
@@ -205,7 +213,7 @@ export class Hud {
       return;
     }
     if (top === 'confirm' && !e.ctrlKey && !e.altKey && !e.metaKey) {
-      if (k === 'Enter' || k === 'y' || k === 'Y') { e.preventDefault(); resetAndReload(); return; }
+      if (k === 'y' || k === 'Y') { e.preventDefault(); resetAndReload(); return; } // v0.5.40: Enter acts on the selected button (Cancel first)
       if (k === 'n' || k === 'N') { e.preventDefault(); this.close('confirm'); return; }
     }
     if ((top === 'inventory' || top === 'storage') && !e.ctrlKey && !e.altKey && !e.metaKey) {
@@ -220,6 +228,8 @@ export class Hud {
       if ((k === 'x' || k === 'X' || k === 'Delete') && top === 'inventory' && cur?.dataset.item && cur.dataset.c === 'bag') { e.preventDefault(); this.requestDrop(cur.dataset.item, cur.dataset.uid); return; }
       if (k === '1' && top === 'storage' && cur?.dataset.item && cur.dataset.idx) { e.preventDefault(); this.transfer(cur, 1); return; }
     }
+    // v0.5.40: in a talk, E / Space advance (once the line has typed out); Esc closes
+    if (top === 'dialog' && this.dialogTalk && !e.ctrlKey && !e.altKey && !e.metaKey && (k === 'e' || k === 'E' || k === ' ')) { e.preventDefault(); if (!e.repeat) this.advanceTalk(); return; }
     // v0.2.7: E also closes the NPC window it opened (shop, training, exchange, storage, talk).
     if ((k === 'e' || k === 'E') && !e.ctrlKey && !e.altKey && !e.metaKey && top && ['shop', 'skills', 'exchange', 'upgrade', 'storage', 'dialog'].includes(top)) {
       e.preventDefault();
@@ -272,7 +282,7 @@ export class Hud {
     }
     if (k === 'Enter') {
       e.preventDefault();
-      if (top !== 'dialog' && (e.repeat || performance.now() < this.enterGuardUntil)) return;
+      if (e.repeat || (top !== 'dialog' && performance.now() < this.enterGuardUntil)) return;
       const cur = this.selectedEl(top);
       if (top === 'inventory' && cur && !this.held) { this.invPrimary(cur); return; }
       this.viaKey = true;
@@ -392,7 +402,7 @@ export class Hud {
     const track = $('#quest-track');
     if (track) {
       // v0.3.1: count lines, ready quests and farm entries (panels/tracker.ts). Repaint only on change so ✕ clicks land.
-      const html = this.trackHidden ? '' : trackerHtml(p, Game.areaId);
+      const html = this.trackHidden || this.stack.includes('dialog') ? '' : trackerHtml(p, Game.areaId); // v0.5.40: hidden during dialogue
       if (track.hidden !== !html) track.hidden = !html;
       // v0.5.27: the help moved bottom-left, so the tracker sits at the top right (CSS)
       if (html && track.dataset.last !== html) { track.innerHTML = html; track.dataset.last = html; }
@@ -628,7 +638,7 @@ export class Hud {
     if (p === 'skills') this.atCalden = false;
     if (p === 'passives') this.atWren = false;
     if (p === 'welcome' && !Game.player.welcomed) { Game.player.welcomed = true; Game.save(); } // v0.5.15
-    if (p === 'dialog') { this.dialogTalk = null; this.enterGuardUntil = performance.now() + 350; }
+    if (p === 'dialog') { this.tw.stop(); this.dialogTalk = null; this.dlgMode = 'info'; this.enterGuardUntil = performance.now() + 350; }
     if (p === 'skills') this.highlightSkill = null;
     if (p === 'rewards') { const r = this.rewards; this.rewards = null; Game.player.pendingReward = null; Game.save(); this.rewardsPending = false; if (r) this.afterRewards(r); }
     if (this.stack.includes(p)) playSfx('ui_close');
@@ -649,15 +659,46 @@ export class Hud {
   }
   private toggle(p: Panel) { if (this.stack.includes(p)) this.close(p); else this.open(p); }
 
-  /** Open a multi-page talk. Enter or click advances; the last page runs onFinish. Esc closes without finishing. */
+  /** Open a multi-page talk. Enter, E, Space or click advances once the line has typed out; the last page runs onFinish (after the Offer card, for a quest offer). Esc closes without finishing. */
   openTalk(talk: Q.TalkResult | null): void {
     if (!talk || !talk.pages.length) return;
     this.dialogTalk = talk;
     this.dialogPage = 0;
+    this.dlgMode = 'talk';
+    this.dlgNpc = talk.npc ?? this.dlgNpc;
+    this.seen = new Set();
     talk.onPage?.(0);
-    this.paintTalk();
+    this.sel.dialog = undefined;
+    this.beginPage();
+    this.open('dialog');
+  }
+
+  /** v0.5.40: NPC choice list (ready turn-ins first, then quests, chat, then the service). */
+  openChoices(npc: string, opts: { label: string; sub?: string; primary?: boolean; run: () => void }[]): void {
+    this.dialogTalk = null;
+    this.dlgMode = 'menu';
+    this.dlgNpc = npc;
+    this.dlgMenu = opts;
     this.sel.dialog = undefined;
     this.open('dialog');
+  }
+
+  private pageLine() {
+    const talk = this.dialogTalk!;
+    const i = Math.min(this.dialogPage, talk.pages.length - 1);
+    return parseLine(talk.pages[i] ?? '', talk.npc);
+  }
+
+  /** Start the typewriter for the current page (pages read before show at once, so Back never re-types). */
+  private beginPage(): void {
+    const line = this.pageLine();
+    const i = this.dialogPage;
+    if (this.seen.has(i)) { this.tw.stop(); this.tw.done = true; this.paintTalk(); return; }
+    this.tw.start(line.text, line.npc, (n) => {
+      const el = document.querySelector('#p-dialog .dlg-line');
+      if (el) el.textContent = line.text.slice(0, n);
+    }, () => { this.seen.add(i); document.getElementById('p-dialog')?.classList.remove('typing'); });
+    this.paintTalk();
   }
 
   private paintTalk(): void {
@@ -666,35 +707,60 @@ export class Hud {
     const n = talk.pages.length;
     const i = Math.min(this.dialogPage, n - 1);
     const last = i >= n - 1;
-    this.dialogHtml = `<h3>${esc(talk.speaker)}</h3>
-      <p class="dlg-line">${esc(talk.pages[i] ?? '')}</p>
-      ${n > 1 ? `<div class="dlg-pager${last ? ' last' : ''}">${i + 1} / ${n}</div>` : ''}
-      <div class="btns">${i > 0 ? '<button data-nav data-key="back" data-dlg="back">Back</button>' : ''}<button data-nav data-key="ok" data-dlg="next">${last ? 'OK' : 'Continue'}</button></div>
-      ${hint(`Enter or click: ${last ? 'OK' : 'continue'}${i > 0 ? ' · Backspace / ← back' : ''} · Esc close`)}`;
+    const line = this.pageLine();
+    const shown = this.tw.done ? line.text : line.text.slice(0, this.tw.n);
+    const who = line.npc && line.npc !== talk.npc ? (DB.npcs?.[line.npc]?.name ?? talk.speaker) : talk.speaker;
+    this.dialogHtml = `<div class="dlg-wide">${speakerHtml(line.npc, who, line.expr)}
+      <div class="dlg-main"><p class="dlg-line">${esc(shown)}</p>
+      <div class="dlg-foot">${n > 1 ? `<span class="dlg-pager${last ? ' last' : ''}">${i + 1} / ${n}</span>` : '<span></span>'}
+      <span class="btns">${i > 0 ? '<button data-nav data-key="back" data-dlg="back" class="secondary">Back</button>' : ''}<button data-nav data-key="ok" data-dlg="next" class="primary">${last ? (talk.offer ? 'Continue' : 'OK') : 'Continue'}</button></span></div>
+      ${hint(`Enter / E / Space or click: ${last ? 'OK' : 'continue'}${i > 0 ? ' · Backspace back' : ''} · Esc close`)}</div></div>`;
+  }
+
+  /** The Quest Offer card after the last page: Accept starts / advances the quest, Not now leaves it untouched. */
+  private paintCard(): void {
+    const talk = this.dialogTalk;
+    if (!talk?.line) return;
+    this.dlgMode = 'card';
+    this.sel.dialog = undefined;
+    this.dialogHtml = `<div class="dlg-wide">${speakerHtml(talk.npc, talk.speaker, 'happy')}
+      <div class="dlg-main card">${offerHtml(Q.offerCard(Game.player, talk.line))}
+      <div class="dlg-foot"><span></span><span class="btns"><button data-nav data-key="notnow" data-dlg="notnow" class="secondary">Not now</button><button data-nav data-key="accept" data-dlg="accept" class="primary">Accept</button></span></div>
+      ${hint('Enter Accept · Backspace back · Esc not now')}</div></div>`;
+    this.renderPanels();
   }
 
   /** Previous page. Going back never repeats or undoes a quest step: the step only advances on the last page. */
   private backTalk(): void {
-    if (!this.dialogTalk || this.dialogPage <= 0) return;
+    if (!this.dialogTalk) return;
+    if (this.dlgMode === 'card') { this.dlgMode = 'talk'; this.sel.dialog = 'ok'; this.beginPage(); this.renderPanels(); return; }
+    if (this.dialogPage <= 0 || !this.tw.done) return;
     this.dialogPage -= 1;
     this.sel.dialog = 'ok';
-    this.paintTalk();
+    this.beginPage();
     this.renderPanels();
   }
 
   private advanceTalk(): void {
     const talk = this.dialogTalk;
     if (!talk) { this.close('dialog'); return; }
+    if (this.dlgMode !== 'talk' || !this.tw.done) return; // v0.5.40: no skipping mid-line
     if (this.dialogPage < talk.pages.length - 1) {
       this.dialogPage += 1;
       talk.onPage?.(this.dialogPage);
-      this.paintTalk();
+      this.beginPage();
       this.renderPanels();
       return;
     }
+    if (talk.offer && talk.line) { this.paintCard(); return; }
+    this.finishTalk();
+  }
+
+  private finishTalk(accept = true): void {
+    const talk = this.dialogTalk;
     this.dialogTalk = null;
     this.close('dialog');
-    talk.onFinish?.();
+    if (accept) talk?.onFinish?.();
   }
 
   private renderPanels() {
@@ -731,16 +797,27 @@ export class Hud {
       }
     }
     if (this.stack.includes('dialog')) {
-      if (this.dialogTalk) $('#p-dialog').innerHTML = this.dialogHtml;
-      else $('#p-dialog').innerHTML = `${this.dialogHtml}<div class="btns"><button data-nav data-key="ok" data-close="dialog">OK</button></div>${hint('Enter OK · Esc close')}`;
-    }
+      const el = $('#p-dialog');
+      el.classList.toggle('typing', this.dlgMode === 'talk' && !this.tw.done);
+      el.classList.toggle('wide', true);
+      if (this.dialogTalk) el.innerHTML = this.dialogHtml;
+      else if (this.dlgMode === 'menu') {
+        const nm = DB.npcs?.[this.dlgNpc ?? '']?.name ?? '';
+        el.innerHTML = `<div class="dlg-wide">${speakerHtml(this.dlgNpc, nm, 'neutral')}<div class="dlg-main"><div class="dlg-ask">What would you like?</div>
+          <div class="dlg-opts">${this.dlgMenu.map((o, i) => `<button data-nav data-key="opt:${i}" data-dlg="opt" data-i="${i}" class="${o.primary ? 'primary' : 'secondary'}">${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`).join('')}</div>
+          ${hint('↑↓ select · Enter choose · Esc close')}</div></div>`;
+      } else {
+        const nm = DB.npcs?.[this.dlgNpc ?? '']?.name ?? '';
+        el.innerHTML = `<div class="dlg-wide">${this.dlgNpc ? speakerHtml(this.dlgNpc, nm, 'neutral') : ''}<div class="dlg-main">${this.dialogHtml}<div class="btns"><button data-nav data-key="ok" data-close="dialog" class="primary">OK</button></div>${hint('Enter OK · Esc close')}</div></div>`;
+      }
+    } else this.tw.stop();
     if (this.stack.includes('rewards') && this.rewards) {
       const r = this.rewards;
       $('#p-rewards').innerHTML = `<h3>${esc(r.name)} — ${esc(r.title ?? 'Complete')}</h3>
         <p class="rw-flavor">${esc(r.flavor)}</p>
         <div class="rw-title">Rewards</div>
-        <ul class="rw-list">${r.rows.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-        <div class="btns"><button data-nav data-key="ok" data-close="rewards">Continue</button></div>${hint('Enter or click: Continue')}`;
+        ${r.cards?.length ? rewardChips(r.cards) : `<ul class="rw-list">${r.rows.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`}
+        <div class="btns">${(r.cards ?? []).filter((c) => c.uid && Game.player.gearItems[c.uid] && !Object.values(Game.player.equipment).includes(c.uid)).map((c) => `<button data-nav data-key="eq:${c.uid}" data-equip="${c.uid}" class="secondary">Equip ${esc(DB.items[c.id ?? '']?.name ?? 'gear')}</button>`).join('')}<button data-nav data-key="ok" data-close="rewards" class="primary">Continue</button></div>${hint('Enter or click: Continue')}`;
     }
     if (this.stack.includes('welcome')) {
       const n = p.unspent;
@@ -759,7 +836,7 @@ export class Hud {
         <button data-nav data-key="mute" data-aud="mute">Sound: ${au.muted ? 'Off' : 'On'}</button>
         <div class="aud-row"><button class="step" data-nav data-key="mdn" data-aud="music" data-step="-0.05">−</button> Music ${Math.round(au.music * 100)}% <button class="step" data-nav data-key="mup" data-aud="music" data-step="0.05">+</button></div>
         <div class="aud-row"><button class="step" data-nav data-key="sdn" data-aud="sfx" data-step="-0.05">−</button> Effects ${Math.round(au.sfx * 100)}% <button class="step" data-nav data-key="sup" data-aud="sfx" data-step="0.05">+</button></div>
-        <button data-nav data-key="reset" data-act="reset">New game (erase save)</button></div>${hint('↑↓←→ select · Enter choose · Esc close')}`;
+        <button data-nav data-key="reset" data-act="reset" class="danger">New game (erase save)</button></div>${hint('↑↓←→ select · Enter choose · Esc close')}`;
     }
     if (this.stack.includes('keys')) {
       const rows = BIND_ROWS.map((r) => `<div class="aud-row">${r.label}: <button data-nav data-key="bind:${r.action}" data-act="rebind" data-bind="${r.action}">${this.rebinding === r.action ? 'press a key…' : keyLabel(bindOf(r.action))}</button></div>`).join('');
@@ -768,7 +845,7 @@ export class Hud {
     }
     if (this.stack.includes('confirm')) {
       $('#p-confirm').innerHTML = `<h3>Erase save?</h3><p>This deletes your character and starts over.</p>
-        <div class="btns"><button data-nav data-key="no" data-close="confirm">Cancel</button><button data-nav data-key="yes" data-act="erase" class="danger">Erase save</button></div>${hint('Enter / Y erase · N / Esc cancel')}`;
+        <div class="btns"><button data-nav data-key="no" data-close="confirm" class="primary">Cancel</button><button data-nav data-key="yes" data-act="erase" class="danger">Erase save</button></div>${hint('Enter choose · Y erase · N / Esc cancel')}`;
     }
     for (const name of this.stack) this.applySelection(name);
   }
@@ -1195,7 +1272,7 @@ export class Hud {
   private onClick(e: MouseEvent) {
     const t = (e.target as HTMLElement).closest('button') as HTMLButtonElement | null;
     if (!t) {
-      if (this.dialogTalk && (e.target as HTMLElement).closest('#p-dialog')) this.advanceTalk();
+      if (this.dialogTalk && this.dlgMode === 'talk' && (e.target as HTMLElement).closest('#p-dialog')) this.advanceTalk();
       return;
     }
     const p = Game.player;
@@ -1222,6 +1299,9 @@ export class Hud {
     if (panel && LIST_PANELS.has(panel) && d.key && (t.classList.contains('tile') || t.classList.contains('jrow') || t.classList.contains('pnode'))) this.applySelection(panel);
     if (this.held && d.idx !== undefined) { this.placeHeld(t); t.blur(); return; }
     if (d.dlg === 'next') { this.advanceTalk(); t.blur(); return; }
+    if (d.dlg === 'accept') { this.finishTalk(true); return; }
+    if (d.dlg === 'notnow') { this.finishTalk(false); return; }
+    if (d.dlg === 'opt') { const o = this.dlgMenu[Number(d.i)]; this.close('dialog'); o?.run(); return; }
     if (d.dlg === 'back') { this.backTalk(); t.blur(); return; }
     if (d.close) this.close(d.close as Panel);
     else if (d.xfer) this.transfer(t);
@@ -1295,7 +1375,7 @@ export class Hud {
       if (ok && price !== null) { p.coins += price; this.toast(`Sold ${DB.items[d.sell].name} for ${price}c`, 'loot'); playSfx('sell'); Game.save(); }
     } else if (d.act === 'save') { Game.save(); this.toast('Saved', 'info'); }
     else if (d.act === 'objectives') this.showTracker();
-    else if (d.act === 'reset') { this.sel.confirm = 'yes'; this.open('confirm'); }
+    else if (d.act === 'reset') { this.sel.confirm = 'no'; this.open('confirm'); }
     else if (d.act === 'erase') { resetAndReload(); }
     Game.changed();
     t.blur(); // keep keyboard focus on the game

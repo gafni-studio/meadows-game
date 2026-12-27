@@ -60,7 +60,11 @@ try {
   await key('e', 400);
   if (!(await visible()).includes('dialog')) fail('E at Pell did not open a conversation');
   await shot('dialog');
-  for (let i = 0; i < 8 && (await visible()).includes('dialog'); i++) await key('Enter', 160);
+  // v0.5.40: a line must finish typing before Enter advances it
+  for (let i = 0; i < 12 && (await visible()).includes('dialog'); i++) {
+    await page.waitForFunction(() => !document.querySelector('#p-dialog')?.classList.contains('typing'), null, { timeout: 5000 }).catch(() => fail('dialogue line never finished typing'));
+    await key('Enter', 160);
+  }
   await page.waitForFunction(() => !document.querySelector('#p-rewards')?.hidden, null, { timeout: 3000 }).catch(() => fail('no rewards screen after Pell'));
   await shot('rewards');
   await key('Enter', 200);

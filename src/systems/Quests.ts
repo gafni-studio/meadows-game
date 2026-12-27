@@ -173,6 +173,9 @@ function complete(p: P.PlayerData, line: string): void {
   if (coins) p.coins += coins;
   const items = parseItems(last?.reward_items);
   const itemRows: string[] = [];
+  const cards: RewardIcon[] = [];
+  if (xp) cards.push({ label: `${xp} XP` });
+  if (coins) cards.push({ id: 'copper_coin', label: `${coins} Copper` });
   for (const it of items) {
     if (isGear(it.id)) {
       // Quest gifts are the exact typical piece (Hide Vest Defense 3, Stone Club damage 16), never magic.
@@ -181,10 +184,12 @@ function complete(p: P.PlayerData, line: string): void {
         P.addGear(p, g);
         const stat = g.weaponDamage > 0 ? `Weapon damage ${g.weaponDamage}` : `Defense ${g.defense}`;
         itemRows.push(`1× ${DB.items[it.id].name} — ${stat}`);
+        cards.push({ id: it.id, label: `${DB.items[it.id].name} · ${stat}`, uid: g.uid });
       }
     } else {
       P.addItem(p, it.id, it.qty);
       itemRows.push(itemRowText(it.id, it.qty));
+      cards.push({ id: it.id, label: itemRowText(it.id, it.qty) });
     }
   }
   const skillName = last?.unlock_skill ? (DB.skills[last.unlock_skill]?.name ?? last.unlock_skill) : '';
@@ -201,7 +206,7 @@ function complete(p: P.PlayerData, line: string): void {
     PATH_REVEAL[line] ?? '',
     skillName ? (GRANT_RANK.has(line) ? `${skillName} rank 1` : `${skillName} training is now open`) : ''].filter(Boolean);
   const done = TALK[`${line}:${lastStep(line)}:done`] ?? TALK[`${line}:${lastStep(line)}:ok`];
-  Game.events.emit('quest-rewards', { line, name: lineName(line), flavor: done?.length ? done[done.length - 1] : `${lineName(line)} is done.`, rows, final: true });
+  Game.events.emit('quest-rewards', { line, name: lineName(line), flavor: done?.length ? done[done.length - 1] : `${lineName(line)} is done.`, rows, cards: [...cards, ...(skillName ? [{ label: skillName }] : [])], final: true });
   offerAll(p, false);
   Game.changed();
   Game.save();
@@ -424,12 +429,34 @@ export interface TalkResult {
   onFinish?: () => void;
   /** v0.5.24: runs the first time page `i` is shown. */
   onPage?: (i: number) => void;
+  /** v0.5.40: speaking NPC id (portrait), the quest line this talk starts / advances, and whether it ends in an Accept / Not now card. */
+  npc?: string;
+  line?: string;
+  offer?: boolean;
+  /** v0.5.40: this talk completes the quest line (a turn-in). */
+  turnin?: boolean;
 }
 function speakerOf(npc: string): string {
   return DB.npcs[npc === 'chest' ? 'mara' : npc]?.name ?? npc;
 }
 function say(npc: string, pages: string[], onFinish?: () => void): TalkResult {
-  return { speaker: speakerOf(npc), pages, onFinish };
+  return { speaker: speakerOf(npc), npc: npc === 'chest' ? 'mara' : npc, pages, onFinish };
+}
+/** v0.5.40: one reward on a card: an item icon (or none for XP / skills) and its label; `uid` marks gear that can be equipped. */
+export interface RewardIcon { id?: string; label: string; uid?: string }
+export interface OfferCard { name: string; desc: string; objective: string; where: string; rewards: RewardIcon[] }
+/** v0.5.40: what the Quest Offer card shows for a line: the next objective, who to report to, and the final reward. */
+export function offerCard(p: P.PlayerData, line: string): OfferCard {
+  const s = state(p, line);
+  const last = rowsOf(line).slice(-1)[0];
+  const obj = row(line, s.step === 0 ? 1 : s.step + 1) ?? row(line, 1);
+  const giver = last?.giver ? speakerOf(last.giver) : '';
+  const rewards: RewardIcon[] = [];
+  if (last?.reward_xp) rewards.push({ label: `${last.reward_xp} XP` });
+  if (last?.reward_coins) rewards.push({ id: 'copper_coin', label: `${last.reward_coins} Copper` });
+  for (const it of parseItems(last?.reward_items)) rewards.push({ id: it.id, label: `${it.qty}× ${DB.items[it.id]?.name ?? it.id}` });
+  if (last?.unlock_skill) rewards.push({ label: DB.skills[last.unlock_skill]?.name ?? last.unlock_skill });
+  return { name: lineName(line), desc: rowsOf(line)[0]?.desc ?? '', objective: obj?.objective ?? '', where: giver ? `Report to ${giver}` : '', rewards };
 }
 
 /** Short, spoken lines: one thought per page. Each NPC has one voice (Pell warm, Mara dry, Calden gruff, Ila growing, Tamsin counting). */
@@ -457,7 +484,7 @@ function finishTalkStep(p: P.PlayerData, line: string, step: number, pages: stri
 export function talk(p: P.PlayerData, npc: string): TalkResult | null {
   // v0.5.36: a secret quest opens in conversation (no marker before): Wren or Ila, with the Antler Crown or trained Hunting / Meditation.
   const secret = secretOffer(p, npc);
-  if (secret) return say(npc, TALK[`${secret}:0:start:${npc}`] ?? TALK[`${secret}:0:start`], () => start(p, secret));
+  if (secret) return { ...say(npc, TALK[`${secret}:0:start:${npc}`] ?? TALK[`${secret}:0:start`], () => start(p, secret)), offer: true, line: secret };
   // Calden offers a talk-started quest (The Cracked Stone, Ember in the Scale) when nothing is ready to turn in.
   const offer = npc === 'calden' ? startableTalk(p) : null;
   if (offer && markerFor(p, npc) !== '?') {
@@ -466,16 +493,17 @@ export function talk(p: P.PlayerData, npc: string): TalkResult | null {
     const pages = [...TALK[`${offer}:0:start`]];
     if (ready) pages.push(...TALK[`${offer}:1:ok`]);
     else if (hasItem(p, item)) pages.push(...TALK[`${offer}:1:gate`]);
-    return say(npc, pages, () => {
+    return { ...say(npc, pages, () => {
       start(p, offer);
       if (ready) { P.removeItem(p, item, 1); advance(p, offer); }
-    });
+    }), offer: true, line: offer };
   }
   // v0.3.0: an NPC with several quests (Pell, Wren) leads with the one that moves forward; a "not yet" only
   // when nothing else is ready.
   let wait: TalkResult | null = null;
   for (const line of LINES) {
     const r = talkLine(p, npc, line);
+    if (r) { r.line ??= line; if (r.onFinish && state(p, line).step === lastStep(line)) r.turnin = true; } // v0.5.40: for the choice menu
     if (r?.onFinish) return r;
     wait ??= r;
   }
@@ -495,6 +523,8 @@ function talkLine(p: P.PlayerData, npc: string, line: string): TalkResult | null
     if (TALKSTEP.has(key)) {
       const pages = linesFor(line, s.step);
       const r = say(npc, pages, () => finishTalkStep(p, line, s.step, pages));
+      r.line = line;
+      if (s.step === 1 && line !== 'ql_intro') r.offer = true; // v0.5.40: the giver's first talk ends in the Quest Offer card
       const slapAt = line === 'ql_intro' ? pages.findIndex((t) => /wiping your boots/.test(t)) : -1;
       if (slapAt >= 0) r.onPage = (i) => { if (i === slapAt) maraSlap(p); };
       return r;

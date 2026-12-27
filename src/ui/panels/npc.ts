@@ -1,74 +1,49 @@
-import { DB } from '../../data/db';
 import { Game } from '../../systems/GameState';
 import * as Q from '../../systems/Quests';
 import * as Pa from '../../systems/Passives';
-import { esc } from '../Hud';
+import { chatTalk } from '../dialogue';
 import type { Hud } from '../Hud';
 
-/** E on an NPC: their quest talk, else their window (shop, exchange, Paths), else a greeting (moved out of Hud). */
-/** v0.5.14: run the quest talk, then `then` (open the NPC's window) once its last page is done. */
-function talkThen(hud: Hud, id: string, then: () => void): void {
-  const t = Q.talk(Game.player, id);
-  if (!t) { then(); return; }
-  const fin = t.onFinish;
-  t.onFinish = () => { fin?.(); then(); };
-  hud.openTalk(t);
+interface Opt { label: string; sub?: string; primary?: boolean; run: () => void }
+
+/** The NPC's service (Shop / Train / Forge / Exchange / Travel), or null when it is not open to the Hero yet. */
+function service(hud: Hud, id: string, role: string): { label: string; run: () => void } | null {
+  const p = Game.player;
+  if (role === 'shop') return { label: 'Shop', run: () => { hud.shopVendor = id === 'bramble' ? 'bramble' : id === 'lyra' ? 'lyra' : 'mara'; hud.shopTab = 'buy'; hud.open('shop'); } }; // v0.5.29 (v0.5.37: Lyra)
+  if (role === 'exchange') return p.level >= Q.EXCHANGE_LEVEL ? { label: 'Exchange', run: () => hud.open('exchange') } : null; // v0.5.27: Ila's bench opens at level 5
+  if (role === 'travel') return { label: 'Travel', run: () => hud.openTravel() };
+  if (role === 'smith') return { label: 'Forge', run: () => { hud.upgradeVendor = 'Torin'; hud.open('upgrade'); } }; // v0.5.37
+  if (role === 'path') return Q.pathRevealed(p, 'magician') ? { label: 'Train', run: () => { hud.pathTab = 'magician'; hud.open('skills'); } } : null; // v0.2.8 Tamsin
+  if (role === 'trainer') return { label: 'Train', run: () => { hud.atCalden = true; hud.open('skills'); } }; // v0.5.13: shows the Gear Upgrade button
+  if (id === 'wren') {
+    // v0.5.11: Wren teaches Hunting once met; v0.5.34: before that, his bench is the gear upgrade
+    if (Pa.featureUnlocked(p, 'hunting')) return { label: 'Hunting', run: () => { hud.atWren = true; hud.openPassives('hunting'); } };
+    return { label: 'Forge', run: () => { hud.upgradeVendor = 'Wren'; hud.open('upgrade'); } };
+  }
+  return null;
 }
 
-export function routeNpc(hud: Hud, id: string, role: string, name: string): void {
-  if (role === 'shop') {
-    hud.shopVendor = id === 'bramble' ? 'bramble' : id === 'lyra' ? 'lyra' : 'mara'; // v0.5.29 (v0.5.37: Lyra)
-    // v0.5.14: quest talk first, then the shop opens (the shop stays reachable while a quest is active).
-    if (Q.wantsTalk(Game.player, id)) { talkThen(hud, id, () => { hud.shopTab = 'buy'; hud.open('shop'); }); return; }
-    hud.shopTab = 'buy'; hud.open('shop'); return;
+/**
+ * E on an NPC. v0.5.40: a choice list (ready turn-in, quest offer, Chat, then the service) instead of forcing the quest talk
+ * or the window; with a single option it just runs. Quest logic is unchanged: the talk's `onFinish` still does the work.
+ */
+export function routeNpc(hud: Hud, id: string, role: string, _name: string): void {
+  hud.dlgNpc = id;
+  const p = Game.player;
+  const opts: Opt[] = [];
+  const t = Q.wantsTalk(p, id) ? Q.talk(p, id) : null;
+  if (t && t.line === 'ql_intro') { hud.openTalk(t); return; } // the tutorial runs straight through
+  if (t) {
+    const qn = t.line ? Q.lineName(t.line) : '';
+    const label = t.turnin ? 'Turn in quest' : t.offer ? 'New quest' : t.onFinish ? 'Quest' : 'Ask about quest';
+    opts.push({ label, sub: qn, primary: !!t.onFinish, run: () => hud.openTalk(t) });
   }
-  if (role === 'exchange') {
-    // v0.5.27: Ila's bench opens at level 5 (a quest talk she has ready still goes first)
-    if (Game.player.level < Q.EXCHANGE_LEVEL && !Q.wantsTalk(Game.player, id)) { hud.openTalk(Q.greeting(id)); return; }
-    if (Q.wantsTalk(Game.player, id)) { talkThen(hud, id, () => hud.open('exchange')); return; }
-    hud.open('exchange'); return;
-  }
-  if (role === 'travel') { // v0.5.29: the Shrine Keeper: quest talk first, then the travel list
-    if (Q.wantsTalk(Game.player, id)) { talkThen(hud, id, () => hud.openTravel()); return; }
-    hud.openTravel(); return;
-  }
-  if (role === 'smith') { // v0.5.37: Master Torin: quest talk first, then his Gear Upgrade bench
-    const bench = () => { hud.upgradeVendor = 'Torin'; hud.open('upgrade'); };
-    if (Q.wantsTalk(Game.player, id)) { talkThen(hud, id, bench); return; }
-    const greet = Q.greeting(id);
-    if (greet) { greet.onFinish = bench; hud.openTalk(greet); return; }
-    bench(); return;
-  }
-  if (role === 'path') {
-    // v0.2.8 Tamsin: her tutorial first; once it is done, E opens the Paths window on the Magician tab.
-    if (Q.wantsTalk(Game.player, id)) { hud.openTalk(Q.talk(Game.player, id)); return; }
-    if (Q.pathRevealed(Game.player, 'magician')) { hud.pathTab = 'magician'; hud.open('skills'); return; }
-    hud.openTalk(Q.greeting(id));
-    return;
-  }
-  if (role === 'trainer') {
-    if (Q.wantsTalk(Game.player, id)) { hud.openTalk(Q.talk(Game.player, id)); return; }
-    hud.atCalden = true; // v0.5.13: shows the Gear Upgrade button
-    hud.open('skills');
-    return;
-  }
-  // v0.5.11: Wren teaches Hunting once met (ql_mist done) and has no quest talk pending.
-  // Quest start/turn-in talk (onFinish) still comes first; a mid-quest reminder (e.g. ql_lanterns "wait") does not block Hunting.
-  if (id === 'wren' && Pa.featureUnlocked(Game.player, 'hunting')) {
-    const t = Q.wantsTalk(Game.player, id) ? Q.talk(Game.player, id) : null;
-    if (!t?.onFinish) { hud.atWren = true; hud.openPassives('hunting'); return; } // v0.5.34: + the Gear Upgrade button
-  }
-  // v0.3.0: any talk-only NPC (Pell, Wren) with a quest step to talk about.
-  if (Q.wantsTalk(Game.player, id)) {
-    hud.openTalk(Q.talk(Game.player, id));
-    return;
-  }
-  const lines: Record<string, string> = {};
-  for (const n of Object.values(DB.npcs ?? {})) if (n.desc) lines[n.id] = n.desc;
-  const greet = Q.greeting(id);
-  if (greet && id === 'wren') { greet.onFinish = () => { hud.upgradeVendor = 'Wren'; hud.open('upgrade'); }; hud.openTalk(greet); return; } // v0.5.34: before Hunting, his bench is the gear upgrade
-  if (greet) { hud.openTalk(greet); return; }
-  hud.dialogHtml = `<h3>${esc(name)}</h3><p>${esc(lines[id] ?? '...')}</p>`;
-  hud.sel.dialog = undefined;
-  hud.open('dialog');
+  const chat = chatTalk(id);
+  if (chat) opts.push({ label: 'Chat', run: () => hud.openTalk(chatTalk(id)) });
+  const svc = service(hud, id, role);
+  if (svc) opts.push({ label: svc.label, primary: !t && !chat, run: svc.run });
+  if (opts.length === 0) { hud.openTalk({ speaker: id, npc: id, pages: ['...'] }); return; }
+  if (opts.length === 1) { opts[0].run(); return; }
+  // ready turn-ins first, then quests, chat, service (the order above); the first option is selected
+  hud.openChoices(id, opts);
 }

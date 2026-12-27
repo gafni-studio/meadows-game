@@ -214,3 +214,20 @@ if (hasDom) {
   window.addEventListener('pointerdown', unlock, true);
   window.addEventListener('keydown', unlock, true);
 }
+
+/** v0.5.40: a soft synthesized voice blip for the dialogue typewriter (quiet, short, pitched per speaker). */
+export function playBlip(freq: number): void {
+  if (!hasDom || !unlocked || settings.muted || settings.sfx <= 0) return;
+  const c = audioCtx();
+  if (!c) return;
+  if (c.state === 'suspended') void c.resume();
+  const o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+  o.type = 'triangle';
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.045 * clamp01(settings.sfx), t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+  o.connect(g).connect(c.destination);
+  o.start(t);
+  o.stop(t + 0.08);
+}

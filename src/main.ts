@@ -1,6 +1,12 @@
 import Phaser from 'phaser';
 import './style.css';
+import '@fontsource/fraunces/600.css'; // v0.5.40: bundled UI fonts (offline / itch.io safe)
+import '@fontsource/fraunces/700.css';
+import '@fontsource/nunito/400.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/800.css';
 import './skin.css'; // v0.4.6: chibi UI skin, layered over style.css
+import './ui.css'; // v0.5.40: UI foundation, wide dialogue box, cards
 import { BootScene } from './scenes/BootScene';
 import { WorldScene } from './scenes/WorldScene';
 import { Hud } from './ui/Hud';
