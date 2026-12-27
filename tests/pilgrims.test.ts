@@ -73,7 +73,7 @@ describe("v0.5.38 mobs and drops", () => {
       expect(m.hp).toBeGreaterThanOrEqual(40 + 12 * lv);
       expect(m.attack).toBeGreaterThanOrEqual(6 + 4 * lv);
       const drops = DB.drops.filter((d) => d.monster_id === id);
-      expect(drops.find((d) => d.item_id === (id === 'sun_ram' ? 'earth_crystal' : 'holy_essence'))!.drop_rate).toBeLessThanOrEqual(10);
+      expect(drops.find((d) => d.item_id === (id === 'sun_ram' ? 'earth_crystal' : 'holy_essence'))!.drop_rate).toBeLessThanOrEqual(20);
       expect(drops.some((d) => d.item_id === 'training_scroll')).toBe(true);
       expect(drops.filter((d) => d.item_id.endsWith('_essence') && d.item_id !== 'holy_essence').map((d) => d.item_id)).toEqual([id === 'sun_ram' ? 'monster_essence' : 'spirit_essence']);
     }

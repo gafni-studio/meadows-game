@@ -1,6 +1,6 @@
 {
   "tab": "skill_costs",
-  "note": "v0.5.38 balance pass (2nd): ranks 1-10 of the 14 explicit-recipe skills. Ranks 1-4 small mixed recipes; from rank 5: Essence (5 per rank), Training Scroll where the skill uses it, one big generic pile (30/60/80/100/120/140 at r5-r10), one smaller second generic (Fiber or Wisp Dust, so Whisperwood is always used; Chain Spark: Lightning Shard 6-16), one small rare (Earth Crystal 1-3 / Soul Shard 1-3), Hollow Antler still only at rank 10 of four skills. Crescent Cleave dropped. Older notes: v0.5.34 recipes for the Spirit skills; v0.5.31 merged materials; v0.5.21c no Copper in skill training.",
+  "note": "v0.5.38 balance pass (2nd): ranks 1-10 of the 14 explicit-recipe skills. Ranks 1-4 small mixed recipes; from rank 5: Essence (5 per rank), Training Scroll where the skill uses it, one big generic pile (30/60/80/100/120/140 at r5-r10), one smaller second generic (Fiber or Wisp Dust, so Whisperwood is always used; Chain Spark: Lightning Shard 6-16), one small rare (Earth Crystal 1-3 / Soul Shard 1-3), Hollow Antler still only at rank 10 of four skills. Crescent Cleave dropped. Older notes: v0.5.34 recipes for the Spirit skills; v0.5.31 merged materials; v0.5.21c no Copper in skill training. v0.5.38 supply pass: ranks 5-10 = essence (+scroll) + one pile (8-26) + one smaller generic + one rare, sized to the loot by Lv 10/12/15.",
   "columns": [
     "skill_id",
     "rank",
@@ -348,13 +348,13 @@
       "skill_id": "power_strike",
       "rank": 5,
       "material_id": "fur",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "power_strike",
       "rank": 5,
       "material_id": "fiber",
-      "quantity": 10
+      "quantity": 3
     },
     {
       "skill_id": "power_strike",
@@ -378,18 +378,18 @@
       "skill_id": "power_strike",
       "rank": 6,
       "material_id": "fur",
-      "quantity": 60
+      "quantity": 10
     },
     {
       "skill_id": "power_strike",
       "rank": 6,
       "material_id": "fiber",
-      "quantity": 15
+      "quantity": 4
     },
     {
       "skill_id": "power_strike",
       "rank": 6,
-      "material_id": "earth_crystal",
+      "material_id": "holy_essence",
       "quantity": 1
     },
     {
@@ -408,19 +408,19 @@
       "skill_id": "power_strike",
       "rank": 7,
       "material_id": "fur",
-      "quantity": 80
+      "quantity": 14
     },
     {
       "skill_id": "power_strike",
       "rank": 7,
       "material_id": "fiber",
-      "quantity": 20
+      "quantity": 5
     },
     {
       "skill_id": "power_strike",
       "rank": 7,
       "material_id": "earth_crystal",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "skill_id": "power_strike",
@@ -438,19 +438,19 @@
       "skill_id": "power_strike",
       "rank": 8,
       "material_id": "fur",
-      "quantity": 100
+      "quantity": 18
     },
     {
       "skill_id": "power_strike",
       "rank": 8,
       "material_id": "fiber",
-      "quantity": 25
+      "quantity": 6
     },
     {
       "skill_id": "power_strike",
       "rank": 8,
-      "material_id": "earth_crystal",
-      "quantity": 2
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "power_strike",
@@ -468,19 +468,19 @@
       "skill_id": "power_strike",
       "rank": 9,
       "material_id": "fur",
-      "quantity": 120
+      "quantity": 22
     },
     {
       "skill_id": "power_strike",
       "rank": 9,
       "material_id": "fiber",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "power_strike",
       "rank": 9,
       "material_id": "earth_crystal",
-      "quantity": 3
+      "quantity": 1
     },
     {
       "skill_id": "power_strike",
@@ -498,19 +498,19 @@
       "skill_id": "power_strike",
       "rank": 10,
       "material_id": "fur",
-      "quantity": 140
+      "quantity": 26
     },
     {
       "skill_id": "power_strike",
       "rank": 10,
       "material_id": "fiber",
-      "quantity": 40
+      "quantity": 10
     },
     {
       "skill_id": "power_strike",
       "rank": 10,
-      "material_id": "earth_crystal",
-      "quantity": 3
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "rage",
@@ -612,13 +612,13 @@
       "skill_id": "rage",
       "rank": 5,
       "material_id": "wool",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "rage",
       "rank": 5,
       "material_id": "fiber",
-      "quantity": 10
+      "quantity": 3
     },
     {
       "skill_id": "rage",
@@ -642,18 +642,18 @@
       "skill_id": "rage",
       "rank": 6,
       "material_id": "wool",
-      "quantity": 60
+      "quantity": 10
     },
     {
       "skill_id": "rage",
       "rank": 6,
       "material_id": "fiber",
-      "quantity": 15
+      "quantity": 4
     },
     {
       "skill_id": "rage",
       "rank": 6,
-      "material_id": "earth_crystal",
+      "material_id": "holy_essence",
       "quantity": 1
     },
     {
@@ -672,19 +672,19 @@
       "skill_id": "rage",
       "rank": 7,
       "material_id": "wool",
-      "quantity": 80
+      "quantity": 14
     },
     {
       "skill_id": "rage",
       "rank": 7,
       "material_id": "fiber",
-      "quantity": 20
+      "quantity": 5
     },
     {
       "skill_id": "rage",
       "rank": 7,
       "material_id": "earth_crystal",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "skill_id": "rage",
@@ -702,19 +702,19 @@
       "skill_id": "rage",
       "rank": 8,
       "material_id": "wool",
-      "quantity": 100
+      "quantity": 18
     },
     {
       "skill_id": "rage",
       "rank": 8,
       "material_id": "fiber",
-      "quantity": 25
+      "quantity": 6
     },
     {
       "skill_id": "rage",
       "rank": 8,
-      "material_id": "earth_crystal",
-      "quantity": 2
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "rage",
@@ -732,19 +732,19 @@
       "skill_id": "rage",
       "rank": 9,
       "material_id": "wool",
-      "quantity": 120
+      "quantity": 22
     },
     {
       "skill_id": "rage",
       "rank": 9,
       "material_id": "fiber",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "rage",
       "rank": 9,
       "material_id": "earth_crystal",
-      "quantity": 3
+      "quantity": 1
     },
     {
       "skill_id": "rage",
@@ -762,19 +762,19 @@
       "skill_id": "rage",
       "rank": 10,
       "material_id": "wool",
-      "quantity": 140
+      "quantity": 26
     },
     {
       "skill_id": "rage",
       "rank": 10,
       "material_id": "fiber",
-      "quantity": 40
+      "quantity": 10
     },
     {
       "skill_id": "rage",
       "rank": 10,
-      "material_id": "earth_crystal",
-      "quantity": 3
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "magic_bolt",
@@ -870,7 +870,7 @@
       "skill_id": "magic_bolt",
       "rank": 4,
       "material_id": "lightning_shard",
-      "quantity": 7
+      "quantity": 3
     },
     {
       "skill_id": "magic_bolt",
@@ -888,13 +888,13 @@
       "skill_id": "magic_bolt",
       "rank": 5,
       "material_id": "feather",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "magic_bolt",
       "rank": 5,
       "material_id": "wisp_dust",
-      "quantity": 10
+      "quantity": 3
     },
     {
       "skill_id": "magic_bolt",
@@ -918,18 +918,18 @@
       "skill_id": "magic_bolt",
       "rank": 6,
       "material_id": "feather",
-      "quantity": 60
+      "quantity": 10
     },
     {
       "skill_id": "magic_bolt",
       "rank": 6,
       "material_id": "wisp_dust",
-      "quantity": 15
+      "quantity": 4
     },
     {
       "skill_id": "magic_bolt",
       "rank": 6,
-      "material_id": "earth_crystal",
+      "material_id": "holy_essence",
       "quantity": 1
     },
     {
@@ -948,19 +948,19 @@
       "skill_id": "magic_bolt",
       "rank": 7,
       "material_id": "feather",
-      "quantity": 80
+      "quantity": 14
     },
     {
       "skill_id": "magic_bolt",
       "rank": 7,
       "material_id": "wisp_dust",
-      "quantity": 20
+      "quantity": 5
     },
     {
       "skill_id": "magic_bolt",
       "rank": 7,
       "material_id": "earth_crystal",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "skill_id": "magic_bolt",
@@ -978,19 +978,19 @@
       "skill_id": "magic_bolt",
       "rank": 8,
       "material_id": "feather",
-      "quantity": 100
+      "quantity": 18
     },
     {
       "skill_id": "magic_bolt",
       "rank": 8,
       "material_id": "wisp_dust",
-      "quantity": 25
+      "quantity": 6
     },
     {
       "skill_id": "magic_bolt",
       "rank": 8,
-      "material_id": "earth_crystal",
-      "quantity": 2
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "magic_bolt",
@@ -1008,19 +1008,19 @@
       "skill_id": "magic_bolt",
       "rank": 9,
       "material_id": "feather",
-      "quantity": 120
+      "quantity": 22
     },
     {
       "skill_id": "magic_bolt",
       "rank": 9,
       "material_id": "wisp_dust",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "magic_bolt",
       "rank": 9,
       "material_id": "earth_crystal",
-      "quantity": 3
+      "quantity": 1
     },
     {
       "skill_id": "magic_bolt",
@@ -1038,19 +1038,19 @@
       "skill_id": "magic_bolt",
       "rank": 10,
       "material_id": "feather",
-      "quantity": 140
+      "quantity": 26
     },
     {
       "skill_id": "magic_bolt",
       "rank": 10,
       "material_id": "wisp_dust",
-      "quantity": 40
+      "quantity": 10
     },
     {
       "skill_id": "magic_bolt",
       "rank": 10,
-      "material_id": "earth_crystal",
-      "quantity": 3
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "mana_shield",
@@ -1176,13 +1176,13 @@
       "skill_id": "mana_shield",
       "rank": 5,
       "material_id": "wool",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "mana_shield",
       "rank": 5,
       "material_id": "wisp_dust",
-      "quantity": 10
+      "quantity": 3
     },
     {
       "skill_id": "mana_shield",
@@ -1206,18 +1206,18 @@
       "skill_id": "mana_shield",
       "rank": 6,
       "material_id": "wool",
-      "quantity": 60
+      "quantity": 10
     },
     {
       "skill_id": "mana_shield",
       "rank": 6,
       "material_id": "wisp_dust",
-      "quantity": 15
+      "quantity": 4
     },
     {
       "skill_id": "mana_shield",
       "rank": 6,
-      "material_id": "earth_crystal",
+      "material_id": "holy_essence",
       "quantity": 1
     },
     {
@@ -1236,19 +1236,19 @@
       "skill_id": "mana_shield",
       "rank": 7,
       "material_id": "wool",
-      "quantity": 80
+      "quantity": 14
     },
     {
       "skill_id": "mana_shield",
       "rank": 7,
       "material_id": "wisp_dust",
-      "quantity": 20
+      "quantity": 5
     },
     {
       "skill_id": "mana_shield",
       "rank": 7,
       "material_id": "earth_crystal",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "skill_id": "mana_shield",
@@ -1266,19 +1266,19 @@
       "skill_id": "mana_shield",
       "rank": 8,
       "material_id": "wool",
-      "quantity": 100
+      "quantity": 18
     },
     {
       "skill_id": "mana_shield",
       "rank": 8,
       "material_id": "wisp_dust",
-      "quantity": 25
+      "quantity": 6
     },
     {
       "skill_id": "mana_shield",
       "rank": 8,
-      "material_id": "earth_crystal",
-      "quantity": 2
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "mana_shield",
@@ -1296,19 +1296,19 @@
       "skill_id": "mana_shield",
       "rank": 9,
       "material_id": "wool",
-      "quantity": 120
+      "quantity": 22
     },
     {
       "skill_id": "mana_shield",
       "rank": 9,
       "material_id": "wisp_dust",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "mana_shield",
       "rank": 9,
       "material_id": "earth_crystal",
-      "quantity": 3
+      "quantity": 1
     },
     {
       "skill_id": "mana_shield",
@@ -1326,19 +1326,19 @@
       "skill_id": "mana_shield",
       "rank": 10,
       "material_id": "wool",
-      "quantity": 140
+      "quantity": 26
     },
     {
       "skill_id": "mana_shield",
       "rank": 10,
       "material_id": "wisp_dust",
-      "quantity": 40
+      "quantity": 10
     },
     {
       "skill_id": "mana_shield",
       "rank": 10,
-      "material_id": "earth_crystal",
-      "quantity": 3
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "earthbreaker",
@@ -1452,13 +1452,13 @@
       "skill_id": "earthbreaker",
       "rank": 5,
       "material_id": "stone",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "earthbreaker",
       "rank": 5,
       "material_id": "fiber",
-      "quantity": 10
+      "quantity": 3
     },
     {
       "skill_id": "earthbreaker",
@@ -1476,18 +1476,18 @@
       "skill_id": "earthbreaker",
       "rank": 6,
       "material_id": "stone",
-      "quantity": 60
+      "quantity": 10
     },
     {
       "skill_id": "earthbreaker",
       "rank": 6,
       "material_id": "fiber",
-      "quantity": 15
+      "quantity": 4
     },
     {
       "skill_id": "earthbreaker",
       "rank": 6,
-      "material_id": "earth_crystal",
+      "material_id": "holy_essence",
       "quantity": 1
     },
     {
@@ -1500,19 +1500,19 @@
       "skill_id": "earthbreaker",
       "rank": 7,
       "material_id": "stone",
-      "quantity": 80
+      "quantity": 14
     },
     {
       "skill_id": "earthbreaker",
       "rank": 7,
       "material_id": "fiber",
-      "quantity": 20
+      "quantity": 5
     },
     {
       "skill_id": "earthbreaker",
       "rank": 7,
       "material_id": "earth_crystal",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "skill_id": "earthbreaker",
@@ -1524,19 +1524,19 @@
       "skill_id": "earthbreaker",
       "rank": 8,
       "material_id": "stone",
-      "quantity": 100
+      "quantity": 18
     },
     {
       "skill_id": "earthbreaker",
       "rank": 8,
       "material_id": "fiber",
-      "quantity": 25
+      "quantity": 6
     },
     {
       "skill_id": "earthbreaker",
       "rank": 8,
-      "material_id": "earth_crystal",
-      "quantity": 2
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "earthbreaker",
@@ -1548,19 +1548,19 @@
       "skill_id": "earthbreaker",
       "rank": 9,
       "material_id": "stone",
-      "quantity": 120
+      "quantity": 22
     },
     {
       "skill_id": "earthbreaker",
       "rank": 9,
       "material_id": "fiber",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "earthbreaker",
       "rank": 9,
       "material_id": "earth_crystal",
-      "quantity": 3
+      "quantity": 1
     },
     {
       "skill_id": "earthbreaker",
@@ -1572,19 +1572,19 @@
       "skill_id": "earthbreaker",
       "rank": 10,
       "material_id": "stone",
-      "quantity": 140
+      "quantity": 26
     },
     {
       "skill_id": "earthbreaker",
       "rank": 10,
       "material_id": "fiber",
-      "quantity": 40
+      "quantity": 10
     },
     {
       "skill_id": "earthbreaker",
       "rank": 10,
-      "material_id": "earth_crystal",
-      "quantity": 3
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "earthbreaker",
@@ -1704,13 +1704,13 @@
       "skill_id": "root_lash",
       "rank": 5,
       "material_id": "root",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "root_lash",
       "rank": 5,
       "material_id": "fiber",
-      "quantity": 10
+      "quantity": 3
     },
     {
       "skill_id": "root_lash",
@@ -1728,18 +1728,18 @@
       "skill_id": "root_lash",
       "rank": 6,
       "material_id": "root",
-      "quantity": 60
+      "quantity": 10
     },
     {
       "skill_id": "root_lash",
       "rank": 6,
       "material_id": "fiber",
-      "quantity": 15
+      "quantity": 4
     },
     {
       "skill_id": "root_lash",
       "rank": 6,
-      "material_id": "earth_crystal",
+      "material_id": "holy_essence",
       "quantity": 1
     },
     {
@@ -1752,19 +1752,19 @@
       "skill_id": "root_lash",
       "rank": 7,
       "material_id": "root",
-      "quantity": 80
+      "quantity": 14
     },
     {
       "skill_id": "root_lash",
       "rank": 7,
       "material_id": "fiber",
-      "quantity": 20
+      "quantity": 5
     },
     {
       "skill_id": "root_lash",
       "rank": 7,
       "material_id": "earth_crystal",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "skill_id": "root_lash",
@@ -1776,19 +1776,19 @@
       "skill_id": "root_lash",
       "rank": 8,
       "material_id": "root",
-      "quantity": 100
+      "quantity": 18
     },
     {
       "skill_id": "root_lash",
       "rank": 8,
       "material_id": "fiber",
-      "quantity": 25
+      "quantity": 6
     },
     {
       "skill_id": "root_lash",
       "rank": 8,
-      "material_id": "earth_crystal",
-      "quantity": 2
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "root_lash",
@@ -1800,19 +1800,19 @@
       "skill_id": "root_lash",
       "rank": 9,
       "material_id": "root",
-      "quantity": 120
+      "quantity": 22
     },
     {
       "skill_id": "root_lash",
       "rank": 9,
       "material_id": "fiber",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "root_lash",
       "rank": 9,
       "material_id": "earth_crystal",
-      "quantity": 3
+      "quantity": 1
     },
     {
       "skill_id": "root_lash",
@@ -1824,19 +1824,19 @@
       "skill_id": "root_lash",
       "rank": 10,
       "material_id": "root",
-      "quantity": 140
+      "quantity": 26
     },
     {
       "skill_id": "root_lash",
       "rank": 10,
       "material_id": "fiber",
-      "quantity": 40
+      "quantity": 10
     },
     {
       "skill_id": "root_lash",
       "rank": 10,
-      "material_id": "earth_crystal",
-      "quantity": 3
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "dig_in",
@@ -1956,13 +1956,13 @@
       "skill_id": "dig_in",
       "rank": 5,
       "material_id": "feather",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "dig_in",
       "rank": 5,
       "material_id": "fiber",
-      "quantity": 10
+      "quantity": 3
     },
     {
       "skill_id": "dig_in",
@@ -1980,18 +1980,18 @@
       "skill_id": "dig_in",
       "rank": 6,
       "material_id": "feather",
-      "quantity": 60
+      "quantity": 10
     },
     {
       "skill_id": "dig_in",
       "rank": 6,
       "material_id": "fiber",
-      "quantity": 15
+      "quantity": 4
     },
     {
       "skill_id": "dig_in",
       "rank": 6,
-      "material_id": "earth_crystal",
+      "material_id": "holy_essence",
       "quantity": 1
     },
     {
@@ -2004,19 +2004,19 @@
       "skill_id": "dig_in",
       "rank": 7,
       "material_id": "feather",
-      "quantity": 80
+      "quantity": 14
     },
     {
       "skill_id": "dig_in",
       "rank": 7,
       "material_id": "fiber",
-      "quantity": 20
+      "quantity": 5
     },
     {
       "skill_id": "dig_in",
       "rank": 7,
       "material_id": "earth_crystal",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "skill_id": "dig_in",
@@ -2028,19 +2028,19 @@
       "skill_id": "dig_in",
       "rank": 8,
       "material_id": "feather",
-      "quantity": 100
+      "quantity": 18
     },
     {
       "skill_id": "dig_in",
       "rank": 8,
       "material_id": "fiber",
-      "quantity": 25
+      "quantity": 6
     },
     {
       "skill_id": "dig_in",
       "rank": 8,
-      "material_id": "earth_crystal",
-      "quantity": 2
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "dig_in",
@@ -2052,19 +2052,19 @@
       "skill_id": "dig_in",
       "rank": 9,
       "material_id": "feather",
-      "quantity": 120
+      "quantity": 22
     },
     {
       "skill_id": "dig_in",
       "rank": 9,
       "material_id": "fiber",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "dig_in",
       "rank": 9,
       "material_id": "earth_crystal",
-      "quantity": 3
+      "quantity": 1
     },
     {
       "skill_id": "dig_in",
@@ -2076,19 +2076,19 @@
       "skill_id": "dig_in",
       "rank": 10,
       "material_id": "feather",
-      "quantity": 140
+      "quantity": 26
     },
     {
       "skill_id": "dig_in",
       "rank": 10,
       "material_id": "fiber",
-      "quantity": 40
+      "quantity": 10
     },
     {
       "skill_id": "dig_in",
       "rank": 10,
-      "material_id": "earth_crystal",
-      "quantity": 3
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "thorn_volley",
@@ -2184,13 +2184,13 @@
       "skill_id": "thorn_volley",
       "rank": 5,
       "material_id": "bark",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "thorn_volley",
       "rank": 5,
       "material_id": "wisp_dust",
-      "quantity": 10
+      "quantity": 3
     },
     {
       "skill_id": "thorn_volley",
@@ -2208,18 +2208,18 @@
       "skill_id": "thorn_volley",
       "rank": 6,
       "material_id": "bark",
-      "quantity": 60
+      "quantity": 10
     },
     {
       "skill_id": "thorn_volley",
       "rank": 6,
       "material_id": "wisp_dust",
-      "quantity": 15
+      "quantity": 4
     },
     {
       "skill_id": "thorn_volley",
       "rank": 6,
-      "material_id": "earth_crystal",
+      "material_id": "holy_essence",
       "quantity": 1
     },
     {
@@ -2232,19 +2232,19 @@
       "skill_id": "thorn_volley",
       "rank": 7,
       "material_id": "bark",
-      "quantity": 80
+      "quantity": 14
     },
     {
       "skill_id": "thorn_volley",
       "rank": 7,
       "material_id": "wisp_dust",
-      "quantity": 20
+      "quantity": 5
     },
     {
       "skill_id": "thorn_volley",
       "rank": 7,
       "material_id": "earth_crystal",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "skill_id": "thorn_volley",
@@ -2256,19 +2256,19 @@
       "skill_id": "thorn_volley",
       "rank": 8,
       "material_id": "bark",
-      "quantity": 100
+      "quantity": 18
     },
     {
       "skill_id": "thorn_volley",
       "rank": 8,
       "material_id": "wisp_dust",
-      "quantity": 25
+      "quantity": 6
     },
     {
       "skill_id": "thorn_volley",
       "rank": 8,
-      "material_id": "earth_crystal",
-      "quantity": 2
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "thorn_volley",
@@ -2280,19 +2280,19 @@
       "skill_id": "thorn_volley",
       "rank": 9,
       "material_id": "bark",
-      "quantity": 120
+      "quantity": 22
     },
     {
       "skill_id": "thorn_volley",
       "rank": 9,
       "material_id": "wisp_dust",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "thorn_volley",
       "rank": 9,
       "material_id": "earth_crystal",
-      "quantity": 3
+      "quantity": 1
     },
     {
       "skill_id": "thorn_volley",
@@ -2304,19 +2304,19 @@
       "skill_id": "thorn_volley",
       "rank": 10,
       "material_id": "bark",
-      "quantity": 140
+      "quantity": 26
     },
     {
       "skill_id": "thorn_volley",
       "rank": 10,
       "material_id": "wisp_dust",
-      "quantity": 40
+      "quantity": 10
     },
     {
       "skill_id": "thorn_volley",
       "rank": 10,
-      "material_id": "earth_crystal",
-      "quantity": 3
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "flame_cleave",
@@ -2358,102 +2358,102 @@
       "skill_id": "flame_cleave",
       "rank": 2,
       "material_id": "lightning_shard",
+      "quantity": 2
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 3,
+      "material_id": "elemental_essence",
+      "quantity": 15
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 3,
+      "material_id": "fire_shard",
+      "quantity": 10
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 3,
+      "material_id": "earth_shard",
+      "quantity": 6
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 3,
+      "material_id": "lightning_shard",
+      "quantity": 2
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 4,
+      "material_id": "elemental_essence",
+      "quantity": 20
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 4,
+      "material_id": "fire_shard",
+      "quantity": 14
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 4,
+      "material_id": "earth_shard",
+      "quantity": 8
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 4,
+      "material_id": "lightning_shard",
+      "quantity": 3
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 5,
+      "material_id": "elemental_essence",
+      "quantity": 25
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 5,
+      "material_id": "fire_shard",
+      "quantity": 5
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 5,
+      "material_id": "fiber",
+      "quantity": 3
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 5,
+      "material_id": "earth_crystal",
+      "quantity": 1
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 6,
+      "material_id": "elemental_essence",
+      "quantity": 30
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 6,
+      "material_id": "fire_shard",
+      "quantity": 7
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 6,
+      "material_id": "fiber",
       "quantity": 4
     },
     {
       "skill_id": "flame_cleave",
-      "rank": 3,
-      "material_id": "elemental_essence",
-      "quantity": 15
-    },
-    {
-      "skill_id": "flame_cleave",
-      "rank": 3,
-      "material_id": "fire_shard",
-      "quantity": 10
-    },
-    {
-      "skill_id": "flame_cleave",
-      "rank": 3,
-      "material_id": "earth_shard",
-      "quantity": 6
-    },
-    {
-      "skill_id": "flame_cleave",
-      "rank": 3,
-      "material_id": "lightning_shard",
-      "quantity": 5
-    },
-    {
-      "skill_id": "flame_cleave",
-      "rank": 4,
-      "material_id": "elemental_essence",
-      "quantity": 20
-    },
-    {
-      "skill_id": "flame_cleave",
-      "rank": 4,
-      "material_id": "fire_shard",
-      "quantity": 14
-    },
-    {
-      "skill_id": "flame_cleave",
-      "rank": 4,
-      "material_id": "earth_shard",
-      "quantity": 8
-    },
-    {
-      "skill_id": "flame_cleave",
-      "rank": 4,
-      "material_id": "lightning_shard",
-      "quantity": 7
-    },
-    {
-      "skill_id": "flame_cleave",
-      "rank": 5,
-      "material_id": "elemental_essence",
-      "quantity": 25
-    },
-    {
-      "skill_id": "flame_cleave",
-      "rank": 5,
-      "material_id": "fire_shard",
-      "quantity": 30
-    },
-    {
-      "skill_id": "flame_cleave",
-      "rank": 5,
-      "material_id": "fiber",
-      "quantity": 10
-    },
-    {
-      "skill_id": "flame_cleave",
-      "rank": 5,
-      "material_id": "earth_crystal",
-      "quantity": 1
-    },
-    {
-      "skill_id": "flame_cleave",
       "rank": 6,
-      "material_id": "elemental_essence",
-      "quantity": 30
-    },
-    {
-      "skill_id": "flame_cleave",
-      "rank": 6,
-      "material_id": "fire_shard",
-      "quantity": 60
-    },
-    {
-      "skill_id": "flame_cleave",
-      "rank": 6,
-      "material_id": "fiber",
-      "quantity": 15
-    },
-    {
-      "skill_id": "flame_cleave",
-      "rank": 6,
-      "material_id": "earth_crystal",
+      "material_id": "holy_essence",
       "quantity": 1
     },
     {
@@ -2466,19 +2466,19 @@
       "skill_id": "flame_cleave",
       "rank": 7,
       "material_id": "fire_shard",
-      "quantity": 80
+      "quantity": 9
     },
     {
       "skill_id": "flame_cleave",
       "rank": 7,
       "material_id": "fiber",
-      "quantity": 20
+      "quantity": 5
     },
     {
       "skill_id": "flame_cleave",
       "rank": 7,
       "material_id": "earth_crystal",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "skill_id": "flame_cleave",
@@ -2490,19 +2490,19 @@
       "skill_id": "flame_cleave",
       "rank": 8,
       "material_id": "fire_shard",
-      "quantity": 100
+      "quantity": 11
     },
     {
       "skill_id": "flame_cleave",
       "rank": 8,
       "material_id": "fiber",
-      "quantity": 25
+      "quantity": 6
     },
     {
       "skill_id": "flame_cleave",
       "rank": 8,
-      "material_id": "earth_crystal",
-      "quantity": 2
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "flame_cleave",
@@ -2514,19 +2514,19 @@
       "skill_id": "flame_cleave",
       "rank": 9,
       "material_id": "fire_shard",
-      "quantity": 120
+      "quantity": 13
     },
     {
       "skill_id": "flame_cleave",
       "rank": 9,
       "material_id": "fiber",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "flame_cleave",
       "rank": 9,
       "material_id": "earth_crystal",
-      "quantity": 3
+      "quantity": 1
     },
     {
       "skill_id": "flame_cleave",
@@ -2538,19 +2538,19 @@
       "skill_id": "flame_cleave",
       "rank": 10,
       "material_id": "fire_shard",
-      "quantity": 140
+      "quantity": 15
     },
     {
       "skill_id": "flame_cleave",
       "rank": 10,
       "material_id": "fiber",
-      "quantity": 40
+      "quantity": 10
     },
     {
       "skill_id": "flame_cleave",
       "rank": 10,
-      "material_id": "earth_crystal",
-      "quantity": 3
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "flame_cleave",
@@ -2634,7 +2634,7 @@
       "skill_id": "fire_bolt",
       "rank": 4,
       "material_id": "lightning_shard",
-      "quantity": 7
+      "quantity": 3
     },
     {
       "skill_id": "fire_bolt",
@@ -2646,13 +2646,13 @@
       "skill_id": "fire_bolt",
       "rank": 5,
       "material_id": "fire_shard",
-      "quantity": 30
+      "quantity": 5
     },
     {
       "skill_id": "fire_bolt",
       "rank": 5,
       "material_id": "wisp_dust",
-      "quantity": 10
+      "quantity": 3
     },
     {
       "skill_id": "fire_bolt",
@@ -2670,18 +2670,18 @@
       "skill_id": "fire_bolt",
       "rank": 6,
       "material_id": "fire_shard",
-      "quantity": 60
+      "quantity": 7
     },
     {
       "skill_id": "fire_bolt",
       "rank": 6,
       "material_id": "wisp_dust",
-      "quantity": 15
+      "quantity": 4
     },
     {
       "skill_id": "fire_bolt",
       "rank": 6,
-      "material_id": "earth_crystal",
+      "material_id": "holy_essence",
       "quantity": 1
     },
     {
@@ -2694,19 +2694,19 @@
       "skill_id": "fire_bolt",
       "rank": 7,
       "material_id": "fire_shard",
-      "quantity": 80
+      "quantity": 9
     },
     {
       "skill_id": "fire_bolt",
       "rank": 7,
       "material_id": "wisp_dust",
-      "quantity": 20
+      "quantity": 5
     },
     {
       "skill_id": "fire_bolt",
       "rank": 7,
       "material_id": "earth_crystal",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "skill_id": "fire_bolt",
@@ -2718,19 +2718,19 @@
       "skill_id": "fire_bolt",
       "rank": 8,
       "material_id": "fire_shard",
-      "quantity": 100
+      "quantity": 11
     },
     {
       "skill_id": "fire_bolt",
       "rank": 8,
       "material_id": "wisp_dust",
-      "quantity": 25
+      "quantity": 6
     },
     {
       "skill_id": "fire_bolt",
       "rank": 8,
-      "material_id": "earth_crystal",
-      "quantity": 2
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "fire_bolt",
@@ -2742,19 +2742,19 @@
       "skill_id": "fire_bolt",
       "rank": 9,
       "material_id": "fire_shard",
-      "quantity": 120
+      "quantity": 13
     },
     {
       "skill_id": "fire_bolt",
       "rank": 9,
       "material_id": "wisp_dust",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "fire_bolt",
       "rank": 9,
       "material_id": "earth_crystal",
-      "quantity": 3
+      "quantity": 1
     },
     {
       "skill_id": "fire_bolt",
@@ -2766,19 +2766,19 @@
       "skill_id": "fire_bolt",
       "rank": 10,
       "material_id": "fire_shard",
-      "quantity": 140
+      "quantity": 15
     },
     {
       "skill_id": "fire_bolt",
       "rank": 10,
       "material_id": "wisp_dust",
-      "quantity": 40
+      "quantity": 10
     },
     {
       "skill_id": "fire_bolt",
       "rank": 10,
-      "material_id": "earth_crystal",
-      "quantity": 3
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "fire_bolt",
@@ -2796,7 +2796,7 @@
       "skill_id": "chain_spark",
       "rank": 1,
       "material_id": "lightning_shard",
-      "quantity": 5
+      "quantity": 2
     },
     {
       "skill_id": "chain_spark",
@@ -2814,7 +2814,7 @@
       "skill_id": "chain_spark",
       "rank": 2,
       "material_id": "lightning_shard",
-      "quantity": 8
+      "quantity": 3
     },
     {
       "skill_id": "chain_spark",
@@ -2832,7 +2832,7 @@
       "skill_id": "chain_spark",
       "rank": 3,
       "material_id": "lightning_shard",
-      "quantity": 10
+      "quantity": 3
     },
     {
       "skill_id": "chain_spark",
@@ -2856,7 +2856,7 @@
       "skill_id": "chain_spark",
       "rank": 4,
       "material_id": "lightning_shard",
-      "quantity": 14
+      "quantity": 5
     },
     {
       "skill_id": "chain_spark",
@@ -2880,13 +2880,13 @@
       "skill_id": "chain_spark",
       "rank": 5,
       "material_id": "wisp_dust",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "chain_spark",
       "rank": 5,
       "material_id": "lightning_shard",
-      "quantity": 6
+      "quantity": 3
     },
     {
       "skill_id": "chain_spark",
@@ -2904,18 +2904,18 @@
       "skill_id": "chain_spark",
       "rank": 6,
       "material_id": "wisp_dust",
-      "quantity": 60
+      "quantity": 10
     },
     {
       "skill_id": "chain_spark",
       "rank": 6,
       "material_id": "lightning_shard",
-      "quantity": 8
+      "quantity": 3
     },
     {
       "skill_id": "chain_spark",
       "rank": 6,
-      "material_id": "earth_crystal",
+      "material_id": "holy_essence",
       "quantity": 1
     },
     {
@@ -2928,19 +2928,19 @@
       "skill_id": "chain_spark",
       "rank": 7,
       "material_id": "wisp_dust",
-      "quantity": 80
+      "quantity": 14
     },
     {
       "skill_id": "chain_spark",
       "rank": 7,
       "material_id": "lightning_shard",
-      "quantity": 10
+      "quantity": 4
     },
     {
       "skill_id": "chain_spark",
       "rank": 7,
       "material_id": "earth_crystal",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "skill_id": "chain_spark",
@@ -2952,19 +2952,19 @@
       "skill_id": "chain_spark",
       "rank": 8,
       "material_id": "wisp_dust",
-      "quantity": 100
+      "quantity": 18
     },
     {
       "skill_id": "chain_spark",
       "rank": 8,
       "material_id": "lightning_shard",
-      "quantity": 12
+      "quantity": 4
     },
     {
       "skill_id": "chain_spark",
       "rank": 8,
-      "material_id": "earth_crystal",
-      "quantity": 2
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "chain_spark",
@@ -2976,19 +2976,19 @@
       "skill_id": "chain_spark",
       "rank": 9,
       "material_id": "wisp_dust",
-      "quantity": 120
+      "quantity": 22
     },
     {
       "skill_id": "chain_spark",
       "rank": 9,
       "material_id": "lightning_shard",
-      "quantity": 14
+      "quantity": 5
     },
     {
       "skill_id": "chain_spark",
       "rank": 9,
       "material_id": "earth_crystal",
-      "quantity": 3
+      "quantity": 1
     },
     {
       "skill_id": "chain_spark",
@@ -3000,19 +3000,19 @@
       "skill_id": "chain_spark",
       "rank": 10,
       "material_id": "wisp_dust",
-      "quantity": 140
+      "quantity": 26
     },
     {
       "skill_id": "chain_spark",
       "rank": 10,
       "material_id": "lightning_shard",
-      "quantity": 16
+      "quantity": 6
     },
     {
       "skill_id": "chain_spark",
       "rank": 10,
-      "material_id": "earth_crystal",
-      "quantity": 3
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "chain_spark",
@@ -3096,13 +3096,13 @@
       "skill_id": "soul_drain",
       "rank": 5,
       "material_id": "soul_dust",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "soul_drain",
       "rank": 5,
       "material_id": "wisp_dust",
-      "quantity": 10
+      "quantity": 3
     },
     {
       "skill_id": "soul_drain",
@@ -3120,18 +3120,18 @@
       "skill_id": "soul_drain",
       "rank": 6,
       "material_id": "soul_dust",
-      "quantity": 60
+      "quantity": 10
     },
     {
       "skill_id": "soul_drain",
       "rank": 6,
       "material_id": "wisp_dust",
-      "quantity": 15
+      "quantity": 4
     },
     {
       "skill_id": "soul_drain",
       "rank": 6,
-      "material_id": "soul_shard",
+      "material_id": "holy_essence",
       "quantity": 1
     },
     {
@@ -3144,13 +3144,13 @@
       "skill_id": "soul_drain",
       "rank": 7,
       "material_id": "soul_dust",
-      "quantity": 80
+      "quantity": 14
     },
     {
       "skill_id": "soul_drain",
       "rank": 7,
       "material_id": "wisp_dust",
-      "quantity": 20
+      "quantity": 5
     },
     {
       "skill_id": "soul_drain",
@@ -3168,19 +3168,19 @@
       "skill_id": "soul_drain",
       "rank": 8,
       "material_id": "soul_dust",
-      "quantity": 100
+      "quantity": 18
     },
     {
       "skill_id": "soul_drain",
       "rank": 8,
       "material_id": "wisp_dust",
-      "quantity": 25
+      "quantity": 6
     },
     {
       "skill_id": "soul_drain",
       "rank": 8,
-      "material_id": "soul_shard",
-      "quantity": 2
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "soul_drain",
@@ -3192,19 +3192,19 @@
       "skill_id": "soul_drain",
       "rank": 9,
       "material_id": "soul_dust",
-      "quantity": 120
+      "quantity": 22
     },
     {
       "skill_id": "soul_drain",
       "rank": 9,
       "material_id": "wisp_dust",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "soul_drain",
       "rank": 9,
       "material_id": "soul_shard",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "skill_id": "soul_drain",
@@ -3216,19 +3216,19 @@
       "skill_id": "soul_drain",
       "rank": 10,
       "material_id": "soul_dust",
-      "quantity": 140
+      "quantity": 26
     },
     {
       "skill_id": "soul_drain",
       "rank": 10,
       "material_id": "wisp_dust",
-      "quantity": 40
+      "quantity": 10
     },
     {
       "skill_id": "soul_drain",
       "rank": 10,
-      "material_id": "soul_shard",
-      "quantity": 3
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "soul_crush",
@@ -3312,13 +3312,13 @@
       "skill_id": "soul_crush",
       "rank": 5,
       "material_id": "holy_dust",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "soul_crush",
       "rank": 5,
       "material_id": "fiber",
-      "quantity": 10
+      "quantity": 3
     },
     {
       "skill_id": "soul_crush",
@@ -3336,18 +3336,18 @@
       "skill_id": "soul_crush",
       "rank": 6,
       "material_id": "holy_dust",
-      "quantity": 60
+      "quantity": 10
     },
     {
       "skill_id": "soul_crush",
       "rank": 6,
       "material_id": "fiber",
-      "quantity": 15
+      "quantity": 4
     },
     {
       "skill_id": "soul_crush",
       "rank": 6,
-      "material_id": "soul_shard",
+      "material_id": "holy_essence",
       "quantity": 1
     },
     {
@@ -3360,13 +3360,13 @@
       "skill_id": "soul_crush",
       "rank": 7,
       "material_id": "holy_dust",
-      "quantity": 80
+      "quantity": 14
     },
     {
       "skill_id": "soul_crush",
       "rank": 7,
       "material_id": "fiber",
-      "quantity": 20
+      "quantity": 5
     },
     {
       "skill_id": "soul_crush",
@@ -3384,19 +3384,19 @@
       "skill_id": "soul_crush",
       "rank": 8,
       "material_id": "holy_dust",
-      "quantity": 100
+      "quantity": 18
     },
     {
       "skill_id": "soul_crush",
       "rank": 8,
       "material_id": "fiber",
-      "quantity": 25
+      "quantity": 6
     },
     {
       "skill_id": "soul_crush",
       "rank": 8,
-      "material_id": "soul_shard",
-      "quantity": 2
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "soul_crush",
@@ -3408,19 +3408,19 @@
       "skill_id": "soul_crush",
       "rank": 9,
       "material_id": "holy_dust",
-      "quantity": 120
+      "quantity": 22
     },
     {
       "skill_id": "soul_crush",
       "rank": 9,
       "material_id": "fiber",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "soul_crush",
       "rank": 9,
       "material_id": "soul_shard",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "skill_id": "soul_crush",
@@ -3432,19 +3432,19 @@
       "skill_id": "soul_crush",
       "rank": 10,
       "material_id": "holy_dust",
-      "quantity": 140
+      "quantity": 26
     },
     {
       "skill_id": "soul_crush",
       "rank": 10,
       "material_id": "fiber",
-      "quantity": 40
+      "quantity": 10
     },
     {
       "skill_id": "soul_crush",
       "rank": 10,
-      "material_id": "soul_shard",
-      "quantity": 3
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "spirit_flow",
@@ -3546,13 +3546,13 @@
       "skill_id": "spirit_flow",
       "rank": 5,
       "material_id": "wisp_dust",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "spirit_flow",
       "rank": 5,
       "material_id": "metal_scrap",
-      "quantity": 10
+      "quantity": 3
     },
     {
       "skill_id": "spirit_flow",
@@ -3570,18 +3570,18 @@
       "skill_id": "spirit_flow",
       "rank": 6,
       "material_id": "wisp_dust",
-      "quantity": 60
+      "quantity": 10
     },
     {
       "skill_id": "spirit_flow",
       "rank": 6,
       "material_id": "metal_scrap",
-      "quantity": 15
+      "quantity": 4
     },
     {
       "skill_id": "spirit_flow",
       "rank": 6,
-      "material_id": "soul_shard",
+      "material_id": "holy_essence",
       "quantity": 1
     },
     {
@@ -3594,13 +3594,13 @@
       "skill_id": "spirit_flow",
       "rank": 7,
       "material_id": "wisp_dust",
-      "quantity": 80
+      "quantity": 14
     },
     {
       "skill_id": "spirit_flow",
       "rank": 7,
       "material_id": "metal_scrap",
-      "quantity": 20
+      "quantity": 5
     },
     {
       "skill_id": "spirit_flow",
@@ -3618,19 +3618,19 @@
       "skill_id": "spirit_flow",
       "rank": 8,
       "material_id": "wisp_dust",
-      "quantity": 100
+      "quantity": 18
     },
     {
       "skill_id": "spirit_flow",
       "rank": 8,
       "material_id": "metal_scrap",
-      "quantity": 25
+      "quantity": 6
     },
     {
       "skill_id": "spirit_flow",
       "rank": 8,
-      "material_id": "soul_shard",
-      "quantity": 2
+      "material_id": "holy_essence",
+      "quantity": 1
     },
     {
       "skill_id": "spirit_flow",
@@ -3642,19 +3642,19 @@
       "skill_id": "spirit_flow",
       "rank": 9,
       "material_id": "wisp_dust",
-      "quantity": 120
+      "quantity": 22
     },
     {
       "skill_id": "spirit_flow",
       "rank": 9,
       "material_id": "metal_scrap",
-      "quantity": 30
+      "quantity": 8
     },
     {
       "skill_id": "spirit_flow",
       "rank": 9,
       "material_id": "soul_shard",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "skill_id": "spirit_flow",
@@ -3666,19 +3666,19 @@
       "skill_id": "spirit_flow",
       "rank": 10,
       "material_id": "wisp_dust",
-      "quantity": 140
+      "quantity": 26
     },
     {
       "skill_id": "spirit_flow",
       "rank": 10,
       "material_id": "metal_scrap",
-      "quantity": 40
+      "quantity": 10
     },
     {
       "skill_id": "spirit_flow",
       "rank": 10,
-      "material_id": "soul_shard",
-      "quantity": 3
+      "material_id": "holy_essence",
+      "quantity": 1
     }
   ]
 }

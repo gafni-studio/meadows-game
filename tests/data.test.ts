@@ -166,6 +166,6 @@ describe('material families (v0.5.31)', () => {
     expect(used.filter((id) => !DB.items[id])).toEqual([]);
   });
   it('Bark drops only from tree and forest mobs', () => {
-    expect(drops.filter((d) => d.item_id === 'bark').map((d) => d.monster_id).sort()).toEqual(['old_stump', 'thornling']);
+    expect(drops.filter((d) => d.item_id === 'bark').map((d) => d.monster_id).sort()).toEqual(['old_stump', 'sun_ram', 'thornling']);
   });
 });
