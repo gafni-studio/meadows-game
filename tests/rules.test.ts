@@ -518,7 +518,7 @@ describe('v0.5.34', () => {
     for (const id of ['moss_wolf', 'briar_boar', 'soul_silk_widow', 'wraith']) expect(MOB_RIGS[id], id).toBeTruthy();
     expect(NPC_RIGS.bramble.height).toBe(150);
     for (const a of ['briar_trail', 'veil_glade']) for (const m of Object.keys(DB.areas[a].spawns)) expect(AREAS[a].spawnZones[m]?.length, `${a} ${m}`).toBeGreaterThan(0);
-    expect(Object.keys(DB.areas.veil_glade.spawns).sort()).toEqual(['mire_toad', 'moss_wolf', 'wisp']); // v0.5.63
+    expect(Object.keys(DB.areas.veil_glade.spawns).sort()).toEqual(['mire_toad', 'moss_wolf', 'shrine_wisp']); // v0.5.63; v0.5.74: Shrine Wisps
     expect(AREAS.charred_glade).toBeUndefined();
   });
   it('Hollow Stag: own room off the camp, 10 min respawn, guaranteed Spirit Essence + 25-99 Copper, no second essence', () => {

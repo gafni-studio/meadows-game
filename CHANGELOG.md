@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.74
+- The Cold Altar (issue #191): one 7-step Shrine Keeper quest (4 story beats) replaces The Cold Shrine; starts on reaching the Shrine Camp (Lv 7+). New quest-only Shrine Wax Seal (Frost Moth drop). Relighting the altar raises 3 Wraiths; Forest Shrine has no Wraiths before that. Veil Glade spawns Shrine Wisps instead of Wisps. See docs/v0.5.74.md.
+
 ## v0.5.73
 - Hunting Bag (issue #185): reward for A Hunter's Start (finished saves get it on load). 1 slot, 10 extra material slots, popover with drag in / out, `n/10` badge, overflow when the bag is full, never sold. See docs/v0.5.73.md.
 

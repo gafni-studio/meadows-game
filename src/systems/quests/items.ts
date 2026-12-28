@@ -33,6 +33,7 @@ export const QUEST_DROPS: QuestDrop[] = [
   { item: 'lamp_flint', line: 'ql_sol_lamps', steps: [2, 2], need: 4, mobs: { ember_beetle: 25, sun_ram: 25 }, qty: [1, 2] },
   { item: 'clean_wool', line: 'ql_pa_hides', steps: [2, 2], need: 12, mobs: { sun_ram: 55 }, qty: [1, 2] },
   { item: 'tanning_scrap', line: 'ql_pa_hides', steps: [2, 2], need: 8, mobs: { sun_ram: 40, ridge_hawk: 35 }, qty: [1, 2] },
+  { item: 'shrine_wax_seal', line: 'ql_cold_shrine', steps: [4, 5], need: 3, mobs: { frost_moth: 60 }, qty: [1, 1] }, // v0.5.74
   { item: 'grotto_wick', line: 'ql_pa_relic', steps: [1, 1], need: 1, mobs: { ridge_hawk: 15 }, qty: [1, 1] },
 ];
 

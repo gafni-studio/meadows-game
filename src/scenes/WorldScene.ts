@@ -21,6 +21,7 @@ import { maraSlap } from './world/slap';
 import { groundAt, zoneBounds, splitCount, spawnHeight } from '../world/surface';
 import { createMonster } from '../entities/mobs';
 import { buildAmbient } from './world/ambient';
+import { initColdAltar, skipSpawn } from './world/coldAltar';
 import { buildSecrets, nearSecret, updateSecrets, type SecretSpot } from './world/secrets';
 import { SPRITES, iconKey, DROP_SIZE } from '../art/sprites';
 import { fitSlot, applyBody } from '../art/SpriteFactory';
@@ -239,7 +240,7 @@ export class WorldScene extends Phaser.Scene {
       // v0.3.0: each zone sits on one level; its mobs patrol that surface only.
       for (const [mid, count] of Object.entries(area.spawns)) {
         const zones = this.geo.spawnZones[mid];
-        if (!zones) continue;
+        if (!zones || skipSpawn(this.areaId, mid)) continue; // v0.5.74: no Forest Shrine Wraiths before the altar is relit
         const counts = splitCount(zones, count);
         zones.forEach((z, zi) => {
           const b = zoneBounds(this.geo, z);
@@ -251,6 +252,7 @@ export class WorldScene extends Phaser.Scene {
         });
       }
       ensureNamed(this);
+      initColdAltar(this);
     }
 
     this.climbCue = undefined; // the old text died with the previous scene run

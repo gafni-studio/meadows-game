@@ -23,7 +23,7 @@ import { state, isDone, isActive, setState } from './quests/state';
 import { SPOKES } from './solhaven';
 import {
   COLLECT, PREVIEW, KILL, KILL_LINE, HUNT, REACH, DUMMY, DUMMY_MIN_DMG, TALKSTEP, WAIT_ONLY, ACTION, GIFT, AUTO_START, TALK_START, ITEM_START, STEP1_ITEM, GRANT_RANK, PATH_REVEAL, BAG_ADVANCE,
-  INSPECT, INSPECT_STEP, INSPECT_LEVEL, HUNT_AREA, ALT_GIVER, SECRET_TALK,
+  INSPECT, INSPECT_LEVEL, HUNT_AREA, ALT_GIVER, SECRET_TALK,
 } from './quests/maps';
 
 export { state, isDone, isActive };
@@ -45,11 +45,6 @@ for (const r of ROWS) if (r.unlock_skill) SKILL_LINE[r.unlock_skill] = r.line_id
 
 function huntDone(need: Record<string, number>, kills: Record<string, number> | undefined): boolean {
   return Object.entries(need).every(([id, n]) => (kills?.[id] ?? 0) >= n);
-}
-/** v0.5.43: an inspect-and-hunt step also needs its landmark inspected. */
-function inspectOk(p: P.PlayerData, key: string): boolean {
-  const id = Object.keys(INSPECT_STEP).find((k) => INSPECT_STEP[k] === key);
-  return !id || !!p.questFlags?.[`inspected_${id}`];
 }
 function huntLabel(need: Record<string, number>, kills: Record<string, number> | undefined): string {
   return Object.entries(need).map(([id, n]) => `${DB.monsters[id]?.name ?? id} ${Math.min(kills?.[id] ?? 0, n)}/${n}`).join(' · ');
@@ -386,17 +381,13 @@ export function onKill(p: P.PlayerData, monsterId: string): string[] {
     kills[monsterId] = (kills[monsterId] ?? 0) + 1;
     setState(p, line, { ...s, kills });
     if (huntDone(need, kills)) {
-      if (!inspectOk(p, `${line}:${s.step}`)) {
-        Game.toast('The wraiths are quiet. Now inspect the mossy altar (E).', 'info');
-        Game.changed();
-        Game.saveSoon();
-      } else if (s.step === lastStep(line)) {
+      if (s.step === lastStep(line)) {
         Game.toast(COLLECT[`${line}:${s.step}`] && !hasCollect(p, COLLECT[`${line}:${s.step}`])
           ? `Hunt done. Still to gather: ${collectLabel(p, COLLECT[`${line}:${s.step}`])}.` : `Return to ${npcName(row(line, s.step)?.giver)}.`, 'info');
         Game.changed();
         Game.saveSoon();
       } else {
-        advance(p, line, line === 'ql_dirt_path' ? 'The path into the Dirt Banks is open. Follow it east.' : line === 'ql_warrior' ? 'The mice are cleared. Return to Calden with 10 Fur.' : undefined);
+        advance(p, line, line === 'ql_dirt_path' ? 'The path into the Dirt Banks is open. Follow it east.' : line === 'ql_warrior' ? 'The mice are cleared. Return to Calden with 10 Fur.' : line === 'ql_cold_shrine' ? 'The wraiths fall quiet. Return to the Shrine Keeper.' : undefined);
       }
     } else {
       Game.toast(progressOf(p, line, s.step), 'info');
@@ -569,11 +560,7 @@ function talkLine(p: P.PlayerData, npc: string, line: string): TalkResult | null
 
     const hunt = HUNT[key];
     if (hunt) {
-      if (!huntDone(hunt, s.kills) || !inspectOk(p, key)) {
-        // v0.5.43: foes already down but the altar not inspected: do not say "the altar first, then the wraiths".
-        const altarOnly = huntDone(hunt, s.kills) && TALK[`${key}:wait_altar`];
-        return say(npc, altarOnly || TALK[`${key}:wait`] || [`Still short. ${huntLabel(hunt, s.kills)}.`]);
-      }
+      if (!huntDone(hunt, s.kills)) return say(npc, TALK[`${key}:wait`] || [`Still short. ${huntLabel(hunt, s.kills)}.`]);
       // v0.3.0: a hunt can also ask for items, turned in (consumed) with it.
       const bring = COLLECT[key];
       if (bring && !hasCollect(p, bring)) return say(npc, TALK[`${key}:wait`] ?? [`Bring me ${collectLabel(p, bring)}.`]);
@@ -581,6 +568,8 @@ function talkLine(p: P.PlayerData, npc: string, line: string): TalkResult | null
       if (last) return say(npc, linesFor(line, s.step), () => { take(); complete(p, line); });
       return say(npc, TALK[`${key}:ok`] ?? ['That will do.'], () => advance(p, line));
     }
+
+    if (WAIT_ONLY.has(key)) return say(npc, TALK[`${key}:wait`]); // v0.5.74: before COLLECT, so a step used up at a landmark is not turned in here
 
     const need = COLLECT[key];
     if (need) {
@@ -599,7 +588,6 @@ function talkLine(p: P.PlayerData, npc: string, line: string): TalkResult | null
       return say(npc, TALK[`${key}:ok`] ?? ['Well fought.'], () => advance(p, line));
     }
 
-    if (WAIT_ONLY.has(key)) return say(npc, TALK[`${key}:wait`]);
   }
   return null;
 }
@@ -633,6 +621,7 @@ export function greeting(npc: string): TalkResult | null {
     return say('wren', [
       'Wind’s from the bog today. Smells like rain and old leaves.',
       'Stay off the moss that breathes. Watch the lights. Come back before dark.',
+      'East of the Veil Glade there is a camp, and a keeper who has been asking about a cold altar. Worth a look.', // v0.5.74
     ]);
   }
   if (npc === 'shrine_keeper') {
@@ -697,6 +686,7 @@ export function markerFor(p: P.PlayerData, npc: string): '!' | '?' | null {
     }
     const hunt = HUNT[key];
     if (hunt) { if (huntDone(hunt, s.kills) && last && (!COLLECT[key] || hasCollect(p, COLLECT[key]))) return '?'; continue; }
+    if (WAIT_ONLY.has(key)) continue; // v0.5.74: the Hero is doing something away from the NPC
     const need = COLLECT[key];
     if (need) { if ((!KILL[key] || s.killed) && hasCollect(p, need)) return '?'; continue; }
     if (KILL[key]) { if (s.killed) return '?'; continue; }
@@ -750,7 +740,7 @@ export function countsOf(p: P.PlayerData, line: string, step: number): CountLine
     const have = Math.min(n, s.kills?.[id] ?? 0);
     out.push({ label: DB.monsters[id]?.name ?? id, have, need: n, done: have >= n });
   }
-  if (HUNT[key] && INSPECT_STEP.cold_altar === key) { const ok = inspectOk(p, key); out.push({ label: 'Inspect the altar', have: ok ? 1 : 0, need: 1, done: ok }); }
+  if (key === 'ql_cold_shrine:2') out.push({ label: 'Inspect the altar', have: 0, need: 1, done: false }); // v0.5.74
   return out;
 }
 
@@ -871,6 +861,11 @@ export function migrateQuests(p: P.PlayerData): void {
     if ((p.skillRanks[skill] ?? 0) < 1) p.skillRanks[skill] = 1;
     log[line] = finished(line);
   }
+  // v0.5.74: The Cold Shrine became The Cold Altar (7 steps): a line still in progress starts over; a finished one stays finished
+  if (!p.questFlags.cold_altar_v0574) {
+    if (log.ql_cold_shrine && !log.ql_cold_shrine.done) delete log.ql_cold_shrine;
+    p.questFlags.cold_altar_v0574 = true;
+  }
   offerAll(p, true);
   // Already-held quest items start their line, where that line is open.
   for (const [id, n] of Object.entries(p.inventory ?? {})) if ((n ?? 0) > 0) onItem(p, id, true);
@@ -913,8 +908,7 @@ export function secretOffer(p: P.PlayerData, npc: string): string | null {
 export function onInspect(p: P.PlayerData, id: string): void {
   const spoke = SPOKES[id]; // v0.5.37: a sealed Solhaven spoke arch
   if (spoke) { Game.toast(spoke.lore, 'info'); return; }
-  const stepKey = INSPECT_STEP[id];
-  if (stepKey) { inspectStep(p, id, stepKey); return; }
+  if (id === 'cold_altar') { inspectAltar(p); return; }
   const line = INSPECT[id];
   if (!line) return;
   const need = COLLECT[`${line}:1`];
@@ -930,16 +924,30 @@ export function onInspect(p: P.PlayerData, id: string): void {
   complete(p, line);
 }
 
-/** v0.5.43: inspect the landmark of an inspect-and-hunt step (The Cold Shrine's altar). */
-function inspectStep(p: P.PlayerData, id: string, key: string): void {
-  const [line, step] = key.split(':');
+/**
+ * v0.5.74: the mossy altar in the Forest Shrine (The Cold Altar). Step 2 finds the cracked ward stone; step 5 relights the
+ * altar (seals and candle used up), which opens the Forest Shrine to Wraiths and raises the three ambush Wraiths (the scene
+ * listens for `altar-relit`).
+ */
+function inspectAltar(p: P.PlayerData): void {
+  const line = 'ql_cold_shrine';
   const s = state(p, line);
-  if (s.done) { Game.toast('The moss is warm again, and the stone is quiet.', 'info'); return; }
-  if (!isActive(p, line) || s.step !== Number(step)) { Game.toast('A mossy altar, cold to the touch.', 'info'); return; }
-  p.questFlags ??= {};
-  p.questFlags[`inspected_${id}`] = true;
-  Game.toast('The stone is bitter cold. The wraiths around it will not settle.', 'rare');
-  const need = HUNT[key];
-  if (need && huntDone(need, s.kills)) advance(p, line, 'The altar and the wraiths are done. Return to the Shrine Keeper.');
-  else { Game.toast(progressOf(p, line, s.step), 'info'); Game.changed(); Game.saveSoon(); }
+  if (s.done) { Game.toast('The altar burns low and steady. The ward stone stays cracked.', 'info'); return; }
+  if (!isActive(p, line) || s.pending) { Game.toast('A mossy altar, cold to the touch.', 'info'); return; }
+  if (s.step === 2) {
+    advance(p, line, 'A frost-cracked ward stone lies in the roots. Return to the Shrine Keeper.');
+    return;
+  }
+  if (s.step === 5) {
+    const need = COLLECT[`${line}:5`];
+    if (!hasCollect(p, need)) { Game.toast(`The altar wants ${collectLabel(p, need)}.`, 'info'); return; }
+    for (const [item, n] of Object.entries(need)) P.removeItem(p, item, n);
+    p.questFlags ??= {};
+    p.questFlags.shrine_relit = true;
+    Game.toast('The altar flares warm. “Guardian: the Hollow Stag.”', 'rare');
+    advance(p, line, 'Something is wrong. Defeat the 3 Wraiths drawn to the altar.');
+    Game.events.emit('altar-relit');
+    return;
+  }
+  Game.toast(s.step < 2 ? 'A mossy altar, cold to the touch.' : s.step === 6 ? 'The altar burns thin and wrong. Deal with the wraiths.' : 'The altar is lit, and the air around it is wrong.', 'info');
 }

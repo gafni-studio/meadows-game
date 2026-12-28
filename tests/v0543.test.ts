@@ -6,6 +6,8 @@ import { AREAS } from '../src/world/areas';
 import * as Q from '../src/systems/Quests';
 import * as P from '../src/systems/Player';
 import { freshHero, talk } from './helpers';
+import { wraithsHaunt } from '../src/scenes/world/coldAltar';
+import { questDropsFor } from '../src/systems/quests/items';
 
 const JUNK = ['split_chestnut_burr', 'clinging_seed_pods', 'banded_snail_shell', 'wrapped_silk_parcel', 'prayer_candle_stub',
   'curled_horn_flake', 'speckled_eggshell', 'patched_goblin_pouch', 'cracked_burial_urn', 'glazed_pottery_shard'];
@@ -39,30 +41,39 @@ describe('v0.5.43 quests', () => {
     expect(AREAS.forest_shrine.secrets?.some((s) => s.id === 'cold_altar' && s.prop === 'forest_shrine_altar')).toBe(true);
     expect(existsSync('public/art/decor/forest_shrine_altar.png')).toBe(true);
   });
-  it('The Cold Shrine: the altar and six Wraiths in either order, then the Keeper', () => {
+  it('The Cold Altar: inspect, gather, relight (3 Wraiths), then the Keeper (v0.5.74)', () => {
     const { p } = freshHero();
-    p.level = 8;
-    p.questLog = { ql_shrine_word: { step: 3, done: true } };
+    p.level = 7;
+    p.questFlags.visited_shrine_camp = true;
     Q.offerAll(p, true);
     expect(Q.state(p, 'ql_cold_shrine').step).toBe(1);
-    for (let i = 0; i < 6; i++) Q.onKill(p, 'wraith');
-    expect(Q.state(p, 'ql_cold_shrine').step).toBe(1); // the altar is still uninspected
+    expect(wraithsHaunt(p)).toBe(false);
+    talk(p, 'shrine_keeper'); // 1 -> 2
+    Q.onInspect(p, 'cold_altar'); // 2 -> 3
+    talk(p, 'shrine_keeper'); // 3 -> 4
+    expect(Q.state(p, 'ql_cold_shrine').step).toBe(4);
     Q.onInspect(p, 'cold_altar');
-    expect(Q.state(p, 'ql_cold_shrine').step).toBe(2);
+    expect(Q.state(p, 'ql_cold_shrine').step).toBe(4); // nothing to light it with yet
+    P.addItem(p, 'shrine_wax_seal', 3); P.addItem(p, 'prayer_candle_stub', 1);
+    Q.tick(p); // 4 -> 5
+    expect(Q.state(p, 'ql_cold_shrine').step).toBe(5);
+    talk(p, 'shrine_keeper');
+    expect(Q.state(p, 'ql_cold_shrine').step).toBe(5); // the Keeper does not take them: the altar does
+    Q.onInspect(p, 'cold_altar'); // 5 -> 6, wraiths may haunt
+    expect(Q.state(p, 'ql_cold_shrine').step).toBe(6);
+    expect(p.inventory.shrine_wax_seal ?? 0).toBe(0);
+    expect(wraithsHaunt(p)).toBe(true);
+    for (let i = 0; i < 3; i++) Q.onKill(p, 'wraith');
+    expect(Q.state(p, 'ql_cold_shrine').step).toBe(7);
     talk(p, 'shrine_keeper');
     expect(Q.isDone(p, 'ql_cold_shrine')).toBe(true);
   });
-  it('hunt hints name the preferred area, and the Keeper notes cleared wraiths', () => {
+  it('Frost Moths drop Shrine Wax Seals only on The Cold Altar steps 4-5', () => {
     const { p } = freshHero();
-    p.level = 8;
-    p.questLog = { ql_shrine_word: { step: 3, done: true } };
-    Q.offerAll(p, true);
-    expect(Q.currentObjectives(p).find((o) => o.line === 'ql_cold_shrine')?.hint).toBe('Hunt in Forest Shrine');
-    for (let i = 0; i < 6; i++) Q.onKill(p, 'wraith');
-    expect(Q.state(p, 'ql_cold_shrine').step).toBe(1);
-    const said = talk(p, 'shrine_keeper');
-    expect(said).not.toContain('altar first');
-    expect(said).toContain('altar');
+    p.questLog = { ql_cold_shrine: { step: 3, done: false } };
+    expect(questDropsFor(p, 'frost_moth').some((d) => d[0] === 'shrine_wax_seal')).toBe(false);
+    p.questLog = { ql_cold_shrine: { step: 4, done: false } };
+    expect(questDropsFor(p, 'frost_moth').some((d) => d[0] === 'shrine_wax_seal')).toBe(true);
   });
   it('Silk on the Briar: six widows and two parcels, then Bramble', () => {
     const { p } = freshHero();
