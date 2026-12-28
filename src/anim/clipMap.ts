@@ -47,7 +47,7 @@ export const HERO_CLIMB = {
   ladder: { move: 'climb_ladder_1', still: 'climb_ladder_still_1' },
   rope: { move: 'climb_rope_1', still: 'climb_rope_still_1' },
   /** drawn above DEPTH.front (10.5) so the grass overhang stays behind the climber (the Hero's normal depth is 10) */
-  depth: 10.7,
+  depth: 12, // v0.5.54: above every climb piece, the grass overhang and fog (was 10.7); below FX (13) and the Veil wash
   /** v0.5.41: world units climbed per full move-clip cycle (two rungs of 10) */
   cycleUnits: 20,
 };

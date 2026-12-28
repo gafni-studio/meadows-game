@@ -259,12 +259,12 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 14, y: 8, w: 18 }, { x: 48, y: 8, w: 20 }, { x: 84, y: 8, w: 20 },
     ],
     climbs: [
-      { x: 20, y0: 3, y1: 8, kind: 'root' },
-      { x: 56, y0: 3, y1: 8, kind: 'root' },
-      { x: 92, y0: 3, y1: 8, kind: 'root' },
+      { x: 20, y0: 3, y1: 8, kind: 'rope' },
+      { x: 56, y0: 3, y1: 8, kind: 'rope' },
+      { x: 92, y0: 3, y1: 8, kind: 'rope' },
       // v0.5.24: second roots at the far end of each long ledge
-      { x: 29.5, y0: 3, y1: 8, kind: 'root' }, { x: 62.5, y0: 3, y1: 8, kind: 'root' }, { x: 99, y0: 3, y1: 8, kind: 'root' },
-      { x: 27, y0: 0, y1: 3, kind: 'root' }, { x: 59.5, y0: 0, y1: 3, kind: 'root' },
+      { x: 29.5, y0: 3, y1: 8, kind: 'rope' }, { x: 62.5, y0: 3, y1: 8, kind: 'root' }, { x: 99, y0: 3, y1: 8, kind: 'root' },
+      { x: 27, y0: 0, y1: 3, kind: 'rope' }, { x: 59.5, y0: 0, y1: 3, kind: 'root' },
     ],
     decor: [
       { slot: 'deco.sign', x: 4 }, { slot: 'deco.rock', x: 12, y: 3 }, { slot: 'deco.clod', x: 26, y: 3 }, { slot: 'deco.bush', x: 18, y: 8 },
@@ -548,9 +548,9 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 58, y: 11, w: 16.25 }, { x: 100, y: 11, w: 11.25 },
     ],
     climbs: [
-      { x: 20, y0: 1.5, y1: 6, kind: 'vine' }, { x: 30, y0: 1, y1: 6, kind: 'root' },
-      { x: 62, y0: 1.5, y1: 6, kind: 'vine' }, { x: 72, y0: 1, y1: 6, kind: 'root' },
-      { x: 104, y0: 1.5, y1: 6, kind: 'vine' }, { x: 112, y0: 1, y1: 6, kind: 'root' },
+      { x: 20, y0: 1.5, y1: 6, kind: 'vine' }, { x: 30, y0: 1, y1: 6, kind: 'vine' },
+      { x: 62, y0: 1.5, y1: 6, kind: 'vine' }, { x: 72, y0: 1, y1: 6, kind: 'vine' },
+      { x: 104, y0: 1.5, y1: 6, kind: 'vine' }, { x: 112, y0: 1, y1: 6, kind: 'vine' },
       { x: 60, y0: 6, y1: 11, kind: 'vine' }, { x: 70, y0: 6, y1: 11, kind: 'vine' },
       { x: 106, y0: 6, y1: 11, kind: 'vine' },
     ],

@@ -5,6 +5,7 @@ One section per release, newest first. The full write-up of each release is `doc
 ## v0.5.53
 - Hero climbs on the main `hero` rig (new `climb_*_1` clips; worn gear shows, weapon tucked); `hero_climb` retired (rebased from the v0.5.40 work, issue #124).
 - Ladders retired: ropes everywhere, vines in Whisperwood, iron chains (tinted rope, placeholder art) in shrines and ruins. See `docs/v0.5.53.md`.
+- Review fixes: rope poses re-solved so the Hero sits on the rope axis, both hands grip and the feet brace on it; last root ladders (Dirt Banks, Briar Trail) are now ropes / vines; the climbing Hero draws at depth 12; chain art hookup (`chain_top` / `chain_mid` / `chain_bot`).
 
 ## v0.5.52
 - Early-game dialogue and objectives: Pell's gift line, Mara's junk line (no Bones; she won't buy materials you need), plainer objectives (no keybinds), Path lore from Calden, "until you are strong enough" instead of a level number.

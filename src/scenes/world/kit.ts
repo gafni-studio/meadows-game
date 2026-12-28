@@ -188,11 +188,15 @@ export function kitClimbs(scene: WorldScene, kit: KitId): void {
       const rp = p === 'east' || p === 'west' ? p : 'east';
       const top = c.top - FEET - 14; // loop sits on the lip, mostly above it
       const bot = c.bottom + 6;
-      const iron = c.kind === 'chain' ? 0x8c97a3 : undefined;
+      // v0.5.54: painted chain art plugs in by loading the keys `chain_top`, `chain_mid`, `chain_bot` (same 64 / 32 / 64 px frames as the rope pieces);
+      // until they exist, a chain is the rope tinted iron grey.
+      const painted = c.kind === 'chain' && ['chain_top', 'chain_mid', 'chain_bot'].every((k) => scene.textures.exists(k));
+      const [kt, km, kb] = painted ? ['chain_top', 'chain_mid', 'chain_bot'] : [`${rp}.rope_top`, `${rp}.rope_mid`, `${rp}.rope_bottom`];
+      const iron = c.kind === 'chain' && !painted ? 0x8c97a3 : undefined;
       const tinted = <T extends Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite>(o: T): T => (iron === undefined ? o : (o.setTint(iron), o));
-      tinted(img(scene, `${rp}.rope_top`, c.x, top, DEPTH.climb, 0.5));
-      tinted(run(scene, `${rp}.rope_mid`, c.x - 16 * S, top + 128 * S, 32 * S, bot - 96 * S - (top + 128 * S), DEPTH.climb));
-      tinted(img(scene, `${rp}.rope_bottom`, c.x, bot - 96 * S, DEPTH.climb, 0.5));
+      tinted(img(scene, kt, c.x, top, DEPTH.climb, 0.5));
+      tinted(run(scene, km, c.x - 16 * S, top + 128 * S, 32 * S, bot - 96 * S - (top + 128 * S), DEPTH.climb));
+      tinted(img(scene, kb, c.x, bot - 96 * S, DEPTH.climb, 0.5));
     } else {
       // v0.5.38b: Solhaven's ladder_top is flat-topped (rails end at row 0, no hooks over the lip), so in Pilgrim's Ascent the top sits on the walking line
       const flat = scene.areaId === 'pilgrims_road' || scene.areaId === 'sunlit_ridge' || scene.areaId === 'weeping_grotto';
