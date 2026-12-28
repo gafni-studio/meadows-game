@@ -2,6 +2,11 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.59
+- Silver currency (1 Silver = 1,000 Copper) with Copper <-> Silver conversion in Shop and Stash.
+- Book of a Hero (Bramble, 1,000c): confirmed attribute respec.
+- Bag cap 40 -> 35.
+
 ## v0.5.58
 - Quest items (quest-only items and anything an active step wants) can't be dropped or sold. If Cinderback is down and the Live Ember is gone, Calden hands over a new one.
 - Boss / named-mob respawn timers (Hollow Stag, Old Stump, Golden Sheep) are saved as wall-clock kill times: changing area or reloading no longer skips them.

@@ -1188,6 +1188,7 @@ export class WorldScene extends Phaser.Scene {
       this.travel(stop, AREAS[stop].spawnX);
       return;
     }
+    if (id === 'book_of_a_hero') { Game.events.emit('ask-respec'); return; } // v0.5.59: the HUD asks, then consumes
     const eff = consumableEffect(id);
     if (!eff.hp && !eff.mp && !eff.buff) return;
     if (eff.buff && this.buffActive(id)) { Game.toast(`${DB.items[id].name} is already active`, 'warn'); return; }

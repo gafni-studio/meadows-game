@@ -21,6 +21,7 @@ const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.
 /** v0.5.54: NaN / negative vitals and currency from a damaged save; orphan gear (its item left the sheet) is purged. */
 export function sanitizeSave(p: PlayerData): void {
   p.coins = Math.floor(num(p.coins, 0));
+  p.silver = Math.floor(num(p.silver, 0)); // v0.5.59
   p.xp = Math.floor(num(p.xp, 0));
   p.hp = num(p.hp, 1);
   p.mp = num(p.mp, 0);
