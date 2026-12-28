@@ -750,6 +750,13 @@
       ]
     },
     {
+      "key": "ql_cold_shrine:1:wait_altar",
+      "lines": [
+        "The wraiths are quiet already? Good work.",
+        "Now go and look at the altar, in the clearing. I need to know how cold it is."
+      ]
+    },
+    {
       "key": "ql_cold_shrine:2:done",
       "lines": [
         "The altar was cold? And the wraiths gathered round it?",
@@ -777,7 +784,7 @@
       "key": "ql_sol_cloaks:1:ok",
       "lines": [
         "Travelers go up into the highland pass in thin coats. They come back in worse.",
-        "Bring me eight Wool, eight Fur and two Thick Hide, and I will see them dressed."
+        "Bring me eight Wool, eight Fur and two Thick Hide. Boars and bulls carry the hide."
       ]
     },
     {
@@ -797,19 +804,19 @@
       "key": "ql_sol_lamps:1:ok",
       "lines": [
         "The eastern lamps flicker every night. It is the old fittings.",
-        "Two Iron Ore and eight Stone, and I will mend them."
+        "Eight Stone and four Earth Shards, and I will mend them."
       ]
     },
     {
       "key": "ql_sol_lamps:2:wait",
       "lines": [
-        "Two Iron Ore, eight Stone. The lamps will keep."
+        "Eight Stone, four Earth Shards. The lamps will keep."
       ]
     },
     {
       "key": "ql_sol_lamps:2:done",
       "lines": [
-        "Sound ore, good stone. The lamps will burn steady now.",
+        "Good stone, clean shards. The lamps will burn steady now.",
         "Take these. Thirsty work, mending."
       ]
     },
@@ -831,26 +838,6 @@
       "lines": [
         "The air smells cleaner already.",
         "Here. A little something for your pack."
-      ]
-    },
-    {
-      "key": "ql_sol_catacombs:1:ok",
-      "lines": [
-        "The Catacombs below the city have been restless.",
-        "Shades drift up at night. Quiet eight of them, and the Council will sleep easier."
-      ]
-    },
-    {
-      "key": "ql_sol_catacombs:2:wait",
-      "lines": [
-        "Eight of the restless dead. Take your time, and your draughts."
-      ]
-    },
-    {
-      "key": "ql_sol_catacombs:2:done",
-      "lines": [
-        "The Catacombs are still. Solhaven thanks you.",
-        "The Council has set a little aside for you."
       ]
     }
   ]

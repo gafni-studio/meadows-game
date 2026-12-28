@@ -28,7 +28,7 @@ export const COLLECT: Record<string, Record<string, number>> = {
   // v0.5.43: Whisperwood and Solhaven side quests
   'ql_silk_veil:2': { wrapped_silk_parcel: 2 },
   'ql_sol_cloaks:2': { wool: 8, fur: 8, thick_hide: 2 },
-  'ql_sol_lamps:2': { iron_ore: 2, stone: 8 }, // Metal Scrap has no source yet
+  'ql_sol_lamps:2': { stone: 8, earth_shard: 4 }, // Metal Scrap has no source yet; Iron Ore is too rare (2.5%)
 };
 /** Items shown as progress on a step before they are turned in (not consumed there). */
 export const PREVIEW: Record<string, Record<string, number>> = {
@@ -74,7 +74,11 @@ export const HUNT: Record<string, Record<string, number>> = {
   'ql_silk_veil:2': { soul_silk_widow: 6 },
   'ql_cold_shrine:1': { wraith: 6 }, // plus inspecting the altar (INSPECT_STEP)
   'ql_sol_embers:2': { ember_beetle: 10 }, // stand-in for Fire Imps (not in the game yet)
-  'ql_sol_catacombs:2': { wraith: 8 }, // stand-in for Skeletons / Higher Wraiths (no Catacombs yet)
+};
+/** v0.5.43: where the tracker points a hunt step when the foes live in several areas (default: first area with a spawn zone). */
+export const HUNT_AREA: Record<string, string> = {
+  'ql_silk_veil:2': 'veil_glade',
+  'ql_cold_shrine:1': 'forest_shrine',
 };
 
 /** Place to reach: area and optional x-range in tiles. */
@@ -99,7 +103,7 @@ export const TALKSTEP = new Set([
   'ql_mist:1', 'ql_mist:3', 'ql_lanterns:1', 'ql_branches:1', 'ql_hollow:1', 'ql_antlers:1',
   'ql_hunt_1:1', 'ql_hunt_2:1', 'ql_hunt_3:1', 'ql_shrine_hunt:1', 'ql_shrine_word:1', 'ql_shrine_word:2', 'ql_shrine_word:3', // v0.5.29
   'ql_sol_welcome:1', 'ql_sol_welcome:2', 'ql_sol_welcome:3', 'ql_sol_welcome:4', 'ql_sol_forge:1', 'ql_sol_reagent:1', 'ql_sol_bounty:1', // v0.5.37: Solhaven
-  'ql_silk_veil:1', 'ql_cold_shrine:2', 'ql_warning_east:1', 'ql_warning_east:2', 'ql_sol_cloaks:1', 'ql_sol_lamps:1', 'ql_sol_embers:1', 'ql_sol_catacombs:1', // v0.5.43
+  'ql_silk_veil:1', 'ql_cold_shrine:2', 'ql_warning_east:1', 'ql_warning_east:2', 'ql_sol_cloaks:1', 'ql_sol_lamps:1', 'ql_sol_embers:1', // v0.5.43
 ]);
 /** Steps where the NPC only answers "not yet" (the player is doing something). */
 export const WAIT_ONLY = new Set(['ql_quiet_work:2', 'ql_magician:2', 'ql_mist:2', 'ql_hollow:2', 'ql_hollow:3']);
@@ -153,7 +157,6 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   ql_sol_cloaks: (p) => isDone(p, 'ql_sol_welcome'),
   ql_sol_lamps: (p) => isDone(p, 'ql_sol_welcome'),
   ql_sol_embers: (p) => isDone(p, 'ql_sol_welcome'),
-  ql_sol_catacombs: (p) => isDone(p, 'ql_sol_welcome'),
 };
 /** Quests Calden starts by talking (marker `!`), once the condition holds. */
 export const TALK_START: Record<string, (p: P.PlayerData) => boolean> = {

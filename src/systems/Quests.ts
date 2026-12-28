@@ -23,7 +23,7 @@ import { state, isDone, isActive, setState } from './quests/state';
 import { SPOKES } from './solhaven';
 import {
   COLLECT, PREVIEW, KILL, KILL_LINE, HUNT, REACH, DUMMY, DUMMY_MIN_DMG, TALKSTEP, WAIT_ONLY, ACTION, GIFT, AUTO_START, TALK_START, ITEM_START, STEP1_ITEM, GRANT_RANK, PATH_REVEAL, BAG_ADVANCE,
-  INSPECT, INSPECT_STEP, ALT_GIVER, SECRET_TALK,
+  INSPECT, INSPECT_STEP, HUNT_AREA, ALT_GIVER, SECRET_TALK,
 } from './quests/maps';
 
 export { state, isDone, isActive };
@@ -552,7 +552,11 @@ function talkLine(p: P.PlayerData, npc: string, line: string): TalkResult | null
 
     const hunt = HUNT[key];
     if (hunt) {
-      if (!huntDone(hunt, s.kills) || !inspectOk(p, key)) return say(npc, TALK[`${key}:wait`] ?? [`Still short. ${huntLabel(hunt, s.kills)}.`]);
+      if (!huntDone(hunt, s.kills) || !inspectOk(p, key)) {
+        // v0.5.43: foes already down but the altar not inspected: do not say "the altar first, then the wraiths".
+        const altarOnly = huntDone(hunt, s.kills) && TALK[`${key}:wait_altar`];
+        return say(npc, altarOnly || TALK[`${key}:wait`] || [`Still short. ${huntLabel(hunt, s.kills)}.`]);
+      }
       // v0.3.0: a hunt can also ask for items, turned in (consumed) with it.
       const bring = COLLECT[key];
       if (bring && !hasCollect(p, bring)) return say(npc, TALK[`${key}:wait`] ?? [`Bring me ${collectLabel(p, bring)}.`]);
@@ -758,7 +762,8 @@ export interface Objective { line: string; name: string; objective: string; coun
 function huntHint(line: string, step: number): string | undefined {
   const hunt = HUNT[`${line}:${step}`];
   if (!hunt) return undefined;
-  const id = Object.keys(AREAS).find((a) => Object.keys(hunt).some((m) => AREAS[a].spawnZones[m]));
+  const pref = HUNT_AREA[`${line}:${step}`];
+  const id = pref ?? Object.keys(AREAS).find((a) => Object.keys(hunt).some((m) => AREAS[a].spawnZones[m]));
   return id ? `Hunt in ${DB.areas[id]?.name ?? id}` : undefined;
 }
 export function currentObjectives(p: P.PlayerData): Objective[] {

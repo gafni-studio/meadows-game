@@ -52,6 +52,18 @@ describe('v0.5.43 quests', () => {
     talk(p, 'shrine_keeper');
     expect(Q.isDone(p, 'ql_cold_shrine')).toBe(true);
   });
+  it('hunt hints name the preferred area, and the Keeper notes cleared wraiths', () => {
+    const { p } = freshHero();
+    p.level = 8;
+    p.questLog = { ql_shrine_word: { step: 3, done: true } };
+    Q.offerAll(p, true);
+    expect(Q.currentObjectives(p).find((o) => o.line === 'ql_cold_shrine')?.hint).toBe('Hunt in Forest Shrine');
+    for (let i = 0; i < 6; i++) Q.onKill(p, 'wraith');
+    expect(Q.state(p, 'ql_cold_shrine').step).toBe(1);
+    const said = talk(p, 'shrine_keeper');
+    expect(said).not.toContain('altar first');
+    expect(said).toContain('altar');
+  });
   it('Silk in the Veil: six widows and two parcels, then Bramble', () => {
     const { p } = freshHero();
     p.level = 8;
@@ -72,12 +84,12 @@ describe('v0.5.43 quests', () => {
     talk(p, 'orion');
     expect(Q.isDone(p, 'ql_warning_east')).toBe(true);
   });
-  it('the four Solhaven side quests open after the welcome and finish', () => {
+  it('the three Solhaven side quests open after the welcome and finish', () => {
     const { p } = freshHero();
     p.level = 10;
     p.questLog = { ql_sol_welcome: { step: 4, done: true } };
     Q.offerAll(p, true);
-    for (const [line, npc] of [['ql_sol_cloaks', 'kestrel'], ['ql_sol_lamps', 'torin'], ['ql_sol_embers', 'lyra'], ['ql_sol_catacombs', 'orion']]) {
+    for (const [line, npc] of [['ql_sol_cloaks', 'kestrel'], ['ql_sol_lamps', 'torin'], ['ql_sol_embers', 'lyra']]) {
       expect(Q.state(p, line).step, line).toBe(1);
       for (let i = 0; i < 4 && Q.state(p, line).step < 2; i++) talk(p, npc); // an NPC with several quests answers one per talk
       expect(Q.state(p, line).step, line).toBe(2);
@@ -85,12 +97,10 @@ describe('v0.5.43 quests', () => {
     const finish = (line: string, npc: string) => { for (let i = 0; i < 4 && !Q.isDone(p, line); i++) talk(p, npc); };
     P.addItem(p, 'wool', 8); P.addItem(p, 'fur', 8); P.addItem(p, 'thick_hide', 2);
     finish('ql_sol_cloaks', 'kestrel');
-    P.addItem(p, 'iron_ore', 2); P.addItem(p, 'stone', 8);
+    P.addItem(p, 'earth_shard', 4); P.addItem(p, 'stone', 8);
     finish('ql_sol_lamps', 'torin');
     for (let i = 0; i < 10; i++) Q.onKill(p, 'ember_beetle');
     finish('ql_sol_embers', 'lyra');
-    for (let i = 0; i < 8; i++) Q.onKill(p, 'wraith');
-    finish('ql_sol_catacombs', 'orion');
-    for (const l of ['ql_sol_cloaks', 'ql_sol_lamps', 'ql_sol_embers', 'ql_sol_catacombs']) expect(Q.isDone(p, l), l).toBe(true);
+    for (const l of ['ql_sol_cloaks', 'ql_sol_lamps', 'ql_sol_embers']) expect(Q.isDone(p, l), l).toBe(true);
   });
 });
