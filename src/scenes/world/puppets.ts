@@ -191,8 +191,10 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
   }
   // NPCs: talk while their conversation is open (the nearest one, as for E), else idle.
   const near = Game.talking ? scene.npcs.find((n) => Math.abs(n.x - scene.player.x) < 40) : undefined;
+  const view = scene.cameras.main.worldView; // v0.5.54: off-screen NPCs are not posed (Puppet hides them while culled)
   for (const n of scene.npcs) {
     if (!n.puppet) continue;
+    n.puppet.culled = near !== n && (n.x < view.x - 120 || n.x > view.right + 120);
     // v0.5.40: the speaking NPC turns toward the hero, and goes back to their usual facing afterwards
     if (!homeFlip.has(n)) homeFlip.set(n, n.puppet.flip);
     n.puppet.flip = near === n ? scene.player.x < n.x : homeFlip.get(n)!;

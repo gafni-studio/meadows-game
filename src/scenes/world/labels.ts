@@ -15,23 +15,27 @@ import { ZOOM } from '../../view';
  * drawn box starts at x - displayWidth * originX and extends ZOOM * displayWidth to the right / below (it is not centred on the
  * origin). The old centred formula put tags beside their own text.
  */
-export function textBox(t: Phaser.GameObjects.Text): Phaser.Geom.Rectangle {
+export function textBox(t: Phaser.GameObjects.Text, out?: Phaser.Geom.Rectangle): Phaser.Geom.Rectangle {
   const w = t.displayWidth * ZOOM, h = t.displayHeight * ZOOM;
-  return new Phaser.Geom.Rectangle(t.x - t.displayWidth * t.originX, t.y - t.displayHeight * t.originY, w, h);
+  return (out ?? new Phaser.Geom.Rectangle()).setTo(t.x - t.displayWidth * t.originX, t.y - t.displayHeight * t.originY, w, h);
 }
+
+// v0.5.54: scratch rects and list for declutterMobLabels (runs ~10x/s)
+const pool: Phaser.Geom.Rectangle[] = [];
 
 const GAP = 3; // world units of air between two shown labels
 
 export function declutterMobLabels(monsters: Monster[], playerX: number, now: number): void {
-  const live = monsters.filter((m) => m.alive && m.visible);
+  const live = monsters.filter((m) => m.alive && m.visible && !m.uiCulled && !m.asleep);
   const rank = (m: Monster) => Math.abs(m.x - playerX) - (m.hp < m.def.hp && now - m.lastHurtAt < 4000 ? 1e5 : 0);
   live.sort((a, b) => rank(a) - rank(b));
-  const shown: Phaser.Geom.Rectangle[] = [];
+  let n = 0;
   for (const m of live) {
-    const box = textBox(m.label);
+    const box = textBox(m.label, (pool[n] ??= new Phaser.Geom.Rectangle()));
     Phaser.Geom.Rectangle.Inflate(box, GAP / 2, GAP / 2);
-    const hit = shown.some((o) => Phaser.Geom.Rectangle.Overlaps(o, box));
+    let hit = false;
+    for (let i = 0; i < n; i++) if (Phaser.Geom.Rectangle.Overlaps(pool[i], box)) { hit = true; break; }
     m.label.setVisible(!hit);
-    if (!hit) shown.push(box);
+    if (!hit) n++;
   }
 }
