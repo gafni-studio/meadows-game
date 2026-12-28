@@ -9,7 +9,7 @@ import * as Q from '../../systems/Quests';
 import * as Farm from '../../systems/Farm';
 import * as Pa from '../../systems/Passives';
 import { hunterTreeHtml, hunterLead, renderHunterPreview } from './hunter';
-import { esc, hint } from '../Hud';
+import { esc } from '../Hud';
 import { menuTabsHtml } from '../menuTabs';
 import type { Req } from '../req';
 import type { Hud } from '../Hud';
@@ -41,8 +41,7 @@ export function renderSkills(hud: Hud) {
     $('#p-skills').innerHTML = `<div class="frame-title">Skills<button class="x" data-close="skills">×</button></div>${menuTabsHtml('skills')}
       <div class="tabs">${tabs}</div>
       <p class="muted">${esc(hunterLead())}</p>
-      <div class="split paths"><div class="treewrap">${hunterTreeHtml()}</div><div class="preview" id="skills-preview"></div></div>
-      ${hint('Enter train · Tab switch tree')}`;
+      <div class="split paths"><div class="treewrap">${hunterTreeHtml()}</div><div class="preview" id="skills-preview"></div></div>`;
     return;
   }
   // equip slots: attacks and buffs (consumables are bound from the bag)
@@ -101,7 +100,7 @@ export function renderSkills(hud: Hud) {
       // v0.3.1: glow + up-arrow when the next rank is affordable; the post-Path-quest pulse on the first skill.
       const ready = Farm.readyToTrain(p, sk.id);
       const extra = `${ready ? ' ready' : ''}${hud.highlightSkill === sk.id ? ' hl' : ''}`;
-      nodes.push(`<button class="pnode st-${st} fam-${sk.branch}${st === 'available' && !afford ? ' poor' : ''}${extra}" style="left:${px(pos.c)}px;top:${py(pos.r)}px" data-nav data-key="sk:${sk.id}" ${attr}>
+      nodes.push(`<button class="pnode st-${st} fam-${sk.branch}${st === 'available' && !afford ? ' poor' : ''}${extra}" style="left:${px(pos.c)}px;top:${py(pos.r)}px" data-nav data-key="sk:${sk.id}" ${st === 'trained' ? 'draggable="true" ' : ''}${attr}>
         ${ready ? '<span class="pn-up">▲</span>' : ''}<span class="pn-ico"><img src="${skillIconUrl(sk.id)}" alt=""></span>
         <span class="pn-name">${esc(sk.name)}</span><span class="pn-state">${label}</span>${bar.includes(sk.id) ? `<span class="pn-slot">${slotKey(bar.indexOf(sk.id))}</span>` : ''}<span class="pn-fam">${FAMILY[sk.branch] ?? sk.branch}</span></button>`);
     }
@@ -112,7 +111,7 @@ export function renderSkills(hud: Hud) {
     <div class="tabs">${tabs}</div>
     ${equip}
     <div class="split paths"><div class="treewrap">${tree}</div><div class="preview" id="skills-preview"></div></div>
-    ${hint(`${GROUP_SLOTS.attack.map(slotKey).join('/')} equip an attack · ${GROUP_SLOTS.buff.map(slotKey).join('/')} equip a buff${paths.length > 1 ? ' · Tab switch path' : ''}`)}`;
+    `;
 }
 
 /** v0.5.42: skill materials as tight chips (icon, name, have / need) instead of full-width rows. */

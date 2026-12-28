@@ -1,0 +1,81 @@
+/* v0.5.53: the one cozy-RPG design system for buttons, tabs, dialogue choices and modal dimming.
+   Loaded last. The old `all: unset` button reset and the stretched 9-slice pills are gone: every plain panel button is one
+   rounded (10px) tactile family. Exclusions live in :where() so they add no specificity and variants win cleanly. */
+:root {
+  --c-parch: #fff4d6; --c-parch2: #f1e2b5; --c-parch3: #ecd9a8; --c-wood: #8a5a2f; --c-wood-dk: #603818; --c-ink: #3a2410;
+  --c-gold: #f0bd48; --c-gold-hi: #ffdc82; --c-gold-dk: #a8681c; --c-crimson: #b0443a; --c-crimson-dk: #7a2a22; --r-btn: 10px;
+}
+/* ───── buttons: Primary (gold), Secondary (parchment), Danger (crimson), Disabled ───── */
+#ui .panel button:where(:not(.tile, .statrow, .x, .pnode, .qt-x, .mtab, .doll-slot, .doll-cell, .jr-tab, .jr-row, .jrow, .tabs button, .bagtabs button)) {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 88px; height: 38px; margin: 0; padding: 0 18px;
+  font: 600 16px/1 var(--font-body); letter-spacing: .01em; color: #4a2c08; text-shadow: none; cursor: pointer; text-align: center;
+  background: linear-gradient(var(--c-gold-hi), var(--c-gold)); border: 2px solid var(--c-gold-dk); border-image: none; border-radius: var(--r-btn);
+  box-shadow: inset 0 1px 0 #fff9, 0 2px 0 #8a5414, 0 4px 6px #3a1c0a40; transition: filter .12s, transform .06s, box-shadow .06s;
+}
+#ui .panel button.secondary, #ui .panel button[data-key="back"], #ui .panel button[data-key="no"], #ui .panel button[data-key="resume"], #ui .panel button[data-act="sort"],
+#ui .panel button[data-act="askdrop"], #ui .panel .obj-btn, #ui .panel .pv-farm button, #ui .panel button.step {
+  background: linear-gradient(#fff9e6, var(--c-parch2)); border-color: #b98d4a; color: var(--c-ink); box-shadow: inset 0 1px 0 #fff, 0 2px 0 #b98d4a, 0 4px 6px #3a1c0a30; }
+#ui .panel button.danger { background: linear-gradient(#cc6256, var(--c-crimson)); border-color: var(--c-crimson-dk); color: #fff8ee; box-shadow: inset 0 1px 0 #ffffff55, 0 2px 0 var(--c-crimson-dk), 0 4px 6px #3a1c0a40; }
+#ui .panel button.primary { background: linear-gradient(var(--c-gold-hi), var(--c-gold)); border-color: var(--c-gold-dk); color: #4a2c08; }
+#ui .panel button.pv-btns, #ui .pv-btns button { height: 36px; min-width: 72px; font-size: 15px; }
+#ui .panel button.sr-wide { width: 100%; }
+#ui .panel button.step { width: 36px; min-width: 36px; padding: 0; font-size: 18px; }
+#ui .panel button.on { box-shadow: inset 0 1px 0 #fff9, 0 0 0 2px #f0bd4888, 0 2px 0 #8a5414; }
+@media (hover: hover) { #ui .panel button:where(:not(.tile, .statrow, .x, .pnode, .qt-x, .mtab, .doll-slot, .doll-cell, .jr-tab, .jr-row, .jrow, .tabs button, .bagtabs button)):hover:not(:disabled) { filter: brightness(1.07); } }
+#ui .panel button.sel:where(:not(.tile, .statrow, .x, .pnode, .qt-x, .mtab, .doll-slot, .doll-cell, .jr-tab, .jr-row, .jrow, .tabs button, .bagtabs button)) { outline: 3px solid #fff3b0; outline-offset: 2px; filter: brightness(1.08); }
+#ui .panel button:where(:not(.tile, .statrow, .x, .pnode, .qt-x, .mtab, .doll-slot, .doll-cell, .jr-tab, .jr-row, .jrow, .tabs button, .bagtabs button)):active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 #fff6, 0 0 0 #0000, 0 1px 2px #3a1c0a40; }
+#ui .panel button:where(:not(.tile, .statrow, .x, .pnode, .qt-x, .mtab, .doll-slot, .doll-cell, .jr-tab, .jr-row, .jrow, .tabs button, .bagtabs button)):disabled,
+#ui .panel button[aria-disabled="true"]:where(:not(.tile, .statrow, .pnode)) { background: #e6d9b8; border-color: #c4b48c; color: #9a8a68; box-shadow: none; filter: none; cursor: default; transform: none; }
+#ui .panel button.x, #ui .panel button.x:hover { filter: none; }
+.btns { gap: 10px; margin-top: 10px; }
+
+/* ───── tabs: parchment, one look everywhere (shop, skills, bag filters, passives) ───── */
+#ui .tabs button, #ui .panel .bagtabs button { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; height: 34px; min-width: 72px; margin: 0; padding: 0 14px;
+  font: 600 15px/1 var(--font-body); color: var(--c-ink); text-shadow: none; cursor: pointer; background: var(--c-parch3); border: 2px solid #b98d4a; border-image: none; border-radius: var(--r-btn); }
+#ui .tabs button:hover, #ui .panel .bagtabs button:hover { background: #f6e6b8; }
+#ui .tabs button.on, #ui .panel .bagtabs button.on { background: linear-gradient(var(--c-gold-hi), var(--c-gold)); border-color: var(--c-gold-dk); color: #4a2c08; box-shadow: inset 0 1px 0 #fff9; }
+#ui .tabs button.sel, #ui .panel .bagtabs button.sel { box-shadow: 0 0 0 3px #ffd84d; }
+#ui .panel .bagtabs button { height: 30px; min-width: 52px; font-size: 13px; padding: 0 10px; }
+
+/* ───── selection glow on tiles / nodes (the old shared `.panel .sel` rule) ───── */
+#ui .panel .tile.sel, #ui .panel .pnode.sel { outline: 0; box-shadow: none; filter: brightness(1.1) drop-shadow(0 0 3px #ffd84d); }
+
+/* ───── NPC choices: warm, rounded, left-aligned cards ───── */
+#ui .dlg-opts { gap: 10px; }
+#ui .dlg-opts button { width: 100%; height: auto; min-height: 50px; padding: 10px 20px; justify-content: flex-start; text-align: left; gap: 14px; font: 500 20px/1.25 var(--font-body); color: var(--c-ink);
+  background: linear-gradient(#fffaea, #f6e8c0); border: 2px solid #c9a46a; border-radius: 12px; box-shadow: 0 2px 0 #b98d4a66, 0 4px 8px #3a1c0a26; }
+#ui .dlg-opts button:hover:not(:disabled), #ui .dlg-opts button.sel { background: #fffdf4; border-color: var(--c-gold); transform: translateX(3px); outline: 0; box-shadow: 0 0 0 2px #f0bd4888, 0 4px 8px #3a1c0a30; filter: none; }
+#ui .dlg-opts button.primary { background: linear-gradient(#ffeab0, #f6d070); border-color: var(--c-gold-dk); }
+#ui .dlg-opts .o-sub { font-weight: 600; background: #0000001a; }
+
+/* ───── modal dimming: a soft warm veil under every window (Hud toggles #ui.dimmed) ───── */
+#ui::before { content: ''; position: absolute; inset: 0; z-index: 4; background: #2a140855; opacity: 0; pointer-events: none; transition: opacity .15s; }
+#ui.dimmed::before { opacity: 1; }
+#ui.dimmed .panel.top { z-index: 5; }
+
+/* ───── shop: tile price vs stack count in opposite corners, custom quantity stepper ───── */
+#ui #p-shop .tile .qty { position: absolute; top: 3px; right: 3px; bottom: auto; left: auto; z-index: 3; }
+#ui #p-shop .tile .price { position: absolute; left: 0; right: 0; bottom: 3px; margin: 0; text-align: center; font-weight: 700; }
+#ui #p-shop .tabs button.on { background: linear-gradient(var(--c-gold-hi), var(--c-gold)); color: #4a2c08; border-color: var(--c-gold-dk); box-shadow: inset 0 1px 0 #fff9; }
+.sell-q { display: flex; align-items: center; gap: 8px; margin: 8px 0 6px; }
+.sell-q .sq-btn { min-width: 34px !important; width: 34px; height: 34px !important; padding: 0 !important; font-size: 20px !important; }
+.sell-q .sq-n { min-width: 44px; text-align: center; font: 700 18px var(--font-body); color: var(--c-ink); background: #fff9e6; border: 2px solid #c9a46a; border-radius: 8px; padding: 4px 6px; font-variant-numeric: tabular-nums; }
+#ui #p-shop .preview { min-height: 0; align-self: flex-start; }
+
+/* ───── layout: one height for the main menus, no dead bottom void; storage tiles stay crisp at 58 ───── */
+/* v0.5.53b: only the book-like windows keep a shared height; Settings, Skills, Shop and Storage size to their content */
+#ui #p-inventory, #ui #p-stats, #ui #p-journal { min-height: 600px; box-sizing: border-box; }
+#ui .charsheet, #ui #p-inventory .split, #ui #p-skills .split { align-items: flex-start; }
+.grid.st { grid-template-columns: repeat(6, 58px); gap: 6px; } .grid.st .tile { width: 58px; height: 58px; } .grid.st .tile img, .grid.st .tile .empty { width: 38px; height: 38px; }
+
+/* v0.5.53b: Equipped (3x2) and Quick slots side by side */
+#ui .eqrow { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 8px; }
+#ui .eqrow .grid.eq { grid-template-columns: repeat(3, 64px); margin: 0; flex: none; }
+#ui .eqrow .qslots { flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; flex: 1; min-width: 0; }
+/* v0.5.53b: shop and storage shrink to content; the chest window is wide enough for two grids plus the detail card */
+#ui #p-shop .split { min-height: 0; }
+#ui #p-storage { width: 1150px; max-width: calc(100% - 24px); }
+#ui #p-storage .two { flex-wrap: nowrap; }
+#ui #p-storage .preview { flex: 1 1 260px; min-width: 240px; min-height: 0; align-self: flex-start; }
+/* v0.5.53b: no hover tooltip while a skill or item is being dragged */
+body.dragging #hover-tip { display: none !important; }
