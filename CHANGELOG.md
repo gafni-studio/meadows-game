@@ -5,6 +5,9 @@ One section per release, newest first. The full write-up of each release is `doc
 ## v0.5.56
 - Economy pass (#146): Magic Bolt 4 MP, MP regen 1.0 + 0.2·SPI, smoother Lv 4-7 XP curve, Power Strike R1 160%, Lightning/Fire Shard second sources and higher rates, Leather Scrap on Mole/Crow, more Training Scrolls and Monster Essence on Lv 3-9 mobs. See `docs/v0.5.56.md`.
 
+## v0.5.55
+- World climbables: ropes by default, vines in Whisperwood, tinted-rope iron chains in shrines/ruins; 3 Dirt Banks West roots removed; vine depth pinned behind the Hero. See `docs/v0.5.55.md`.
+
 ## v0.5.54
 - Fix for itch.io "Too many files in zip (1003 > 1000)": `dist/` is now 706 entries (677 files).
 - The 174 chibi item icons are bundled into the JS as data URIs (`src/art/iconData.ts`, sources in `src/art/icons-chibi/`); the legacy `public/art/icons/` folder (123 unused files) is deleted.
