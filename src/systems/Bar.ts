@@ -24,7 +24,7 @@ export function idGroup(id: string | null | undefined): SlotGroup | null {
   return null;
 }
 
-export function defaultBar(): (string | null)[] { return [null, null, null, null, null, 'meadow_dew', 'clear_dew']; }
+export function defaultBar(): (string | null)[] { return new Array(BAR_SIZE).fill(null); } // v0.5.45: consumable quick-slots start empty
 
 export function isHotbarItem(id: string | null | undefined): boolean {
   return !!id && !!DB.items[id] && DB.items[id].item_type === 'consumable';
@@ -56,8 +56,6 @@ export function migrateBar(p: PlayerData): void {
   }
   const next: (string | null)[] = new Array(BAR_SIZE).fill(null);
   for (const id of old ?? []) if (id) autoBind(next, id);
-  const def = defaultBar();
-  for (const i of GROUP_SLOTS.potion) if (!next[i] && !next.includes(def[i]!)) next[i] = def[i];
   p.skillBar = next;
 }
 

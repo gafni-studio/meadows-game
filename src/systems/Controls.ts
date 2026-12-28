@@ -11,7 +11,6 @@ export const FIXED = {
   right: ['RIGHT'],
   // v0.3.0: up / down climb ladders and ropes; v0.5.18: Up no longer jumps (Space does); down + jump drops
   // through a one-way ledge.
-  jump: ['SPACE'],
   up: ['UP'],
   down: ['DOWN'],
   interact: ['E'],
@@ -19,7 +18,7 @@ export const FIXED = {
 } as const;
 // Menu keys (I, C, K, J, T, Esc, Enter, arrows in menus, backtick console) are handled by the DOM UI (src/ui/Hud.ts).
 export type Action = keyof typeof FIXED | BindAction;
-const REBINDABLE: BindAction[] = ['attack', 'dash', 'skill1', 'skill2', 'skill3', 'skill4', 'skill5', 'skill6', 'skill7'];
+const REBINDABLE: BindAction[] = ['attack', 'dash', 'jump', 'skill1', 'skill2', 'skill3', 'skill4', 'skill5', 'skill6', 'skill7'];
 
 export class Controls {
   private keys: Record<string, Phaser.Input.Keyboard.Key[]> = {};

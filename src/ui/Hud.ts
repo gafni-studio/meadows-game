@@ -158,6 +158,16 @@ export class Hud {
     Game.events.on('dead', (d: boolean) => ($('#dead').hidden = !d));
     Game.events.on('npc', (id: string, role: string, name: string) => routeNpc(this, id, role, name));
     document.addEventListener('click', (e) => this.onClick(e));
+    // v0.5.45: the sell slider updates the quantity and the button total in place (no re-render, so dragging stays smooth)
+    document.addEventListener('input', (e) => {
+      const r = e.target as HTMLInputElement;
+      if (!r.dataset?.sellq) return;
+      this.sellQty = Number(r.value);
+      const box = r.closest('.preview');
+      const btn = box?.querySelector<HTMLElement>('button[data-sell]');
+      if (btn) { btn.dataset.qty = String(this.sellQty); btn.textContent = `Sell ×${this.sellQty} (${Number(r.dataset.unit) * this.sellQty}c)`; }
+      const n = box?.querySelector('.sq-n'); if (n) n.textContent = `×${this.sellQty}`;
+    });
     // v0.5.16: shared list selection (ui/select.ts): hover = tooltip only, click / arrows = sticky selection.
     installListSelect({
       selected: (panel) => this.sel[panel as Panel],
@@ -177,7 +187,7 @@ export class Hud {
     if (!this.helpOpen) { $('#help').textContent = 'H help'; return; }
     const b = (a: BindAction) => keyLabel(bindOf(a));
     const atk = [1, 2, 3].map((n) => b(`skill${n}` as BindAction)).join('/');
-    const move = classicCombat() ? '↑ jump · ↑↓ climb ladders · ↓+Space drop' : '←→ move · Space jump · ↑↓ climb · ↓+Space drop';
+    const move = classicCombat() ? '↑ jump · ↑↓ climb ladders · ↓+Space drop' : `←→ move · ${b('jump')} jump · ↑↓ climb · ↓+${b('jump')} drop`;
     const fight = classicCombat() ? `${b('attack')} attack` : `${b('attack')} attack (↑ up, air ↓ down-strike; ↑↓ aim spells) · ${b('dash')} dash`;
     $('#help').innerHTML = `${move} · ${fight} · ${atk} attacks · ${b('skill4')}/${b('skill5')} buffs · ${b('skill6')}/${b('skill7')} consumables · E talk · I bag · C hero · K paths · J journal · L objectives · T Meditation/Hunting · H close help · Esc menu${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}`;
   }
@@ -189,7 +199,7 @@ export class Hud {
     if (e.key === 'Escape') { this.rebinding = null; this.renderPanels(); return; }
     if (e.repeat) return;
     const name = keyNameOf(e);
-    if (!name) { this.toast(isReserved(e) ? 'That key is used by a menu' : 'Use a letter, a digit or Shift', 'warn'); return; }
+    if (!name) { this.toast(isReserved(e) ? 'That key is used by a menu' : 'Use a letter, a digit, Shift or Space', 'warn'); return; }
     this.rebinding = null;
     setBind(action, name); // onBindsChange repaints
     this.renderPanels();
@@ -312,7 +322,7 @@ export class Hud {
       this.renderPanels();
       return;
     }
-    if (k === 'Tab' && top === 'shop') { e.preventDefault(); this.shopTab = this.shopTab === 'buy' ? 'sell' : 'buy'; this.sel.shop = undefined; this.renderPanels(); }
+    if (k === 'Tab' && top === 'shop') { e.preventDefault(); this.shopTab = this.shopTab === 'buy' ? 'sell' : 'buy'; this.sel.shop = this.shopTab === 'sell' ? 'none' : undefined; this.renderPanels(); }
     if (k === 'Tab' && top === 'skills') {
       e.preventDefault();
       const ids = Sk.PATHS.filter((x) => Q.pathRevealed(Game.player, x.id) && !(this.atCalden && x.id === 'magician')).map((x) => x.id);
@@ -330,6 +340,7 @@ export class Hud {
   }
   private selectedEl(panel: Panel): HTMLElement | null {
     const els = this.navEls(panel);
+    if (panel === 'shop' && this.sel.shop === 'none') return null; // v0.5.45: nothing selected until the player picks
     // Default to the first tile (not the tab row) so Enter acts on an item right away.
     return els.find((el) => el.dataset.key === this.sel[panel]) ?? els.find((el) => el.dataset.dlg === 'next') ?? els.find((el) => el.classList.contains('pnode')) ?? els.find((el) => el.classList.contains('tile') && !!el.dataset.item && el.dataset.mode !== 'equipped') ?? els.find((el) => el.classList.contains('tile') && el.dataset.mode !== 'equipped') ?? els.find((el) => el.classList.contains('tile')) ?? els[0] ?? null;
   }
@@ -338,6 +349,7 @@ export class Hud {
   private move(panel: Panel, [dx, dy]: [number, number]) {
     const els = this.navEls(panel);
     const cur = this.selectedEl(panel);
+    if (!cur && panel === 'shop') { const first = els.find((el) => el.classList.contains('tile') && !!el.dataset.item); if (first) { this.sel.shop = first.dataset.key; this.applySelection('shop'); } return; }
     if (!cur || !els.length) return;
     const c = cur.getBoundingClientRect();
     const cx = c.left + c.width / 2, cy = c.top + c.height / 2;
@@ -361,6 +373,7 @@ export class Hud {
   private applySelection(panel: Panel) {
     const els = this.navEls(panel);
     const cur = this.selectedEl(panel);
+    if (!cur && panel === 'shop') { for (const el of els) el.classList.remove('sel'); const pv = document.querySelector<HTMLElement>('#shop-preview'); if (pv) pv.innerHTML = '<p class="muted">Select an item.</p>'; return; }
     for (const el of els) {
       el.classList.toggle('sel', el === cur);
       el.classList.toggle('held', !!this.held && el.dataset.c === this.held.c && Number(el.dataset.idx) === this.held.idx && !!el.dataset.item);
@@ -444,15 +457,15 @@ export class Hud {
     // v0.2.7: grouped slots (attacks, buffs, consumables; v0.5.26 keys from Keybinds). Icon boxed and centred, one-line names.
     // v0.5.21a: the markup carries no cooldown overlay; cooldown fractions are collected in slot order and applied to the live <em>s
     const cds: number[] = [];
-    const slot = (key: string, name: string, sub: string, cdMs: number, total: number, icon = '') => {
+    const slot = (key: string, name: string, sub: string, cdMs: number, total: number, icon = '', bslot = -1) => {
       cds.push(cdMs > 0 ? Math.min(100, (cdMs / total) * 100) : 0);
-      return `<div class="slot${name ? '' : ' empty'}"><kbd>${key}</kbd><div class="s-ico">${icon ? `<img src="${icon}" alt="">` : ''}</div><div class="s-name">${esc(name || '—')}</div><small class="s-sub">${esc(sub)}</small></div>`;
+      return `<div class="slot${name ? '' : ' empty'}"${bslot >= 5 ? ` data-bslot="${bslot}"` : ''}><kbd>${key}</kbd><div class="s-ico">${icon ? `<img src="${icon}" alt="">` : ''}</div><div class="s-name">${esc(name || '—')}</div><small class="s-sub">${esc(sub)}</small></div>`;
     };
     const bar = Sk.barOf(p);
     const barSlot = (i: number) => {
       const key = slotKey(i);
       const id = bar[i];
-      if (!id) return slot(key, '', 'empty', 0, 1);
+      if (!id) return slot(key, '', 'empty', 0, 1, '', i);
       if (Sk.isHotbarSkill(id)) {
         const sk = DB.skills[id];
         const r = Sk.rankOf(p, id);
@@ -461,7 +474,7 @@ export class Hud {
       if (Sk.isHotbarItem(id)) {
         const it = DB.items[id];
         const n = p.inventory[id] ?? 0;
-        return slot(key, it.name, n ? `×${n}` : 'none', cd('potion'), ASSUME.potionCooldownMs ?? 1000, iconUrl(id));
+        return slot(key, it.name, n ? `×${n}` : 'none', cd('potion'), ASSUME.potionCooldownMs ?? 1000, iconUrl(id), i);
       }
       return slot(key, '', 'empty', 0, 1);
     };
@@ -551,6 +564,18 @@ export class Hud {
   }
 
   // ───────────────────────── bag / storage moves ─────────────────────────
+  /** v0.5.45: drop the dragged bag item on a consumable quick slot. */
+  private bindHeld(slot: number) {
+    const h = this.held;
+    this.held = null;
+    const ref = h ? Game.player.bagSlots[h.idx] : null;
+    const id = ref ? (Game.player.gearItems[ref]?.itemId ?? ref) : null;
+    if (id && DB.items[id]?.item_type === 'consumable') {
+      const err = Sk.assignBar(Game.player, slot, id);
+      if (err) this.toast(err, 'warn'); else { this.toast(`Bound ${DB.items[id].name} to ${slotKey(slot)}`, 'info'); Game.save(); }
+    } else this.toast('Only potions and food go on a quick slot', 'warn');
+    Game.changed(); this.renderPanels();
+  }
   private placeHeld(target: HTMLElement | null) {
     const h = this.held;
     this.held = null;
@@ -619,6 +644,8 @@ export class Hud {
       e.preventDefault();
       const t = (e.target as HTMLElement).closest('.tile') as HTMLElement | null;
       const inPanel = (e.target as HTMLElement).closest('.panel');
+      const qs = (e.target as HTMLElement).closest<HTMLElement>('[data-bslot]'); // v0.5.45: drag a consumable onto a quick slot
+      if (qs && this.held.c === 'bag') { this.bindHeld(Number(qs.dataset.bslot)); return; }
       if (t?.dataset.idx !== undefined && t.dataset.c) this.placeHeld(t);
       else if (!inPanel && this.held.c === 'bag') {
         const ref = Game.player.bagSlots[this.held.idx];
@@ -653,6 +680,8 @@ export class Hud {
     this.stack.push(p);
     this.renderPanels();
   }
+  /** v0.5.45: the stack slider's item and chosen quantity. */
+  private sellFor = ''; private sellQty = 1;
   /** v0.5.13: true while the Paths window was opened by talking to Calden (shows the Gear Upgrade button). */
   atCalden = false;
   /** v0.5.34: Wren (Whisperwood Camp) also upgrades gear: true while her Hunting window was opened by talking to him; `upgradeVendor` names who is at the bench. */
@@ -749,8 +778,7 @@ export class Hud {
     this.dialogHtml = `<div class="dlg-wide">${speakerHtml(line.npc, who, line.expr)}
       <div class="dlg-main"><p class="dlg-line">${esc(shown)}</p>
       <div class="dlg-foot">${n > 1 ? `<span class="dlg-pager${last ? ' last' : ''}">${i + 1} / ${n}</span>` : '<span></span>'}
-      <span class="btns">${i > 0 ? '<button data-nav data-key="back" data-dlg="back" class="secondary">Back</button>' : ''}<button data-nav data-key="ok" data-dlg="next" class="primary">${last ? (talk.offer ? 'Continue' : 'OK') : 'Continue'}</button></span></div>
-      ${hint(`Enter / E / Space or click: ${last ? 'OK' : 'continue'}${i > 0 ? ' · Backspace back' : ''} · Esc close`)}</div></div>`;
+      <span class="btns">${i > 0 ? '<button data-nav data-key="back" data-dlg="back" class="secondary">Back</button>' : ''}<button data-nav data-key="ok" data-dlg="next" class="primary">${last ? (talk.offer ? 'Continue' : 'OK') : 'Continue'}</button></span></div></div></div>`;
   }
 
   /** The Quest Offer card after the last page: Accept starts / advances the quest, Not now leaves it untouched. */
@@ -761,8 +789,7 @@ export class Hud {
     this.sel.dialog = 'accept'; // Enter accepts, as the footer says
     this.dialogHtml = `<div class="dlg-wide">${speakerHtml(talk.npc, talk.speaker, 'happy')}
       <div class="dlg-main card">${offerHtml(Q.offerCard(Game.player, talk.line))}
-      <div class="dlg-foot"><span></span><span class="btns"><button data-nav data-key="notnow" data-dlg="notnow" class="secondary">Not now</button><button data-nav data-key="accept" data-dlg="accept" class="primary">Accept</button></span></div>
-      ${hint('Enter Accept · Backspace back · Esc not now')}</div></div>`;
+      <div class="dlg-foot"><span></span><span class="btns"><button data-nav data-key="notnow" data-dlg="notnow" class="secondary">Not now</button><button data-nav data-key="accept" data-dlg="accept" class="primary">Accept</button></span></div></div></div>`;
     this.renderPanels();
   }
 
@@ -829,7 +856,7 @@ export class Hud {
       else {
         const name = piece ? displayName(piece) : DB.items[id].name;
         $('#p-drop').innerHTML = `<h3>Drop ${esc(name)}?</h3><p>${piece ? 'This unique piece keeps its rolled stats on the ground.' : `You have ${n}.`} It lands in front of you and disappears after ${Math.round(ASSUME.dropLifetimeMs / 60000)} min if nobody picks it up.</p>
-        <div class="btns">${!piece && n > 1 ? '<button data-nav data-key="drop1" data-act="drop1">Drop 1</button>' : ''}<button data-nav data-key="dropall" data-act="dropall" class="danger">Drop ${!piece && n > 1 ? `all ×${n}` : ''}</button><button data-nav data-key="no" data-close="drop">Cancel</button></div>${hint('←→ select · Enter choose · Esc cancel')}`;
+        <div class="btns">${!piece && n > 1 ? '<button data-nav data-key="drop1" data-act="drop1">Drop 1</button>' : ''}<button data-nav data-key="dropall" data-act="dropall" class="danger">Drop ${!piece && n > 1 ? `all ×${n}` : ''}</button><button data-nav data-key="no" data-close="drop">Cancel</button></div>`;
       }
     }
     if (this.stack.includes('dialog')) {
@@ -841,10 +868,10 @@ export class Hud {
         const nm = DB.npcs?.[this.dlgNpc ?? '']?.name ?? '';
         el.innerHTML = `<div class="dlg-wide">${speakerHtml(this.dlgNpc, nm, 'neutral')}<div class="dlg-main"><div class="dlg-ask">What would you like?</div>
           <div class="dlg-opts">${this.dlgMenu.map((o, i) => `<button data-nav data-key="opt:${i}" data-dlg="opt" data-i="${i}" class="${o.primary ? 'primary' : 'secondary'}"><span class="o-act">${esc(o.label)}</span>${o.sub ? `<span class="o-sub">${esc(o.sub)}</span>` : ''}</button>`).join('')}</div>
-          ${hint('↑↓ select · Enter choose · Esc close')}</div></div>`;
+          </div></div>`;
       } else {
         const nm = DB.npcs?.[this.dlgNpc ?? '']?.name ?? '';
-        el.innerHTML = `<div class="dlg-wide">${this.dlgNpc ? speakerHtml(this.dlgNpc, nm, 'neutral') : ''}<div class="dlg-main">${this.dialogHtml}<div class="btns"><button data-nav data-key="ok" data-close="dialog" class="primary">OK</button></div>${hint('Enter OK · Esc close')}</div></div>`;
+        el.innerHTML = `<div class="dlg-wide">${this.dlgNpc ? speakerHtml(this.dlgNpc, nm, 'neutral') : ''}<div class="dlg-main">${this.dialogHtml}<div class="btns"><button data-nav data-key="ok" data-close="dialog" class="primary">OK</button></div></div></div>`;
       }
     } else this.tw.stop();
     if (this.stack.includes('rewards') && this.rewards) {
@@ -853,14 +880,14 @@ export class Hud {
         <p class="rw-flavor">${esc(r.flavor)}</p>
         <div class="rw-title">Rewards</div>
         ${r.cards?.length ? rewardChips(r.cards) : `<ul class="rw-list">${r.rows.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`}
-        <div class="btns">${(r.cards ?? []).filter((c) => c.uid && Game.player.gearItems[c.uid] && !Object.values(Game.player.equipment).includes(c.uid)).map((c) => { const nm = esc(DB.items[c.id ?? '']?.name ?? 'gear'); const chk = P.canEquip(Game.player, c.id ?? ''); return chk.ok ? `<button data-nav data-key="eq:${c.uid}" data-equip="${c.uid}" class="secondary">Equip ${nm}</button>` : `<button disabled class="secondary" title="${esc(chk.reason ?? '')}">${nm}: ${esc(chk.reason ?? 'Cannot equip')}</button>`; }).join('')}<button data-nav data-key="ok" data-close="rewards" class="primary">Continue</button></div>${hint('Enter or click: Continue')}`;
+        <div class="btns">${(r.cards ?? []).filter((c) => c.uid && Game.player.gearItems[c.uid] && !Object.values(Game.player.equipment).includes(c.uid)).map((c) => { const nm = esc(DB.items[c.id ?? '']?.name ?? 'gear'); const chk = P.canEquip(Game.player, c.id ?? ''); return chk.ok ? `<button data-nav data-key="eq:${c.uid}" data-equip="${c.uid}" class="secondary">Equip ${nm}</button>` : `<button disabled class="secondary" title="${esc(chk.reason ?? '')}">${nm}: ${esc(chk.reason ?? 'Cannot equip')}</button>`; }).join('')}<button data-nav data-key="ok" data-close="rewards" class="primary">Continue</button></div>`;
     }
     if (this.stack.includes('welcome')) {
       const n = p.unspent;
       $('#p-welcome').innerHTML = `<h3>Welcome, Hero</h3>
         <p>Sunfield is a cozy meadow town at the edge of wilder lands. Help the townsfolk, and grow stronger as you go.</p>
         <p>You start with <b class="pts-inline">${n} attribute point${n === 1 ? '' : 's'}</b> to spend. Press <b>C</b> to open your Hero sheet and choose.</p>
-        <div class="btns"><button data-nav data-key="ok" data-close="welcome">Let's go</button></div>${hint('Enter or click: Let\'s go')}`;
+        <div class="btns"><button data-nav data-key="ok" data-close="welcome">Let's go</button></div>`;
     }
     if (this.stack.includes('pause')) {
       const saved = p.savedAt ? new Date(p.savedAt).toLocaleTimeString() : 'never';
@@ -876,16 +903,16 @@ export class Hud {
         <section><h4>Save</h4><p class="muted">Last saved: ${saved}${p.cheated ? ' · <span class="warn">test console used</span>' : ''}</p>
         <div class="aud-row"><button data-nav data-key="save" data-act="save">Save now</button><button data-nav data-key="export" data-act="export">Export save</button></div>
         <div class="aud-row"><button data-nav data-key="reset" data-act="reset" class="danger">New game (erase save)</button></div></section></div>
-        <div class="btns"><button data-nav data-key="resume" data-close="pause">Resume</button></div>${hint('↑↓←→ select · Enter choose · Esc close')}`;
+        <div class="btns"><button data-nav data-key="resume" data-close="pause">Resume</button></div>`;
     }
     if (this.stack.includes('keys')) {
       const rows = BIND_ROWS.map((r) => `<div class="aud-row">${r.label}: <button data-nav data-key="bind:${r.action}" data-act="rebind" data-bind="${r.action}">${this.rebinding === r.action ? 'press a key…' : keyLabel(bindOf(r.action))}</button></div>`).join('');
-      $('#p-keys').innerHTML = `<h3>Keybindings</h3><p>Move and aim: arrow keys · Jump: Space. Pick a row, press Enter, then the new key (letters, 0–9, Shift).</p>
+      $('#p-keys').innerHTML = `<h3>Keybindings</h3><p>Move and aim: arrow keys. Pick a row, press Enter, then the new key (letters, 0–9, Shift, Space).</p>
         <div class="btns col">${rows}<button data-nav data-key="kreset" data-act="resetkeys">Reset defaults</button><button data-nav data-key="kback" data-close="keys">Back</button></div>${hint(this.rebinding ? 'Press the new key · Esc cancel' : '↑↓ select · Enter rebind · Esc close')}`;
     }
     if (this.stack.includes('confirm')) {
       $('#p-confirm').innerHTML = `<h3>Erase save?</h3><p>This deletes your character and starts over.</p>
-        <div class="btns"><button data-nav data-key="no" data-close="confirm" class="primary">Cancel</button><button data-nav data-key="yes" data-act="erase" class="danger">Erase save</button></div>${hint('Enter choose · Y erase · N / Esc cancel')}`;
+        <div class="btns"><button data-nav data-key="no" data-close="confirm" class="primary">Cancel</button><button data-nav data-key="yes" data-act="erase" class="danger">Erase save</button></div>`;
     }
     for (const name of this.stack) this.applySelection(name);
   }
@@ -954,11 +981,23 @@ export class Hud {
     $('#p-inventory').innerHTML = `<div class="frame-title">Inventory<button class="x" data-close="inventory">×</button></div>${menuTabsHtml('inventory')}
       <div class="tabs"><span class="label">Equipped</span><span class="coins"><img src="${iconUrl('copper_coin')}"> ${p.coins}</span></div>
       <div class="grid eq">${eq}</div>
+      ${this.quickSlotsHtml()}
       <div class="tabs bagtabs">
         ${tabBtn('all', 'All')}${tabBtn('gear', 'Gear')}${tabBtn('consumable', 'Consumables')}${tabBtn('material', 'Materials')}${tabBtn('misc', 'Junk')}${tabBtn('quest', 'Quest')}
       </div>
       <div class="split"><div class="grid bag">${items}</div><div class="preview" id="inv-preview"></div></div>
-      ${hint(this.held ? 'Moving: ←↑↓→ pick a slot · Enter / M place · Esc cancel' : '←↑↓→ select · Enter use/equip · 2× click use · Tab filter · consumable key binds · M move · X drop · Esc close')}`;
+      ${hint(this.held ? 'Moving: ←↑↓→ pick a slot · Enter / M place · Esc cancel' : 'Tab filter · M move · X drop · drag onto a quick slot to bind')}`;
+  }
+
+  /** v0.5.45: the consumable quick slots inside the bag: drop a potion on one (or use the key buttons in its detail pane); click a bound one to empty it. */
+  private quickSlotsHtml(): string {
+    const p = Game.player;
+    const bar = Sk.barOf(p);
+    const cells = GROUP_SLOTS.potion.map((i) => {
+      const id = bar[i];
+      return `<span class="qslot${id ? ' full' : ''}" data-bslot="${i}" title="${id ? 'Click to empty' : 'Drop a consumable here'}"><kbd>${slotKey(i)}</kbd>${id ? `<img src="${iconUrl(id)}" alt=""><span class="qn">${esc(DB.items[id].name)}</span>` : '<span class="qn empty">drop a consumable</span>'}</span>`;
+    }).join('');
+    return `<div class="qslots"><span class="label">Quick slots</span>${cells}</div>`;
   }
 
   /** Bag tiles for the current inventory tab. Empty slots only appear on All. Click selects — no instant use/equip. */
@@ -1019,7 +1058,7 @@ export class Hud {
       <div class="two"><div><div class="label">Chest</div><div class="grid st">${store}</div></div>
       <div><div class="label">Bag</div><div class="grid st">${bag}</div></div>
       <div class="preview" id="storage-preview"></div></div>
-      ${hint(this.held ? 'Moving: ←↑↓→ pick a slot · Enter / M place · Esc cancel' : '←↑↓→ select · Enter move stack across · 1 move one · M move to a slot · drag with the mouse · Esc close')}`;
+      ${hint(this.held ? 'Moving: ←↑↓→ pick a slot · Enter / M place · Esc cancel' : 'Enter move stack · 1 move one · M move · drag with the mouse')}`;
   }
 
     /** Item preview for the hovered/selected tile. */
@@ -1051,7 +1090,10 @@ export class Hud {
     if (g) {
       // v0.5.42: stat chips with green +X / red -X against the worn piece (gearDiff.ts); the detail lines below stay short.
       const cmp = piece && el.dataset.mode !== 'equipped' ? wornFor(p, piece) : undefined;
-      if (piece) chipsHtml = gearChips(piece, cmp).map((c) => `<span class="chip chip-${c.key}"><b>${esc(c.label)}</b> ${c.value}${c.diff ? `<i class="${c.diff > 0 ? 'delta-up' : 'delta-down'}">${c.diff > 0 ? '+' : ''}${c.diff}</i>` : ''}</span>`).join('');
+      // v0.5.45: the shop shows a typical roll of what it sells, compared with the worn piece; the green / red delta sits beside the badge, not inside it
+      const shown = piece ?? (el.dataset.mode === 'buy' ? makeGear(id, { mode: 'typical', magic: false }) : undefined);
+      const cmpShown = piece ? cmp : shown ? wornFor(p, shown) : undefined;
+      if (shown) chipsHtml = gearChips(shown, cmpShown).map((c) => `<span class="chipw"><span class="chip chip-${c.key}"><b>${esc(c.label)}</b> ${c.value}</span>${c.diff ? `<i class="cdelta ${c.diff > 0 ? 'delta-up' : 'delta-down'}">${c.diff > 0 ? '+' : ''}${c.diff}</i>` : ''}</span>`).join('');
       lock = lockBadge(p, id);
       if (lock && el.dataset.mode !== 'equipped') lockHtml = `<span class="lock-badge">🔒 ${esc(lock)}</span>`;
       if (piece && U.levelOf(piece) > 0) lines.push(`Upgrade: +${U.levelOf(piece)} / +${U.MAX_UPGRADE}`);
@@ -1064,8 +1106,17 @@ export class Hud {
     const mode = el.dataset.mode ?? '';
     const usable = it.item_type === 'consumable' && !!(eff.hp || eff.mp || eff.buff || eff.travel);
     const btns: string[] = [];
+    let sellSlider = '';
     if (mode === 'buy' && buy !== null) btns.push(`<button data-buy="${id}">Buy 1 (${buy}c)</button>`);
-    if (mode === 'sell' && vendorBuyPrice(id, piece) !== null) btns.push(`<button data-sell="${id}"${piece ? ` data-uid="${piece.uid}"` : ''}>Sell 1 (${vendorBuyPrice(id, piece)}c)</button>`);
+    if (mode === 'sell' && vendorBuyPrice(id, piece) !== null) {
+      const have = piece ? 1 : (p.inventory[id] ?? 0);
+      if (this.sellFor !== id) { this.sellFor = id; this.sellQty = 1; }
+      this.sellQty = Math.max(1, Math.min(have, this.sellQty));
+      const unit = vendorBuyPrice(id, piece)!;
+      // v0.5.45: a stack gets a quantity slider (default 1); the button shows the total
+      if (have > 1) sellSlider = `<div class="sell-q"><input type="range" min="1" max="${have}" value="${this.sellQty}" data-sellq="${id}" data-unit="${unit}" aria-label="Quantity"><b class="sq-n">×${this.sellQty}</b></div>`;
+      btns.push(`<button data-sell="${id}" data-qty="${this.sellQty}"${piece ? ` data-uid="${piece.uid}"` : ''}>Sell ${have > 1 ? `×${this.sellQty} ` : ''}(${unit * this.sellQty}c)</button>`);
+    }
     if (mode === 'inv' && usable) btns.push(`<button data-use="${id}">Use</button>`);
     if (mode === 'inv' && g && piece) btns.push(lock ? `<button disabled class="locked-btn" title="${esc(lock)}">Equip · ${esc(lock)}</button>` : `<button data-equip="${piece.uid}">Equip</button>`);
     if ((mode === 'storage' || mode === 'bagstore') && el.dataset.xfer) btns.push(`<button data-xfer="1" data-c="${el.dataset.c}" data-idx="${el.dataset.idx}">${mode === 'storage' ? 'Take' : 'Store'}</button>`);
@@ -1073,13 +1124,13 @@ export class Hud {
     if (mode === 'inv') {
       btns.push(`<button data-act="askdrop" data-item="${id}"${piece ? ` data-uid="${piece.uid}"` : ''}>Drop</button>`);
       if (it.item_type === 'consumable') {
-        for (const i of GROUP_SLOTS.potion) btns.push(`<button data-act="bind" data-item="${id}" data-slot="${i + 1}">${slotKey(i)}</button>`);
+        for (const i of GROUP_SLOTS.potion) btns.push(`<button data-act="bind" data-item="${id}" data-slot="${i + 1}">Bind to ${slotKey(i)}</button>`);
       }
     }
     const action: Record<string, string> = {
       buy: buy !== null ? (p.coins >= buy ? 'Enter: buy 1' : '<span class="warn">Not enough copper</span>') : '',
-      sell: vendorBuyPrice(id, piece) !== null ? 'Enter: sell 1' : `<span class="warn">${this.shopVendor === 'bramble' ? 'Bramble' : this.shopVendor === 'lyra' ? 'Lyra' : 'Mara'} does not buy this</span>`,
-      inv: (usable ? 'Enter: use' : g ? (lock ? '' : 'Enter: equip') : '') + (mode === 'inv' ? ' · M: move · X: drop' : ''),
+      sell: vendorBuyPrice(id, piece) !== null ? '' : `<span class="warn">${this.shopVendor === 'bramble' ? 'Bramble' : this.shopVendor === 'lyra' ? 'Lyra' : 'Mara'} does not buy this</span>`,
+      inv: (usable ? 'Enter: use' : g ? (lock ? '' : 'Enter: equip') : '') + (mode === 'inv' ? '' : ''),
       equipped: 'Enter: unequip',
       storage: 'Enter: take the stack · 1: take one',
       bagstore: 'Enter: store the stack · 1: store one',
@@ -1087,7 +1138,7 @@ export class Hud {
     const name = piece ? displayName(piece) : it.name;
     const ownedGear = isGear(id) ? P.gearCount(p, id) : 0;
     const worn = piece && Object.values(p.equipment).includes(piece.uid);
-    box.innerHTML = `<div class="pv-head"><img src="${iconUrl(id)}"><div><div class="pv-name${isUnique(id) ? ' unique' : piece?.magic ? ' magic' : ''}${piece ? ` q-${instanceQuality(piece)}` : ''}">${esc(name)}</div><div class="pv-type t-${it.item_type}${matRarity(it) ? ` r-${matRarity(it)}` : ''}">${typeLabel(it)}${piece ? ` · ${instanceQuality(piece)} roll` : ''}</div>
+    box.innerHTML = `<div class="pv-head"><img src="${iconUrl(id)}"><div><div class="pv-name${isUnique(id) ? ' unique' : piece?.magic ? ' magic' : ''}${piece ? ` q-${instanceQuality(piece)}` : ''}">${esc(name)}</div><div class="pv-type t-${it.item_type}${matRarity(it) ? ` r-${matRarity(it)}` : ''}">${typeLabel(it)}</div>
       <span class="rar-pill rp-${rarityOf(id, piece, Q.questNeedsItem(p, id))}">${rarityOf(id, piece, Q.questNeedsItem(p, id))}</span></div></div>
       ${chipsHtml ? `<div class="chips">${chipsHtml}</div>` : ''}${lockHtml}
       <p>${esc(descOf(it))}</p>
@@ -1097,7 +1148,7 @@ export class Hud {
         ${mode === 'sell' && vendorBuyPrice(id, piece) !== null ? `<tr><td>Sells for</td><td>${vendorBuyPrice(id, piece)}c</td></tr>` : ''}
         <tr><td>Owned</td><td>${isGear(id) ? `${ownedGear} piece${ownedGear === 1 ? '' : 's'}${worn ? ' (this one equipped)' : ''}` : `${p.inventory[id] ?? 0}${p.storage[id] ? ` · ${p.storage[id]} in storage` : ''}`}</td></tr>
       </table>
-      ${btns.length ? `<div class="pv-btns">${btns.join('')}</div>` : ''}
+      ${sellSlider}${btns.length ? `<div class="pv-btns">${btns.join('')}</div>` : ''}
       <div class="pv-act">${action[mode] ?? ''}</div>`;
   }
 
@@ -1189,7 +1240,7 @@ export class Hud {
       <p class="muted">${esc(lead)}</p>
       <div class="split"><div class="grid sk">${tiles}</div><div class="preview" id="passives-preview"></div></div>
       <ul class="pass-list">${list}</ul>
-      ${hint('←↑↓→ select · Enter train · Tab switch · Esc close')}`;
+      ${hint('Enter train · Tab switch')}`;
   }
 
   private renderPassivePreview(box: HTMLElement, el: HTMLElement) {
@@ -1239,7 +1290,7 @@ export class Hud {
     $('#p-exchange').innerHTML = `<div class="frame-title">Ila's Exchange<button class="x" data-close="exchange">×</button></div>
       <p class="muted">Ten common materials (or listed shards) for one matching essence. Steep, by design.${Pa.featureUnlocked(p, 'meditation') ? ' Meditation lessons: T.' : ''}</p>
       <div class="split"><div class="grid sk">${tiles}</div><div class="preview" id="exchange-preview"></div></div>
-      ${hint('←↑↓→ select · Enter exchange 1 · Esc close')}`;
+      ${hint('Enter exchange 1')}`;
   }
 
   private renderExchangePreview(box: HTMLElement, el: HTMLElement) {
@@ -1278,7 +1329,7 @@ export class Hud {
       <div class="cs-right"><p class="pts-line">Level ${p.level} Hero · ${p.unspent ? `<span class="pts big">▲ ${p.unspent} point${p.unspent > 1 ? 's' : ''} to spend</span>` : 'No points to spend'}</p>
       <div class="statlist">${coreStatsHtml(p)}</div>${derivedHtml(p)}
       ${(Game.buffs.rage ?? 0) > Date.now() ? `<div class="muted">Rage: +${rage.atk} attack / -${rage.def} defense (active)</div>` : ''}
-      ${gearBits.length ? `<div class="muted equip-total">From gear: ${esc(gearBits.join(' · '))}</div>` : ''}${syn}</div></div>${hint('↑↓ select · Enter +1 point · Esc close')}`;
+      ${gearBits.length ? `<div class="muted equip-total">From gear: ${esc(gearBits.join(' · '))}</div>` : ''}${syn}</div></div>${hint('Enter +1 point')}`;
     paintHeroDoll(Game.scene, document.querySelector<HTMLCanvasElement>('#p-stats canvas.doll-cv')); // v0.5.42: live rig, so gear changes show at once
     if (selSlot) { const el = document.querySelector<HTMLElement>(`#p-stats [data-dollslot="${selSlot}"]`); if (el) this.renderPreview('stats', el); }
   }
@@ -1286,6 +1337,8 @@ export class Hud {
   private onClick(e: MouseEvent) {
     const pinEl = (e.target as HTMLElement).closest<HTMLElement>('[data-pinrow]'); // v0.5.41: the pin icon sits inside a row button
     if (pinEl) { e.stopPropagation(); this.pinQuest(pinEl.dataset.pinrow!); return; }
+    const qs = (e.target as HTMLElement).closest<HTMLElement>('.qslot[data-bslot]'); // v0.5.45: click a bound quick slot in the bag to empty it
+    if (qs) { Sk.assignBar(Game.player, Number(qs.dataset.bslot), null); Game.save(); Game.changed(); return; }
     const t = (e.target as HTMLElement).closest('button') as HTMLButtonElement | null;
     if (!t) {
       if (this.dialogTalk && this.dlgMode === 'talk' && (e.target as HTMLElement).closest('#p-dialog')) this.advanceTalk();
@@ -1377,7 +1430,7 @@ export class Hud {
         Game.save();
       }
     }
-    else if (d.tab) { this.shopTab = d.tab as 'buy' | 'sell'; }
+    else if (d.tab) { this.shopTab = d.tab as 'buy' | 'sell'; this.sel.shop = d.tab === 'sell' ? 'none' : undefined; }
     else if (d.stat) { if (p.unspent > 0) { P.spendPoint(p, d.stat as P.Stat); playSfx('add_attribute'); Q.onAction(p, 'spend_point'); Game.save(); } }
     else if (d.use) Game.events.emit('use-item', d.use);
     else if (d.equip) {
@@ -1395,9 +1448,14 @@ export class Hud {
       else this.toast('Not enough copper', 'warn');
     } else if (d.sell) {
       const uid = d.uid;
-      const price = vendorBuyPrice(d.sell, uid ? P.inst(p, uid) : undefined);
-      const ok = price !== null && (uid ? !!P.removeGear(p, uid) : P.removeItem(p, d.sell));
-      if (ok && price !== null) { p.coins += price; this.toast(`Sold ${DB.items[d.sell].name} for ${price}c`, 'loot'); playSfx('sell'); Game.save(); }
+      const unit = vendorBuyPrice(d.sell, uid ? P.inst(p, uid) : undefined);
+      const qty = uid ? 1 : Math.max(1, Math.min(Number(d.qty) || 1, p.inventory[d.sell] ?? 0));
+      const ok = unit !== null && (uid ? !!P.removeGear(p, uid) : P.removeItem(p, d.sell, qty));
+      if (ok && unit !== null) {
+        p.coins += unit * qty; this.toast(`Sold ${DB.items[d.sell].name}${qty > 1 ? ` ×${qty}` : ''} for ${unit * qty}c`, 'loot'); playSfx('sell'); Game.save();
+        // v0.5.45: safe selling: once the tile is gone nothing is selected, so a fast double click cannot sell the next item
+        if (uid || !(p.inventory[d.sell] > 0)) this.sel.shop = 'none'; else this.sellQty = 1;
+      }
     } else if (d.act === 'save') { Game.save(); this.toast('Saved', 'info'); }
     else if (d.act === 'export') { Game.save(); exportSave(p); this.toast('Save exported', 'info'); }
     else if (d.act === 'objectives') this.showTracker();
@@ -1457,4 +1515,4 @@ export class Hud {
 /** v0.5.16: arrow runs get their own bold span so the glyphs stay solid and readable. */
 const SELECT_ONLY = new Set(['shop', 'skills', 'passives', 'exchange', 'upgrade', 'storage', 'inventory']);
 
-export const hint = (s: string) => `<div class="hint">${s.replace(/[←↑↓→]+/g, (m) => `<b class="ar">${m}</b>`)}</div>`;
+export const hint = (s: string) => !s ? '' : `<div class="hint">${s.replace(/[←↑↓→]+/g, (m) => `<b class="ar">${m}</b>`)}</div>`;

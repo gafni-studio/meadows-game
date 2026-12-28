@@ -292,7 +292,6 @@
 #p-shop .hint { flex: none; }
 
 /* v0.5.35: UI polish */
-#p-skills.empty { width: auto; max-width: 520px; }
 #p-pause .btns.col > button { width: 260px; }
 #p-pause .aud-row { display: flex; align-items: center; justify-content: center; gap: 8px; width: 260px; }
 #p-pause .aud-row button.step { width: 28px; min-width: 28px; height: 28px; padding: 0; }

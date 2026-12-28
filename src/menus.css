@@ -110,4 +110,45 @@ canvas.doll-cv { width: 240px; height: 300px; max-width: 100%; background: trans
 #ui #p-keys .aud-row { display: grid; grid-template-columns: 1fr 170px; align-items: center; gap: 12px; justify-content: stretch; width: auto; font-size: 16px; }
 #ui #p-keys .aud-row button { width: 170px; }
 #ui #p-keys { width: 460px; }
-#ui #p-skills.empty { width: auto; max-width: 520px; }
+
+/* v0.5.45: lighter type and slimmer buttons. Body text is a medium weight, bold is kept for names and numbers. */
+#ui .panel { font-weight: 500; }
+#ui .panel p, #ui .preview, #ui .hint, #ui .pv-act, #ui .req, #ui .muted { font-weight: 500; }
+#ui .hint { opacity: .8; font-size: 13px; }
+#ui .panel button:not(.tile):not(.statrow):not(.x):not(.pnode):not(.qt-x):not(.mtab):not(.primary):not(.secondary):not(.danger),
+#ui .pv-btns button { height: 34px; min-width: 64px; padding: 0 14px 4px; font-size: 15px; font-weight: 600; border-image-width: 11px 13px 11px 13px; text-shadow: none; }
+#ui .panel button.primary, #ui .panel button.secondary, #ui .panel button.danger { border-width: 2px !important; padding: 5px 18px 6px; font-size: 16px; font-weight: 700; }
+#ui .panel button.primary { box-shadow: 0 0 0 1px #f2d36a, 0 2px 4px #0005; }
+#ui .tabs button, #ui .panel .bagtabs button { font-weight: 600; }
+#ui .pv-btns { gap: 8px; }
+
+/* gear stat badges: the green / red change sits beside the badge, not inside it */
+.chipw { display: inline-flex; align-items: center; gap: 5px; }
+#ui .chipw .chip { font-weight: 600; }
+#ui .chipw .cdelta { font-style: normal; font-weight: 700; font-size: 15px; background: none; padding: 0; }
+#ui .chipw .cdelta.delta-up { color: var(--good); } #ui .chipw .cdelta.delta-down { color: var(--bad); }
+
+/* shop: yellow quest mark, stack slider */
+#ui .tile .qmark { position: absolute; top: 2px; right: 2px; z-index: 3; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #fff3a0, #f2c200 70%); border: 2px solid #8a5a00; color: #5a3600; font: 800 14px/1 var(--font-body); text-shadow: none; box-shadow: 0 1px 3px #0006; }
+.sell-q { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; }
+.sell-q input[type=range] { flex: 1; accent-color: #3f8c4a; cursor: pointer; }
+.sell-q .sq-n { min-width: 40px; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* consumable quick slots inside the bag (drop targets) and on the HUD */
+.qslots { display: flex; align-items: center; gap: 10px; margin: 6px 0 4px; }
+.qslots .label { color: var(--ink2); font-size: 15px; font-weight: 600; }
+.qslot { display: inline-flex; align-items: center; gap: 6px; min-width: 190px; height: 34px; padding: 0 10px; box-sizing: border-box; pointer-events: auto; cursor: pointer;
+  border: 2px dashed #84543a77; border-radius: 8px; background: #84542022; color: var(--ink); font-size: 14px; }
+.qslot.full { border-style: solid; background: #fff4d6; } .qslot img { width: 24px; height: 24px; image-rendering: auto; }
+.qslot kbd { background: #543218; color: var(--cream); border-radius: 4px; padding: 0 6px; font: 700 13px var(--font-body); }
+.qslot .qn.empty { color: var(--ink2); } .qslot:hover { background: #f4e4b8; }
+#hotbar .slot[data-bslot] { pointer-events: auto; }
+
+/* v0.5.45: Shop on the unified menu look: wider frame, parchment Buy / Sell tabs like the bag filters */
+#ui #p-shop { width: min(940px, calc(100% - 32px)); }
+#ui #p-shop .tabs button { border-image: none; border: 2px solid #84543a99; border-radius: 8px; background: #ecd9a8; color: var(--ink); text-shadow: none; height: 34px; min-width: 72px; padding: 0 14px; font: 600 15px var(--font-body); filter: none; }
+#ui #p-shop .tabs button:hover { background: #f6e6b8; }
+#ui #p-shop .tabs button.on { background: #3f8c4a; color: #fff; border-color: #e0a020; box-shadow: 0 0 0 2px #e0a02088; }
+#ui #p-shop .tabs { margin-bottom: 10px; } #ui #p-shop .tabs .coins { margin-left: auto; font-size: 17px; }
+#ui #p-shop .split .grid { max-height: 520px; }

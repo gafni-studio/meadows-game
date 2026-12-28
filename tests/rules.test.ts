@@ -60,6 +60,13 @@ describe('Hero stats', () => {
 });
 
 describe('equip slots (v0.2.7 / v0.2.9)', () => {
+  it('v0.5.45: a new Hero starts with empty consumable slots; Jump is a rebindable key', () => {
+    const { p } = freshHero();
+    expect(Bar.barOf(p).slice(5)).toEqual([null, null]);
+    expect(Kb.BIND_ROWS.some((r) => r.action === 'jump')).toBe(true);
+    expect(Kb.keyNameOf({ code: 'Space' })).toBe('SPACE');
+    expect(Kb.keyLabel(Kb.bindOf('jump'))).toBe('Space');
+  });
   it('attacks 0-2, buffs 3-4, consumables 5-6; the wrong slot is refused with a hint', () => {
     const { p } = freshHero();
     expect(Bar.assignBar(p, 0, 'rage')).toMatch(/Buffs go in the buff slots/);
