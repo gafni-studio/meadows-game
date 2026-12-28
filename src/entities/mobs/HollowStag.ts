@@ -14,6 +14,7 @@ import { TILE } from '../../data/assumptions';
 import { Monster, Target, Attack } from '../Monster';
 import { burst } from './looks';
 import { Game } from '../../systems/GameState';
+import { monsterHpMul } from '../../systems/Quests';
 import { MOB_RIGS } from '../../anim/clipMap';
 
 type Move = 'walk' | 'charge_wind' | 'charge' | 'sweep_wind' | 'sweep' | 'stomp_wind' | 'stomp' | 'rest';
@@ -41,6 +42,8 @@ export class HollowStag extends Monster {
   private heart: Phaser.GameObjects.Arc;
   private nextMistAt = 0;
   private aggro = false;
+  /** v0.5.70: full-HP value from data; the live def.hp follows the Antlers quest (half while active). */
+  baseHp = 0;
 
   constructor(...args: ConstructorParameters<typeof Monster>) {
     super(...args);
@@ -93,8 +96,19 @@ export class HollowStag extends Monster {
     burst(this.scene, x, this.y - 4, n, 0xb8a888, { size: 3.5, spread: 50, up: 14, ms: 600 });
   }
 
+  /** v0.5.70: a Stag already standing when Antlers in the Mist starts (or ends) gets the same HP scaling as a fresh spawn, keeping its HP fraction. */
+  private syncQuestHp() {
+    if (!this.baseHp) return;
+    const want = Math.round(this.baseHp * monsterHpMul(Game.player, this.def.id));
+    if (want === this.def.hp) return;
+    const frac = this.hp / this.def.hp;
+    this.def = { ...this.def, hp: want };
+    this.hp = Math.max(1, Math.round(want * frac));
+  }
+
   tick(now: number, t: Target): Attack {
     if (!this.alive) { this.heart.setVisible(false); return null; }
+    this.syncQuestHp();
     const body = this.body2;
     const dx = t.x - this.x;
     const toward = Math.sign(dx) || 1;

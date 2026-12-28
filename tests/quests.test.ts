@@ -271,7 +271,7 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     expect(p.inventory.bog_reed ?? 0).toBe(0);
 
     // Antlers in the Mist: the first Stag kill always gives the antler
-    p.level = 9; Q.offerAll(p, true);
+    p.level = 10; Q.offerAll(p, true); // v0.5.65: Lv 10
     talk(p, 'wren');
     const dropped = Q.onKill(p, 'hollow_stag');
     expect(dropped).toEqual(['stag_tine']); // v0.5.53: lands on the ground, picked up with E
@@ -279,7 +279,7 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     expect(p.inventory.stag_tine).toBe(1);
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_antlers')).toBe(true);
-    expect(rewards.at(-1)!.rows).toEqual(['240 XP', '70 Copper', '3× Nature Essence']);
+    expect(rewards.at(-1)!.rows).toEqual(['1500 XP', '100 Copper', '5× Nature Essence']); // v0.5.65
     const gained = Object.keys(p.inventory).filter((id) => (p.inventory[id] ?? 0) > (before[id] ?? 0));
     expect(gained.filter((id) => !['wisp_glimmer', 'nature_essence', 'meadow_dew', 'spring_draught'].includes(id))).toEqual([]);
   });
@@ -430,9 +430,27 @@ describe('v0.5.29 Hunting chain and the Shrine Camp', () => {
       expect(Q.state(p, 'ql_secret_lantern').step).toBe(1);
       expect(Q.markerFor(p, npc)).toBe('?');
       talk(p, npc);
-      expect(Q.isDone(p, 'ql_secret_lantern'), npc).toBe(true);
+      expect(Q.state(p, 'ql_secret_lantern').step, npc).toBe(2); // v0.5.65: then 5 Prayer Candles
       expect(p.inventory.cracked_lantern ?? 0).toBe(0);
+      expect(Q.markerFor(p, npc)).toBeNull();
+      P.addItem(p, 'prayer_candle_stub', 5);
+      expect(Q.markerFor(p, npc)).toBe('?');
+      talk(p, npc);
+      expect(Q.isDone(p, 'ql_secret_lantern'), npc).toBe(true);
+      expect(p.inventory.prayer_candle_stub ?? 0).toBe(0);
     }
+  });
+  it('v0.5.65: Drowned Hollow step 3 shows its own objective; Antlers needs Lv 10, pays 1500 XP / 100c / 5 Nature Essence, Stag has half HP', async () => {
+    const { p } = freshHero();
+    p.questLog = { ql_hollow: { step: 3, done: false } };
+    expect(Q.currentObjectives(p).find((o) => o.line === 'ql_hollow')!.counts).toEqual([]);
+    const { tab } = await import('../src/data/db');
+    const last = tab<any>('skill_quests').filter((r) => r.line_id === 'ql_antlers').pop();
+    expect([last.reward_xp, last.reward_coins, last.reward_items, last.gate_level]).toEqual([1500, 100, 'nature_essence x5', 10]);
+    expect(Q.gateOk({ ...p, level: 9 } as any, 'ql_antlers').ok).toBe(false);
+    expect(Q.monsterHpMul(p, 'hollow_stag')).toBe(1);
+    p.questLog = { ql_antlers: { step: 2, done: false } };
+    expect(Q.monsterHpMul(p, 'hollow_stag')).toBe(0.5);
   });
   it('Cracked Lantern drops are rare and stop once the quest has it', async () => {
     const { DB } = await import('../src/data/db');
@@ -491,7 +509,7 @@ describe('v0.5.53 quest-only items', () => {
       const it = DB.items[id];
       expect(it, id).toBeTruthy();
       expect(it.item_type === 'material' || it.id === 'spirit_essence', `${key} consumes the material ${id}`).toBe(false);
-      if (it.id !== 'warm_grain' && it.id !== 'live_ember' && it.id !== 'stag_tine' && it.id !== 'cave_bug_husk' && it.id !== 'glowing_cave_crystal' && it.id !== 'wrapped_silk_parcel') expect(QUEST_DROPS.some((d) => d.item === id && `${d.line}:${d.steps[1]}` === key || d.item === id), `${id} has no drop`).toBe(true);
+      if (it.id !== 'warm_grain' && it.id !== 'live_ember' && it.id !== 'stag_tine' && it.id !== 'cave_bug_husk' && it.id !== 'glowing_cave_crystal' && it.id !== 'wrapped_silk_parcel' && it.id !== 'prayer_candle_stub') expect(QUEST_DROPS.some((d) => d.item === id && `${d.line}:${d.steps[1]}` === key || d.item === id), `${id} has no drop`).toBe(true);
     }
   });
   it('a quest item drops only while its step is active', async () => {

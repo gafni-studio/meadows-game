@@ -73,7 +73,7 @@ export function loadSave(): PlayerData {
     migrateBar(p);
     migrateQuests(p);
     migratePassives(p); // v0.5.53: drops Meditation (refunds a running upgrade); Hunter unlock from old ranks, ql_hunt_3 and ql_mist
-    settle(p, Date.now(), true); // finish a Hunter upgrade that completed while away
+    settle(p, Date.now(), true); // finish a Hunter upgrade left over in an old save (v0.5.65: training is instant)
     p.area = AREA_ALIAS[p.area] ?? p.area; // v0.3.0: Sunny Pasture / Dirt Banks saves land in the matching half
     if (!DB.areas[p.area]) p.area = 'meadow_town';
     // Drop unknown item ids if the sheet removed them since the save was written.
