@@ -116,6 +116,7 @@ export function regen(scene: WorldScene, time: number, delta: number): void {
   const p = Game.player;
   const max = P.maxHp(p);
   if ((Game.buffs.soul_guard ?? 0) <= time) Game.shield = 0;
+  if ((Game.buffs.mana_shield ?? 0) <= Date.now()) Game.manaShield = 0;
   const active = time - scene.lastCombatAt > REGEN.delayMs && p.hp < max;
   Game.regenActive = active;
   scene.glow.clear();
@@ -133,7 +134,7 @@ export function regen(scene: WorldScene, time: number, delta: number): void {
     scene.glow.fillStyle(0xc4a06a, 0.08 + 0.05 * Math.sin(wall / 180));
     scene.glow.fillEllipse(scene.player.x, scene.player.y - 18, 60, 52);
   }
-  if ((Game.buffs.mana_shield ?? 0) > wall) Fx.wardGlow(scene.glow, scene.player.x, scene.player.y - 22, wall);
+  if (Game.manaShield > 0 && (Game.buffs.mana_shield ?? 0) > wall) Fx.wardGlow(scene.glow, scene.player.x, scene.player.y - 22, wall);
   if (!active) return;
   const perSec = P.hpRegenPerSec(p);
   p.hp = Math.min(max, p.hp + (perSec * delta) / 1000);

@@ -339,8 +339,6 @@ export const BOLT = {
   chainReachPx: 150,
   chainFalloff: 0.75,
   chainDelayMs: 110,
-  shieldBasePct: 30,
-  shieldMaxPct: 60,
 };
 
 /** v0.5.53: effective defense ±10% per level gap (defender above attacker = more), capped at ×3, floored at 0. */

@@ -11,7 +11,7 @@
  * Buffs / shields: effect × (1 + N% × scaling ranks).
  */
 import { DB, SkillDef, tab } from '../data/db';
-import { ASSUME, BOLT } from '../data/assumptions';
+import { ASSUME } from '../data/assumptions';
 import * as P from './Player';
 import * as Q from './Quests';
 
@@ -108,15 +108,15 @@ export function unlockStatus(p: P.PlayerData, s: SkillDef): { ok: boolean; reaso
 }
 
 /** Cost to go from current rank to current+1. Empty at max rank. */
-/** v0.2.6: a skill whose every rank 1-10 lists its own recipe (a Copper row at each rank). No 1.6× scaling. */
+/** v0.2.6: a skill whose every rank 1-5 lists its own recipe (a Copper row at each rank). No 1.6× scaling. */
 const EXPLICIT = new Set(
   [...new Set(COSTS.map((r) => r.skill_id))].filter((id) =>
-    Array.from({ length: 10 }, (_, i) => i + 1).every((rk) => COSTS.some((r) => r.skill_id === id && r.rank === rk))),
+    Array.from({ length: 5 }, (_, i) => i + 1).every((rk) => COSTS.some((r) => r.skill_id === id && r.rank === rk))),
 );
 
 export function nextCost(id: string, nextRank: number): Cost[] {
   const s = skill(id);
-  if (!s || nextRank < 1 || nextRank > (s.max_rank ?? 10)) return [];
+  if (!s || nextRank < 1 || nextRank > (s.max_rank ?? 5)) return [];
   if (EXPLICIT.has(id)) return COSTS.filter((r) => r.skill_id === id && r.rank === nextRank).map((r) => ({ itemId: r.material_id, qty: r.quantity }));
   const scale = Math.pow(1.6, nextRank - 1);
   const at1 = COSTS.filter((r) => r.skill_id === id && r.rank === 1);
@@ -149,7 +149,7 @@ export function train(p: P.PlayerData, id: string): string | null {
   const s = skill(id);
   if (!s || (!s.path_id && s.class_id !== p.classId)) return 'Unknown skill';
   const cur = rankOf(p, id);
-  const max = s.max_rank ?? 10;
+  const max = s.max_rank ?? 5;
   if (cur >= max) return 'Already at max rank';
   const un = unlockStatus(p, s);
   if (!un.ok) return un.reason ?? 'Locked';
@@ -183,19 +183,29 @@ export function effectScale(id: string, rank: number): number {
   return 1 + ((RANK_PCT[s.branch] ?? 5) / 100) * scalingRanks(s, rank);
 }
 
-/** v0.5.24: Rage is flat. Rank 1 is +3 attack / -2 defense; each rank adds +2 / -1 (rank 5 = +11 / -6). */
-export function rageFlat(rank: number): { atk: number; def: number } {
-  const r = Math.max(1, rank);
-  return { atk: 1 + 2 * r, def: 1 + r };
-}
-export function rageNumbers(p: P.PlayerData): { atk: number; def: number } {
-  return rageFlat(rankOf(p, 'rage'));
-}
+/** v0.5.75: Rage = +% attack by rank, and a fixed -10% defense at every rank (a share of defense, not flat). */
+export const RAGE_ATK_PCT = [15, 20, 24, 27, 30];
+export const RAGE_DEF_PCT = 10;
+/** v0.5.75: Dig In = +% defense by rank, and % less knockback while active. */
+export const DIG_DEF_PCT = [15, 20, 24, 27, 30];
+export const DIG_KB_RESIST_PCT = [30, 40, 50, 60, 70];
+/** v0.5.75: Mana Shield = a shield on top of HP, % of max MP by rank. */
+export const MANA_SHIELD_PCT = [25, 30, 35, 42, 50];
+const at = (tab: number[], rank: number): number => tab[Math.min(tab.length, Math.max(1, rank)) - 1];
 
-/** v0.2.8 Mana Shield: percent less damage taken, 30% + 5% per rank beyond 1 (basic scaling), capped at 60%. */
-export function manaShieldPct(p: P.PlayerData): number {
-  const k = effectScale('mana_shield', rankOf(p, 'mana_shield'));
-  return Math.min(BOLT.shieldMaxPct, Math.round(BOLT.shieldBasePct * k));
+export function rageNumbers(p: P.PlayerData): { atkPct: number; defPct: number } {
+  return { atkPct: at(RAGE_ATK_PCT, rankOf(p, 'rage')), defPct: RAGE_DEF_PCT };
+}
+export function digInNumbers(p: P.PlayerData): { defPct: number; kbResistPct: number } {
+  const r = rankOf(p, 'dig_in');
+  return { defPct: at(DIG_DEF_PCT, r), kbResistPct: at(DIG_KB_RESIST_PCT, r) };
+}
+/** Shield HP granted by Mana Shield: its % of max MP (rounded, at least 1). */
+export function manaShieldPct(p: P.PlayerData, rank = rankOf(p, 'mana_shield')): number {
+  return at(MANA_SHIELD_PCT, rank);
+}
+export function manaShieldAmount(p: P.PlayerData): number {
+  return Math.max(1, Math.round((P.maxMp(p) * manaShieldPct(p)) / 100));
 }
 
 /** Soul Guard shield = 18% of max HP × effect scale. */
@@ -227,23 +237,26 @@ export function rankPreview(id: string, rank: number): string {
     return id === 'thorn_volley' ? `${a}% → ${b}% damage per thorn (×3)` : `${a}% → ${b}% damage`;
   }
   if (id === 'rage') {
-    const a = rageFlat(Math.max(1, rank)), b = rageFlat(next);
-    return `+${a.atk} attack / -${a.def} defense → +${b.atk} / -${b.def}`;
+    const a = at(RAGE_ATK_PCT, Math.max(1, rank)), b = at(RAGE_ATK_PCT, next);
+    return rank >= 5 ? `+${a}% attack / -${RAGE_DEF_PCT}% defense (max)` : `+${a}% → +${b}% attack · -${RAGE_DEF_PCT}% defense`;
   }
   if (id === 'soul_guard') {
     const k = (hp: number) => Math.round(18 * effectScale('soul_guard', hp));
     return `Shield ${k(rank)}% max HP → ${k(next)}%`;
   }
   if (id === 'dig_in') {
-    return `+50% defense for 60s`;
+    const a = Math.max(1, rank), b = next;
+    const kb = (r: number) => at(DIG_KB_RESIST_PCT, r);
+    return rank >= 5 ? `+${at(DIG_DEF_PCT, a)}% defense · ${kb(a)}% less knockback (max)`
+      : `+${at(DIG_DEF_PCT, a)}% → +${at(DIG_DEF_PCT, b)}% defense · ${kb(a)}% → ${kb(b)}% less knockback`;
   }
   if (id === 'spirit_flow') {
     const f = (rk: number) => spiritFlow(Math.max(1, rk));
     return `MP regen x${f(rank).regenMul.toFixed(1)} · +${f(rank).killMp} MP per kill → x${f(next).regenMul.toFixed(1)} · +${f(next).killMp}`;
   }
   if (id === 'mana_shield') {
-    const n = (rk: number) => Math.min(BOLT.shieldMaxPct, Math.round(BOLT.shieldBasePct * effectScale('mana_shield', rk)));
-    return `${n(Math.max(1, rank))}% less damage → ${n(next)}%`;
+    const n = (rk: number) => at(MANA_SHIELD_PCT, rk);
+    return rank >= 5 ? `Shield ${n(5)}% of max MP (max)` : `${n(Math.max(1, rank))}% of max MP → ${n(next)}%`;
   }
   return s.effect;
 }
@@ -270,14 +283,14 @@ export const TREE_LAYOUT: Record<string, { nodes: Record<string, TreeNodePos>; f
   warrior: {
     nodes: {
       power_strike: { c: 0, r: 1.5 },
-      earthbreaker: { c: 1, r: 0.5 }, dig_in: { c: 1, r: 1.5 }, rage: { c: 1, r: 2.5 },
-      flame_cleave: { c: 2, r: 1 },
+      earthbreaker: { c: 1, r: 0.5 }, rage: { c: 1, r: 1.5 },
+      flame_cleave: { c: 2, r: 0.5 }, dig_in: { c: 2, r: 1.5 },
       // v0.5.34: the Spirit branch (Soul Guard's old empty slot and the slot under it)
-      soul_drain: { c: 2, r: 2 }, soul_crush: { c: 3, r: 2 },
+      soul_drain: { c: 2, r: 2.5 }, soul_crush: { c: 3, r: 2.5 },
     },
     future: [
       { c: 0, r: 2.9, from: 'power_strike', label: 'later', family: 'basic' },
-      { c: 3, r: 1, from: 'flame_cleave', label: 'later', family: 'spiritual' },
+      { c: 3, r: 0.5, from: 'flame_cleave', label: 'later', family: 'spiritual' },
     ],
   },
   magician: {

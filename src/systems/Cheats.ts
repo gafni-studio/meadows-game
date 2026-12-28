@@ -107,7 +107,7 @@ export const COMMANDS: Record<string, Cmd> = {
       if (!id || !DB.skills[id]) throw new Error(`Unknown skill. Try: ${hits.slice(0, 8).join(', ')}`);
       const p = Game.player;
       const cur = Sk.rankOf(p, id);
-      const target = n == null ? cur + 1 : Math.max(0, Math.min(DB.skills[id].max_rank ?? 10, Math.floor(num(n, 'n'))));
+      const target = n == null ? cur + 1 : Math.max(0, Math.min(DB.skills[id].max_rank ?? 5, Math.floor(num(n, 'n'))));
       p.skillRanks[id] = target;
       if (target >= 1) {
         const bar = Sk.barOf(p);
