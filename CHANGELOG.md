@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.44
+- Pilgrim's Ascent (ported from PR #120 onto current main): Solhaven's east arch opens to Pilgrim's Road (Lv 10-11), Cairn Ridge (Lv 11-12) and the hidden Weeping Grotto. Crag Ram (approved cleanup) and the animated Ridge Hawk (replaces the Amber Shrine Moth) as rigged mobs, Curled Horn Flake / Speckled Eggshell junk wired, quest arc (Clear the Pilgrim's Road, Hides for the Forge, Hawks over the Ridge, The Lantern Pool) and Torin's forge. See `docs/v0.5.44.md`.
+
 ## v0.5.43
 - Ten sell-only junk drops, Forest Shrine altar (inspected for The Cold Shrine), Silk in the Veil, Carry the Warning East, Mire Toad Fiber fix, four Solhaven side quests (Cloaks for the Pass, Lamp-Post Repairs, Embers in the North, Quiet the Catacombs). Skeleton / Fire Imp / Stone Sentinel do not exist yet, so some items have no source and two hunts use stand-ins. See `docs/v0.5.43.md`.
 

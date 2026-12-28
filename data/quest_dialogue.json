@@ -839,6 +839,76 @@
         "The air smells cleaner already.",
         "Here. A little something for your pack."
       ]
+    },
+    {
+      "key": "ql_pa_road:1:ok",
+      "lines": [
+        "The arch is open. Pilgrim's Road runs east, over the stone mounds.",
+        "Crag Rams have claimed it. They charge anything that walks by.",
+        "Eight of them, and the pilgrims can pass again."
+      ]
+    },
+    {
+      "key": "ql_pa_road:2:wait",
+      "lines": [
+        "Eight Crag Rams on Pilgrim's Road. The pilgrims are waiting."
+      ]
+    },
+    {
+      "key": "ql_pa_road:2:done",
+      "lines": [
+        "The road is quiet. I could almost hear it breathe out.",
+        "Take these draughts. And go further east, if you dare: Cairn Ridge."
+      ]
+    },
+    {
+      "key": "ql_pa_hides:1:ok",
+      "lines": [
+        "The pilgrim rams grow good wool and good hide.",
+        "Bring me twelve Wool and eight Leather Scrap.",
+        "Then I will show you what my anvil can make."
+      ]
+    },
+    {
+      "key": "ql_pa_hides:2:wait",
+      "lines": [
+        "Twelve Wool and eight Leather Scrap. The anvil is ready when you are."
+      ]
+    },
+    {
+      "key": "ql_pa_hides:2:done",
+      "lines": [
+        "Thick wool, supple hide. Not a flaw in either.",
+        "Pilgrim's Blade, Pilgrim's Vest, Amber Charm. Bring me materials and I will forge them.",
+        "Ask at the bench."
+      ]
+    },
+    {
+      "key": "ql_pa_hawks:1:ok",
+      "lines": [
+        "The hawks of Cairn Ridge stoop at anyone on the high path, and the pilgrims turn back.",
+        "Eight of them should thin the flock. They glide low before they stoop, so a good swing reaches them."
+      ]
+    },
+    {
+      "key": "ql_pa_hawks:2:wait",
+      "lines": [
+        "Eight Ridge Hawks. The sky over the ridge is still too full of wings."
+      ]
+    },
+    {
+      "key": "ql_pa_hawks:2:done",
+      "lines": [
+        "The path is quiet again, as it should be.",
+        "Here, something for the road. You have earned a rest."
+      ]
+    },
+    {
+      "key": "ql_pa_relic:1:done",
+      "lines": [
+        "The pool brightens, warm as a lantern.",
+        "Something small and amber rises through the water and settles in your hand."
+      ]
     }
   ]
 }

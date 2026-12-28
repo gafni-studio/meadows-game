@@ -421,5 +421,27 @@
       "idle",
       "talk"
     ]
+  },
+  {
+    "id": "sun_ram",
+    "name": "Crag Ram (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
+  },
+  {
+    "id": "ridge_hawk",
+    "name": "Ridge Hawk (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death"
+    ]
   }
 ]

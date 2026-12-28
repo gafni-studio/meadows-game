@@ -1,0 +1,38 @@
+{
+  "tab": "forge_recipes",
+  "note": "v0.5.44: Master Torin's forge (Solhaven). Craft Pilgrim's gear for copper and ridge materials once Hides for the Forge is done. materials = item:qty list.",
+  "columns": [
+    "id",
+    "item_id",
+    "level",
+    "copper",
+    "materials",
+    "notes"
+  ],
+  "rows": [
+    {
+      "id": "forge_sunstone_blade",
+      "item_id": "sunstone_blade",
+      "level": 11,
+      "copper": 180,
+      "materials": "stone:10, bone:6, thick_hide:2",
+      "notes": "Weapon damage 21-25."
+    },
+    {
+      "id": "forge_sunstone_vest",
+      "item_id": "sunstone_vest",
+      "level": 11,
+      "copper": 140,
+      "materials": "wool:12, fur:10, leather_scrap:8",
+      "notes": "Defense 5-7."
+    },
+    {
+      "id": "forge_amber_charm",
+      "item_id": "amber_charm",
+      "level": 12,
+      "copper": 120,
+      "materials": "feather:12, sharp_tooth:2, bone:3",
+      "notes": "Defense 2-4. Gloves slot."
+    }
+  ]
+}

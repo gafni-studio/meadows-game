@@ -33,6 +33,8 @@ export const ASSUME = {
     // v0.5.29: the wolf is fast, the crawler slow, the Briar Boar walks like a Boar
     moss_wolf: 62, briar_boar: 42,
     // v0.5.34: the mouse scurries, the lantern wisp and the wraith drift, the widow skitters
+    // v0.5.44: Pilgrim's Ascent: the ram plods, the hawk glides
+    sun_ram: 38, ridge_hawk: 46,
     soul_silk_widow: 46, wraith: 40, default: 36 } as Record<string, number>,
   // Player movement (px/s, px/s², px/s). v0.1.3: 148 (was 190, ≈−22%).
   playerSpeed: 111, // v0.5.0: 25% slower (was 148)
@@ -96,6 +98,9 @@ export const MONSTER_FEEL: Record<string, MonsterFeel> = {
   // v0.5.34: the mouse is quick, the lantern wisp floats and burns close, the widow bites from a short rear-up, the wraith drifts in slowly
   soul_silk_widow: { acc: 13, eva: 9, kbRes: 0.45, range: 32, windupMs: [320, 480] },
   wraith: { acc: 14, eva: 14, kbRes: 0.35, range: 28, windupMs: [420, 600] },
+  // v0.5.44: the Crag Ram lowers its head (long tell, sturdy); the hawk is light and quick to stoop
+  sun_ram: { acc: 13, eva: 8, kbRes: 0.5, range: 40, windupMs: [440, 560] },
+  ridge_hawk: { acc: 14, eva: 14, kbRes: 0.2, range: 28, windupMs: [380, 540] },
   // v0.3.0 Whisperwood. Lurker: short pause, then a heavy lunge-bite (range ~30). Toad: tongue lash (range ~44).
   wisp: { acc: 11, eva: 12, kbRes: 0.1, range: 18, windupMs: [420, 620] },
   thornling: { acc: 12, eva: 12, kbRes: 0.2, range: 22, windupMs: [300, 480] },
@@ -136,7 +141,7 @@ export const SHOT_KIND: Record<string, { speed: number; tex: string; spin: numbe
  *  meleePx: a ranged mob that scratches instead when the player is this close (edge to edge).
  *  lungeVx: forward speed of the strike lunge (default 90).
  */
-export interface MobKind { fly?: boolean; hop?: { vy: number; vxMul: number; everyMs: [number, number] }; ambushTiles?: number; meleePx?: number; lungeVx?: number }
+export interface MobKind { fly?: boolean; dip?: { tiles: number; periodMs: number }; hop?: { vy: number; vxMul: number; everyMs: [number, number] }; ambushTiles?: number; meleePx?: number; lungeVx?: number }
 export const MOB_KIND: Record<string, MobKind> = {
   wisp: { fly: true },
   thornling: { hop: { vy: 210, vxMul: 2.2, everyMs: [260, 520] }, meleePx: 26 },
@@ -146,6 +151,8 @@ export const MOB_KIND: Record<string, MobKind> = {
   boar: { lungeVx: 220 },
   moss_wolf: { lungeVx: 200 }, // v0.5.29
   soul_silk_widow: { lungeVx: 200 },
+  ridge_hawk: { fly: true }, // the existing flyer dip (kinds.ts) brings it into melee reach
+  sun_ram: { lungeVx: 240 },
   briar_boar: { lungeVx: 250 },
   angry_bull: { lungeVx: 260 },
 };

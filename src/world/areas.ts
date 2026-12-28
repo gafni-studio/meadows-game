@@ -14,7 +14,7 @@ export interface Platform { x: number; y: number; w: number }
 export interface Block { x: number; w: number; h: number }
 export interface Climb { x: number; y0: number; y1: number; kind: 'ladder' | 'rope' | 'vine' | 'root' }
 export interface SpawnZone { x: [number, number]; y?: number; n?: number; fly?: number }
-export type Ambient = 'meadow' | 'hills' | 'river' | 'cave' | 'forest' | 'veil' | 'solhaven';
+export type Ambient = 'meadow' | 'hills' | 'river' | 'cave' | 'forest' | 'veil' | 'solhaven' | 'grotto';
 
 export interface AreaGeometry {
   widthTiles: number;
@@ -26,7 +26,7 @@ export interface AreaGeometry {
   hills?: [number, number];
   ambient?: Ambient;
   /** v0.3.2: draw this map from a painted tile kit (visuals only). */
-  kit: 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood' | 'solhaven';
+  kit: 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood' | 'solhaven' | 'sunlit_ridge' | 'weeping_grotto';
   safe: boolean;
   /** v0.5.2: a town: the Hero walks (slower, `walk` clip) instead of running. */
   town?: boolean;
@@ -57,7 +57,7 @@ export interface AreaGeometry {
   signs?: { x: number; text: string }[];
   /** v0.5.36: hidden landmarks (x tiles, `y` = ledge height): Up / E at one enters `to`, an `exit` returns, an `inspect` starts a quest. No portal ring. */
   /** v0.5.37: `solhaven_gate` props are sealed spoke arches (`label` over the arch; inspecting shows its lore, see systems/solhaven.ts). */
-  secrets?: { id: string; prop: 'hollow_oak' | 'ruined_arch' | 'lantern_shrine' | 'solhaven_gate' | 'forest_shrine_altar'; label?: string; x: number; y?: number; to?: string; arriveX?: number; arriveY?: number }[];
+  secrets?: { id: string; prop: 'hollow_oak' | 'ruined_arch' | 'lantern_shrine' | 'solhaven_gate' | 'forest_shrine_altar' | 'sun_arch_ruin' | 'grotto_lantern_pool'; label?: string; x: number; y?: number; to?: string; arriveX?: number; arriveY?: number }[];
 }
 
 /**
@@ -338,7 +338,7 @@ export const AREAS: Record<string, AreaGeometry> = {
       { id: 'spoke_vault', prop: 'solhaven_gate', label: 'Sunken Catacombs', x: 40 },
       { id: 'spoke_north', prop: 'solhaven_gate', label: 'Highland Sanctum', x: 69.5, y: 3 },
       { id: 'spoke_sky', prop: 'solhaven_gate', label: 'Skybridge Terrace', x: 105, y: 6 },
-      { id: 'spoke_east', prop: 'solhaven_gate', label: "Pilgrim's Ascent", x: 126 },
+      { id: 'spoke_east', prop: 'solhaven_gate', label: "Pilgrim's Ascent", x: 126, to: 'pilgrims_road', arriveX: 3 }, // v0.5.38: open
     ],
     npcs: [
       { id: 'kestrel', name: 'Captain Kestrel (Gatewarden)', x: 8, role: 'travel' },
@@ -348,6 +348,107 @@ export const AREAS: Record<string, AreaGeometry> = {
     ],
     portals: [{ x: 3, dir: 'west', arriveX: 106, arriveY: 4, frame: 'solhaven_gate' }],
     spawnZones: {},
+  },
+
+  // v0.5.38: Pilgrim's Ascent, 1/3 (Lv 10-11). East of Solhaven's arch, on Solhaven's own kit (sandstone, ladders, lamps): three stone mounds
+  // with ledges at 5 / 6 / 10 tiles, waystones, Crag Rams. Ledge widths keep the kit rule 128 + 256n px.
+  pilgrims_road: {
+    widthTiles: 120,
+    heightTiles: 16,
+    sky: 0xf2c28a,
+    ground: 'grass',
+    hills: [0xd9a46a, 0xb98a5a],
+    ambient: 'solhaven',
+    kit: 'solhaven',
+    safe: false,
+    spawnX: 4 * 32,
+    blocks: [
+      { x: 12, w: 26, h: 0.5 }, { x: 15, w: 20, h: 1 }, { x: 19, w: 12, h: 1.5 }, { x: 23, w: 4, h: 2 },
+      { x: 52, w: 34, h: 0.5 }, { x: 55, w: 28, h: 1 }, { x: 59, w: 20, h: 1.5 }, { x: 63, w: 12, h: 2 }, { x: 67, w: 4, h: 2.5 },
+      { x: 98, w: 16, h: 0.5 }, { x: 101, w: 10, h: 1 },
+    ],
+    platforms: [{ x: 14, y: 5, w: 13.75 }, { x: 56, y: 6, w: 21.25 }, { x: 62, y: 10, w: 11.25 }, { x: 100, y: 5, w: 8.75 }],
+    climbs: [
+      { x: 16, y0: 1, y1: 5, kind: 'ladder' }, { x: 57, y0: 1, y1: 6, kind: 'ladder' },
+      { x: 64, y0: 6, y1: 10, kind: 'ladder' }, { x: 102, y0: 1, y1: 5, kind: 'ladder' },
+    ],
+    decor: [],
+    secrets: [],
+    npcs: [],
+    portals: [{ x: 1, dir: 'west', arriveX: 124.5 }, { x: 118, dir: 'east', arriveX: 3 }],
+    spawnZones: {
+      sun_ram: [{ x: [6, 50] }, { x: [88, 116] }, { x: [15, 27], y: 5, n: 1 }, { x: [57, 76], y: 6, n: 2 }, { x: [100, 108], y: 5, n: 1 }],
+    },
+  },
+
+  // v0.5.38: Pilgrim's Ascent, 2/3 (Lv 11-12). A breezy limestone ridge over golden grass: three tiers of ledges (6 / 11 / 15), the high overlook holds
+  // the Overlook Arch (the hidden way into the Weeping Grotto). Crag Rams below, Ridge Hawks circling over every tier.
+  sunlit_ridge: {
+    widthTiles: 130,
+    heightTiles: 22,
+    sky: 0xf2c28a,
+    ground: 'grass',
+    hills: [0xe0b878, 0xc49a5c],
+    ambient: 'solhaven',
+    kit: 'sunlit_ridge',
+    safe: false,
+    spawnX: 4 * 32,
+    blocks: [
+      { x: 10, w: 30, h: 0.5 }, { x: 13, w: 24, h: 1 }, { x: 17, w: 16, h: 1.5 }, { x: 21, w: 8, h: 2 },
+      { x: 58, w: 30, h: 0.5 }, { x: 61, w: 24, h: 1 }, { x: 65, w: 16, h: 1.5 }, { x: 69, w: 8, h: 2 },
+      { x: 104, w: 22, h: 0.5 }, { x: 107, w: 16, h: 1 },
+    ],
+    platforms: [
+      { x: 12, y: 6, w: 16.25 }, { x: 20, y: 11, w: 11.25 },
+      { x: 60, y: 6, w: 21.25 }, { x: 66, y: 11, w: 13.75 }, { x: 70, y: 15, w: 8.75 },
+      { x: 106, y: 6, w: 13.75 },
+    ],
+    climbs: [
+      { x: 14, y0: 1, y1: 6, kind: 'ladder' }, { x: 22, y0: 6, y1: 11, kind: 'ladder' },
+      { x: 62, y0: 1, y1: 6, kind: 'ladder' }, { x: 68, y0: 6, y1: 11, kind: 'ladder' }, { x: 72, y0: 11, y1: 15, kind: 'ladder' },
+      { x: 108, y0: 1, y1: 6, kind: 'ladder' },
+    ],
+    decor: [],
+    secrets: [{ id: 'sun_arch', prop: 'sun_arch_ruin', x: 75, y: 15, to: 'weeping_grotto', arriveX: 4 }],
+    npcs: [],
+    portals: [{ x: 1, dir: 'west', arriveX: 116.5 }],
+    spawnZones: {
+      sun_ram: [{ x: [6, 50], n: 1 }, { x: [84, 125], n: 1 }, { x: [13, 27], y: 6, n: 1 }, { x: [61, 80], y: 6, n: 1 }, { x: [107, 119], y: 6, n: 1 }],
+      ridge_hawk: [
+        { x: [14, 27], y: 6, n: 1, fly: 0.35 }, { x: [21, 30], y: 11, n: 1, fly: 0.35 }, { x: [62, 80], y: 6, n: 1, fly: 0.35 },
+        { x: [67, 79], y: 11, n: 1, fly: 0.35 }, { x: [8, 125], n: 1, fly: 0.35 },
+      ],
+    },
+  },
+
+  // v0.5.38: Pilgrim's Ascent, 3/3: the Weeping Grotto (Lv 11-12), hidden behind the Overlook Arch on Cairn Ridge. No portal ring: Up / E at the arch.
+  // A mossy cistern with two low mounds, two ledges and a high shelf; the lantern pool (and the Grotto Relic's secret quest) glows on the shelf.
+  weeping_grotto: {
+    widthTiles: 64,
+    heightTiles: 18,
+    sky: 0x5f7f78,
+    ground: 'moss',
+    hills: [0x4c6a5e, 0x3e5a4c],
+    ambient: 'grotto',
+    kit: 'weeping_grotto',
+    safe: false,
+    spawnX: 6 * 32,
+    blocks: [{ x: 8, w: 12, h: 0.5 }, { x: 11, w: 6, h: 1 }, { x: 40, w: 14, h: 0.5 }, { x: 43, w: 8, h: 1 }],
+    platforms: [{ x: 14, y: 5, w: 11.25 }, { x: 34, y: 5, w: 11.25 }, { x: 24, y: 9, w: 8.75 }],
+    climbs: [{ x: 16, y0: 1, y1: 5, kind: 'ladder' }, { x: 36, y0: 0, y1: 5, kind: 'ladder' }, { x: 24.5, y0: 5, y1: 9, kind: 'ladder' }],
+    decor: [],
+    secrets: [
+      { id: 'sun_arch_exit', prop: 'sun_arch_ruin', x: 3.5, to: 'sunlit_ridge', arriveX: 75, arriveY: 15 },
+      { id: 'grotto_pool', prop: 'grotto_lantern_pool', x: 28.5, y: 9 },
+    ],
+    npcs: [],
+    portals: [],
+    spawnZones: {
+      ridge_hawk: [
+        { x: [8, 56], n: 2, fly: 0.35 }, { x: [15, 24], y: 5, n: 1, fly: 0.35 }, { x: [35, 44], y: 5, n: 1, fly: 0.35 },
+        { x: [25, 32], y: 9, n: 1, fly: 0.35 }, { x: [8, 56], n: 1, fly: 0.35 },
+      ],
+    },
   },
 
   // v0.3.0: the misty forest north of Meadow East. Wren's camp at the west edge; the forest floor (a raised
