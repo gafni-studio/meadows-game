@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.51
+- Lag pass 4: WebGL context no longer uses a 4x MSAA 1080p back buffer (`antialiasGL: false`) and asks for the high-performance GPU; HUD repaints at 20 Hz instead of every frame; `scripts/perf.mjs` reports JS time per frame. Software-GL frame time -20..24%; see `docs/v0.5.51.md`.
+
 ## v0.5.49
 - Old Bone retired; Bone (Uncommon) drops 5-8% from Boar, Angry Bull, Moss Wolf and Briar Boar. Rank 5 recipes that used Feather / Wool now use Bone.
 - Skills: Training Scrolls on every rank of every skill; Rank 1-2 cuts (Power Strike, Rage, Dig In, Magic Bolt, Mana Shield, Thorn Volley, Spirit Flow); locked skills no longer show costs; Chain Spark follows Fire Bolt and Root Lash sits after Thorn Volley.
