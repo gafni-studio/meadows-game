@@ -10,6 +10,7 @@
  * Bellanger, built by scripts/build-art.py into public/art/. See CREDITS.md.
  */
 import { DB } from '../data/db';
+import { iconData } from './iconData';
 
 export interface SpriteSlot {
   /** Fixed display size in px. */
@@ -139,7 +140,7 @@ export const DROP_SIZE = 26;
 const ICON_ALIAS: Record<string, string> = { short_sword: 'wooden_sword', briar_staff: 'briar_staff_v2', town_scroll: 'town_scroll_v2' }; // v0.5.34: v2 icons
 const iconName = (id: string) => ICON_ALIAS[id] ?? (DB.gear[id] ? id.replace(/^(leather|hide)_/, (_, s) => `${s}2_`) : id);
 for (const id of Object.keys(DB.items)) {
-  SPRITES[`icon.${id}`] = { w: DROP_SIZE, h: DROP_SIZE, color: 0xbdbdbd, file: `${A}icons-chibi/${iconName(id)}.png` }; // v0.4.3: chibi icons
+  SPRITES[`icon.${id}`] = { w: DROP_SIZE, h: DROP_SIZE, color: 0xbdbdbd, file: iconData(iconName(id)) }; // v0.4.3: chibi icons
 }
 
 export function iconKey(itemId: string): string {
