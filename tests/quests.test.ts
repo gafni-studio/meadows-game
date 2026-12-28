@@ -48,7 +48,7 @@ describe('a fresh Hero', () => {
     expect(step(p, 'ql_intro').done).toBe(true);
     for (const m of MATERIALS) expect(p.inventory[m] ?? 0, m).toBe(before[m] ?? 0);
     const gifts = rewards.filter((r) => !r.final).map((r) => r.rows.join());
-    expect(gifts).toEqual(['5 Copper', '2× Blueberry', '1× Meadow Dew', '1× Clear Dew', '2× Strawberry']); // v0.5.10: eight steps
+    expect(gifts).toEqual(['5 Copper', '2× Blueberry', '5× Meadow Dew', '5× Clear Dew', '2× Strawberry']); // v0.5.10: eight steps
     const done = rewards.find((r) => r.final)!;
     expect(done.name).toBe('Welcome to Sunfield');
     expect(done.rows).toEqual(['30 XP']);
@@ -135,7 +135,7 @@ describe('Path of the Warrior and Path of the Magician', () => {
     expect(Q.markerFor(p, 'tamsin')).toBe('?');
     talk(p, 'tamsin');
     expect(Q.pathRevealed(p, 'magician')).toBe(true);
-    expect(rewards.at(-1)!.rows).toEqual(['60 XP', '30 Copper', '1× Clear Dew', 'Magician Path revealed', 'Magic Bolt training is now open']);
+    expect(rewards.at(-1)!.rows).toEqual(['60 XP', '30 Copper', '5× Clear Dew', 'Magician Path revealed', 'Magic Bolt training is now open']);
   });
 });
 
@@ -281,7 +281,7 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     expect(Q.isDone(p, 'ql_antlers')).toBe(true);
     expect(rewards.at(-1)!.rows).toEqual(['240 XP', '70 Copper', '3× Nature Essence']);
     const gained = Object.keys(p.inventory).filter((id) => (p.inventory[id] ?? 0) > (before[id] ?? 0));
-    expect(gained.filter((id) => !['wisp_glimmer', 'nature_essence', 'meadow_dew'].includes(id))).toEqual([]);
+    expect(gained.filter((id) => !['wisp_glimmer', 'nature_essence', 'meadow_dew', 'spring_draught'].includes(id))).toEqual([]);
   });
 });
 

@@ -1224,10 +1224,12 @@ export class Hud {
       const n = Ex.maxBatches(p, gid);
       box.innerHTML = `<div class="pv-name">${esc(it.name)}</div><div class="pv-type">give ${Ex.SWAP_IN}</div>
         <p>You have ${have}. ${n ? `You can make ${n} swap${n > 1 ? 's' : ''}.` : `Need ${Ex.SWAP_IN} to swap.`}</p>
-        <div class="pv-act">${n ? 'Enter: choose this to give' : 'Not enough'}</div>`;
+        <div class="pv-btns">${n ? (this.exGive === gid ? '<button disabled>Chosen to give</button>' : `<button data-exgive="${gid}">Give ${Ex.SWAP_IN} ${esc(it.name)}</button>`) : '<button disabled>Not enough</button>'}</div>
+        <div class="pv-act">${n ? 'Enter: choose this to give' : ''}</div>`; // v0.5.58: clickable buttons
     } else {
       box.innerHTML = `<div class="pv-name">${esc(it.name)}</div><div class="pv-type">take ${Ex.SWAP_OUT}</div>
         <p>${this.exGive ? `${Ex.SWAP_IN} ${esc(DB.items[this.exGive].name)} for 1 ${esc(it.name)}. You have ${have}.` : ''}</p>
+        <div class="pv-btns">${this.exGive ? `<button data-exget="${id}">Swap for 1 ${esc(it.name)}</button>` : ''}</div>
         <div class="pv-act">Enter: swap</div>`;
     }
   }
@@ -1296,7 +1298,7 @@ export class Hud {
     if (panel === 'skills' && this.highlightSkill) this.highlightSkill = null; // v0.3.1: the pulse ends on the first click
     // v0.5.53: a second mouse click on the already-selected entry deselects it (detail pane empties)
     const entry = t.classList.contains('tile') || t.classList.contains('pnode');
-    if (panel && d.key && entry && !this.viaKey && !this.held && SELECT_ONLY.has(panel) && (this.sel[panel] === d.key || t.classList.contains('sel')) && !d.equip && !d.unequip) {
+    if (panel && d.key && entry && !this.viaKey && !this.held && SELECT_ONLY.has(panel) && panel !== 'skills' && (this.sel[panel] === d.key || t.classList.contains('sel')) && !d.equip && !d.unequip) {
       this.sel[panel] = 'none'; this.applySelection(panel); t.blur(); return;
     }
     if (panel && d.key) this.sel[panel] = d.key;
@@ -1313,7 +1315,6 @@ export class Hud {
     if (d.dlg === 'back') { this.backTalk(); t.blur(); return; }
     if (d.dollslot) { this.sel.stats = this.sel.stats === `slot:${d.dollslot}` && !this.viaKey ? 'none' : `slot:${d.dollslot}`; this.renderPanels(); return; } // v0.5.53: second click deselects
     if (d.menu) { this.switchMenu(d.menu as MenuPanel); t.blur(); return; }
-    if (d.line && t.classList.contains('jr-row') && !this.viaKey && t.classList.contains('sel')) { this.sel.journal = 'none'; this.renderPanels(); return; } // v0.5.53: second click deselects
     if (d.jtab) { journalTab.current = d.jtab as JTab; this.sel.journal = undefined; }
     else if (d.pinrow || d.pin) { this.pinQuest((d.pinrow ?? d.pin)!); }
     else if (d.close) this.close(d.close as Panel);

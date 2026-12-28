@@ -129,7 +129,7 @@
     {
       "key": "ql_dirt_path:1:ok",
       "lines": [
-        "There you are. Level three already — the west meadow must be getting small.",
+        "There you are. You’ve grown strong already. The west meadow must be getting small.",
         "Try the other gate. East of town the grass climbs into hills, and past them the Banks begin. A river, then a cave.",
         "Crows keep the east meadow. Four of them. They steal more than seeds.",
         "Clear them, then walk on through. I’ll be here, pretending not to worry."
@@ -277,23 +277,14 @@
     {
       "key": "ql_hot:0:start",
       "lines": [
-        "Level six. You’re stirring the dirt now.",
-        "Fire wants a spark first. Bring me a Smoldering Scale from the Ember Beetles in the Banks.",
-        "And a strong arm, ten strength at least, or it will burn you worse than the beetle."
+        "Wow, you’ve gotten strong. You’re stirring the dirt now.",
+        "Fire wants a spark first. Bring me a Smoldering Scale from the Ember Beetles in the Banks."
       ]
     },
     {
       "key": "ql_hot:1:need",
       "lines": [
-        "No scale yet. The Ember Beetles in the Banks carry them.",
-        "Bring me one, and bring a strong arm to hold it."
-      ]
-    },
-    {
-      "key": "ql_hot:1:gate",
-      "lines": [
-        "I can feel the heat on that scale. You’re not ready for the rest of it.",
-        "Keep it. Come back when your arm can carry the lesson."
+        "No scale yet. The Ember Beetles in the Banks carry them."
       ]
     },
     {
@@ -326,7 +317,7 @@
       "key": "ql_hot:3:done",
       "lines": [
         "A clean, hot edge.",
-        "Flame Cleave training is open. Elemental Essence will teach it."
+        "Take this Fire Shard and the Essence. Fire teaches well when you let it."
       ]
     },
     {
@@ -621,7 +612,7 @@
     {
       "key": "ql_sol_welcome:1:ok",
       "lines": [
-        "Level ten, and you found our gate. Welcome to Solhaven.",
+        "You’ve grown strong, and you found our gate. Welcome to Solhaven.",
         "I am Orion. I keep the Council Hall and the city's old stories.",
         "Lyra keeps the Apothecary, just up the terrace. Captain Kestrel keeps the west gate. Go and say hello."
       ]
