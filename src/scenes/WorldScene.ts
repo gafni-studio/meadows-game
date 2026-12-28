@@ -252,7 +252,6 @@ export class WorldScene extends Phaser.Scene {
         });
       }
       ensureNamed(this);
-      initColdAltar(this);
     }
 
     this.climbCue = undefined; // the old text died with the previous scene run
@@ -262,6 +261,7 @@ export class WorldScene extends Phaser.Scene {
     this.physics.add.collider(this.drops, this.blockGroup);
     buildAmbient(this);
     buildSecrets(this);
+    initColdAltar(this); // v0.5.74: after buildSecrets, so the altar spot exists when the lit state is drawn
 
     // v0.5.9: small dark rounded tag (drawn by drawPromptTag) with bold cream text at name-label size and an "E" key-cap.
     this.promptBg = this.add.graphics().setDepth(29).setVisible(false);
