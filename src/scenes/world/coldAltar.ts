@@ -17,9 +17,23 @@ const AMBUSH = 3;
 
 export function initColdAltar(scene: WorldScene): void {
   if (scene.areaId !== 'forest_shrine') return;
-  const onRelit = () => ambush(scene);
+  if (wraithsHaunt(Game.player)) lightAltar(scene, false); // v0.5.74: lit for good, incl. reloads and saves that finished the quest
+  const onRelit = () => { lightAltar(scene, true); ambush(scene); };
   Game.events.on('altar-relit', onRelit);
   scene.events.once('shutdown', () => Game.events.off('altar-relit', onRelit));
+}
+
+/** v0.5.74: the relit altar: a warm flame and halo over the prop (no lit art exists; code-drawn, rebuilt on every visit). */
+function lightAltar(scene: WorldScene, animate: boolean): void {
+  const altar = scene.secrets.find((s) => s.id === 'cold_altar');
+  if (!altar || scene.children.getByName('cold_altar_lit')) return;
+  const x = altar.x, y = altar.y - 40;
+  const halo = scene.add.circle(x, y, 26, 0xffb347, 0.28).setBlendMode(1 /* ADD */).setDepth(1.7).setName('cold_altar_lit');
+  const flame = scene.add.ellipse(x, y, 7, 13, 0xffd27a, 0.95).setBlendMode(1 /* ADD */).setDepth(1.71);
+  const core = scene.add.ellipse(x, y + 2, 3, 7, 0xfff6d0, 1).setDepth(1.72);
+  scene.tweens.add({ targets: [flame, core], scaleY: 1.25, scaleX: 0.85, yoyo: true, repeat: -1, duration: 260, ease: 'Sine.easeInOut' });
+  scene.tweens.add({ targets: halo, scale: 1.15, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.easeInOut' });
+  if (animate) for (const o of [halo, flame, core]) { const a = o.alpha; o.setAlpha(0); scene.tweens.add({ targets: o, alpha: a, duration: 500 }); }
 }
 
 function ambush(scene: WorldScene): void {
