@@ -52,7 +52,7 @@ import * as Fx from '../systems/CombatFx';
 const BOLT_BELT = 21; // v0.5.0: px above the feet where spells leave and fly (the Hero's belt)
 const BOLT_TIP = { dx: 29, dy: -32 }; // fallback only (no rig): the tip at the cast event; the live tip comes from heroSwordTip
 import { buildTerrain, GROUND_H } from './world/terrain';
-import { playerInput, regen, die } from './world/player';
+import { playerInput, regen, die, letGo } from './world/player';
 import { fireShot, updateShots } from './world/projectiles';
 import { buildNpcs, updateMarkers, ensureNamed } from './world/npcs';
 import { spiritBurst } from '../systems/spiritFx'; // v0.5.34
@@ -1034,7 +1034,10 @@ export class WorldScene extends Phaser.Scene {
     if (dmg > 0) playSfx('hurt');
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     const nudge = contact ? CONTACT.kbScale : 1;
-    body.setVelocity(Math.sign(this.player.x - fromX || 1) * PLAYER_HIT_KB.vx * nudge, PLAYER_HIT_KB.vy * nudge);
+    // v0.5.63: a hit on a rope/ladder knocks him off with gravity back on, a small sideways nudge and no upward launch
+    const wasClimbing = !!this.climbing;
+    if (wasClimbing) { letGo(this); this.climbCooldownUntil = Game.now + 400; }
+    body.setVelocity(Math.sign(this.player.x - fromX || 1) * PLAYER_HIT_KB.vx * (wasClimbing ? 0.4 : nudge), wasClimbing ? 0 : PLAYER_HIT_KB.vy * nudge);
     this.floatText(this.player.x, this.player.y - 60, p.cheats.god ? 'GOD' : `-${dmg}`, digging ? '#c4a06a' : '#ff6b6b', 16);
     if (p.hp <= 0) die(this);
   }
