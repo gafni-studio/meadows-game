@@ -593,7 +593,7 @@ export const EXCHANGE_LEVEL = 5;
 
 export function greeting(npc: string): TalkResult | null {
   if (npc === 'ila') {
-    return say('ila', ['Not yet. My bench is for those who have seen a little more of the world.', `Come back at level ${EXCHANGE_LEVEL}. Calden will see to you until then.`]);
+    return say('ila', ['Not yet. My bench is for those who have seen a little more of the world.', "Come back once you’re strong enough. Calden will see to you until then."]);
   }
   if (npc === 'tamsin') {
     return say('tamsin', [
