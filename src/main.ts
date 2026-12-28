@@ -60,6 +60,10 @@ const game = new Phaser.Game({
   // v0.4.0: painted art is smoothed; the old pixel sprites are set to NEAREST per texture (BootScene).
   pixelArt: false,
   antialias: true,
+  // v0.5.50: Phaser's `antialiasGL` defaults to true, i.e. a 4x MSAA 1920x1080 back buffer that is resolved every frame: ~33 MB of
+  // extra bandwidth per frame, which hurts on integrated GPUs, and the art is textured quads with linear filtering, so MSAA adds
+  // nothing visible. `high-performance` asks dual-GPU laptops for the discrete GPU instead of the integrated one.
+  render: { antialiasGL: false, powerPreference: 'high-performance' },
   backgroundColor: '#1d2a1f',
   // v0.5.22: Arcade's default fixed 60 Hz step moved bodies only every other frame on a 120 Hz display (move, freeze, move...),
   // which read as stutter while running and jumping. Step with the real frame delta instead, so motion is smooth at any refresh rate.

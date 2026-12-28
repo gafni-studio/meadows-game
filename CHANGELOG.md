@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.50
+- Lag pass 4: WebGL context no longer uses a 4x MSAA 1080p back buffer (`antialiasGL: false`) and asks for the high-performance GPU; HUD repaints at 20 Hz instead of every frame; damage numbers rasterise their text once instead of three times. Software-GL frame time -20..24%; see `docs/v0.5.50.md`.
+
 ## v0.5.47
 - UI polish from Oded's playthrough: Skills window keeps one width before and after a Path; slimmer buttons and lighter body text; redundant control hints removed.
 - Shop: wider frame with parchment tabs, full gear stats with a diff against the worn piece, yellow quest mark, nothing selected after a sale, quantity slider for stacks.
