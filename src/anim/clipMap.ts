@@ -77,6 +77,7 @@ export const MOB_RIGS: Record<string, { rig: string; clips: ClipSet; size: numbe
   'wisp', 'old_stump', 'thornling', 'moss_lurker', 'mire_toad', 'hollow_stag',
   // v0.5.34: the forest / spirit mobs, all rigged (no static PNG mobs remain)
   'moss_wolf', 'briar_boar', 'soul_silk_widow', 'wraith',
+  'sun_ram', 'ridge_hawk', // v0.5.44: Pilgrim's Ascent
 ].map((id) => [id, { rig: id === 'moss_wolf' ? 'wolf' : id === 'golden_sheep' ? 'wool_sheep' : id, clips: MOB, size: 0.85 }])); // v0.5.34: the Wolf (id moss_wolf) uses the plain wolf rig
 
 /** v0.5.28: every clip that counts as a swing in progress (random basics + the up-attack); the down strike reuses smash_v2. */

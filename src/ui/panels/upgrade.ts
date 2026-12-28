@@ -3,6 +3,7 @@ import { DB } from '../../data/db';
 import { Game } from '../../systems/GameState';
 import { displayName } from '../../systems/Gear';
 import * as U from '../../systems/Upgrade';
+import * as F from '../../systems/Forge';
 import { iconUrl } from '../../art/sprites';
 import { esc, hint } from '../Hud';
 import { reqBox } from '../req';
@@ -20,14 +21,34 @@ export function renderUpgrade(vendor: 'Calden' | 'Wren' | 'Torin' = 'Calden'): v
     return `<button class="tile t-gear${cls}" data-nav data-key="up:${g.uid}" data-upg="${g.uid}">
       <img src="${iconUrl(g.itemId)}" alt=""><span class="qty">${worn.has(g.uid) ? 'worn' : ''}</span><span class="price">${esc(tail)}</span></button>`;
   }).join('');
-  $('#p-upgrade').innerHTML = `<div class="frame-title">${vendor}'s Gear Upgrade<button class="x" data-close="upgrade">×</button></div>
-    <p class="muted">Up to +${U.MAX_UPGRADE}. Always works. Copper: ${p.coins}</p>
-    <div class="split"><div class="grid sk">${rows || '<p class="muted">No gear to improve.</p>'}</div><div class="preview" id="upgrade-preview"></div></div>
+  // v0.5.38: Torin's forge: the forge recipes come first, once Hides for the Forge is done
+  const forge = vendor === 'Torin' && F.forgeOpen(p) ? F.RECIPES.map((r) => {
+    const plan = F.planFor(p, r.id)!;
+    return `<button class="tile t-gear${plan.ok ? '' : ' dim'}" data-nav data-key="fg:${r.id}" data-forge="${r.id}">
+      <img src="${iconUrl(r.itemId)}" alt=""><span class="qty">forge</span><span class="price">${r.copper}c</span></button>`;
+  }).join('') : '';
+  $('#p-upgrade').innerHTML = `<div class="frame-title">${vendor}'s ${forge ? 'Forge &amp; ' : ''}Gear Upgrade<button class="x" data-close="upgrade">×</button></div>
+    <p class="muted">${forge ? 'Forge gear, or ' : ''}Upgrade up to +${U.MAX_UPGRADE}. Always works. Copper: ${p.coins}</p>
+    <div class="split"><div class="grid sk">${forge}${rows || (forge ? '' : '<p class="muted">No gear to improve.</p>')}</div><div class="preview" id="upgrade-preview"></div></div>
     ${hint('←↑↓→ select · Enter upgrade · Esc close')}`;
+}
+
+function renderForgePreview(box: HTMLElement, id: string): void {
+  const p = Game.player;
+  const plan = F.planFor(p, id);
+  if (!plan) { box.innerHTML = '<p class="muted">Select a piece.</p>'; return; }
+  const d = DB.gear[plan.recipe.itemId];
+  const stat = d.weapon_damage ? `Weapon damage ${d.weapon_damage_min}-${d.weapon_damage_max}` : `Defense ${d.defense_min}-${d.defense_max}`;
+  box.innerHTML = `<div class="pv-name">${esc(DB.items[plan.recipe.itemId].name)}</div><div class="pv-type">Forge · ${esc(stat)}${d.slot === 'gloves' ? ' (gloves slot)' : ''}</div>
+    <p class="muted">${esc(d.description ?? "")}</p>
+    ${reqBox('Needs', [{ ok: plan.levelOk, name: 'Level', have: p.level, need: plan.recipe.level }, { ok: plan.copperOk, name: 'Copper', have: p.coins, need: plan.recipe.copper }, ...plan.needs.map((n) => ({ ok: n.ok, name: n.name, have: n.have, need: n.need }))])}
+    ${plan.ok ? `<div class="pv-btns"><button data-forge="${id}">Forge</button></div>` : ''}
+    <div class="pv-act">${plan.ok ? 'Enter: forge' : 'Not enough yet'}</div>`;
 }
 
 export function renderUpgradePreview(box: HTMLElement, el: HTMLElement): void {
   const p = Game.player;
+  if (el.dataset.forge) { renderForgePreview(box, el.dataset.forge); return; }
   const g = el.dataset.upg ? p.gearItems[el.dataset.upg] : undefined;
   if (!g) { box.innerHTML = '<p class="muted">Select a piece.</p>'; return; }
   const d = DB.gear[g.itemId];

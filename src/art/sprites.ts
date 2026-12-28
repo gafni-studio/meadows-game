@@ -67,6 +67,9 @@ export const SPRITES: Record<string, SpriteSlot> = {
   // v0.5.34: every forest / spirit mob is a rig now (rigs/<id>/); these slots only size the hit box and the puppet (no PNGs).
   'monster.moss_wolf': { w: 46, h: 42, color: 0x5a6a4a, shape: 'roundrect' },
   'monster.briar_boar': { w: 54, h: 42, color: 0x6a4a3a, shape: 'roundrect' },
+  // v0.5.38: Pilgrim's Ascent rigs (slot h = drawn px / 3.2 / 0.85: Ram ~125 px, Hawk ~84 px)
+  'monster.sun_ram': { w: 52, h: 46, color: 0xd9b46a, shape: 'roundrect' },
+  'monster.ridge_hawk': { w: 40, h: 31, color: 0xb8864a, shape: 'roundrect' },
   'monster.soul_silk_widow': { w: 46, h: 36, color: 0x6a5a8a, shape: 'roundrect' },
   'monster.wraith': { w: 38, h: 54, color: 0x9ab4c8, shape: 'roundrect' },
   'monster.default': { w: 32, h: 32, color: 0xcc3355, shape: 'roundrect' },

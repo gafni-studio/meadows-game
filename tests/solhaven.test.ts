@@ -56,10 +56,14 @@ describe('v0.5.37 Solhaven gate and city', () => {
     expect(plat).toBeTruthy();
     expect(s.climbs!.some((c) => c.y1 === nook.y && c.y0 === groundAt(s, c.x) && c.x >= plat!.x && c.x <= plat!.x + plat!.w)).toBe(true);
   });
-  it('four sealed spokes, each with lore', () => {
+  it("four arches: Pilgrim's Ascent is open (v0.5.44), the other three sealed with lore", () => {
     const arches = AREAS.solhaven.secrets!.filter((x) => x.prop === 'solhaven_gate');
     expect(arches.map((a) => a.label).sort()).toEqual(['Highland Sanctum', "Pilgrim's Ascent", 'Skybridge Terrace', 'Sunken Catacombs']);
-    for (const a of arches) { expect(a.to, a.id).toBeUndefined(); expect(SPOKES[a.id].lore.length, a.id).toBeGreaterThan(20); }
+    for (const a of arches) {
+      if (a.id === 'spoke_east') { expect(a.to).toBe('pilgrims_road'); continue; }
+      expect(a.to, a.id).toBeUndefined();
+      expect(SPOKES[a.id].lore.length, a.id).toBeGreaterThan(20);
+    }
   });
   it('a Lv 1-9 Hero never respawns or scrolls to Solhaven; a Lv 10 Hero from Dirt Banks East does', () => {
     expect(nearestStop('dirt_banks_east', 9)).not.toBe('solhaven');

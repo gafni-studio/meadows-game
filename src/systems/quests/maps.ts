@@ -29,6 +29,9 @@ export const COLLECT: Record<string, Record<string, number>> = {
   'ql_silk_veil:2': { wrapped_silk_parcel: 2 },
   'ql_sol_cloaks:2': { wool: 8, fur: 8, thick_hide: 2 },
   'ql_sol_lamps:2': { stone: 8, earth_shard: 4 }, // Metal Scrap has no source yet; Iron Ore is too rare (2.5%)
+  // v0.5.44: Pilgrim's Ascent
+  'ql_pa_hides:2': { wool: 12, leather_scrap: 8 },
+  'ql_pa_relic:1': { soul_shard: 1 }, // the Weeping Grotto lantern pool (INSPECT), no NPC
 };
 /** Items shown as progress on a step before they are turned in (not consumed there). */
 export const PREVIEW: Record<string, Record<string, number>> = {
@@ -74,6 +77,8 @@ export const HUNT: Record<string, Record<string, number>> = {
   'ql_silk_veil:2': { soul_silk_widow: 6 },
   'ql_cold_shrine:1': { wraith: 6 }, // plus inspecting the altar (INSPECT_STEP)
   'ql_sol_embers:2': { ember_beetle: 10 }, // stand-in for Fire Imps (not in the game yet)
+  'ql_pa_road:2': { sun_ram: 8 }, // v0.5.44: Pilgrim's Ascent
+  'ql_pa_hawks:2': { ridge_hawk: 8 },
 };
 /** v0.5.43: where the tracker points a hunt step when the foes live in several areas (default: first area with a spawn zone). */
 export const HUNT_AREA: Record<string, string> = {
@@ -104,6 +109,7 @@ export const TALKSTEP = new Set([
   'ql_hunt_1:1', 'ql_hunt_2:1', 'ql_hunt_3:1', 'ql_shrine_hunt:1', 'ql_shrine_word:1', 'ql_shrine_word:2', 'ql_shrine_word:3', // v0.5.29
   'ql_sol_welcome:1', 'ql_sol_welcome:2', 'ql_sol_welcome:3', 'ql_sol_welcome:4', 'ql_sol_forge:1', 'ql_sol_reagent:1', 'ql_sol_bounty:1', // v0.5.37: Solhaven
   'ql_silk_veil:1', 'ql_cold_shrine:2', 'ql_warning_east:1', 'ql_warning_east:2', 'ql_sol_cloaks:1', 'ql_sol_lamps:1', 'ql_sol_embers:1', // v0.5.43
+  'ql_pa_road:1', 'ql_pa_hides:1', 'ql_pa_hawks:1', // v0.5.44: Pilgrim's Ascent
 ]);
 /** Steps where the NPC only answers "not yet" (the player is doing something). */
 export const WAIT_ONLY = new Set(['ql_quiet_work:2', 'ql_magician:2', 'ql_mist:2', 'ql_hollow:2', 'ql_hollow:3']);
@@ -157,6 +163,10 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   ql_sol_cloaks: (p) => isDone(p, 'ql_sol_welcome'),
   ql_sol_lamps: (p) => isDone(p, 'ql_sol_welcome'),
   ql_sol_embers: (p) => isDone(p, 'ql_sol_welcome'),
+  // v0.5.44: Pilgrim's Ascent: Kestrel first (after Gate-Ready), then Torin and Lyra (Lv 11)
+  ql_pa_road: (p) => p.level >= SOLHAVEN_LEVEL && isDone(p, 'ql_sol_bounty'),
+  ql_pa_hides: (p) => p.level >= 11 && isDone(p, 'ql_pa_road'),
+  ql_pa_hawks: (p) => p.level >= 11 && isDone(p, 'ql_pa_road'),
 };
 /** Quests Calden starts by talking (marker `!`), once the condition holds. */
 export const TALK_START: Record<string, (p: P.PlayerData) => boolean> = {
@@ -179,12 +189,14 @@ export const PATH_REVEAL: Record<string, string> = { ql_warrior: 'Warrior Path r
 // ───────────────────────── v0.5.36: secret quests ─────────────────────────
 // Hidden until triggered: no `!` anywhere beforehand (a line shows in the journal and over its NPC only once started).
 /** Inspecting a hidden landmark (secret id) starts / finishes this line. */
-export const INSPECT: Record<string, string> = { lantern_shrine: 'ql_secret_shrine', solhaven_nook: 'ql_sol_nook' }; // v0.5.37: + the Solhaven rooftop nook
+export const INSPECT: Record<string, string> = { lantern_shrine: 'ql_secret_shrine', solhaven_nook: 'ql_sol_nook', grotto_pool: 'ql_pa_relic' }; // v0.5.37: + the Solhaven rooftop nook; v0.5.44: + the Weeping Grotto pool
 /**
  * v0.5.43: a landmark (secret id) the Hero must inspect on this "line:step", on top of that step's hunt. Sets the flag
  * `inspected_<id>`; the step advances once the hunt is done and the flag is set (either order).
  */
 export const INSPECT_STEP: Record<string, string> = { cold_altar: 'ql_cold_shrine:1' };
+/** v0.5.44: an inspect that only answers at a level (the pool wakes for a Lv 11+ Hero). */
+export const INSPECT_LEVEL: Record<string, number> = { ql_pa_relic: 11 };
 /** A second NPC who takes a step (the step's `giver` is the first). */
 export const ALT_GIVER: Record<string, string[]> = { 'ql_secret_lantern:1': ['tamsin'], 'ql_secret_nod:1': ['ila'] };
 /** Passive nodes of Meditation (Ila) and Hunting (Wren); the secret nod wants any at rank 2+. */
