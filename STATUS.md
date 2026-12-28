@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.57** (branch `claude/issue-154-20261228-1811`, issue #154): perf pass from audit #147 (setDepth guard, mob UI cull, mob sleep, NPC cull, allocation cuts, firefly loop). Only `npm run verify`; not measured or checked by eye. See `docs/v0.5.57.md`.
 - **v0.5.56** (branch `claude/issue-156-20261228-1811`, issue #156): economy & balance pass from #146 (data only). Only `npm run verify`; pacing not playtested. See `docs/v0.5.56.md`.
 - **v0.5.55** (branch `claude/issue-157-20261228-1811`): rope / vine / chain climbables, 3 Dirt Banks roots removed, vine depth. Only `npm run verify`; not checked by eye. See `docs/v0.5.55.md`.
 - **v0.5.54** (branch `claude/issue-153-20261228-1807`): itch.io zip entry limit fix (1003 -> 706 entries). Item icons are inlined in the bundle; legacy `icons/` removed. See `docs/v0.5.54.md`. Keep `find dist | wc -l` under 1000 (target < 750) when adding art.

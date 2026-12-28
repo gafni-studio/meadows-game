@@ -44,6 +44,12 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   patrol: [number, number] | null;
   stuckMs = 0;
   lastTickAt = 0;
+  /** v0.5.54: far off-screen, idle mobs sleep: no AI, no physics body, no puppet pose (WorldScene wakes them on return) */
+  asleep = false;
+  /** v0.5.54: well outside the camera (set each frame in updatePuppet): its label / alert / HP bar are hidden and not redrawn */
+  uiCulled = false;
+  private uiHidden = false;
+  private barKey = '';
   nextJumpAt = 0;
   until = 0; // state timer
   dir = 1; // reposition direction
@@ -204,6 +210,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.set('dead');
     this.hp = 0;
     this.body2.enable = false;
+    this.asleep = false;
+    this.barKey = '';
     // v0.3.0: Whisperwood mobs have their own deaths (light spray, leaves, slump, belly-flop, mist).
     if (this.puppet) {
       // v0.4.0: play the death clip, hold the last pose a moment, then fade (the host's alpha drives the fade)
@@ -236,10 +244,29 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.home = this.spawnX;
     this.setAlpha(1).setVisible(true).setAngle(0).setScale(this.baseSX, this.baseSY);
     this.body2.enable = true;
+    this.asleep = false;
+    this.uiHidden = false;
+    this.barKey = '';
     this.label.setVisible(true);
     this.dormant = !!this.kind.ambushTiles;
     Looks.respawn(this);
     this.puppet?.play(MOB_RIGS[this.def.id]?.clips.stand, { restart: true });
+  }
+
+  /** v0.5.54: freeze while far off-screen (called with the Hero's view well away). Idle mobs only, so nothing mid-fight is frozen. */
+  sleep(): void {
+    if (this.asleep || !this.alive || this.state !== 'idle') return;
+    this.asleep = true;
+    this.body2.setVelocity(0, 0);
+    this.body2.enable = false;
+  }
+
+  /** v0.5.54: back in range: the body is on again, and the tick clock restarts so the first dt is not the whole sleep. */
+  wake(): void {
+    if (!this.asleep) return;
+    this.asleep = false;
+    if (this.alive) this.body2.enable = true;
+    this.lastTickAt = 0;
   }
 
   /** Remove permanently (console kill/cleanup of spawned mobs). */
@@ -437,6 +464,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   /** v0.4.0: pick the rig clip from the AI state and draw it. Called every frame, also while dead (the death clip). */
   updatePuppet(dtMs: number): void {
     const p = this.puppet;
+    // v0.5.54: one view test for both the puppet and the UI
+    const v = this.scene.cameras.main.worldView;
+    const out = this.x < v.x - 160 || this.x > v.right + 160 || this.y < v.y - 160 || this.y - 220 > v.bottom;
+    this.uiCulled = this.alive && out;
     if (!p) return;
     const c = MOB_RIGS[this.def.id].clips;
     mirror(p, this);
@@ -450,8 +481,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       }
     }
     // v0.5.45: a living mob well outside the camera is not posed or drawn (hidden until it comes back in view)
-    const v = this.scene.cameras.main.worldView;
-    p.culled = this.alive && (this.x < v.x - 160 || this.x > v.right + 160 || this.y < v.y - 160 || this.y - 220 > v.bottom);
+    p.culled = this.uiCulled;
     p.update(dtMs, this.x, this.y);
   }
 
@@ -464,12 +494,23 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   }
 
   drawUi() {
+    // v0.5.54: off-screen: hide once, then do nothing until it is back in view
+    if (this.uiCulled) {
+      if (!this.uiHidden) { this.uiHidden = true; this.label.setVisible(false); this.alert.setVisible(false); this.bar.clear(); this.barKey = ''; }
+      return;
+    }
+    if (this.uiHidden) { this.uiHidden = false; this.label.setVisible(true); this.alert.setVisible(this.state === 'windup'); }
     const top = this.y - this.visH;
     this.label.setPosition(this.x, top - 12); // v0.5.0: bigger text
     this.alert.setPosition(this.x, top - 32);
+    // v0.5.54: the bar only redraws when its HP or place changed (a full-HP mob has none)
+    const hurt = this.hp < this.def.hp;
+    const w = Math.max(30, this.displayWidth * 0.8);
+    const key = hurt ? `${this.hp}|${this.x}|${top}|${w}` : '';
+    if (key === this.barKey) return;
+    this.barKey = key;
     this.bar.clear();
-    if (this.hp < this.def.hp) {
-      const w = Math.max(30, this.displayWidth * 0.8);
+    if (hurt) {
       this.bar.fillStyle(0x000000, 0.7).fillRect(this.x - w / 2, top - 9, w, 5);
       this.bar.fillStyle(0xe04040, 1).fillRect(this.x - w / 2 + 1, top - 8, (w - 2) * (this.hp / this.def.hp), 3);
     }

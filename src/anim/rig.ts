@@ -75,20 +75,22 @@ function buildBoneOrder(rig: RigDef): string[] {
 }
 
 /** World transform of every bone (rig px, relative to the root's rest joint). */
-export function solve(rig: RigDef, pose: Pose, extra?: Record<string, number>): Record<string, Xform> {
-  const w: Record<string, Xform> = {};
+/** v0.5.54: pass `out` (a caller-owned scratch map) to reuse its Xform objects instead of allocating per frame. */
+export function solve(rig: RigDef, pose: Pose, extra?: Record<string, number>, out?: Record<string, Xform>): Record<string, Xform> {
+  const w: Record<string, Xform> = out ?? {};
+  const put = (n: string, x: number, y: number, r: number) => { const o = w[n]; if (o) { o.x = x; o.y = y; o.r = r; } else w[n] = { x, y, r }; };
   for (const n of boneOrder(rig)) {
     const b = rig.bones[n];
     const ang = ((pose.a[n] ?? 0) + (extra?.[n] ?? 0)) * D2R;
     const off = pose.x?.[n] ?? [0, 0];
     if (!b.parent) {
-      w[n] = { x: off[0], y: off[1], r: ang };
+      put(n, off[0], off[1], ang);
       continue;
     }
     const pb = rig.bones[b.parent], pw = w[b.parent];
     const lx = b.at[0] - pb.at[0] + off[0], ly = b.at[1] - pb.at[1] + off[1];
     const c = Math.cos(pw.r), s = Math.sin(pw.r);
-    w[n] = { x: pw.x + lx * c - ly * s, y: pw.y + lx * s + ly * c, r: pw.r + ang };
+    put(n, pw.x + lx * c - ly * s, pw.y + lx * s + ly * c, pw.r + ang);
   }
   return w;
 }
@@ -203,6 +205,32 @@ export function clonePose(p: Pose): Pose {
  * default spot), else the rig's order with any item `layer` moves applied.
  */
 export function drawOrder(rig: RigDef, pose: Pose): string[] {
+  return buildDrawOrder(rig, pose);
+}
+
+/**
+ * v0.5.54: the game's cached variant. `sample()` hands back the key's own order/layer objects, so the result is cached per
+ * (rig, that object); the default order per rig. The returned array is shared: do not mutate it. Not for the Studio (it edits rigs live).
+ */
+const orderCache2 = new WeakMap<object, { rig: RigDef; order: string[] }>();
+const defaultOrder = new WeakMap<RigDef, { n: number; order: string[] }>();
+export function drawOrderCached(rig: RigDef, pose: Pose): string[] {
+  const key = pose.order?.length ? pose.order : pose.layer && Object.keys(pose.layer).length ? pose.layer : null;
+  if (!key) {
+    const d = defaultOrder.get(rig);
+    if (d && d.n === rig.parts.length) return d.order;
+    const order = buildDrawOrder(rig, { a: {} });
+    defaultOrder.set(rig, { n: rig.parts.length, order });
+    return order;
+  }
+  const hit = orderCache2.get(key);
+  if (hit && hit.rig === rig) return hit.order;
+  const order = buildDrawOrder(rig, pose);
+  orderCache2.set(key, { rig, order });
+  return order;
+}
+
+function buildDrawOrder(rig: RigDef, pose: Pose): string[] {
   const names = rig.parts.map(q => q.name);
   if (pose.order?.length) {
     const known = pose.order.filter((n, i) => names.includes(n) && pose.order!.indexOf(n) === i);

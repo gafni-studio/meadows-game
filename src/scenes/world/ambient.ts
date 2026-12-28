@@ -37,6 +37,35 @@ function fade(scene: WorldScene, imgs: Phaser.GameObjects.Image[], base: number[
   return o;
 }
 
+const glowTex = (scene: WorldScene) => baked(scene, 'amb.glow', 16, 16, (g) => { g.fillStyle(0xffffff, 1).fillCircle(8, 8, 8); });
+
+/**
+ * v0.5.54: drifting motes. Each was a Circle plus two tweens (drift and flicker) that ran for the whole visit, on screen or not.
+ * Now one shared baked disc per mote and a single update loop (sine drift, triangle flicker, same ranges and periods as the tweens);
+ * motes outside the camera are hidden and not moved.
+ */
+function fireflies(scene: WorldScene, pts: { x: number; y: number }[], radius: number, color: number): void {
+  const tex = glowTex(scene), TAU = Math.PI * 2;
+  const ms = pts.map((p) => ({
+    img: scene.add.image(p.x, p.y, tex).setDisplaySize(radius * 2, radius * 2).setTint(color).setAlpha(0.9).setDepth(13).setBlendMode(Phaser.BlendModes.ADD),
+    x: p.x, y: p.y, dx: (Math.random() - 0.5) * (pts.length > 60 ? 90 : 120), dy: (Math.random() - 0.5) * (pts.length > 60 ? 40 : 60),
+    drift: 4000 + Math.random() * 4000, flick: 600 + Math.random() * 900, ph: Math.random() * 8000,
+  }));
+  const update = () => {
+    const t = scene.time.now, v = scene.cameras.main.worldView;
+    for (const m of ms) {
+      const near = m.x > v.x - 140 && m.x < v.right + 140; // drift is at most ~60 either side
+      if (m.img.visible !== near) m.img.setVisible(near);
+      if (!near) continue;
+      const u = 0.5 - 0.5 * Math.cos((TAU * (t + m.ph)) / (2 * m.drift)); // yoyo Sine.easeInOut
+      const f = ((t + m.ph) / m.flick) % 2, tri = f < 1 ? f : 2 - f;      // yoyo linear
+      m.img.setPosition(m.x + m.dx * u, m.y + m.dy * u).setAlpha(0.9 - 0.8 * tri);
+    }
+  };
+  scene.events.on('update', update);
+  scene.events.once('shutdown', () => scene.events.off('update', update));
+}
+
 export function buildAmbient(scene: WorldScene): void {
   switch (scene.geo.ambient) {
     case 'forest': forest(scene); break;
@@ -88,23 +117,17 @@ function forest(scene: WorldScene, scorched = false): void {
 
   if (scorched) return; // v0.5.34: the Veil Glade swaps fireflies for drifting spirit motes (veil() below)
   // Fireflies.
-  for (let i = 0; i < 46; i++) {
-    const x = Math.random() * w, y = h - 90 - Math.random() * (h - 160);
-    const f = scene.add.circle(x, y, 1.8, 0xf6ffa0, 0.9).setDepth(13).setBlendMode(Phaser.BlendModes.ADD);
-    scene.tweens.add({ targets: f, x: x + (Math.random() - 0.5) * 120, y: y + (Math.random() - 0.5) * 60, duration: 4000 + Math.random() * 4000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    scene.tweens.add({ targets: f, alpha: 0.1, duration: 600 + Math.random() * 900, yoyo: true, repeat: -1, delay: Math.random() * 1000 });
-  }
+  const pts: { x: number; y: number }[] = [];
+  for (let i = 0; i < 46; i++) pts.push({ x: Math.random() * w, y: h - 90 - Math.random() * (h - 160) });
+  fireflies(scene, pts, 1.8, 0xf6ffa0);
 }
 
 /** v0.5.37: Solhaven's golden twilight: warm fireflies hovering over every terrace, and a few petals drifting down. */
 function solhaven(scene: WorldScene, mote = 0xffe2a0, petals = true): void {
   const w = W(scene), gy = scene.groundY + 4;
-  for (let i = 0; i < 70; i++) {
-    const x = Math.random() * w, y = gy - groundAt(scene.geo, x / TILE) * TILE - 16 - Math.random() * 70;
-    const f = scene.add.circle(x, y, 1.6, mote, 0.9).setDepth(13).setBlendMode(Phaser.BlendModes.ADD);
-    scene.tweens.add({ targets: f, x: x + (Math.random() - 0.5) * 90, y: y + (Math.random() - 0.5) * 40, duration: 4000 + Math.random() * 4000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    scene.tweens.add({ targets: f, alpha: 0.1, duration: 600 + Math.random() * 900, yoyo: true, repeat: -1, delay: Math.random() * 1000 });
-  }
+  const pts: { x: number; y: number }[] = [];
+  for (let i = 0; i < 70; i++) { const x = Math.random() * w; pts.push({ x, y: gy - groundAt(scene.geo, x / TILE) * TILE - 16 - Math.random() * 70 }); }
+  fireflies(scene, pts, 1.6, mote);
   for (let i = 0; petals && i < 36; i++) { // petals fall from above the Hero's view to the street and start again
     const x0 = Math.random() * w, top = gy - 230 - Math.random() * 60;
     const p = scene.add.ellipse(x0, top, 3, 1.8, i % 3 ? 0xffc8d8 : 0xfff0c0, 0.85).setDepth(13).setRotation(Math.random() * 3);

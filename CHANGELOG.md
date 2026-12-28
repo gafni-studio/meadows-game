@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.57
+- Perf pass from audit #147 (no art change): `setDepth` only when the depth changed; mob label / alert / HP bar hidden and not redrawn off-screen, HP bar redrawn only on change; idle mobs > 1.5 view-widths away sleep (no AI, body off) and wake inside 1.3; off-screen NPC puppets not posed; scratch reuse in `solve` / `sample` / `eventsBetween`, `drawOrder` cached per key, `nearbyDrops` once per frame, `declutterMobLabels` scratch rects; fireflies = one baked disc + one update loop instead of Circle + 2 tweens each.
+
 ## v0.5.56
 - Economy pass (#146): Magic Bolt 4 MP, MP regen 1.0 + 0.2·SPI, smoother Lv 4-7 XP curve, Power Strike R1 160%, Lightning/Fire Shard second sources and higher rates, Leather Scrap on Mole/Crow, more Training Scrolls and Monster Essence on Lv 3-9 mobs. See `docs/v0.5.56.md`.
 
