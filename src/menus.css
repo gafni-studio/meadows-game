@@ -115,7 +115,7 @@ canvas.doll-cv { width: 240px; height: 300px; max-width: 100%; background: trans
 #ui .panel { font-weight: 500; }
 #ui .panel p, #ui .preview, #ui .hint, #ui .pv-act, #ui .req, #ui .muted { font-weight: 500; }
 #ui .hint { font-size: 13px; }
-#ui .panel button:not(.tile):not(.statrow):not(.x):not(.pnode):not(.qt-x):not(.mtab):not(.primary):not(.secondary):not(.danger),
+#ui .panel button:not(.tile):not(.statrow):not(.x):not(.pnode):not(.qt-x):not(.mtab):not(.primary):not(.secondary):not(.danger):not(.doll-slot):not(.doll-cell),
 #ui .pv-btns button { height: 34px; min-width: 64px; padding: 0 14px 4px; font-size: 15px; font-weight: 600; border-image-width: 11px 13px 11px 13px; text-shadow: none; }
 /* v0.5.47: Settings +/- steppers keep their narrow width (the generic button min-width pushed − over the %) */
 #ui .panel .set-row button.step { width: 36px !important; min-width: 36px !important; padding: 0 !important; font-size: 18px; }
@@ -163,7 +163,7 @@ canvas.doll-cv { width: 240px; height: 300px; max-width: 100%; background: trans
 #ui .panel button:not(.tile):not(.statrow):not(.x):not(.pnode):not(.qt-x):not(.mtab):not(.primary):not(.secondary):not(.danger):not([data-key="back"]):not([data-key="no"]):not([data-key="resume"]):not([data-act="sort"]):not(.obj-btn):not(.pv-btns button):not(.step):not(.sr-wide):not(.doll-slot):not(.doll-cell):not(.jr-tab):not(.jr-row):not(.jr-pinbtn):not(.menutabs button):not(.bagtabs button):not(.tabs button):not(.dlg-opts button):not(.kquick):not(.locked-btn):hover { background: linear-gradient(#78b862, #569a47); }
 
 /* NPC choice rows: the game's body face at a lighter weight */
-#ui .dlg-opts button { font-family: var(--font-body); font-weight: 500; }
+#ui .panel .dlg-opts button, #ui .panel .dlg-opts button.primary, #ui .panel .dlg-opts button.secondary, #ui .dlg-opts button { font-family: var(--font-body); font-weight: 500; }
 #ui .dlg-opts .o-sub { font-family: var(--font-body); font-weight: 500; }
 #ui .panel button.primary, #ui .panel button.secondary, #ui .panel button.danger { font-family: var(--font-body); }
 
@@ -177,4 +177,4 @@ canvas.doll-cv { width: 240px; height: 300px; max-width: 100%; background: trans
 #ui #p-upgrade .grid.sk .tile.dim::before { filter: grayscale(.4) brightness(.9); }
 
 /* shop: the modal keeps its height whether or not a tile is selected */
-#ui #p-shop .split { min-height: 520px; align-items: stretch; }
+#ui #p-shop .split { min-height: 420px; align-items: stretch; }
