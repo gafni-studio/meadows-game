@@ -346,7 +346,7 @@
     {
       "key": "ql_lanterns:1:ok",
       "lines": [
-        "See the lights between the trees? Pretty. They lead people into the bog.",
+        "See the lights between the trees? Pretty. They lead people off the road.",
         "They didn’t used to come this close.",
         "Thin them out. Six should do. Bring me four Wisp Glimmers, so I can see what they’re made of."
       ]
@@ -391,8 +391,8 @@
       "key": "ql_hollow:1:ok",
       "lines": [
         "Hoofprints. Bigger than any deer’s.",
-        "They go through the bog, where the toads sit. I don’t walk there.",
-        "Bring me three Bog Reed Bundles. Then follow the tracks. Don’t go into the clearing. Just look."
+        "They come out of the bog in the Veil Glade, where the toads sit, then run east along the Briar Trail. I don’t walk there.",
+        "Bring me three Bog Reed Bundles from the toads. Then follow the tracks to Stag’s Hollow. Don’t go into the clearing. Just look."
       ]
     },
     {
@@ -718,7 +718,7 @@
     {
       "key": "ql_silk_veil:1:ok",
       "lines": [
-        "The Veil Glade is full of silk, and the widows that spin it are not shy.",
+        "The Briar Trail is hung with silk, and the widows that spin it are not shy.",
         "Clear six of them. Bring me two wrapped parcels of their silk and I will pay for the trouble."
       ]
     },
@@ -732,7 +732,7 @@
       "key": "ql_silk_veil:2:done",
       "lines": [
         "Good silk. Tight and clean.",
-        "The glade will be quieter now. Here, for your trouble."
+        "The trail will be quieter now. Here, for your trouble."
       ]
     },
     {

@@ -44,7 +44,7 @@ export const PREVIEW: Record<string, Record<string, number>> = {
 /** Steps that finish by themselves once their PREVIEW items are in the bag (toast shown). */
 export const BAG_ADVANCE: Record<string, string> = {
   'ql_magician:2': 'Return to Tamsin.',
-  'ql_hollow:2': 'Three bundles. Now follow the stag’s tracks east through the bog.',
+  'ql_hollow:2': 'Three bundles. Now follow the stag’s tracks along the Briar Trail.',
 };
 
 /** Named mob that must die on this step. */
@@ -84,7 +84,7 @@ export const HUNT: Record<string, Record<string, number>> = {
 };
 /** v0.5.43: where the tracker points a hunt step when the foes live in several areas (default: first area with a spawn zone). */
 export const HUNT_AREA: Record<string, string> = {
-  'ql_silk_veil:2': 'veil_glade',
+  'ql_silk_veil:2': 'briar_trail',
   'ql_cold_shrine:1': 'forest_shrine',
 };
 
@@ -96,7 +96,7 @@ export const REACH: Record<string, { area: string; xMin?: number; xMax?: number 
   'ql_dirt_path:3': { area: 'dirt_banks_west' },
   'ql_dirt_cave:2': { area: 'dirt_banks_east' }, // v0.5.53
   'ql_mist:2': { area: 'whisperwood_camp' }, // v0.5.29: Wren moved to the camp past the bog
-  'ql_hollow:3': { area: 'whisperwood', xMin: 146 },
+  'ql_hollow:3': { area: 'stag_hollow' }, // v0.5.66: the Hollow is its own map at the end of the Briar Trail,
 };
 
 export const DUMMY: Record<string, number> = { 'ql_warrior:2': 3 };

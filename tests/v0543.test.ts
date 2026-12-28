@@ -64,7 +64,7 @@ describe('v0.5.43 quests', () => {
     expect(said).not.toContain('altar first');
     expect(said).toContain('altar');
   });
-  it('Silk in the Veil: six widows and two parcels, then Bramble', () => {
+  it('Silk on the Briar: six widows and two parcels, then Bramble', () => {
     const { p } = freshHero();
     p.level = 8;
     p.questLog = { ql_branches: { step: 2, done: true } };
