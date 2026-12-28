@@ -2,6 +2,11 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.48
+- Early-game dialogue and objectives: Pell's gift line, Mara's junk line (no Bones; she won't buy materials you need), plainer Welcome to Sunfield objectives, Path lore from Calden, "until you are strong enough" instead of a level number.
+- Tamsin now explains STR / INT / AGI / SPI when you talk to her; Calden's Power Strike line names Monster Essence, Training Scrolls and Fur.
+- Wool Before Winter: 12 Wool, no Fur. Rage (The Bargain of Rage) starts only after Power Strike rank 1.
+
 ## v0.5.47
 - UI polish from Oded's playthrough: Skills window keeps one width before and after a Path; slimmer buttons and lighter body text; redundant control hints removed.
 - Shop: wider frame with parchment tabs, full gear stats with a diff against the worn piece, yellow quest mark, nothing selected after a sale, quantity slider for stacks.

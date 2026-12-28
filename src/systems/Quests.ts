@@ -598,6 +598,8 @@ export function greeting(npc: string): TalkResult | null {
   if (npc === 'tamsin') {
     return say('tamsin', [
       'Mm. One, two, three. Sorry, counting. It helps.',
+      'Four numbers hold you up. STR is the arm: heavier blows. INT is the mind: stronger spells and a deeper well of mana.',
+      'AGI is the feet: quicker, harder to catch. SPI is the quiet: it steadies the spirit and the mending. A little of each, until you know which you are.',
       'The Magician’s Path throws things from far away and spends a great deal of mana doing it. Come back once you can swing a blade.',
     ]);
   }
