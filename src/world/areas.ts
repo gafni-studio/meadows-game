@@ -12,7 +12,7 @@
  */
 export interface Platform { x: number; y: number; w: number }
 export interface Block { x: number; w: number; h: number }
-export interface Climb { x: number; y0: number; y1: number; kind: 'ladder' | 'rope' | 'vine' | 'root' }
+export interface Climb { x: number; y0: number; y1: number; kind: 'ladder' | 'rope' | 'vine' | 'chain' | 'root' } // v0.5.53: ladders retired for ropes (vines in Whisperwood, iron chains in shrines and ruins)
 export interface SpawnZone { x: [number, number]; y?: number; n?: number; fly?: number }
 export type Ambient = 'meadow' | 'hills' | 'river' | 'cave' | 'forest' | 'veil' | 'solhaven' | 'grotto';
 
@@ -143,9 +143,9 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 52, y: 11, w: 8.75 },
     ],
     climbs: [
-      { x: 24, y0: 1.5, y1: 6, kind: 'ladder' }, { x: 29, y0: 1, y1: 6, kind: 'ladder' },
-      { x: 54, y0: 1.5, y1: 6, kind: 'ladder' }, { x: 62, y0: 1, y1: 6, kind: 'ladder' },
-      { x: 75, y0: 1, y1: 6, kind: 'ladder' },
+      { x: 24, y0: 1.5, y1: 6, kind: 'rope' }, { x: 29, y0: 1, y1: 6, kind: 'rope' },
+      { x: 54, y0: 1.5, y1: 6, kind: 'rope' }, { x: 62, y0: 1, y1: 6, kind: 'rope' },
+      { x: 75, y0: 1, y1: 6, kind: 'rope' },
       { x: 59, y0: 6, y1: 11, kind: 'rope' },
     ],
     decor: [],
@@ -173,7 +173,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnX: 6 * 32,
     blocks: [{ x: 16, w: 22, h: 0.5 }, { x: 19, w: 16, h: 1 }, { x: 23, w: 8, h: 1.5 }],
     platforms: [{ x: 17, y: 6, w: 11.25 }, { x: 42, y: 4, w: 6.25 }],
-    climbs: [{ x: 21, y0: 1, y1: 6, kind: 'ladder' }, { x: 25, y0: 1.5, y1: 6, kind: 'ladder' }, { x: 43, y0: 0, y1: 4, kind: 'ladder' }],
+    climbs: [{ x: 21, y0: 1, y1: 6, kind: 'rope' }, { x: 25, y0: 1.5, y1: 6, kind: 'rope' }, { x: 43, y0: 0, y1: 4, kind: 'rope' }],
     decor: [],
     secrets: [{ id: 'hollow_oak_exit', prop: 'hollow_oak', x: 4, to: 'meadow_east', arriveX: 69, arriveY: 1.5, quiet: true }],
     npcs: [],
@@ -208,12 +208,12 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 66, y: 11, w: 31.25 },
     ],
     climbs: [
-      { x: 24, y0: 1.5, y1: 6, kind: 'ladder' },
-      { x: 60, y0: 1.5, y1: 6, kind: 'ladder' },
-      { x: 104, y0: 1.5, y1: 6, kind: 'ladder' },
+      { x: 24, y0: 1.5, y1: 6, kind: 'rope' },
+      { x: 60, y0: 1.5, y1: 6, kind: 'rope' },
+      { x: 104, y0: 1.5, y1: 6, kind: 'rope' },
       { x: 72, y0: 6, y1: 11, kind: 'rope' },
       // v0.5.24: a second way up at the far end of each long ledge
-      { x: 32, y0: 1, y1: 6, kind: 'ladder' }, { x: 74, y0: 1, y1: 6, kind: 'ladder' }, { x: 97, y0: 1, y1: 6, kind: 'ladder' },
+      { x: 32, y0: 1, y1: 6, kind: 'rope' }, { x: 74, y0: 1, y1: 6, kind: 'rope' }, { x: 97, y0: 1, y1: 6, kind: 'rope' },
       { x: 95.5, y0: 6, y1: 11, kind: 'rope' },
     ],
     decor: [
@@ -334,7 +334,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     blocks: terraces(SOL_LEFT, SOL_RIGHT),
     // the rooftop nook over the Apothecary, 5 tiles over the terrace: clears the 1.2x v2 roof (114 units) by ~1.4 tiles (width 128 + 256n px = 8.75 tiles)
     platforms: [{ x: 93, y: 11, w: 8.75 }],
-    climbs: [{ x: 100.5, y0: 6, y1: 11, kind: 'ladder' }],
+    climbs: [{ x: 100.5, y0: 6, y1: 11, kind: 'rope' }],
     decor: [],
     secrets: [
       { id: 'solhaven_nook', prop: 'lantern_shrine', x: 97, y: 11 },
@@ -372,8 +372,8 @@ export const AREAS: Record<string, AreaGeometry> = {
     ],
     platforms: [{ x: 14, y: 5, w: 13.75 }, { x: 56, y: 6, w: 21.25 }, { x: 62, y: 10, w: 11.25 }, { x: 100, y: 5, w: 8.75 }],
     climbs: [
-      { x: 16, y0: 1, y1: 5, kind: 'ladder' }, { x: 57, y0: 1, y1: 6, kind: 'ladder' },
-      { x: 64, y0: 6, y1: 10, kind: 'ladder' }, { x: 102, y0: 1, y1: 5, kind: 'ladder' },
+      { x: 16, y0: 1, y1: 5, kind: 'rope' }, { x: 57, y0: 1, y1: 6, kind: 'rope' },
+      { x: 64, y0: 6, y1: 10, kind: 'rope' }, { x: 102, y0: 1, y1: 5, kind: 'rope' },
     ],
     decor: [],
     secrets: [],
@@ -407,9 +407,9 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 106, y: 6, w: 13.75 },
     ],
     climbs: [
-      { x: 14, y0: 1, y1: 6, kind: 'ladder' }, { x: 22, y0: 6, y1: 11, kind: 'ladder' },
-      { x: 62, y0: 1, y1: 6, kind: 'ladder' }, { x: 68, y0: 6, y1: 11, kind: 'ladder' }, { x: 72, y0: 11, y1: 15, kind: 'ladder' },
-      { x: 108, y0: 1, y1: 6, kind: 'ladder' },
+      { x: 14, y0: 1, y1: 6, kind: 'rope' }, { x: 22, y0: 6, y1: 11, kind: 'rope' },
+      { x: 62, y0: 1, y1: 6, kind: 'rope' }, { x: 68, y0: 6, y1: 11, kind: 'rope' }, { x: 72, y0: 11, y1: 15, kind: 'rope' },
+      { x: 108, y0: 1, y1: 6, kind: 'rope' },
     ],
     decor: [],
     secrets: [{ id: 'sun_arch', prop: 'sun_arch_ruin', x: 75, y: 15, to: 'weeping_grotto', arriveX: 4 }],
@@ -438,7 +438,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnX: 6 * 32,
     blocks: [{ x: 8, w: 12, h: 0.5 }, { x: 11, w: 6, h: 1 }, { x: 40, w: 14, h: 0.5 }, { x: 43, w: 8, h: 1 }],
     platforms: [{ x: 14, y: 5, w: 11.25 }, { x: 34, y: 5, w: 11.25 }, { x: 24, y: 9, w: 8.75 }],
-    climbs: [{ x: 16, y0: 1, y1: 5, kind: 'ladder' }, { x: 36, y0: 0, y1: 5, kind: 'ladder' }, { x: 24.5, y0: 5, y1: 9, kind: 'ladder' }],
+    climbs: [{ x: 16, y0: 1, y1: 5, kind: 'chain' }, { x: 36, y0: 0, y1: 5, kind: 'chain' }, { x: 24.5, y0: 5, y1: 9, kind: 'chain' }],
     decor: [],
     secrets: [
       { id: 'sun_arch_exit', prop: 'sun_arch_ruin', x: 3.5, to: 'sunlit_ridge', arriveX: 75, arriveY: 15 },
@@ -477,8 +477,8 @@ export const AREAS: Record<string, AreaGeometry> = {
     ],
     climbs: [
       { x: 22, y0: 1, y1: 5, kind: 'vine' }, { x: 100, y0: 1, y1: 5, kind: 'vine' },
-      { x: 40, y0: 5, y1: 9, kind: 'rope' }, { x: 84, y0: 5, y1: 9, kind: 'rope' },
-      { x: 46, y0: 9, y1: 13, kind: 'vine' }, { x: 74, y0: 9, y1: 13, kind: 'rope' },
+      { x: 40, y0: 5, y1: 9, kind: 'vine' }, { x: 84, y0: 5, y1: 9, kind: 'vine' },
+      { x: 46, y0: 9, y1: 13, kind: 'vine' }, { x: 74, y0: 9, y1: 13, kind: 'vine' },
     ],
     decor: [
       { slot: 'deco.sign', x: 15, y: 1 },
@@ -551,8 +551,8 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 20, y0: 1.5, y1: 6, kind: 'vine' }, { x: 30, y0: 1, y1: 6, kind: 'root' },
       { x: 62, y0: 1.5, y1: 6, kind: 'vine' }, { x: 72, y0: 1, y1: 6, kind: 'root' },
       { x: 104, y0: 1.5, y1: 6, kind: 'vine' }, { x: 112, y0: 1, y1: 6, kind: 'root' },
-      { x: 60, y0: 6, y1: 11, kind: 'rope' }, { x: 70, y0: 6, y1: 11, kind: 'vine' },
-      { x: 106, y0: 6, y1: 11, kind: 'rope' },
+      { x: 60, y0: 6, y1: 11, kind: 'vine' }, { x: 70, y0: 6, y1: 11, kind: 'vine' },
+      { x: 106, y0: 6, y1: 11, kind: 'vine' },
     ],
     decor: [
       { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 8 }, { slot: 'deco.fern', x: 36 }, { slot: 'deco.mushroom', x: 42 }, { slot: 'deco.old_tree', x: 46 },
@@ -593,9 +593,9 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 50, y: 9, w: 21.25 }, { x: 88, y: 9, w: 13.75 },
     ],
     climbs: [
-      { x: 14, y0: 0, y1: 5, kind: 'vine' }, { x: 62, y0: 0, y1: 5, kind: 'rope' },
+      { x: 14, y0: 0, y1: 5, kind: 'vine' }, { x: 62, y0: 0, y1: 5, kind: 'vine' },
       { x: 86, y0: 0, y1: 5, kind: 'vine' },
-      { x: 52, y0: 5, y1: 9, kind: 'rope' }, { x: 90, y0: 5, y1: 9, kind: 'vine' },
+      { x: 52, y0: 5, y1: 9, kind: 'vine' }, { x: 90, y0: 5, y1: 9, kind: 'vine' },
     ],
     decor: [
       { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 10 }, { slot: 'deco.mushroom', x: 22 }, { slot: 'deco.old_tree', x: 40 }, { slot: 'deco.fern', x: 56 },
@@ -626,11 +626,11 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnX: 4 * 32,
     platforms: [{ x: 10, y: 5, w: 16.25 }, { x: 40, y: 5, w: 18.75 }, { x: 70, y: 5, w: 16.25 }, { x: 46, y: 9, w: 13.75 }],
     climbs: [
-      { x: 12, y0: 0, y1: 5, kind: 'vine' }, { x: 42, y0: 0, y1: 5, kind: 'vine' }, { x: 84, y0: 0, y1: 5, kind: 'rope' },
-      { x: 50, y0: 5, y1: 9, kind: 'rope' },
+      { x: 12, y0: 0, y1: 5, kind: 'chain' }, { x: 42, y0: 0, y1: 5, kind: 'chain' }, { x: 84, y0: 0, y1: 5, kind: 'chain' },
+      { x: 50, y0: 5, y1: 9, kind: 'chain' },
       // v0.5.39: second climb at the far end of each long platform (two-sided access)
-      { x: 24, y0: 0, y1: 5, kind: 'rope' }, { x: 56, y0: 0, y1: 5, kind: 'rope' }, { x: 72, y0: 0, y1: 5, kind: 'vine' },
-      { x: 56, y0: 5, y1: 9, kind: 'vine' },
+      { x: 24, y0: 0, y1: 5, kind: 'chain' }, { x: 56, y0: 0, y1: 5, kind: 'chain' }, { x: 72, y0: 0, y1: 5, kind: 'chain' },
+      { x: 56, y0: 5, y1: 9, kind: 'chain' },
     ],
     decor: [
       { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 9 }, { slot: 'deco.fern', x: 20 }, { slot: 'deco.mushroom', x: 30 }, { slot: 'deco.lamp', x: 47 },
@@ -662,8 +662,8 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnX: 6 * 32,
     platforms: [{ x: 6, y: 5, w: 18.75 }, { x: 36, y: 5, w: 18.75 }, { x: 20, y: 10, w: 21.25 }],
     climbs: [
-      { x: 9, y0: 0, y1: 5, kind: 'vine' }, { x: 51, y0: 0, y1: 5, kind: 'vine' },
-      { x: 22, y0: 5, y1: 10, kind: 'rope' }, { x: 38.5, y0: 5, y1: 10, kind: 'rope' },
+      { x: 9, y0: 0, y1: 5, kind: 'chain' }, { x: 51, y0: 0, y1: 5, kind: 'chain' },
+      { x: 22, y0: 5, y1: 10, kind: 'chain' }, { x: 38.5, y0: 5, y1: 10, kind: 'chain' },
     ],
     decor: [
       { slot: 'deco.fern', x: 13 }, { slot: 'deco.mushroom', x: 17 }, { slot: 'deco.old_tree', x: 30 }, { slot: 'deco.fern', x: 45 }, { slot: 'deco.mushroom', x: 56 },

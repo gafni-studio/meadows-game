@@ -201,7 +201,7 @@ describe('the split Meadows and Whisperwood (v0.3.0)', () => {
     for (const id of Object.keys(HALVES)) for (const pt of AREAS[id].portals) expect(DB.areas[id].links[pt.dir], `${id} ${pt.dir}`).toBeTruthy();
   });
   it('Sunny Pasture has no climbing, Meadow West ladders, Town none; every other half has reachable upper levels', () => {
-    expect(AREAS.meadow_west.climbs!.map((c) => c.kind)).toContain('ladder'); // v0.5.36: ladders + a rope
+    expect(AREAS.meadow_west.climbs!.map((c) => c.kind)).toContain('rope'); // v0.5.53: ladders retired for ropes
     expect(AREAS.meadow_town.climbs ?? []).toEqual([]);
     expect(AREAS.meadow_town.platforms).toEqual([]);
     expect(AREAS.sunny_pasture.climbs ?? []).toEqual([]);

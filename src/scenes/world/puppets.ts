@@ -127,7 +127,7 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     if (Game.dead) { st.sitting = false; h.play(HERO_CLIPS.death, { once: true }); }
     else if (climbing) {
       st.airSince = 0; st.sitting = false;
-      const set = scene.climbing!.kind === 'ladder' ? HERO_CLIMB.ladder : HERO_CLIMB.rope;
+      const set = scene.climbing!.kind === 'ladder' ? HERO_CLIMB.ladder : HERO_CLIMB.rope // v0.5.53: ropes, vines and chains all use the rope clips;
       const moving = Math.abs(body.velocity.y) > 1;
       h.play(moving ? set.move : set.still);
       // v0.5.41: phase follows height climbed (one cycle = two 10-unit rungs), so planted hands and feet stay put

@@ -182,12 +182,17 @@ export function kitClimbs(scene: WorldScene, kit: KitId): void {
       rootClimb((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d, ox = 0, oy = 0) => img(scene, k, x, y, d, ox, oy), c, FEET, DEPTH.climb);
     } else if (c.kind === 'vine') {
       vineClimb((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d, ox = 0) => img(scene, k, x, y, d, ox), c, FEET, DEPTH.climb);
-    } else if (c.kind === 'rope') {
+    } else if (c.kind === 'rope' || c.kind === 'chain') {
+      // v0.5.53: ropes everywhere (Solhaven / ridge / grotto kits have no rope pieces: they borrow Meadow East's). A chain is the same
+      // hand-painted rope pulled to cold iron grey with a tint: placeholder until a painted chain exists.
+      const rp = p === 'east' || p === 'west' ? p : 'east';
       const top = c.top - FEET - 14; // loop sits on the lip, mostly above it
       const bot = c.bottom + 6;
-      img(scene, `${p}.rope_top`, c.x, top, DEPTH.climb, 0.5);
-      run(scene, `${p}.rope_mid`, c.x - 16 * S, top + 128 * S, 32 * S, bot - 96 * S - (top + 128 * S), DEPTH.climb);
-      img(scene, `${p}.rope_bottom`, c.x, bot - 96 * S, DEPTH.climb, 0.5);
+      const iron = c.kind === 'chain' ? 0x8c97a3 : undefined;
+      const tinted = <T extends Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite>(o: T): T => (iron === undefined ? o : (o.setTint(iron), o));
+      tinted(img(scene, `${rp}.rope_top`, c.x, top, DEPTH.climb, 0.5));
+      tinted(run(scene, `${rp}.rope_mid`, c.x - 16 * S, top + 128 * S, 32 * S, bot - 96 * S - (top + 128 * S), DEPTH.climb));
+      tinted(img(scene, `${rp}.rope_bottom`, c.x, bot - 96 * S, DEPTH.climb, 0.5));
     } else {
       // v0.5.38b: Solhaven's ladder_top is flat-topped (rails end at row 0, no hooks over the lip), so in Pilgrim's Ascent the top sits on the walking line
       const flat = scene.areaId === 'pilgrims_road' || scene.areaId === 'sunlit_ridge' || scene.areaId === 'weeping_grotto';

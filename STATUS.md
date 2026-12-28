@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.53** (branch `claude/issue-124-20261228-1557`): side-profile climb clips on the main hero rig + ropes/vines/chains instead of ladders. Only `npm run verify`; not checked by eye. See `docs/v0.5.53.md`.
 - **v0.5.52** (branch `claude/issue-136-20261228-1513`): early-game quest, dialogue and lore polish (data + Tamsin greeting + Rage gate). See `docs/v0.5.52.md`.
 - **v0.5.51** (branch `claude/issue-139-20261228-1502`): lag pass 4: MSAA off + high-performance GPU hint, HUD at 20 Hz. Measured in headless software GL only. See `docs/v0.5.51.md`.
 - **v0.5.49** (branch `claude/issue-137-20261228-1305`): Bone replaces Old Bone, skill recipe rebalance + Training Scrolls everywhere, Magician tree order, ranged slowdown, stagger resistance, Accuracy/Evasion +1 per level, smaller Field Mice, Sunlit Hollow oak in Meadow East (quiet), stronger Golden Sheep. Only `npm run verify`; not checked by eye (oak placement under the ledge, mouse size, tree layout). See `docs/v0.5.49.md`.
