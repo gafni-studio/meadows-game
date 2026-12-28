@@ -1,6 +1,6 @@
 /**
  * v0.5.53: Hunter is a skill tree in the Skills window (K), a single path of timed passives taught by Wren:
- * Nature / Elemental Tracking (category drop rate) and Hunter's Luck (bonus drop roll). Meditation (Ila's passive
+ * Nature / Elemental / Spiritual Tracking (category drop rate) and Hunter's Luck (bonus drop roll). Meditation (Ila's passive
  * essence) and the separate `T` window are gone. Every rate, bonus and timer below is a constant or a JSON row.
  * A fourth passive tree is planned at `NEXT_TREE_LEVEL`; the Skills window shows its slot.
  */
@@ -23,7 +23,7 @@ const COSTS = tab<CostRow>('passive_costs');
 
 export type TreeId = 'nature' | 'elemental';
 /** The Hunter path, in tree order. */
-export const HUNTER_NODES = ['nature_eff_drops', 'elemental_eff_drops', 'hunters_luck'];
+export const HUNTER_NODES = ['nature_eff_drops', 'elemental_eff_drops', 'spiritual_eff_drops', 'hunters_luck']; // v0.5.65: + Spiritual Tracking
 /** v0.5.53: the next passive tree (not built yet) opens its tab at this level. */
 export const NEXT_TREE_LEVEL = 15;
 /** v0.5.53: ids of the retired Meditation nodes (kept in passive_nodes.json as deprecated; saves are cleaned in migratePassives). */
@@ -50,8 +50,6 @@ export function liveNodes(): PassiveNode[] {
 export const TRACKING_PER_RANK = 0.04;
 /** Chance per rank of a bonus drop roll on any kill (Hunter's Luck). */
 export const LUCK_PER_RANK = 0.02;
-/** Minutes to finish an upgrade TO rank 1..10 (index 0 = rank 1). */
-export const HUNTING_MINUTES = [10, 20, 40, 75, 120, 180, 300, 480, 720, 1080];
 
 /** The quest line that opens the Hunter tree. */
 const HUNT_LINE = 'ql_hunt_3';
@@ -112,12 +110,6 @@ export function upgradeOf(p: P.PlayerData): Upgrade | undefined { return p.huntU
 
 export function rankOf(p: P.PlayerData, id: string): number { return p.passiveRanks?.[id] ?? 0; }
 
-/** Minutes to finish an upgrade TO this rank. */
-export function upgradeMinutes(targetRank: number, _nodeId = ''): number {
-  if (targetRank < 1) return 0;
-  return HUNTING_MINUTES[Math.min(targetRank, HUNTING_MINUTES.length) - 1];
-}
-
 /** v0.2.6: a node whose every rank 1-10 lists its own recipe (a Copper row at each rank). No 1.6× scaling. */
 const EXPLICIT = new Set(
   [...new Set(COSTS.map((r) => r.node_id))].filter((id) =>
@@ -158,61 +150,30 @@ export function startUpgrade(p: P.PlayerData, id: string, now = Date.now()): str
   if (!isLive(id)) return 'Not available yet';
   if (!nodeUnlocked(p, id)) return lockReason(p, id) ?? 'Locked';
   const n = node(id)!;
-  const busy = p.huntUpgrade;
-  if (busy) return `Already training ${node(busy.nodeId)?.name ?? busy.nodeId}`;
+  settle(p, now, true); // v0.5.65: a legacy timed upgrade from an old save finishes first
   const cur = rankOf(p, id);
   const max = n.max_rank ?? 10;
   if (cur >= max) return 'Already at max rank';
   const costs = nextCost(id, cur + 1);
   if (!costs.length) return 'No cost listed';
   if (!pay(p, costs)) return 'Missing materials';
-  const ms = upgradeMinutes(cur + 1, id) * 60_000;
-  p.huntUpgrade = { nodeId: id, targetRank: cur + 1, startedAt: now, doneAt: now + ms };
-  Game.toast(`Training ${n.name} to rank ${cur + 1} — ${formatDur(ms)}`, 'info');
+  // v0.5.65: training is instant: costs are paid, the rank is granted on the spot (no real-time clock).
+  p.passiveRanks ??= {};
+  p.passiveRanks[id] = cur + 1;
+  Game.toast(`${n.name} reached rank ${cur + 1}`, 'rare');
   Game.changed();
   Game.save();
   return null;
 }
 
-export function formatDur(ms: number): string {
-  const s = Math.max(0, Math.round(ms / 1000));
-  if (s < 60) return `${s}s`;
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m${s % 60 ? ` ${s % 60}s` : ''}`;
-  const h = Math.floor(m / 60);
-  return `${h}h${m % 60 ? ` ${m % 60}m` : ''}`;
-}
-
-/** Apply a finished upgrade. Safe to call often. */
-export function settle(p: P.PlayerData, now = Date.now(), silent = false): void {
+/** v0.5.65: finish a leftover timed upgrade from an old save at once (nothing waits any more). Safe to call often. */
+export function settle(p: P.PlayerData, _now = Date.now(), silent = false): void {
   p.passiveRanks ??= {};
   const up = p.huntUpgrade;
-  if (!up || up.doneAt > now) return;
+  if (!up) return;
   p.passiveRanks[up.nodeId] = up.targetRank;
   if (!silent) Game.toast(`${node(up.nodeId)?.name ?? up.nodeId} reached rank ${up.targetRank}`, 'rare');
   p.huntUpgrade = undefined;
-}
-
-/** Finish a pending upgrade immediately (cheat / tests). */
-export function finishUpgrade(p: P.PlayerData): string {
-  const up = p.huntUpgrade;
-  if (!up) return 'No training in progress';
-  const name = node(up.nodeId)?.name ?? 'Node';
-  up.doneAt = Date.now();
-  settle(p);
-  Game.changed();
-  Game.save();
-  return `${name} done`;
-}
-
-/** Advance the training clock by `hours` (cheat / tests). */
-export function waitHours(p: P.PlayerData, hours: number): string {
-  const shift = hours * 3_600_000;
-  if (p.huntUpgrade) { p.huntUpgrade.startedAt -= shift; p.huntUpgrade.doneAt -= shift; }
-  settle(p);
-  Game.changed();
-  Game.save();
-  return `Advanced ${hours}h`;
 }
 
 export function setRank(p: P.PlayerData, id: string, rank: number): string {
@@ -240,8 +201,8 @@ export function categoryOf(itemId: string): TreeId | 'spiritual' | null {
 /** Extra drop-rate multiplier from efficiency nodes (1 = no bonus). */
 export function dropMulFor(p: P.PlayerData, itemId: string): number {
   const cat = categoryOf(itemId);
-  if (!cat || cat === 'spiritual') return 1; // spiritual parked
-  const nid = cat === 'nature' ? 'nature_eff_drops' : 'elemental_eff_drops';
+  if (!cat) return 1;
+  const nid = cat === 'nature' ? 'nature_eff_drops' : cat === 'elemental' ? 'elemental_eff_drops' : 'spiritual_eff_drops'; // v0.5.65
   const r = rankOf(p, nid);
   return 1 + TRACKING_PER_RANK * r;
 }
@@ -263,8 +224,4 @@ export function preview(p: P.PlayerData, id: string): string {
 
 export function flavor(n: PassiveNode): string {
   return descOf(n) || n.desc || n.effect_per_rank;
-}
-
-export function remainingMs(p: P.PlayerData, now = Date.now()): number {
-  return p.huntUpgrade ? Math.max(0, p.huntUpgrade.doneAt - now) : 0;
 }

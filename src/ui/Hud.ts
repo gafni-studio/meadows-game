@@ -445,9 +445,8 @@ export class Hud {
       p.passiveReport = undefined;
       this.toast(msg, 'rare');
     }
-    // v0.5.53: the HUD line shows the Hunter training in progress (Meditation's essence rates are gone)
-    const hup = p.huntUpgrade;
-    const prodHtml = hup ? `<div id="prod-track">Training ${esc(Pa.node(hup.nodeId)?.name ?? '')} ${Pa.formatDur(Math.max(0, hup.doneAt - wall))}</div>` : '';
+    // v0.5.65: training is instant, so the HUD line has no training clock any more
+    const prodHtml = '';
     if (c.prod !== prodHtml) { c.prod = prodHtml; const line = $('#prod-line'); if (line) line.innerHTML = prodHtml; }
 
     const cd = (id: string) => Math.max(0, (Game.cooldowns[id] ?? 0) - now);

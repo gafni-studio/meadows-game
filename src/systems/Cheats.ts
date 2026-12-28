@@ -199,18 +199,14 @@ export const COMMANDS: Record<string, Cmd> = {
     run: ([m]) => { const v = Math.max(0, num(m, 'multiplier')); Game.player.cheats.dropMul = v; return `Drop rate ×${v}`; },
   },
   passive: {
-    usage: 'passive [list|rank|unlock|finish|wait] [id|hours]', help: 'List or drive the Hunter tree (unlock, rank <id> [n], finish training, wait hours)', cheat: true,
+    usage: 'passive [list|rank|unlock] [id]', help: 'List or drive the Hunter tree (unlock, rank <id> [n])', cheat: true,
     run: ([op, a, b]) => {
       const p = Game.player;
       Pa.settle(p, Date.now(), true);
       if (!op || op === 'list') {
-        const up = p.huntUpgrade;
-        return Pa.liveNodes().map((n) => `${n.id}  ${n.name}  r${Pa.rankOf(p, n.id)}`).join('\n')
-          + (up ? `\ntraining ${up.nodeId} → r${up.targetRank} in ${Pa.formatDur(Math.max(0, up.doneAt - Date.now()))}` : '');
+        return Pa.liveNodes().map((n) => `${n.id}  ${n.name}  r${Pa.rankOf(p, n.id)}`).join('\n');
       }
       if (op === 'unlock') return Pa.unlock(p);
-      if (op === 'finish') return Pa.finishUpgrade(p);
-      if (op === 'wait') return Pa.waitHours(p, Number(a));
       if (op === 'rank') {
         if (!a) throw new Error('Usage: passive rank <nodeId> [n]');
         return Pa.setRank(p, a, Number(b ?? 1));

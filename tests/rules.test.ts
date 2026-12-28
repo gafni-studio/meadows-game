@@ -298,15 +298,16 @@ describe('kill streak (v0.5.10)', () => {
 
 describe('v0.5.53 Hunter tree (was Meditation and Hunting)', () => {
   const hero = () => { const p = P.newPlayer(); p.passiveRanks = {}; return p; };
-  it('Hunter nodes train one at a time; timers grow', () => {
-    expect(Pa.upgradeMinutes(10)).toBeGreaterThan(Pa.upgradeMinutes(2));
+  it('Hunter nodes train instantly (v0.5.65: no timer)', () => {
     const p = hero();
     p.passiveUnlock = { hunting: true };
     p.coins = 9999;
-    for (const [id, n] of Object.entries({ stone: 99, wood: 99, nature_essence: 99, elemental_essence: 99, fur: 99, feather: 99, fiber: 99 })) p.inventory[id] = n;
+    for (const [id, n] of Object.entries({ stone: 99, wood: 99, nature_essence: 99, elemental_essence: 99, fur: 99, feather: 99, fiber: 99, soul_shard: 99, spirit_essence: 999, dust: 999, metal_scrap: 99 })) p.inventory[id] = n;
     expect(Pa.startUpgrade(p, 'nature_eff_drops')).toBeNull();
-    expect(Pa.startUpgrade(p, 'hunters_luck')).toMatch(/Already training/);
-    expect(Pa.liveNodes().map((n) => n.id)).toEqual(['nature_eff_drops', 'elemental_eff_drops', 'hunters_luck']);
+    expect(Pa.rankOf(p, 'nature_eff_drops')).toBe(1);
+    expect(p.huntUpgrade).toBeUndefined();
+    expect(Pa.startUpgrade(p, 'spiritual_eff_drops')).toBeNull();
+    expect(Pa.liveNodes().map((n) => n.id)).toEqual(['nature_eff_drops', 'elemental_eff_drops', 'spiritual_eff_drops', 'hunters_luck']);
   });
   it('locks: the Hunter tree needs ql_hunt_3; the bonuses are +4% and +2% per rank', () => {
     const p = hero();
