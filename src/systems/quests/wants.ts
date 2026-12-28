@@ -14,14 +14,3 @@ export function questWants(p: P.PlayerData, itemId: string): boolean {
   }
   return false;
 }
-
-/** The Path of the Warrior errand step (defeat mice and gather fur). */
-export const FUR_STEP = { line: 'ql_warrior', step: 4 };
-
-/** v0.5.3: while the fur errand is active and the bag holds fewer than 10 Fur, every Field Mouse kill drops one. */
-export function furBonus(p: P.PlayerData, monsterId: string, rolledFur: number): number {
-  if (monsterId !== 'field_mouse') return 0;
-  const s = state(p, FUR_STEP.line);
-  if (s.done || s.step !== FUR_STEP.step) return 0;
-  return (p.inventory.fur ?? 0) + rolledFur < 10 ? 1 : 0;
-}

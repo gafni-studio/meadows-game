@@ -6,10 +6,11 @@ import { describe, it, expect } from 'vitest';
 import * as Q from '../src/systems/Quests';
 import * as P from '../src/systems/Player';
 import { freshHero, talk, step, MATERIALS, bagOf } from './helpers';
-import { tab } from '../src/data/db';
+import { tab, DB } from '../src/data/db';
 import { makeGear } from '../src/systems/Gear';
 import { COLLECT } from '../src/systems/quests/maps';
-import { furBonus, questWants } from '../src/systems/quests/wants';
+import { questWants } from '../src/systems/quests/wants';
+import { questDropsFor } from '../src/systems/quests/items';
 
 /** Play Welcome to Sunfield to the end the way a player would. */
 function playIntro(p: P.PlayerData) {
@@ -28,7 +29,7 @@ function playWarrior(p: P.PlayerData) {
   for (let i = 0; i < 3; i++) Q.onDummyHit(p);
   talk(p, 'calden');
   for (let i = 0; i < 5; i++) Q.onKill(p, 'field_mouse');
-  P.addItem(p, 'fur', 10);
+  P.addItem(p, 'mouse_pelt', 10);
   talk(p, 'calden');
 }
 
@@ -109,14 +110,14 @@ describe('Path of the Warrior and Path of the Magician', () => {
     for (let i = 0; i < 5; i++) Q.onKill(p, 'field_mouse');
     expect(step(p, 'ql_warrior').step).toBe(5);
     expect(Q.markerFor(p, 'calden')).toBe(null); // no Twig yet
-    P.addItem(p, 'fur', 10);
+    P.addItem(p, 'mouse_pelt', 10);
     expect(Q.markerFor(p, 'calden')).toBe('?');
     talk(p, 'calden');
     expect(step(p, 'ql_warrior').done).toBe(true);
     expect(p.inventory.fur ?? 0).toBe(0);
     expect(p.skillRanks.power_strike ?? 0).toBe(0);
     expect(Q.pathRevealed(p, 'warrior')).toBe(true);
-    expect(rewards.at(-1)!.rows).toEqual(['75 XP', '5 Copper', 'Warrior Path revealed', 'Power Strike training is now open']);
+    expect(rewards.at(-1)!.rows).toEqual(['75 XP', '30 Copper', 'Warrior Path revealed', 'Power Strike training is now open']);
   });
 
   it('Magician: appears once Power Strike is trained; wool and feathers; reveals the Magician tree', () => {
@@ -129,12 +130,12 @@ describe('Path of the Warrior and Path of the Magician', () => {
     Q.tick(p);
     expect(Q.markerFor(p, 'tamsin')).toBe('!');
     talk(p, 'tamsin');
-    P.addItem(p, 'wool', 6); P.addItem(p, 'feather', 4);
+    P.addItem(p, 'clean_wool', 6); P.addItem(p, 'crow_quill', 4);
     Q.tick(p);
     expect(Q.markerFor(p, 'tamsin')).toBe('?');
     talk(p, 'tamsin');
     expect(Q.pathRevealed(p, 'magician')).toBe(true);
-    expect(rewards.at(-1)!.rows).toEqual(['60 XP', '5 Copper', '1× Clear Dew', 'Magician Path revealed', 'Magic Bolt training is now open']);
+    expect(rewards.at(-1)!.rows).toEqual(['60 XP', '30 Copper', '1× Clear Dew', 'Magician Path revealed', 'Magic Bolt training is now open']);
   });
 });
 
@@ -176,8 +177,9 @@ describe('talk-started quests', () => {
   });
 });
 
-describe('Roots That Grow: Ila gives no kit', () => {
-  it('the player gathers and plants the first root', () => {
+describe('Roots That Grow: the 10-for-1 swap', () => {
+  it('one swap at Ila\'s bench finishes the practice step; only common materials swap', async () => {
+    const Ex = await import('../src/systems/Exchange');
     const { p } = freshHero();
     p.questLog = { ql_intro: { step: 11, done: true }, ql_warrior: { step: 5, done: true }, ql_dirt_path: { step: 4, done: true } };
     p.level = 5;
@@ -185,9 +187,14 @@ describe('Roots That Grow: Ila gives no kit', () => {
     const before = bagOf(p);
     talk(p, 'ila');
     expect(bagOf(p)).toEqual(before);
-    expect(Q.progressOf(p, 'ql_quiet_work', 2)).toMatch(/Nature Essence 0\/5/);
-    p.passiveUpgrade = { nodeId: 'nature_prod', targetRank: 1, startedAt: 0, doneAt: 1 };
-    Q.onPassive(p);
+    expect(Q.state(p, 'ql_quiet_work').step).toBe(2);
+    expect(Ex.swap(p, 'wool', 'stone')).toMatch(/Need 10/);
+    p.inventory.wool = 10; p.inventory.earth_shard = 10;
+    expect(Ex.swap(p, 'earth_shard', 'stone')).toMatch(/common/); // uncommon: refused
+    expect(Ex.swap(p, 'wool', 'wool')).toMatch(/different/);
+    expect(Ex.swap(p, 'wool', 'stone')).toBeNull();
+    expect(p.inventory.wool ?? 0).toBe(0);
+    expect(p.inventory.stone).toBe(1);
     expect(Q.markerFor(p, 'ila')).toBe('?');
   });
 });
@@ -206,13 +213,13 @@ describe('old saves', () => {
 });
 
 describe('the Whisperwood chain (v0.3.0)', () => {
-  it('Pell opens the road at level 5; Wren gives the rest by level; no dialogue gives materials', () => {
+  it('Pell opens the road at level 6; Wren gives the rest by level; no dialogue gives materials', () => {
     const { p, rewards } = freshHero();
     p.questLog = { ql_intro: { step: 11, done: true }, ql_warrior: { step: 5, done: true }, ql_dirt_path: { step: 4, done: true } };
-    p.level = 4;
+    p.level = 5;
     Q.offerAll(p, true);
     expect(step(p, 'ql_mist').step).toBe(0);
-    p.level = 5;
+    p.level = 6;
     Q.offerAll(p, true);
     expect(Q.markerFor(p, 'pell')).toBe('!');
     expect(Q.roadOpen(p)).toBe(false);
@@ -225,18 +232,18 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     expect(Q.markerFor(p, 'wren')).toBe('?');
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_mist')).toBe(true);
-    expect(rewards.at(-1)!.rows).toEqual(['90 XP', '6 Copper']);
+    expect(rewards.at(-1)!.rows).toEqual(['90 XP', '40 Copper']);
 
     // Lanterns That Wander: 6 Wisps and 4 Dust, consumed at the turn-in
     expect(Q.markerFor(p, 'wren')).toBe('!');
     talk(p, 'wren');
     for (let i = 0; i < 6; i++) Q.onKill(p, 'wisp');
     expect(Q.markerFor(p, 'wren')).toBe(null); // hunt done, dust missing
-    P.addItem(p, 'dust', 5);
+    P.addItem(p, 'wisp_glimmer', 5);
     expect(Q.markerFor(p, 'wren')).toBe('?');
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_lanterns')).toBe(true);
-    expect(p.inventory.dust).toBe(1);
+    expect(p.inventory.wisp_glimmer).toBe(1);
 
     // What Waits in the Branches only at level 7
     p.level = 6; Q.offerAll(p, true);
@@ -245,14 +252,14 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     talk(p, 'wren');
     for (let i = 0; i < 5; i++) Q.onKill(p, 'moss_lurker');
     for (let i = 0; i < 3; i++) Q.onKill(p, 'thornling');
-    P.addItem(p, 'fiber', 4);
+    P.addItem(p, 'canopy_tendril', 4);
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_branches')).toBe(true);
 
     // The Drowned Hollow: glands, then the tracks, then back to Wren
     p.level = 8; Q.offerAll(p, true);
     talk(p, 'wren');
-    P.addItem(p, 'fiber', 3);
+    P.addItem(p, 'bog_reed', 3);
     Q.tick(p);
     expect(step(p, 'ql_hollow').step).toBe(3);
     Q.checkPlace(p, 'whisperwood', 120);
@@ -261,31 +268,33 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     expect(Q.markerFor(p, 'wren')).toBe('?');
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_hollow')).toBe(true);
-    expect(p.inventory.fiber ?? 0).toBe(0);
+    expect(p.inventory.bog_reed ?? 0).toBe(0);
 
     // Antlers in the Mist: the first Stag kill always gives the antler
     p.level = 9; Q.offerAll(p, true);
     talk(p, 'wren');
-    Q.onKill(p, 'hollow_stag');
-    expect(p.inventory.hollow_antler).toBe(1);
+    const dropped = Q.onKill(p, 'hollow_stag');
+    expect(dropped).toEqual(['stag_tine']); // v0.5.53: lands on the ground, picked up with E
+    P.addItem(p, 'stag_tine', 1);
+    expect(p.inventory.stag_tine).toBe(1);
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_antlers')).toBe(true);
-    expect(rewards.at(-1)!.rows).toEqual(['240 XP', '15 Copper', '3× Nature Essence']);
+    expect(rewards.at(-1)!.rows).toEqual(['240 XP', '70 Copper', '3× Nature Essence']);
     const gained = Object.keys(p.inventory).filter((id) => (p.inventory[id] ?? 0) > (before[id] ?? 0));
-    expect(gained.filter((id) => !['dust', 'fiber', 'nature_essence', 'meadow_dew'].includes(id))).toEqual([]);
+    expect(gained.filter((id) => !['wisp_glimmer', 'nature_essence', 'meadow_dew'].includes(id))).toEqual([]);
   });
 });
 
 describe('v0.3.1 objectives and the farm list', () => {
-  it('Path of the Warrior shows one line with Fur and Field Mouse counts, gold-ready once both are full', () => {
+  it('Path of the Warrior shows one line with Mouse Pelts and Field Mouse counts, gold-ready once both are full', () => {
     const { p } = freshHero();
     playIntro(p);
     talk(p, 'calden');
     for (let i = 0; i < 3; i++) Q.onDummyHit(p);
     talk(p, 'calden');
     const o = Q.currentObjectives(p).find((x) => x.line === 'ql_warrior')!;
-    expect(o.objective).toBe('Defeat mice and gather fur outside the west gate.');
-    expect(o.counts.map((c) => `${c.label}: ${c.have}/${c.need}`)).toEqual(['Fur: 0/10', 'Field Mouse: 0/5']);
+    expect(o.objective).toBe('Defeat mice and gather 10 Mouse Pelts outside the west gate.');
+    expect(o.counts.map((c) => `${c.label}: ${c.have}/${c.need}`)).toEqual(['Mouse Pelt: 0/10', 'Field Mouse: 0/5']);
     expect(o.ready).toBe(false);
   });
   it('a farm entry lists the next rank recipe and goes away once that rank is trained', async () => {
@@ -302,27 +311,24 @@ describe('v0.3.1 objectives and the farm list', () => {
   });
 });
 
-describe('v0.5.3 fur errand and auto-pickup', () => {
-  it('each Field Mouse drops a Twig while the step is active and the bag has fewer than 10; Twigs in the bag count', () => {
+describe('v0.5.3 pelt errand (v0.5.53: Mouse Pelts)', () => {
+  it('each Field Mouse drops a Mouse Pelt while the step is active and the bag has fewer than 10', () => {
     const { p } = freshHero();
     playIntro(p);
     talk(p, 'calden');
     for (let i = 0; i < 3; i++) Q.onDummyHit(p);
-    talk(p, 'calden'); // step 4: mice and fur
-    expect(furBonus(p, 'field_mouse', 0)).toBe(1);
-    expect(furBonus(p, 'wool_sheep', 0)).toBe(0);
-    expect(questWants(p, 'fur')).toBe(true);
-    expect(questWants(p, 'wool')).toBe(false);
-    P.addItem(p, 'fur', 9);
-    expect(furBonus(p, 'field_mouse', 0)).toBe(1);
-    expect(furBonus(p, 'field_mouse', 1)).toBe(0); // a rolled Twig counts too
-    P.addItem(p, 'fur', 1);
-    expect(furBonus(p, 'field_mouse', 0)).toBe(0);
+    talk(p, 'calden'); // step 4: mice and pelts
+    expect(questDropsFor(p, 'field_mouse')[0][0]).toBe('mouse_pelt');
+    expect(questDropsFor(p, 'wool_sheep')).toEqual([]);
+    expect(questWants(p, 'mouse_pelt')).toBe(true);
+    expect(questWants(p, 'clean_wool')).toBe(false);
+    P.addItem(p, 'mouse_pelt', 10);
+    expect(questDropsFor(p, 'field_mouse')).toEqual([]);
   });
-  it('no Twig bonus and no auto-pickup before or after the step', () => {
+  it('no pelt drops before or after the step', () => {
     const { p } = freshHero();
-    expect(furBonus(p, 'field_mouse', 0)).toBe(0);
-    expect(questWants(p, 'fur')).toBe(false);
+    expect(questDropsFor(p, 'field_mouse')).toEqual([]);
+    expect(questWants(p, 'mouse_pelt')).toBe(false);
   });
 });
 
@@ -352,8 +358,8 @@ describe('v0.5.14 playtest fixes', () => {
     Q.migrateQuests(q);
     expect(step(q, 'ql_intro').step).toBe(8);
   });
-  it('Wool Before Winter needs 12 wool and no fur; the shop marks quest items', () => {
-    expect(COLLECT['ql_warm_coat:2']).toEqual({ wool: 12 });
+  it('Wool Before Winter needs 12 Clean Wool (a quest-only item, not Wool); the shop marks quest items', () => {
+    expect(COLLECT['ql_warm_coat:2']).toEqual({ clean_wool: 12 });
     const { p } = freshHero();
     expect(Q.questNeedsItem(p, 'fur')).toBe(false);
   });
@@ -366,7 +372,7 @@ describe('v0.5.29 Hunting chain and the Shrine Camp', () => {
     p.level = 8;
     p.questLog = { ql_intro: { step: 11, done: true }, ql_mist: { step: 3, done: true }, ql_lanterns: { step: 2, done: true }, ql_branches: { step: 2, done: true }, ql_hollow: { step: 4, done: true }, ql_antlers: { step: 2, done: true } };
     Q.offerAll(p, true);
-    expect(Pa.featureUnlocked(p, 'hunting')).toBe(false);
+    expect(Pa.hunterUnlocked(p)).toBe(false);
     for (const [line, mob, n] of [['ql_hunt_1', 'wisp', 30], ['ql_hunt_2', 'thornling', 30], ['ql_hunt_3', 'moss_lurker', 30]] as const) {
       talk(p, 'wren');
       for (let i = 0; i < n - 1; i++) Q.onKill(p, mob);
@@ -376,12 +382,12 @@ describe('v0.5.29 Hunting chain and the Shrine Camp', () => {
       expect(Q.isDone(p, line), line).toBe(true);
       expect(rewards.at(-1)!.rows.length, line).toBeGreaterThanOrEqual(3); // XP, Copper, a consumable
     }
-    expect(Pa.featureUnlocked(p, 'hunting')).toBe(true);
+    expect(Pa.hunterUnlocked(p)).toBe(true);
     const old = freshHero().p;
     old.questFlags = {}; // a save from before the chain
     old.questLog = { ql_mist: { step: 3, done: true } };
     Pa.migratePassives(old);
-    expect(Pa.featureUnlocked(old, 'hunting')).toBe(true);
+    expect(Pa.hunterUnlocked(old)).toBe(true);
   });
   it('Shrine Keeper: a hunt, then a word for Bramble and back', () => {
     const { p } = freshHero();
@@ -410,10 +416,10 @@ describe('v0.5.29 Hunting chain and the Shrine Camp', () => {
     expect(Q.state(p, 'ql_secret_shrine').step).toBe(1);
     Q.onInspect(p, 'lantern_shrine'); // no dust yet
     expect(Q.isDone(p, 'ql_secret_shrine')).toBe(false);
-    P.addItem(p, 'dust', 3);
+    P.addItem(p, 'wisp_glimmer', 3);
     Q.onInspect(p, 'lantern_shrine');
     expect(Q.isDone(p, 'ql_secret_shrine')).toBe(true);
-    expect(p.inventory.dust ?? 0).toBe(0);
+    expect(p.inventory.wisp_glimmer ?? 0).toBe(0);
     expect(Object.keys(p.gearItems ?? {}).length + (p.bagSlots?.length ?? 0)).toBeGreaterThan(0);
   });
   it('Cracked Lantern: pickup starts it; Bramble or Tamsin restores it', () => {
@@ -475,5 +481,34 @@ describe('v0.5.53 Into the Dirt Cave', () => {
     P.addItem(p, 'glowing_cave_crystal', 3);
     for (let i = 0; i < 4 && !Q.isDone(p, 'ql_dirt_cave'); i++) talk(p, 'pell');
     expect(Q.isDone(p, 'ql_dirt_cave')).toBe(true);
+  });
+});
+
+describe('v0.5.53 quest-only items', () => {
+  it('no quest turn-in is a crafting material, and every one has a drop source', async () => {
+    const { QUEST_DROPS } = await import('../src/systems/quests/items');
+    for (const [key, need] of Object.entries(COLLECT)) for (const id of Object.keys(need)) {
+      const it = DB.items[id];
+      expect(it, id).toBeTruthy();
+      expect(it.item_type === 'material' || it.id === 'spirit_essence', `${key} consumes the material ${id}`).toBe(false);
+      if (it.id !== 'warm_grain' && it.id !== 'live_ember' && it.id !== 'stag_tine' && it.id !== 'cave_bug_husk' && it.id !== 'glowing_cave_crystal' && it.id !== 'wrapped_silk_parcel') expect(QUEST_DROPS.some((d) => d.item === id && `${d.line}:${d.steps[1]}` === key || d.item === id), `${id} has no drop`).toBe(true);
+    }
+  });
+  it('a quest item drops only while its step is active', async () => {
+    const { questDropsFor } = await import('../src/systems/quests/items');
+    const { p } = freshHero();
+    expect(questDropsFor(p, 'wool_sheep')).toEqual([]);
+    p.questLog = { ql_warm_coat: { step: 2, done: false } };
+    expect(questDropsFor(p, 'wool_sheep').map((d) => d[0])).toEqual(['clean_wool']);
+    p.inventory.clean_wool = 12;
+    expect(questDropsFor(p, 'wool_sheep')).toEqual([]);
+  });
+  it('Mist on the North Road opens at level 6', () => {
+    const { p } = freshHero();
+    p.questLog = { ql_intro: { step: 11, done: true }, ql_dirt_path: { step: 4, done: true } };
+    p.level = 5; Q.offerAll(p, true);
+    expect(Q.state(p, 'ql_mist').step).toBe(0);
+    p.level = 6; Q.offerAll(p, true);
+    expect(Q.markerFor(p, 'pell')).toBe('!');
   });
 });

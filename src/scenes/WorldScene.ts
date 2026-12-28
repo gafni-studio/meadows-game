@@ -1,6 +1,5 @@
 import { updateHint } from './world/hint';
 import { DUMMY_MIN_DMG } from '../systems/quests/maps';
-import { furBonus } from '../systems/quests/wants';
 import Phaser from 'phaser';
 import { NAME_K, VIEW_H, ZOOM, restScrollY } from '../view';
 import type { Puppet } from '../anim/Puppet';
@@ -35,6 +34,7 @@ import { perfFrame, perfEvent } from '../systems/Perf';
 import { rollDrops } from '../systems/Loot';
 import { registerKill, bonusPct } from '../systems/Streak';
 import { GearInstance, displayName, isUnique } from '../systems/Gear';
+import { isQuestItem } from '../systems/quests/items';
 import * as Q from '../systems/Quests';
 import { playSheet } from '../systems/fxChibi';
 import { declutterMobLabels, textBox } from './world/labels';
@@ -1027,7 +1027,7 @@ export class WorldScene extends Phaser.Scene {
     Game.events.emit('xpgain', xp);
     Game.events.emit('streak', streak, pct);
     if (lv > 0) this.levelUpFx(lv);
-    Q.onKill(p, m.def.id);
+    const questDrops = Q.onKill(p, m.def.id);
     Q.onLevel(p);
     if (this.buffActive('spirit_flow')) { // v0.5.34 Spirit Flow: MP back on every kill
       const back = Sk.spiritFlow(Sk.rankOf(p, 'spirit_flow')).killMp;
@@ -1056,8 +1056,8 @@ export class WorldScene extends Phaser.Scene {
     }
     if (p.level >= 5 && Q.isDone(p, 'ql_dirt_path') && rolled.some((d) => d.itemId === 'cracked_bank_stone')) p.questFlags.stone_seen = true;
     // v0.5.3: fur errand: each mouse gives a Fur while the bag is short of 10
-    if (furBonus(p, m.def.id, rolled.filter((d) => d.itemId === 'fur').reduce((n, d) => n + d.qty, 0))) rolled.push({ itemId: 'fur', qty: 1, rare: false });
     if (rolled.some((d) => d.bonus)) Game.toast("Hunter's Luck: a bonus roll", 'info');
+    for (const id of questDrops) rolled.push({ itemId: id, qty: 1, rare: false });
     for (const d of rolled) this.spawnDrop(m.x, m.y - 20, d.itemId, d.qty, d.rare, d.inst);
     Game.changed();
   }
@@ -1095,6 +1095,31 @@ export class WorldScene extends Phaser.Scene {
     d.once('destroy', () => { tw.remove(); sp.destroy(); });
   }
 
+  /**
+   * v0.5.53: a soft pool of light on the ground under gear (white; blue magic; amber unique) and quest items (warm gold), so the
+   * drops that matter are easy to see. They also wait for E instead of being picked up by walking over them (see autoPicks).
+   */
+  private dropGlow(d: Drop, unique: boolean) {
+    const quest = !d.inst && isQuestItem(d.itemId);
+    if (!d.inst && !quest) return;
+    if (!this.textures.exists('drop_glow')) {
+      const c = this.textures.createCanvas('drop_glow', 64, 32);
+      const ctx = c!.getContext();
+      ctx.translate(32, 16); ctx.scale(1, 0.5);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 30);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.55, 'rgba(255,255,255,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(-32, -32, 64, 64);
+      c!.refresh();
+    }
+    const tint = quest ? 0xffe27a : unique ? 0xffb347 : d.inst?.magic ? 0x9ec8ff : 0xffffff;
+    const glow = this.add.image(d.x, d.y, 'drop_glow').setDepth(8).setTint(tint).setAlpha(0.55).setScale(1.1);
+    const tw = this.tweens.add({
+      targets: glow, alpha: d.inst && !d.inst.magic && !unique ? 0.65 : 0.95, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.easeInOut',
+      onUpdate: () => { if (d.active) glow.setPosition(d.x, d.y + d.displayHeight / 2 - 1); },
+    });
+    d.once('destroy', () => { tw.remove(); glow.destroy(); });
+  }
+
   /** Drop a stack (or a gear instance, if `uid` is given) onto the ground. */
   dropFromBag(itemId: string, qty: number, uid?: string): boolean {
     if (Game.dead) return false;
@@ -1125,6 +1150,7 @@ export class WorldScene extends Phaser.Scene {
     if (inst?.magic) d.setTint(0x9ec8ff);
     if (unique) d.setTint(0xffb347); // v0.5.12: amber, not the blue Magic look
     if (inst) this.gearSparkle(d, unique); // v0.5.10
+    this.dropGlow(d, unique); // v0.5.53
     d.expireAt = Game.now + ASSUME.dropLifetimeMs;
     d.setVelocity((Math.random() - 0.5) * 160, -260);
     d.setBounce(0.2);
@@ -1217,8 +1243,9 @@ export class WorldScene extends Phaser.Scene {
       (d) => Phaser.Math.Distance.Between(d.x, d.y, this.player.x, this.player.y - 20) < ASSUME.pickupRadius,
     );
   }
-  /** v0.5.10: walking over any drop picks it up (E still works); what the Hero just dropped from the bag waits for E. */
-  private autoPicks(d: Drop): boolean { return (d.holdUntil ?? 0) <= Game.now; }
+  /** v0.5.10: walking over a drop picks it up (E still works); what the Hero just dropped from the bag waits for E.
+   *  v0.5.53: gear and quest items also wait for E, so the Hero sees them (and their glow) before taking them. */
+  private autoPicks(d: Drop): boolean { return (d.holdUntil ?? 0) <= Game.now && !d.inst && !isQuestItem(d.itemId); }
   private nearNpc() { return this.npcs.find((n) => Math.abs(n.x - this.player.x) < 40); }
   private nearChest() { return this.chestX !== null && Math.abs(this.chestX - this.player.x) < 36; }
   private nearPortal() { return this.portals.find((pt) => Math.abs(pt.x - this.player.x) < 34 && Math.abs(pt.y - this.player.y) < 40); }

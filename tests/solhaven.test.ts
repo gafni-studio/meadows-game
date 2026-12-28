@@ -111,11 +111,11 @@ describe('v0.5.37 Solhaven quests', () => {
     expect(Q.isDone(p, 'ql_sol_welcome')).toBe(true);
     Q.offerAll(p, true);
     for (const l of ['ql_sol_forge', 'ql_sol_reagent', 'ql_sol_bounty']) expect(Q.state(p, l).step, l).toBe(1);
-    talk(p, 'torin'); P.addItem(p, 'metal_scrap', 6); P.addItem(p, 'stone', 8);
+    talk(p, 'torin'); P.addItem(p, 'rough_scrap', 6); P.addItem(p, 'forge_stone', 8);
     expect(Q.markerFor(p, 'torin')).toBe('?');
     talk(p, 'torin');
     expect(Q.isDone(p, 'ql_sol_forge')).toBe(true);
-    talk(p, 'lyra'); P.addItem(p, 'dust', 6); P.addItem(p, 'spirit_essence', 3);
+    talk(p, 'lyra'); P.addItem(p, 'spirit_mote', 6); P.addItem(p, 'bottled_spirit', 3);
     talk(p, 'lyra');
     expect(Q.isDone(p, 'ql_sol_reagent')).toBe(true);
     expect(p.inventory.town_scroll).toBe(2);
@@ -129,7 +129,7 @@ describe('v0.5.37 Solhaven quests', () => {
     expect(Q.journal(p).some((j) => j.line === 'ql_sol_nook')).toBe(false);
     Q.onInspect(p, 'solhaven_nook');
     expect(Q.state(p, 'ql_sol_nook').step).toBe(1);
-    P.addItem(p, 'fiber', 2); P.addItem(p, 'dust', 2);
+    P.addItem(p, 'canopy_tendril', 2); P.addItem(p, 'wisp_glimmer', 2);
     Q.onInspect(p, 'solhaven_nook');
     expect(Q.isDone(p, 'ql_sol_nook')).toBe(true);
   });

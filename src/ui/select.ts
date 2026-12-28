@@ -7,7 +7,7 @@
  */
 
 /** Panels whose entries have a detail pane and so get the sticky selection plus hover tooltip. */
-export const LIST_PANELS = new Set(['inventory', 'storage', 'shop', 'skills', 'passives', 'exchange', 'upgrade']);
+export const LIST_PANELS = new Set(['inventory', 'storage', 'shop', 'skills', 'exchange', 'upgrade']);
 
 /** Elements that are controls (tabs, close, plain actions), not list entries: no tooltip for them. */
 const CONTROL = '[data-tab],[data-ptab],[data-invtab],[data-tree],[data-close],[data-act],[data-farmx]';

@@ -95,9 +95,9 @@ describe('v0.5.43 quests', () => {
       expect(Q.state(p, line).step, line).toBe(2);
     }
     const finish = (line: string, npc: string) => { for (let i = 0; i < 4 && !Q.isDone(p, line); i++) talk(p, npc); };
-    P.addItem(p, 'wool', 8); P.addItem(p, 'fur', 8); P.addItem(p, 'thick_hide', 2);
+    P.addItem(p, 'clean_wool', 8); P.addItem(p, 'boar_pelt', 8); P.addItem(p, 'tough_hide', 2);
     finish('ql_sol_cloaks', 'kestrel');
-    P.addItem(p, 'earth_shard', 4); P.addItem(p, 'stone', 8);
+    P.addItem(p, 'lamp_flint', 4); P.addItem(p, 'forge_stone', 8);
     finish('ql_sol_lamps', 'torin');
     for (let i = 0; i < 10; i++) Q.onKill(p, 'ember_beetle');
     finish('ql_sol_embers', 'lyra');

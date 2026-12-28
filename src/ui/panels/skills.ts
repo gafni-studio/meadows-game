@@ -7,6 +7,8 @@ import { GROUP_SLOTS } from '../../systems/Bar';
 import { slotKey } from '../../systems/Keybinds';
 import * as Q from '../../systems/Quests';
 import * as Farm from '../../systems/Farm';
+import * as Pa from '../../systems/Passives';
+import { hunterTreeHtml, hunterLead, renderHunterPreview } from './hunter';
 import { esc, hint } from '../Hud';
 import { menuTabsHtml } from '../menuTabs';
 import type { Req } from '../req';
@@ -20,16 +22,29 @@ export function renderSkills(hud: Hud) {
   // v0.2.9: a Path's tree is hidden until its Path quest is done; a tab you have not earned does not exist.
   // v0.5.24: Calden's menu is the Warrior Path only (the Magician tab lives with Tamsin and the K window).
   const paths = Sk.PATHS.filter((x) => Q.pathRevealed(p, x.id) && !(hud.atCalden && x.id === 'magician'));
-  if (!paths.length) {
+  // v0.5.53: the Hunter tree is the last tab once Wren has taught it (hidden at Calden's bench)
+  const hunter = Pa.hunterUnlocked(p) && !hud.atCalden;
+  if (!paths.length && !hunter) {
     $('#p-skills').classList.add('empty');
     $('#p-skills').innerHTML = `<div class="frame-title">Skills<button class="x" data-close="skills">×</button></div>${menuTabsHtml('skills')}
       <p class="path-none">Calden in Sunfield can set you on a Path.</p>`;
     return;
   }
   $('#p-skills').classList.remove('empty');
+  const onHunter = hunter && (hud.pathTab === 'hunter' || !paths.length);
   const path = paths.find((x) => x.id === hud.pathTab) ?? paths[0];
-  hud.pathTab = path.id;
-  const tabs = paths.map((x) => `<button data-nav data-key="ptab:${x.id}" data-ptab="${x.id}" class="${x.id === path.id ? 'on' : ''}">${esc(x.name)}</button>`).join('');
+  hud.pathTab = onHunter ? 'hunter' : path.id;
+  const tabs = paths.map((x) => `<button data-nav data-key="ptab:${x.id}" data-ptab="${x.id}" class="${!onHunter && x.id === path.id ? 'on' : ''}">${esc(x.name)}</button>`).join('')
+    + (hunter ? `<button data-nav data-key="ptab:hunter" data-ptab="hunter" class="${onHunter ? 'on' : ''}">Hunter</button>` : '');
+  if (onHunter) {
+    Pa.settle(p, Date.now(), true);
+    $('#p-skills').innerHTML = `<div class="frame-title">Skills<button class="x" data-close="skills">×</button></div>${menuTabsHtml('skills')}
+      <div class="tabs">${tabs}</div>
+      <p class="muted">${esc(hunterLead())}</p>
+      <div class="split paths"><div class="treewrap">${hunterTreeHtml()}</div><div class="preview" id="skills-preview"></div></div>
+      ${hint('Enter train · Tab switch tree')}`;
+    return;
+  }
   // equip slots: attacks and buffs (consumables are bound from the bag)
   const bar = Sk.barOf(p);
   const slotHtml = (i: number) => {
@@ -107,6 +122,7 @@ function costChips(title: string, rows: Req[], cls = ''): string {
 }
 
 export function renderSkillPreview(hud: Hud, box: HTMLElement, el: HTMLElement) {
+  if (el.dataset.node) { renderHunterPreview(box, el); return; } // v0.5.53: a Hunter passive
   const id = el.dataset.skill;
   if (!id || !DB.skills[id]) { box.innerHTML = '<p class="muted">Select a skill.</p>'; return; }
   const p = Game.player;

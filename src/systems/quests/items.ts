@@ -1,0 +1,53 @@
+/**
+ * v0.5.53: quest-only items. No quest consumes a crafting or upgrade material: each material turn-in is a dedicated item
+ * that drops from the step's mobs only while the quest is on the step (and until the Hero holds enough).
+ * `steps` is the first and last quest step it can drop on (collect step to turn-in step).
+ */
+import type * as P from '../Player';
+import { isActive, state } from './state';
+
+export interface QuestDrop { item: string; line: string; steps: [number, number]; need: number; mobs: Record<string, number>; qty?: [number, number] }
+
+/** Rates are percent per kill. Chosen near the yield of the material each one replaced. */
+export const QUEST_DROPS: QuestDrop[] = [
+  { item: 'mouse_pelt', line: 'ql_warrior', steps: [4, 5], need: 10, mobs: { field_mouse: 100 }, qty: [1, 1] },
+  { item: 'clean_wool', line: 'ql_magician', steps: [2, 3], need: 6, mobs: { wool_sheep: 55 }, qty: [1, 2] },
+  { item: 'crow_quill', line: 'ql_magician', steps: [2, 3], need: 4, mobs: { crow: 45 }, qty: [1, 2] },
+  { item: 'clean_wool', line: 'ql_warm_coat', steps: [2, 2], need: 12, mobs: { wool_sheep: 55, golden_sheep: 80 }, qty: [1, 2] },
+  { item: 'bank_flint', line: 'ql_crack', steps: [3, 3], need: 10, mobs: { burrow_mole: 40, earth_sprite: 40 }, qty: [1, 2] },
+  { item: 'polished_stone', line: 'ql_dirt_keeps', steps: [2, 2], need: 10, mobs: { burrow_mole: 40, earth_sprite: 40 }, qty: [1, 2] },
+  { item: 'wisp_glimmer', line: 'ql_lanterns', steps: [2, 2], need: 4, mobs: { wisp: 40 }, qty: [1, 2] },
+  { item: 'canopy_tendril', line: 'ql_branches', steps: [2, 2], need: 4, mobs: { moss_lurker: 35, thornling: 30 }, qty: [1, 2] },
+  { item: 'bog_reed', line: 'ql_hollow', steps: [2, 4], need: 3, mobs: { mire_toad: 40 }, qty: [1, 2] },
+  { item: 'wisp_glimmer', line: 'ql_secret_shrine', steps: [1, 1], need: 3, mobs: { wisp: 40, lantern_wisp: 40 }, qty: [1, 2] },
+  { item: 'rough_scrap', line: 'ql_sol_forge', steps: [2, 2], need: 6, mobs: { briar_boar: 35, moss_wolf: 35, ember_beetle: 35 }, qty: [1, 2] },
+  { item: 'forge_stone', line: 'ql_sol_forge', steps: [2, 2], need: 8, mobs: { briar_boar: 35, moss_wolf: 35, ember_beetle: 35 }, qty: [1, 2] },
+  { item: 'spirit_mote', line: 'ql_sol_reagent', steps: [2, 2], need: 6, mobs: { wraith: 40, wisp: 35, shrine_wisp: 35 }, qty: [1, 2] },
+  { item: 'bottled_spirit', line: 'ql_sol_reagent', steps: [2, 2], need: 3, mobs: { wraith: 20, soul_silk_widow: 20 }, qty: [1, 1] },
+  { item: 'canopy_tendril', line: 'ql_sol_nook', steps: [1, 1], need: 2, mobs: { moss_lurker: 35, thornling: 30 }, qty: [1, 2] },
+  { item: 'wisp_glimmer', line: 'ql_sol_nook', steps: [1, 1], need: 2, mobs: { wisp: 40, lantern_wisp: 40 }, qty: [1, 2] },
+  { item: 'clean_wool', line: 'ql_sol_cloaks', steps: [2, 2], need: 8, mobs: { sun_ram: 55, wool_sheep: 40 }, qty: [1, 2] },
+  { item: 'boar_pelt', line: 'ql_sol_cloaks', steps: [2, 2], need: 8, mobs: { briar_boar: 40, moss_wolf: 40, angry_bull: 40 }, qty: [1, 2] },
+  { item: 'tough_hide', line: 'ql_sol_cloaks', steps: [2, 2], need: 2, mobs: { briar_boar: 12, angry_bull: 12 }, qty: [1, 1] },
+  { item: 'forge_stone', line: 'ql_sol_lamps', steps: [2, 2], need: 8, mobs: { briar_boar: 35, moss_wolf: 35, ember_beetle: 35 }, qty: [1, 2] },
+  { item: 'lamp_flint', line: 'ql_sol_lamps', steps: [2, 2], need: 4, mobs: { ember_beetle: 25, sun_ram: 25 }, qty: [1, 2] },
+  { item: 'clean_wool', line: 'ql_pa_hides', steps: [2, 2], need: 12, mobs: { sun_ram: 55 }, qty: [1, 2] },
+  { item: 'tanning_scrap', line: 'ql_pa_hides', steps: [2, 2], need: 8, mobs: { sun_ram: 40, ridge_hawk: 35 }, qty: [1, 2] },
+  { item: 'grotto_wick', line: 'ql_pa_relic', steps: [1, 1], need: 1, mobs: { ridge_hawk: 15 }, qty: [1, 1] },
+];
+
+export const QUEST_ITEM_IDS = new Set(QUEST_DROPS.map((d) => d.item).concat(['stag_tine', 'cave_bug_husk', 'glowing_cave_crystal', 'cracked_bank_stone', 'smoldering_scale', 'live_ember', 'cracked_lantern']));
+export const isQuestItem = (id: string): boolean => QUEST_ITEM_IDS.has(id);
+
+/** What this mob can drop for the Hero's active quest steps: [item, percent, lo, hi]. Stops once the bag holds what the quests want. */
+export function questDropsFor(p: P.PlayerData, monsterId: string): Array<[string, number, number, number]> {
+  const out: Array<[string, number, number, number]> = [];
+  const wanted: Record<string, number> = {};
+  const live = QUEST_DROPS.filter((d) => isActive(p, d.line) && state(p, d.line).step >= d.steps[0] && state(p, d.line).step <= d.steps[1]);
+  for (const d of live) wanted[d.item] = Math.max(wanted[d.item] ?? 0, d.need);
+  for (const d of live) {
+    const rate = d.mobs[monsterId];
+    if (rate && (p.inventory[d.item] ?? 0) < wanted[d.item] && !out.some((o) => o[0] === d.item)) out.push([d.item, rate, d.qty?.[0] ?? 1, d.qty?.[1] ?? 1]);
+  }
+  return out;
+}
