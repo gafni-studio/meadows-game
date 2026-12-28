@@ -20,8 +20,10 @@ describe('rarity and gear diff', () => {
   it('quest items are amber, rare materials rare, plain gear common', () => {
     expect(rarityOf('strawberry', null, true)).toBe('quest');
     expect(rarityOf('strawberry')).toBe('common');
-    const g = makeGear('short_sword');
+    const g = makeGear('short_sword'); g.magic = false; // v0.5.47: rolls can come out magic; pin it
     expect(rarityOf(g.itemId, g)).toBe('common');
+    g.magic = true;
+    expect(rarityOf(g.itemId, g)).toBe('uncommon');
   });
   it('diffs a better weapon against the worn one (+X) and a worse one (-X)', () => {
     const a = makeGear('short_sword'), b = makeGear('short_sword');

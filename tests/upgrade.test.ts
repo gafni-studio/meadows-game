@@ -17,8 +17,8 @@ const stock = (p: P.PlayerData, items: Record<string, number>, coins = 1000) => 
 
 describe('Gear upgrades', () => {
   it('cost steps match the spec and cap at +5', () => {
-    expect([1, 2, 3, 4, 5].map((l) => U.stepTo(l)!.copper)).toEqual([15, 30, 60, 110, 180]);
-    expect(U.stepTo(5)).toMatchObject({ mat_a: 12, mat_b: 6, essence: 15 });
+    expect([1, 2, 3, 4, 5].map((l) => U.stepTo(l)!.copper)).toEqual([20, 45, 90, 160, 260]);
+    expect(U.stepTo(5)).toMatchObject({ mat_a: 10, mat_b: 6, essence: 12 });
     expect(U.stepTo(6)).toBeUndefined();
   });
   it('weapon +1 damage per level; name shows the level; always succeeds', () => {
@@ -28,7 +28,7 @@ describe('Gear upgrades', () => {
     stock(p, { metal_scrap: 3, nature_essence: 2 }); // v0.5.27: the piece's own material + family Essence
     expect(U.upgrade(p, w.uid)).toBeNull();
     expect(w.upgrade).toBe(1);
-    expect(p.coins).toBe(985);
+    expect(p.coins).toBe(980);
     expect(p.inventory.metal_scrap ?? 0).toBe(0);
     expect(displayName(w)).toBe('Meadow Blade +1');
     expect(P.attack(p)).toBeGreaterThan(before);

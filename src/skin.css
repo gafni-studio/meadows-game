@@ -84,9 +84,7 @@
 .tile .empty { border-color: #84543a55; }
 .tile img { margin-top: 2px; }
 .tile.magic { box-shadow: none; filter: drop-shadow(0 0 3px #5a9cff); } .tile.t-upgrading { box-shadow: none; filter: drop-shadow(0 0 3px #ffb030); }
-/* type marks: a small coloured corner dot replaces the old coloured borders */
-.tile.t-consumable::after, .tile.t-gear::after, .tile.t-currency::after, .tile.t-material::after { content: ''; position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%; border: 1px solid #54321888; }
-.tile.t-consumable::after { background: #d8584a; } .tile.t-gear::after { background: #4a90c8; } .tile.t-currency::after { background: #9a68d0; } .tile.t-material::after { background: #c8a050; }
+/* v0.5.47: the unexplained type-colour corner dots are gone; rarity outlines and the quest mark carry the meaning */
 .grid.bag .tile .price, .grid.st .tile .price { display: none; }
 .grid.bag .tile, .grid.st .tile { padding-top: 6px !important; justify-content: center; }
 .grid.bag .tile img, .grid.st .tile img { margin: 0; }
@@ -292,7 +290,6 @@
 #p-shop .hint { flex: none; }
 
 /* v0.5.35: UI polish */
-#p-skills.empty { width: auto; max-width: 520px; }
 #p-pause .btns.col > button { width: 260px; }
 #p-pause .aud-row { display: flex; align-items: center; justify-content: center; gap: 8px; width: 260px; }
 #p-pause .aud-row button.step { width: 28px; min-width: 28px; height: 28px; padding: 0; }

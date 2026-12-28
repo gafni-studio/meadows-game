@@ -14,9 +14,6 @@ import type { Hud } from '../Hud';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
 
-/** v0.5.13: Gear Upgrade sits next to training, only when Calden opened this window. */
-const upgradeBtn = (hud: Hud) => hud.atCalden ? '<div class="btns"><button data-nav data-key="gearup" data-act="openupgrade">Gear Upgrade</button></div>' : '';
-
 export function renderSkills(hud: Hud) {
   const p = Game.player;
   const FAMILY: Record<string, string> = { basic: 'Basic', nature: 'Nature', elemental: 'Elemental', spiritual: 'Spirit' };
@@ -26,7 +23,7 @@ export function renderSkills(hud: Hud) {
   if (!paths.length) {
     $('#p-skills').classList.add('empty');
     $('#p-skills').innerHTML = `<div class="frame-title">Skills<button class="x" data-close="skills">×</button></div>${menuTabsHtml('skills')}
-      <p class="path-none">Calden in Sunfield can set you on a Path.</p>${upgradeBtn(hud)}${hint('Esc close')}`;
+      <p class="path-none">Calden in Sunfield can set you on a Path.</p>`;
     return;
   }
   $('#p-skills').classList.remove('empty');
@@ -97,10 +94,10 @@ export function renderSkills(hud: Hud) {
     tree = `<div class="pathtree" style="width:${W}px;height:${Hh}px"><svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">${lines.join('')}</svg>${nodes.join('')}</div>`;
   }
   $('#p-skills').innerHTML = `<div class="frame-title">Skills<button class="x" data-close="skills">×</button></div>${menuTabsHtml('skills')}
-    <div class="tabs">${tabs}${hud.atCalden ? '<button data-nav data-key="gearup" data-act="openupgrade">Gear Upgrade</button>' : ''}</div>
+    <div class="tabs">${tabs}</div>
     ${equip}
     <div class="split paths"><div class="treewrap">${tree}</div><div class="preview" id="skills-preview"></div></div>
-    ${hint(`←↑↓→ select · Enter train / learn (or the Train button) · ${GROUP_SLOTS.attack.map(slotKey).join('/')} equip an attack · ${GROUP_SLOTS.buff.map(slotKey).join('/')} equip a buff · Tab switch path · Esc close`)}`;
+    ${hint(`${GROUP_SLOTS.attack.map(slotKey).join('/')} equip an attack · ${GROUP_SLOTS.buff.map(slotKey).join('/')} equip a buff${paths.length > 1 ? ' · Tab switch path' : ''}`)}`;
 }
 
 /** v0.5.42: skill materials as tight chips (icon, name, have / need) instead of full-width rows. */

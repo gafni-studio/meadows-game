@@ -2,13 +2,13 @@
  * v0.5.26: rebindable keys. Movement (arrows, Space), E, X and menu keys are fixed; the rest can be changed in Esc > Keybindings.
  * Stored under its own localStorage key, so a New game keeps them. Keys are Phaser KeyCodes names ('F', 'ONE', 'SHIFT').
  */
-export type BindAction = 'attack' | 'dash' | 'skill1' | 'skill2' | 'skill3' | 'skill4' | 'skill5' | 'skill6' | 'skill7';
+export type BindAction = 'attack' | 'dash' | 'jump' | 'skill1' | 'skill2' | 'skill3' | 'skill4' | 'skill5' | 'skill6' | 'skill7';
 
 /** Hotbar slot i (0..6) is driven by action `skill${i + 1}`: attacks 0-2, buffs 3-4, consumables 5-6. */
 export const slotAction = (i: number): BindAction => `skill${i + 1}` as BindAction;
 
 export const DEFAULT_BINDS: Record<BindAction, string> = {
-  attack: 'F', dash: 'SHIFT',
+  attack: 'F', dash: 'SHIFT', jump: 'SPACE', // v0.5.45: Jump is rebindable
   skill1: 'A', skill2: 'S', skill3: 'D',
   skill4: 'ONE', skill5: 'TWO',
   skill6: 'Q', skill7: 'W',
@@ -20,11 +20,11 @@ export const BIND_ROWS: { action: BindAction; label: string }[] = [
   { action: 'skill1', label: 'Attack skill 1' }, { action: 'skill2', label: 'Attack skill 2' }, { action: 'skill3', label: 'Attack skill 3' },
   { action: 'skill4', label: 'Buff 1' }, { action: 'skill5', label: 'Buff 2' },
   { action: 'skill6', label: 'Consumable 1' }, { action: 'skill7', label: 'Consumable 2' },
-  { action: 'dash', label: 'Dash' },
+  { action: 'dash', label: 'Dash' }, { action: 'jump', label: 'Jump' },
 ];
 
 const STORE = 'meadows.keybinds';
-const WORDS: Record<string, string> = { ONE: '1', TWO: '2', THREE: '3', FOUR: '4', FIVE: '5', SIX: '6', SEVEN: '7', EIGHT: '8', NINE: '9', ZERO: '0', SHIFT: 'Shift' };
+const WORDS: Record<string, string> = { ONE: '1', TWO: '2', THREE: '3', FOUR: '4', FIVE: '5', SIX: '6', SEVEN: '7', EIGHT: '8', NINE: '9', ZERO: '0', SHIFT: 'Shift', SPACE: 'Space' };
 const DIGITS = ['ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'];
 /** Letters the menus use (I C K J T L E M X), so they stay out of rebinding. */
 const RESERVED = new Set(['I', 'C', 'K', 'J', 'T', 'L', 'E', 'M', 'X']);
@@ -36,6 +36,7 @@ export function keyNameOf(e: { code: string }): string | null {
   const d = /^Digit([0-9])$/.exec(e.code);
   if (d) return DIGITS[Number(d[1])];
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') return 'SHIFT';
+  if (e.code === 'Space') return 'SPACE';
   return null;
 }
 export const isReserved = (e: { code: string }): boolean => { const m = /^Key([A-Z])$/.exec(e.code); return !!m && RESERVED.has(m[1]); };
