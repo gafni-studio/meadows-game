@@ -102,7 +102,7 @@ describe("v0.5.44 quests and forge", () => {
     talk(p, 'kestrel');
     expect(Q.isDone(p, 'ql_pa_road')).toBe(true);
     Q.offerAll(p, true);
-    talk(p, 'torin'); P.addItem(p, 'wool', 12); P.addItem(p, 'leather_scrap', 8); talk(p, 'torin');
+    talk(p, 'torin'); P.addItem(p, 'clean_wool', 12); P.addItem(p, 'tanning_scrap', 8); talk(p, 'torin');
     expect(Q.isDone(p, 'ql_pa_hides')).toBe(true);
     talk(p, 'lyra');
     for (let i = 0; i < 8; i++) Q.onKill(p, 'ridge_hawk');
@@ -117,7 +117,7 @@ describe("v0.5.44 quests and forge", () => {
     p.level = 11;
     Q.onInspect(p, 'grotto_pool');
     expect(Q.state(p, 'ql_pa_relic').step).toBe(1);
-    P.addItem(p, 'soul_shard', 1);
+    P.addItem(p, 'grotto_wick', 1);
     Q.onInspect(p, 'grotto_pool');
     expect(Q.isDone(p, 'ql_pa_relic')).toBe(true);
     expect(p.inventory.grotto_relic).toBe(1);

@@ -42,8 +42,8 @@ export function loadSave(): PlayerData {
     giveStarterGear(p); // v0.4.9: once, into empty armour slots
     migrateBar(p);
     migrateQuests(p);
-    migratePassives(p); // v0.5.11: Meditation / Hunting unlocks from old ranks and ql_mist
-    settle(p, Date.now(), true); // offline production; toasts after Game is ready
+    migratePassives(p); // v0.5.53: drops Meditation (refunds a running upgrade); Hunter unlock from old ranks, ql_hunt_3 and ql_mist
+    settle(p, Date.now(), true); // finish a Hunter upgrade that completed while away
     p.area = AREA_ALIAS[p.area] ?? p.area; // v0.3.0: Sunny Pasture / Dirt Banks saves land in the matching half
     if (!DB.areas[p.area]) p.area = 'meadow_town';
     // Drop unknown item ids if the sheet removed them since the save was written.

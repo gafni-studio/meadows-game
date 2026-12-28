@@ -359,8 +359,8 @@ export function onKill(p: P.PlayerData, monsterId: string): void {
       }
       // v0.3.0: the first Hollow Stag kill during Antlers in the Mist always gives its antler.
       if (monsterId === 'hollow_stag') {
-        P.addItem(p, 'hollow_antler', 1);
-        Game.toast('Hollow Antler — take it to Wren', 'rare', 'hollow_antler');
+        P.addItem(p, 'stag_tine', 1); // v0.5.53: a quest-only tine; the Hollow Antler material stays on the drop table
+        Game.toast('Stag’s Tine — take it to Wren', 'rare', 'stag_tine');
       }
       const giver = npcName(row(k.line, k.step)?.giver);
       if (s.step === k.step) Game.toast(`${DB.monsters[monsterId]?.name ?? monsterId} falls. Return to ${giver}.`, 'info');
@@ -431,11 +431,9 @@ export function dummyNeeded(p: P.PlayerData): boolean {
   return LINES.some((line) => isActive(p, line) && !!DUMMY[`${line}:${state(p, line).step}`]);
 }
 
-/** Starting Nature Meditation (first rank) finishes Ila's gathering step. */
-export function onPassive(p: P.PlayerData): void {
-  if (isActive(p, 'ql_quiet_work') && state(p, 'ql_quiet_work').step === 2 && (p.passiveUpgrade?.nodeId === 'nature_prod' || (p.passiveRanks?.nature_prod ?? 0) >= 1)) {
-    advance(p, 'ql_quiet_work', 'The root is in the dirt. Return to Ila.');
-  }
+/** v0.5.53: one swap at Ila's bench (10 of a common material for 1 of another) finishes her practice step. */
+export function onExchange(p: P.PlayerData): void {
+  if (isActive(p, 'ql_quiet_work') && state(p, 'ql_quiet_work').step === 2) advance(p, 'ql_quiet_work', 'The swap is made. Return to Ila.');
 }
 
 // ───────────────────────── conversations ─────────────────────────
@@ -499,7 +497,7 @@ function finishTalkStep(p: P.PlayerData, line: string, step: number, pages: stri
 
 /** Talk to an NPC. Returns the conversation, or null if they have nothing quest-related to say. */
 export function talk(p: P.PlayerData, npc: string): TalkResult | null {
-  // v0.5.36: a secret quest opens in conversation (no marker before): Wren or Ila, with the Antler Crown or trained Hunting / Meditation.
+  // v0.5.36: a secret quest opens in conversation (no marker before): Wren or Ila, with the Antler Crown or trained Hunter passives.
   const secret = secretOffer(p, npc);
   if (secret) return { ...say(npc, TALK[`${secret}:0:start:${npc}`] ?? TALK[`${secret}:0:start`], () => start(p, secret)), offer: true, line: secret };
   // Calden offers a talk-started quest (The Cracked Stone, Ember in the Scale) when nothing is ready to turn in.
@@ -703,14 +701,6 @@ export function collectLabel(p: P.PlayerData, need: Record<string, number>): str
   }).join(' · ');
 }
 
-const NATURE_RANK1 = (() => {
-  const out: Record<string, number> = {};
-  for (const r of tab<{ node_id: string; rank: number; material_id: string; quantity: number }>('passive_costs')) {
-    if (r.node_id === 'nature_prod' && r.rank === 1) out[r.material_id] = r.quantity;
-  }
-  return out;
-})();
-
 /** Live progress for the current step: hunt kills, items in the bag, or what a first root costs. */
 export function progressOf(p: P.PlayerData, line: string, step: number): string {
   const s = state(p, line);
@@ -720,7 +710,6 @@ export function progressOf(p: P.PlayerData, line: string, step: number): string 
   if (hunt) parts.push(huntLabel(hunt, s.kills));
   const need = COLLECT[key] ?? PREVIEW[key];
   if (need) parts.push(collectLabel(p, need));
-  if (key === 'ql_quiet_work:2') parts.push(collectLabel(p, NATURE_RANK1));
   return parts.join(' · ');
 }
 
@@ -743,7 +732,6 @@ export function countsOf(p: P.PlayerData, line: string, step: number): CountLine
   };
   const need = COLLECT[key] ?? PREVIEW[key];
   if (need) items(need);
-  if (key === 'ql_quiet_work:2') items(NATURE_RANK1);
   for (const [id, n] of Object.entries(HUNT[key] ?? {})) {
     const have = Math.min(n, s.kills?.[id] ?? 0);
     out.push({ label: DB.monsters[id]?.name ?? id, have, need: n, done: have >= n });
@@ -897,7 +885,7 @@ export function pathRevealed(p: P.PlayerData, pathId: string): boolean {
 }
 
 // ───────────────────────── v0.5.36: secret quests ─────────────────────────
-/** The secret line this NPC can start right now (Wren / Ila, Antler Crown or trained Hunting / Meditation), else null. */
+/** The secret line this NPC can start right now (Wren / Ila, Antler Crown or trained Hunter passives), else null. */
 export function secretOffer(p: P.PlayerData, npc: string): string | null {
   const head = P.inst(p, p.equipment.head)?.itemId;
   for (const [line, c] of Object.entries(SECRET_TALK)) {

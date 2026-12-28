@@ -46,13 +46,13 @@ try {
   await key('Enter');
   if ((await visible()).length || !(await page.evaluate(() => window.__state.player.welcomed))) fail('Welcome did not dismiss');
 
-  for (const [k, panel] of [['i', 'inventory'], ['c', 'stats'], ['k', 'skills'], ['j', 'journal'], ['t', 'passives']]) {
+  for (const [k, panel] of [['i', 'inventory'], ['c', 'stats'], ['k', 'skills'], ['j', 'journal']]) {
     await key(k, 250);
     if (!(await visible()).includes(panel)) fail(`${k.toUpperCase()} did not open ${panel}`);
     await key('Escape');
     if ((await visible()).length) fail(`Esc did not close ${panel}`);
   }
-  step('windows I C K J T open and close');
+  step('windows I C K J open and close');
 
   // Pell starts Welcome to Meadow Town: talk, page through, take the gift screen
   await page.evaluate(() => { const w = window.__state.scene; w.player.x = w.npcs.find((n) => n.id === 'pell').x; });
