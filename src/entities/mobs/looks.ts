@@ -111,17 +111,61 @@ export function windup(m: Monster, ms: number): boolean {
   return false;
 }
 
+/**
+ * v0.5.63: the Toad's tongue: a tapered, gently arcing lash (dark outline, pink body, gloss line, round tip)
+ * that follows the mouth each frame, extends, holds, retracts, and splashes a few droplets at full reach.
+ * One Graphics, redrawn from a 0..1 reach value; it is destroyed with the toad or when the lash ends.
+ */
+function tongueLash(m: Monster, fx: number): void {
+  const sc = m.scene;
+  const g = sc.add.graphics().setDepth(9);
+  const reach = m.halfW + 50;
+  const st = { r: 0 };
+  let splashed = false;
+  const done = () => { g.destroy(); };
+  const draw = () => {
+    if (!g.active) return;
+    if (!m.alive || !m.active) { tw.stop(); done(); return; } // dies / resets mid-lash: no orphan tongue
+    const ox = m.x + fx * m.halfW * 0.7, oy = m.y - m.displayHeight * 0.35; // follows the mouth
+    const len = Math.max(2, reach * st.r);
+    const tx = ox + fx * len, ty = oy - Math.sin(st.r * Math.PI) * 5; // small lift at the top of the lash
+    const cx = (ox + tx) / 2, cy = oy - 4 * Math.sin(st.r * Math.PI);
+    const w = 4.5 - 1.5 * st.r; // thick at the root, a little finer at the reach
+    const stroke = (wd: number, col: number, a = 1, dy = 0) => {
+      g.lineStyle(wd, col, a);
+      g.beginPath();
+      const steps = 8;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps, u = 1 - t;
+        const px = u * u * ox + 2 * u * t * cx + t * t * tx;
+        const py = u * u * oy + 2 * u * t * cy + t * t * ty + dy;
+        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.strokePath();
+    };
+    g.clear();
+    stroke(w + 2, 0x8a3048);          // outline
+    stroke(w, 0xe0607a);              // body
+    stroke(Math.max(1, w * 0.3), 0xffb0c0, 0.85, -w * 0.25); // gloss
+    g.fillStyle(0x8a3048, 1).fillCircle(tx, ty, w * 0.5 + 1.8);
+    g.fillStyle(0xf07890, 1).fillCircle(tx, ty, w * 0.5 + 0.8);
+    g.fillStyle(0xffd0da, 0.9).fillCircle(tx - fx * 0.6, ty - 0.8, 0.9);
+    if (!splashed && st.r > 0.98) {
+      splashed = true;
+      burst(sc, tx, ty, 4, 0xffc0d0, { size: 1.5, spread: 12, up: 6, ms: 260 });
+    }
+  };
+  const tw = sc.tweens.add({ targets: st, r: 1, duration: 90, ease: 'Quad.easeOut', yoyo: true, hold: 60, onUpdate: draw, onComplete: done });
+  draw();
+}
+
 /** The strike itself: the Toad's tongue, the Lurker's bite, the Thornling's scratch. */
 export function strike(m: Monster): void {
   const sc = m.scene;
   const fx = m.flipX ? -1 : 1;
   const y = m.y - m.displayHeight * 0.35;
   if (m.def.id === 'mire_toad') {
-    const len = m.halfW + 50;
-    const tongue = sc.add.rectangle(m.x + fx * m.halfW * 0.6, y, 4, 5, 0xe0607a).setOrigin(fx > 0 ? 0 : 1, 0.5).setDepth(9);
-    const tip = sc.add.circle(tongue.x, y, 4, 0xf07890).setDepth(9);
-    sc.tweens.add({ targets: tongue, width: len, duration: 90, yoyo: true, hold: 60, onComplete: () => tongue.destroy() });
-    sc.tweens.add({ targets: tip, x: tongue.x + fx * len, duration: 90, yoyo: true, hold: 60, onComplete: () => tip.destroy() });
+    tongueLash(m, fx);
   } else if (m.def.id === 'moss_lurker') {
     burst(sc, m.x + fx * m.halfW, y, 6, 0x6a9a40, { size: 2.5, spread: 24, ms: 380, rect: true });
   } else if (m.def.id === 'boar' || m.def.id === 'briar_boar' || m.def.id === 'angry_bull') {

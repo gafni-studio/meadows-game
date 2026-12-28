@@ -191,7 +191,7 @@ function onLedge(scene: WorldScene): boolean {
   return Math.abs(feet - solid) > 8;
 }
 
-function letGo(scene: WorldScene): void {
+export function letGo(scene: WorldScene): void {
   const body = scene.player.body as Phaser.Physics.Arcade.Body;
   scene.climbing = null;
   body.setAllowGravity(true);
