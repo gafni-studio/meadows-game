@@ -110,3 +110,13 @@ export function synergyLine(s: SynergyState): string {
   const now = s.active ? s.active.label : 'no bonus yet';
   return `${name} ${Math.min(s.count, top)}/${s.next?.pieces ?? top}: ${now}${s.next ? ` · next (${s.next.pieces}): ${s.next.label}` : ''}`;
 }
+
+/** v0.5.69: a family's set bonus tiers for gear tooltips: "Nature Set (2/3): (2) +10 Max HP · (3) +5% ...", reached tiers highlighted. */
+export function setBonusHtml(p: PlayerData, family: GearFamily): string {
+  const tiers = SYNERGIES.filter((s) => s.family === family).sort((a, b) => a.pieces - b.pieces);
+  if (!tiers.length) return '';
+  const count = synergies(p).find((s) => s.family === family)?.count ?? 0;
+  const top = tiers[tiers.length - 1].pieces;
+  const parts = tiers.map((t) => `<span class="${t.pieces <= count ? 'set-on' : 'set-off'}">(${t.pieces}) ${t.label}</span>`).join(' · ');
+  return `<span class="set-line">${FAMILY_NAME[family]} Set (${Math.min(count, top)}/${top}): ${parts}</span>`;
+}

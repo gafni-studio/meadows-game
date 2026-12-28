@@ -504,9 +504,9 @@
       "key": "ql_hunt_3:2:done",
       "lines": [
         "Ten. That is a hunter's count.",
-        "Hunting is a trade, not a trick. Tracking sharpens what the wood gives you.",
-        "Hunter's Luck rolls a second chance on every kill. Spend copper and materials, and it grows while you are away.",
-        "Open it with T. I will point you at it when you come by."
+        "This is the Hunter Path. I am teaching it to you now: how to find more of what the wood gives.",
+        "Tracking reads the signs of Nature, Elemental and Spiritual things, and raises their drop rates. Hunter's Luck gives every kill a second chance at a drop.",
+        "Open Skills (K) and spend copper and materials. Each rank is trained at once."
       ]
     },
     {
@@ -569,7 +569,8 @@
       "lines": [
         "Now where did you find this? A wisp?",
         "Hold still. A little wire, a little patience.",
-        "There. The light holds now. Take the mantle I stitched around it; it would only fray in a pocket."
+        "There. The glass holds. But a lantern needs wax, and shrine candles burn best.",
+        "Bring me five Prayer Candles. Wisps and wraiths leave them lying about. Then the mantle is yours."
       ]
     },
     {
@@ -577,7 +578,21 @@
       "lines": [
         "Oh. Oh, that is a pretty crack. One, two, three. Yes.",
         "Light likes to be mended. A little spellwork and it will hold.",
-        "Take this. I wove it while it cooled. A mantle, so the glow stays close."
+        "But it wants wax to wake. Five Prayer Candles, please. Counting them is half the fun."
+      ]
+    },
+    {
+      "key": "ql_secret_lantern:2:wait",
+      "lines": [
+        "Five Prayer Candles. The wisps and wraiths drop them. The lantern can wait."
+      ]
+    },
+    {
+      "key": "ql_secret_lantern:2:done",
+      "lines": [
+        "Five candles. Good wax.",
+        "There. The light holds, and it will hold.",
+        "Take the mantle I stitched around it; it would only fray in a pocket."
       ]
     },
     {

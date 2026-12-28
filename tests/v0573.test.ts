@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as P from '../src/systems/Player';
 
-describe('v0.5.70 Hunting Bag', () => {
+describe('v0.5.73 Hunting Bag', () => {
   const mk = () => { const p = P.newPlayer(); p.inventory[P.HB_ID] = 1; return p; };
   it('takes materials only, 10 stacks, and overflows from a full bag', () => {
     const p = mk();
@@ -23,7 +23,7 @@ describe('v0.5.70 Hunting Bag', () => {
   });
 });
 
-describe('v0.5.70 Hunting Bag rules', () => {
+describe('v0.5.73 Hunting Bag rules', () => {
   it('never moves to storage; costs count and spend bag first, then Hunting Bag', () => {
     const p = P.newPlayer(); p.inventory[P.HB_ID] = 1; p.bagSlots = [P.HB_ID];
     expect(P.moveSlot(p, 'bag', 0, 'storage', -1)).toBe(false);

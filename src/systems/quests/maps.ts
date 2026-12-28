@@ -20,6 +20,7 @@ export const COLLECT: Record<string, Record<string, number>> = {
   'ql_branches:2': { canopy_tendril: 4 },
   'ql_hollow:4': { bog_reed: 3 },
   'ql_antlers:2': { stag_tine: 1 },
+  'ql_secret_lantern:2': { prayer_candle_stub: 5 }, // v0.5.65: A Light Worth Mending, extra step
   'ql_secret_shrine:1': { wisp_glimmer: 3 }, // v0.5.36: offered at the Lantern Shrine (INSPECT), no NPC
   // v0.5.37: Solhaven
   'ql_sol_forge:2': { rough_scrap: 6, forge_stone: 8 },
@@ -39,7 +40,6 @@ export const PREVIEW: Record<string, Record<string, number>> = {
   'ql_warrior:4': { mouse_pelt: 10 },
   'ql_magician:2': { clean_wool: 6, crow_quill: 4 },
   'ql_hollow:2': { bog_reed: 3 },
-  'ql_hollow:3': { bog_reed: 3 },
 };
 /** Steps that finish by themselves once their PREVIEW items are in the bag (toast shown). */
 export const BAG_ADVANCE: Record<string, string> = {
@@ -148,7 +148,7 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   ql_lanterns: (p) => isDone(p, 'ql_mist'),
   ql_branches: (p) => p.level >= 7 && isDone(p, 'ql_lanterns'),
   ql_hollow: (p) => p.level >= 8 && isDone(p, 'ql_branches'),
-  ql_antlers: (p) => p.level >= 9 && isDone(p, 'ql_hollow'),
+  ql_antlers: (p) => p.level >= 10 && isDone(p, 'ql_hollow'),
   // v0.5.29: Wren's Hunting chain, and the Shrine Camp quests
   ql_hunt_1: (p) => isDone(p, 'ql_lanterns'),
   ql_hunt_2: (p) => isDone(p, 'ql_hunt_1'),
@@ -202,9 +202,9 @@ export const INSPECT_STEP: Record<string, string> = { cold_altar: 'ql_cold_shrin
 /** v0.5.44: an inspect that only answers at a level (the pool wakes for a Lv 11+ Hero). */
 export const INSPECT_LEVEL: Record<string, number> = { ql_pa_relic: 11 };
 /** A second NPC who takes a step (the step's `giver` is the first). */
-export const ALT_GIVER: Record<string, string[]> = { 'ql_secret_lantern:1': ['tamsin'], 'ql_secret_nod:1': ['ila'] };
+export const ALT_GIVER: Record<string, string[]> = { 'ql_secret_lantern:1': ['tamsin'], 'ql_secret_lantern:2': ['tamsin'], 'ql_secret_nod:1': ['ila'] };
 /** Hunter passives (Wren); the secret nod wants any at rank 2+. v0.5.53: Meditation is gone. */
-const TRAINED_NODES = ['nature_eff_drops', 'elemental_eff_drops', 'hunters_luck'];
+const TRAINED_NODES = ['nature_eff_drops', 'elemental_eff_drops', 'spiritual_eff_drops', 'hunters_luck'];
 export const TRAIN_RANK = 2;
 /** Lines started by talking to one of `npcs` once `ok` holds. */
 export const SECRET_TALK: Record<string, { npcs: string[]; ok: (p: P.PlayerData, wornHead: string | undefined) => boolean }> = {
