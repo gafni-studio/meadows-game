@@ -468,7 +468,7 @@
     {
       "key": "ql_hunt_2:1:ok",
       "lines": [
-        "Thornlings. Thirty of them.",
+        "Thornlings. Twenty of them.",
         "Watch the legs. They jump before they throw, and they land where you were.",
         "Go on."
       ]
@@ -476,7 +476,7 @@
     {
       "key": "ql_hunt_2:2:wait",
       "lines": [
-        "Thirty. Not twenty-nine."
+        "Twenty. Not nineteen."
       ]
     },
     {
@@ -489,7 +489,7 @@
     {
       "key": "ql_hunt_3:1:ok",
       "lines": [
-        "Moss Lurkers. Thirty.",
+        "Moss Lurkers. Ten.",
         "They do not chase. They wait, and then they do not wait. Come close, step back, and strike when they commit.",
         "When you finish, I will teach you what I know about hunting."
       ]
@@ -497,13 +497,13 @@
     {
       "key": "ql_hunt_3:2:wait",
       "lines": [
-        "The branches are still full. Thirty."
+        "The branches are still full. Ten."
       ]
     },
     {
       "key": "ql_hunt_3:2:done",
       "lines": [
-        "Thirty. That is a hunter's count.",
+        "Ten. That is a hunter's count.",
         "Hunting is a trade, not a trick. Tracking sharpens what the wood gives you.",
         "Hunter's Luck rolls a second chance on every kill. Spend copper and materials, and it grows while you are away.",
         "Open it with T. I will point you at it when you come by."
