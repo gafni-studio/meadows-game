@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.75
+- Rage, Dig In, Mana Shield redesign (issue #193): Rage +15/20/24/27/30% ATK and -10% DEF; Dig In +15/20/24/27/30% DEF and 30-70% less knockback; Mana Shield is a shield of 25/30/35/42/50% of max MP (30s). Max rank 5 for every skill (ranks 6-10 recipes removed, rank-10 rares moved to rank 5, old saves clamped). Dig In and Soul Drain now follow Rage. See docs/v0.5.75.md.
+
 ## v0.5.74
 - The Cold Altar (issue #191): one 7-step Shrine Keeper quest (4 story beats) replaces The Cold Shrine; starts on reaching the Shrine Camp (Lv 7+). New quest-only Shrine Wax Seal (Frost Moth drop). Relighting the altar raises 3 Wraiths; Forest Shrine has no Wraiths before that. Veil Glade spawns Shrine Wisps instead of Wisps. See docs/v0.5.74.md.
 

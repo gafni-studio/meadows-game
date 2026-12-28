@@ -60,6 +60,7 @@ export function loadSave(): PlayerData {
     p.bagSlots ??= [];
     p.storageSlots ??= [];
     p.skillRanks ??= {};
+    for (const id of Object.keys(p.skillRanks)) { const mx = DB.skills[id]?.max_rank ?? 5; if (p.skillRanks[id] > mx) p.skillRanks[id] = mx; } // v0.5.75: max rank 5 (no refund)
     p.skillBar ??= [null, null, null, null];
     p.questLog ??= {};
     p.passiveRanks ??= {};
