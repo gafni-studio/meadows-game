@@ -299,7 +299,7 @@ table.equip td:first-child { color: #c9b48a; white-space: nowrap; padding-right:
 #dbg .dbg-foot { padding: 6px 8px; border-top: 1px solid #444; color: #8a8a8a; }
 
 /* v0.4.3: the chibi item icons are painted 64 px art, smoothed when scaled down (the old pixel art stays crisp) */
-img[src*="icons-chibi/"] { image-rendering: auto !important; }
+img[src^="data:image/png"] { image-rendering: auto !important; }
 
 /* v0.5.8: title screen on the painted backdrop; hills start at ~53% of the height, so logo + menu stay in the sky above */
 /* v0.5.15: the UI stage is 1920x1080, so the menu is sized for that (it was a 340 px / 13 px box that read as tiny) */
