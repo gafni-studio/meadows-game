@@ -328,7 +328,7 @@ export function questNeedsItem(p: P.PlayerData, itemId: string): boolean {
 
 /** E at the practice post: the dummy is only a target (hits are counted in onDummyHit). */
 export function interactPost(p: P.PlayerData): string | null {
-  if (isActive(p, 'ql_warrior') && state(p, 'ql_warrior').step === 2) return `Three blows with F or Z, each 15 or more. Weaker ones don't count.`;
+  if (isActive(p, 'ql_warrior') && state(p, 'ql_warrior').step === 2) return `Three blows, each 15 or more. Weaker ones don't count.`;
   return 'A worn practice post. Calden might ask you to train here.';
 }
 
@@ -593,11 +593,13 @@ export const EXCHANGE_LEVEL = 5;
 
 export function greeting(npc: string): TalkResult | null {
   if (npc === 'ila') {
-    return say('ila', ['Not yet. My bench is for those who have seen a little more of the world.', `Come back at level ${EXCHANGE_LEVEL}. Calden will see to you until then.`]);
+    return say('ila', ['Not yet. My bench is for those who have seen a little more of the world.', "Come back once you’re strong enough. Calden will see to you until then."]);
   }
   if (npc === 'tamsin') {
     return say('tamsin', [
       'Mm. One, two, three. Sorry, counting. It helps.',
+      'Four numbers hold you up. STR is the arm: heavier blows. INT is the mind: stronger spells and a deeper well of mana.',
+      'AGI is the feet: quicker, harder to catch. SPI is the quiet: it steadies the spirit and the mending. A little of each, until you know which you are.',
       'The Magician’s Path throws things from far away and spends a great deal of mana doing it. Come back once you can swing a blade.',
     ]);
   }

@@ -13,7 +13,7 @@ export const COLLECT: Record<string, Record<string, number>> = {
   'ql_crack:3': { stone: 8, earth_shard: 6 },
   'ql_hot:2': { warm_grain: 6 },
   'ql_hot:3': { live_ember: 1 },
-  'ql_warm_coat:2': { wool: 8, fur: 12 },
+  'ql_warm_coat:2': { wool: 12 },
   'ql_dirt_keeps:2': { earth_shard: 8, stone: 4 },
   // v0.3.0 Whisperwood chain
   'ql_lanterns:2': { dust: 4 },
@@ -136,7 +136,7 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   ql_magician: (p) => (p.skillRanks.power_strike ?? 0) >= 1,
   ql_warm_coat: (p) => p.level >= 3 && isDone(p, 'ql_warrior'),
   ql_dirt_path: (p) => p.level >= 3 && isDone(p, 'ql_warrior'),
-  ql_blood: (p) => p.level >= 4 && isDone(p, 'ql_warrior'),
+  ql_blood: (p) => p.level >= 4 && isDone(p, 'ql_warrior') && (p.skillRanks.power_strike ?? 0) >= 1, // v0.5.48: Rage waits for Power Strike rank 1
   ql_quiet_work: (p) => p.level >= 5 && isDone(p, 'ql_dirt_path'),
   ql_dirt_keeps: (p) => p.level >= 5 && isDone(p, 'ql_dirt_path'),
   // v0.3.0 Whisperwood chain: Pell opens it at level 5, Wren gives the rest by level.
