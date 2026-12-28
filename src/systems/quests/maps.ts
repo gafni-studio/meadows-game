@@ -127,8 +127,8 @@ export interface Gift { coins?: number; items?: Record<string, number>; flavor?:
 export const GIFT: Record<string, Gift> = {
   'ql_intro:1': { coins: 5 },
   'ql_intro:2': { items: { blueberry: 2 }, flavor: 'Two blueberries, on the house.' }, // v0.5.19: not her shop line
-  'ql_intro:5': { items: { meadow_dew: 1 }, flavor: 'Go see Calden. He teaches what a swing is worth.' },
-  'ql_intro:6': { items: { clear_dew: 1 } },
+  'ql_intro:5': { items: { meadow_dew: 5 }, flavor: 'Go see Calden. He teaches what a swing is worth.' },
+  'ql_intro:6': { items: { clear_dew: 5 } },
   'ql_intro:7': { items: { strawberry: 2 }, flavor: 'Calden is waiting for you again. He doesn’t like waiting.' },
 };
 
@@ -175,7 +175,7 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
 /** Quests Calden starts by talking (marker `!`), once the condition holds. */
 export const TALK_START: Record<string, (p: P.PlayerData) => boolean> = {
   ql_crack: (p) => p.level >= 5 && isDone(p, 'ql_dirt_path'),
-  ql_hot: (p) => p.level >= 6 && isDone(p, 'ql_crack'),
+  ql_hot: (p) => isDone(p, 'ql_crack'),
 };
 /** Quest items that also start their line when picked up or inspected. */
 export const ITEM_START: Record<string, { line: string; ok: (p: P.PlayerData) => boolean }> = {

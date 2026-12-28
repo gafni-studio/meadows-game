@@ -6,6 +6,7 @@
 import { DB } from '../../data/db';
 import { Game } from '../../systems/GameState';
 import { iconUrl, skillIconUrl } from '../../art/sprites';
+import { iconData } from '../../art/iconData';
 import * as Q from '../../systems/Quests';
 import * as Pins from '../../systems/pins';
 import { esc } from '../Hud';
@@ -17,7 +18,7 @@ const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
 
 /** Every image URL in this panel goes through BASE_URL, so the game works under an itch.io subpath. */
 const asset = (rel: string): string => (rel ? `${import.meta.env.BASE_URL}${rel.replace(/^\/+/, '')}` : '');
-const itemImg = (id: string): string => asset(iconUrl(id));
+const itemImg = (id: string): string => iconUrl(id); // v0.5.58: data URI, never run through BASE_URL
 
 /** The player's current zone name (to list it first). */
 const hereZone = (): string | undefined => DB.areas[Game.areaId]?.name;
@@ -83,7 +84,7 @@ function detailHtml(p: typeof Game.player, line: string): string {
   }).join('');
   const pin = e.status === 'active'
     ? `<button class="jr-pinbtn" data-pin="${line}">${PIN_SVG} ${Pins.isPinned(p, line) ? 'Unpin (P)' : 'Pin to tracker (P)'}</button>` : '';
-  return `<div class="jr-who">${por ? `<img class="jr-portrait" src="${por}" alt="">` : `<img class="jr-portrait jr-nop" src="${asset('art/icons/shrine_pin.png')}" alt="">`}
+  return `<div class="jr-who">${por ? `<img class="jr-portrait" src="${por}" alt="">` : `<img class="jr-portrait jr-nop" src="${iconData('shrine_pin')}" alt="">`}
     <div><div class="jr-title">${esc(e.name)}</div><div class="jr-sub">${giver ? `${esc(giver)} · ` : ''}${esc(zoneOf(line))}</div>
     <div class="jr-badge b-${st}">${STATUS_LABEL[st]}${e.skill && DB.skills[e.skill] ? ' · unlocks ' + esc(DB.skills[e.skill].name) : ''}</div></div></div>
     <p class="jr-story">${esc(e.desc)}</p>
