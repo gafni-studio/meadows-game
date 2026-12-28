@@ -7,7 +7,7 @@
 import { DB, tab, GearFamily } from '../data/db';
 import type { GearInstance } from './Gear';
 import type { PlayerData } from './Player';
-import { equippedGear, removeItem } from './Player';
+import { equippedGear, owned, removeItem } from './Player';
 
 export interface UpgradeStep { to_level: number; copper: number; mat_a: number; mat_b: number; essence: number; weapon_damage: number; defense: number }
 interface PieceMats { item_id: string; mat_a: string; mat_b: string }
@@ -65,7 +65,7 @@ export function planFor(p: PlayerData, g: GearInstance): Plan | null {
   const lines: CostLine[] = [];
   for (const [id, n] of need) {
     if (n <= 0) continue;
-    const have = p.inventory[id] ?? 0;
+    const have = owned(p, id);
     take[id] = (take[id] ?? 0) + n;
     lines.push({ id, name: itemName(id), have, need: n, ok: have >= n });
   }

@@ -1,6 +1,7 @@
 /** The Paths window (K): tabs, equip bar, the skill tree and the selected skill's preview (moved out of Hud). */
 import { DB, descOf } from '../../data/db';
 import { Game } from '../../systems/GameState';
+import { owned } from '../../systems/Player';
 import { iconUrl, skillIconUrl } from '../../art/sprites';
 import * as Sk from '../../systems/Skills';
 import { GROUP_SLOTS } from '../../systems/Bar';
@@ -132,7 +133,7 @@ export function renderSkillPreview(hud: Hud, box: HTMLElement, el: HTMLElement) 
   const max = sk.max_rank ?? 10;
   const costs = r < max ? Sk.nextCost(id, r + 1) : [];
   const costRows = costs.map((c) => {
-    const have = c.itemId === 'copper_coin' ? p.coins : (p.inventory[c.itemId] ?? 0);
+    const have = c.itemId === 'copper_coin' ? p.coins : owned(p, c.itemId);
     const name = c.itemId === 'copper_coin' ? 'Copper' : (DB.items[c.itemId]?.name ?? c.itemId);
     const ok = have >= c.qty;
     return { ok, name, have, need: c.qty, icon: iconUrl(c.itemId) || undefined } as Req;

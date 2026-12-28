@@ -22,7 +22,7 @@ export interface PlayerData {
   coins: number;
   /** v0.5.59: Silver wallet (1 Silver = 1,000 Copper); missing on old saves = 0. */
   silver?: number;
-  /** v0.5.69: Hunting Bag contents (up to 10 material stacks); only used while the bag item is carried. */
+  /** v0.5.70: Hunting Bag contents (up to 10 material stacks); only used while the bag item is carried. */
   huntingBag?: Record<string, number>;
   inventory: Record<string, number>; // stackable item_id → qty (materials, consumables, junk; NOT gear)
   /** Bag layout: stack item_id or gear uid. */
@@ -144,7 +144,10 @@ export function maxMp(p: PlayerData): number {
   return f(`mp_base_${cls(p)}`) + f(`mp_per_level_${cls(p)}`) * (p.level - 1) + statOf(p, 'INT') * f('mp_per_int') + affixBonus(p, 'mp');
 }
 export function mpRegenPerSec(p: PlayerData): number {
-  return f('mp_regen_base') + statOf(p, 'SPI') * f('mp_regen_per_spi') + affixBonus(p, 'mpRegen');
+  // v0.5.70: diminishing SPI returns: 0.2/pt for 1-5, 0.1/pt for 6-10, 0.05/pt beyond.
+  const spi = Math.max(0, statOf(p, 'SPI'));
+  const spiRegen = Math.min(spi, 5) * f('mp_regen_per_spi') + Math.max(0, Math.min(spi, 10) - 5) * (f('mp_regen_per_spi') / 2) + Math.max(0, spi - 10) * (f('mp_regen_per_spi') / 4);
+  return f('mp_regen_base') + spiRegen + affixBonus(p, 'mpRegen');
 }
 /** Out-of-combat HP regen per second (assumptions.REGEN + magic affixes). */
 export function hpRegenPerSec(p: PlayerData): number {
@@ -199,14 +202,16 @@ export function bagUsed(p: PlayerData): number {
 export function canCarry(p: PlayerData, id: string, isInst = false): boolean {
   if (id === 'copper_coin' || id === 'silver_coin') return true;
   if (!isInst && !isGear(id) && (p.inventory[id] ?? 0) > 0) return true;
-  if (!isInst && hbAccepts(p, id)) return true; // v0.5.69: the Hunting Bag takes materials when the bag is full
+  if (!isInst && hbAccepts(p, id)) return true; // v0.5.70: the Hunting Bag takes materials when the bag is full
   return bagUsed(p) < BAG_CAP;
 }
 
-// ───────────── v0.5.69: Hunting Bag (10 extra material slots) ─────────────
+// ───────────── v0.5.70: Hunting Bag (10 extra material slots) ─────────────
 export const HB_ID = 'hunting_bag';
 export const HB_SLOTS = 10;
 export const hasHB = (p: PlayerData): boolean => (p.inventory[HB_ID] ?? 0) > 0;
+/** v0.5.70: how many of a stack the Hunter carries: main bag plus Hunting Bag (cost checks and displayed counts). */
+export const owned = (p: PlayerData, id: string): number => (p.inventory[id] ?? 0) + (hasHB(p) ? (p.huntingBag?.[id] ?? 0) : 0);
 export const hbIds = (p: PlayerData): string[] => Object.keys(p.huntingBag ?? {}).filter((id) => (p.huntingBag![id] ?? 0) > 0);
 /** True if the carried Hunting Bag can take (more of) this material. */
 export function hbAccepts(p: PlayerData, id: string): boolean {
@@ -243,7 +248,7 @@ export function addItem(p: PlayerData, id: string, qty: number, opts?: { magic?:
     for (let i = 0; i < Math.max(1, qty); i++) addGear(p, makeGear(id, { mode: 'random', magic: opts?.magic === true ? true : opts?.magic === false ? false : undefined }));
     return;
   }
-  if ((p.inventory[id] ?? 0) <= 0 && hbAccepts(p, id) && ((p.huntingBag?.[id] ?? 0) > 0 || bagUsed(p) >= BAG_CAP)) { // v0.5.69: overflow / existing stack
+  if ((p.inventory[id] ?? 0) <= 0 && hbAccepts(p, id) && ((p.huntingBag?.[id] ?? 0) > 0 || bagUsed(p) >= BAG_CAP)) { // v0.5.70: overflow / existing stack
     p.huntingBag ??= {};
     p.huntingBag[id] = (p.huntingBag[id] ?? 0) + qty;
     return;
@@ -264,7 +269,7 @@ export function removeItem(p: PlayerData, id: string, qty = 1): boolean {
     return true;
   }
   const have = p.inventory[id] ?? 0;
-  const inHB = p.huntingBag?.[id] ?? 0; // v0.5.69: spend from the Hunting Bag too
+  const inHB = p.huntingBag?.[id] ?? 0; // v0.5.70: spend from the Hunting Bag too
   if (have + inHB < qty) return false;
   if (have < qty) {
     delete p.inventory[id];
@@ -356,9 +361,9 @@ export function gainXp(p: PlayerData, amount: number): number {
   return gained;
 }
 
-/** game_rules.death_penalty: lose 5% of current-level XP progress, never below 0 (no level loss). Returns XP lost. */
+/** game_rules.death_penalty: lose 5% of XP progress (Lv 1-6); v0.5.70: from Lv 7, 5% of the level's XP threshold. Never below 0, no level loss. Returns XP lost. */
 export function applyDeathPenalty(p: PlayerData): number {
-  const lost = Math.floor(p.xp * 0.05);
+  const lost = p.level >= 7 ? Math.min(p.xp, Math.floor(xpToNext(p.level) * 0.05)) : Math.floor(p.xp * 0.05);
   p.xp = Math.max(0, p.xp - lost);
   return lost;
 }
@@ -433,6 +438,7 @@ export function moveSlot(p: PlayerData, from: Container, fromIdx: number, to: Co
   const a = layout(p, from), b = layout(p, to);
   const ref = a[fromIdx];
   if (!ref) return false;
+  if (ref === HB_ID && from !== to) return false; // v0.5.70: the Hunting Bag never goes to storage (a stored one would be granted again on load)
   const piece = p.gearItems[ref];
   if (piece) {
     if (from === to) {

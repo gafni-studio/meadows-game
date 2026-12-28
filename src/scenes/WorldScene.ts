@@ -1229,7 +1229,7 @@ export class WorldScene extends Phaser.Scene {
       else if ((p.inventory[o.itemId] ?? 0) <= 0 && !stacks.has(o.itemId)) { stacks.add(o.itemId); pending++; }
     }
     if (d.inst) return P.bagUsed(p) + pending < P.BAG_CAP;
-    if ((p.inventory[d.itemId] ?? 0) > 0 || stacks.has(d.itemId) || P.hbAccepts(p, d.itemId)) return true; // v0.5.69
+    if ((p.inventory[d.itemId] ?? 0) > 0 || stacks.has(d.itemId) || P.hbAccepts(p, d.itemId)) return true; // v0.5.70
     return P.bagUsed(p) + pending < P.BAG_CAP;
   }
 

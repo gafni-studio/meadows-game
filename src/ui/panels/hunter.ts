@@ -1,6 +1,7 @@
 /** v0.5.53: the Hunter tree (a tab in the Skills window): Wren's passives as one path, trained over time, with the slot of the next tree. */
 import { DB } from '../../data/db';
 import { Game } from '../../systems/GameState';
+import { owned } from '../../systems/Player';
 import { iconUrl } from '../../art/sprites';
 import * as Pa from '../../systems/Passives';
 import { esc } from '../Hud';
@@ -25,7 +26,7 @@ export function hunterTreeHtml(): string {
     const busy = p.huntUpgrade;
     const up = busy?.nodeId === n.id;
     const costs = r < max ? Pa.nextCost(n.id, r + 1) : [];
-    const afford = costs.length > 0 && costs.every((x) => (x.itemId === 'copper_coin' ? p.coins : (p.inventory[x.itemId] ?? 0)) >= x.qty);
+    const afford = costs.length > 0 && costs.every((x) => (x.itemId === 'copper_coin' ? p.coins : owned(p, x.itemId)) >= x.qty);
     const label = up ? '…' : r > 0 ? `${r}/${max}` : afford ? 'Learn' : 'Need items';
     out.push(`<button class="pnode st-${r > 0 ? 'trained' : 'available'} fam-nature${!afford && r < max && !up ? ' poor' : ''}${up ? ' ready' : ''}" style="left:${px(c)}px;top:${PAD}px" data-nav data-key="pn:${n.id}" data-node="${n.id}" data-mode="passive"${!busy && afford && r < max ? ` data-upgrade="${n.id}"` : ''}>
       <span class="pn-ico"><img src="art/skills-chibi/${n.id}.png" alt=""></span><span class="pn-name">${esc(n.name)}</span><span class="pn-state">${label}</span><span class="pn-fam">Hunter</span></button>`);
@@ -49,7 +50,7 @@ export function renderHunterPreview(box: HTMLElement, el: HTMLElement): void {
   const r = Pa.rankOf(p, n.id), max = n.max_rank ?? 10;
   const costs = r < max ? Pa.nextCost(n.id, r + 1) : [];
   const rows = costs.map((c) => {
-    const have = c.itemId === 'copper_coin' ? p.coins : (p.inventory[c.itemId] ?? 0);
+    const have = c.itemId === 'copper_coin' ? p.coins : owned(p, c.itemId);
     return { ok: have >= c.qty, name: c.itemId === 'copper_coin' ? 'Copper' : DB.items[c.itemId]?.name ?? c.itemId, have, need: c.qty, icon: iconUrl(c.itemId) || undefined };
   });
   const up = p.huntUpgrade;
