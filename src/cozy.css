@@ -63,7 +63,19 @@
 #ui #p-shop .preview { min-height: 0; align-self: flex-start; }
 
 /* ───── layout: one height for the main menus, no dead bottom void; storage tiles stay crisp at 58 ───── */
-#ui #p-inventory, #ui #p-stats, #ui #p-skills, #ui #p-journal, #ui #p-pause, #ui #p-storage { min-height: 660px; box-sizing: border-box; }
-#ui #p-pause { display: flex; flex-direction: column; justify-content: center; }
+/* v0.5.53b: only the book-like windows keep a shared height; Settings, Skills, Shop and Storage size to their content */
+#ui #p-inventory, #ui #p-stats, #ui #p-journal { min-height: 600px; box-sizing: border-box; }
 #ui .charsheet, #ui #p-inventory .split, #ui #p-skills .split { align-items: flex-start; }
 .grid.st { grid-template-columns: repeat(6, 58px); gap: 6px; } .grid.st .tile { width: 58px; height: 58px; } .grid.st .tile img, .grid.st .tile .empty { width: 38px; height: 38px; }
+
+/* v0.5.53b: Equipped (3x2) and Quick slots side by side */
+#ui .eqrow { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 8px; }
+#ui .eqrow .grid.eq { grid-template-columns: repeat(3, 64px); margin: 0; flex: none; }
+#ui .eqrow .qslots { flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; flex: 1; min-width: 0; }
+/* v0.5.53b: shop and storage shrink to content; the chest window is wide enough for two grids plus the detail card */
+#ui #p-shop .split { min-height: 0; }
+#ui #p-storage { width: 1150px; max-width: calc(100% - 24px); }
+#ui #p-storage .two { flex-wrap: nowrap; }
+#ui #p-storage .preview { flex: 1 1 260px; min-width: 240px; min-height: 0; align-self: flex-start; }
+/* v0.5.53b: no hover tooltip while a skill or item is being dragged */
+body.dragging #hover-tip { display: none !important; }

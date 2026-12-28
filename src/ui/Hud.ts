@@ -624,6 +624,7 @@ export class Hud {
   }
 
   private setupDrag() {
+    document.addEventListener('dragstart', () => document.body.classList.add('dragging')); // v0.5.53: the hover tooltip stays off the hotbar while dragging
     document.addEventListener('dragstart', (e) => {
       // v0.5.53: a trained skill node drags onto a hotbar slot, like a consumable
       const node = (e.target as HTMLElement).closest<HTMLElement>('.pnode[data-skill][data-mode="skill"]');
@@ -664,7 +665,7 @@ export class Hud {
         this.renderPanels();
       } else { this.held = null; this.renderPanels(); }
     });
-    document.addEventListener('dragend', () => { this.dragSkill = null; if (this.held) { this.held = null; this.renderPanels(); } });
+    document.addEventListener('dragend', () => { document.body.classList.remove('dragging'); this.dragSkill = null; if (this.held) { this.held = null; this.renderPanels(); } });
   }
 
   // ───────────────────────── windows ─────────────────────────
@@ -989,8 +990,7 @@ export class Hud {
       `<button data-nav data-key="tab:${id}" data-invtab="${id}" class="${this.invTab === id ? 'on' : ''}">${label}</button>`;
     $('#p-inventory').innerHTML = `<div class="frame-title">Inventory<button class="x" data-close="inventory">×</button></div>${menuTabsHtml('inventory')}
       <div class="tabs"><span class="label">Equipped</span><span class="coins"><img src="${iconUrl('copper_coin')}"> ${p.coins}</span></div>
-      <div class="grid eq">${eq}</div>
-      ${this.quickSlotsHtml()}
+      <div class="eqrow"><div class="grid eq">${eq}</div>${this.quickSlotsHtml()}</div>
       <div class="tabs bagtabs">
         ${tabBtn('all', 'All')}${tabBtn('gear', 'Gear')}${tabBtn('consumable', 'Consumables')}${tabBtn('material', 'Materials')}${tabBtn('misc', 'Junk')}${tabBtn('quest', 'Quest')}
       </div>
@@ -1379,7 +1379,7 @@ export class Hud {
     if (panel === 'skills' && this.highlightSkill) this.highlightSkill = null; // v0.3.1: the pulse ends on the first click
     // v0.5.53: a second mouse click on the already-selected entry deselects it (detail pane empties)
     const entry = t.classList.contains('tile') || t.classList.contains('pnode');
-    if (panel && d.key && entry && !this.viaKey && !this.held && SELECT_ONLY.has(panel) && this.sel[panel] === d.key && !d.equip && !d.unequip) {
+    if (panel && d.key && entry && !this.viaKey && !this.held && SELECT_ONLY.has(panel) && (this.sel[panel] === d.key || t.classList.contains('sel')) && !d.equip && !d.unequip) {
       this.sel[panel] = 'none'; this.applySelection(panel); t.blur(); return;
     }
     if (panel && d.key) this.sel[panel] = d.key;
@@ -1394,8 +1394,9 @@ export class Hud {
     if (d.dlg === 'notnow') { this.finishTalk(false); return; }
     if (d.dlg === 'opt') { const o = this.dlgMenu[Number(d.i)]; this.close('dialog'); o?.run(); return; }
     if (d.dlg === 'back') { this.backTalk(); t.blur(); return; }
-    if (d.dollslot) { this.sel.stats = `slot:${d.dollslot}`; this.renderPanels(); return; }
+    if (d.dollslot) { this.sel.stats = this.sel.stats === `slot:${d.dollslot}` && !this.viaKey ? 'none' : `slot:${d.dollslot}`; this.renderPanels(); return; } // v0.5.53: second click deselects
     if (d.menu) { this.switchMenu(d.menu as MenuPanel); t.blur(); return; }
+    if (d.line && t.classList.contains('jr-row') && !this.viaKey && t.classList.contains('sel')) { this.sel.journal = 'none'; this.renderPanels(); return; } // v0.5.53: second click deselects
     if (d.jtab) { journalTab.current = d.jtab as JTab; this.sel.journal = undefined; }
     else if (d.pinrow || d.pin) { this.pinQuest((d.pinrow ?? d.pin)!); }
     else if (d.close) this.close(d.close as Panel);
