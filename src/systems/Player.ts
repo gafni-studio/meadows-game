@@ -22,6 +22,8 @@ export interface PlayerData {
   coins: number;
   /** v0.5.59: Silver wallet (1 Silver = 1,000 Copper); missing on old saves = 0. */
   silver?: number;
+  /** v0.5.69: Hunting Bag contents (up to 10 material stacks); only used while the bag item is carried. */
+  huntingBag?: Record<string, number>;
   inventory: Record<string, number>; // stackable item_id → qty (materials, consumables, junk; NOT gear)
   /** Bag layout: stack item_id or gear uid. */
   bagSlots: (string | null)[];
@@ -197,7 +199,40 @@ export function bagUsed(p: PlayerData): number {
 export function canCarry(p: PlayerData, id: string, isInst = false): boolean {
   if (id === 'copper_coin' || id === 'silver_coin') return true;
   if (!isInst && !isGear(id) && (p.inventory[id] ?? 0) > 0) return true;
+  if (!isInst && hbAccepts(p, id)) return true; // v0.5.69: the Hunting Bag takes materials when the bag is full
   return bagUsed(p) < BAG_CAP;
+}
+
+// ───────────── v0.5.69: Hunting Bag (10 extra material slots) ─────────────
+export const HB_ID = 'hunting_bag';
+export const HB_SLOTS = 10;
+export const hasHB = (p: PlayerData): boolean => (p.inventory[HB_ID] ?? 0) > 0;
+export const hbIds = (p: PlayerData): string[] => Object.keys(p.huntingBag ?? {}).filter((id) => (p.huntingBag![id] ?? 0) > 0);
+/** True if the carried Hunting Bag can take (more of) this material. */
+export function hbAccepts(p: PlayerData, id: string): boolean {
+  if (!hasHB(p) || isGear(id) || DB.items[id]?.item_type !== 'material') return false;
+  return (p.huntingBag?.[id] ?? 0) > 0 || hbIds(p).length < HB_SLOTS;
+}
+/** Move a material stack (or `qty`) between the bag and the Hunting Bag. Returns false when it does not fit. */
+export function hbMove(p: PlayerData, id: string, toHB: boolean, qty?: number): boolean {
+  p.huntingBag ??= {};
+  const src = toHB ? p.inventory : p.huntingBag, dst = toHB ? p.huntingBag : p.inventory;
+  const n = Math.min(qty ?? src[id] ?? 0, src[id] ?? 0);
+  if (n <= 0) return false;
+  if (toHB ? !hbAccepts(p, id) : ((p.inventory[id] ?? 0) <= 0 && bagUsed(p) >= BAG_CAP)) return false;
+  dst[id] = (dst[id] ?? 0) + n;
+  src[id] -= n;
+  if (src[id] <= 0) delete src[id];
+  return true;
+}
+/** Load-time: the bag is a Hunter Path reward, so a save that already finished it (before the item existed) gets one. */
+export function ensureHuntingBag(p: PlayerData, earned: boolean): void {
+  if (!hasHB(p) && earned) p.inventory[HB_ID] = 1;
+  if (!hasHB(p) && hbIds(p).length) { // bag item lost: give the contents back to the main bag
+    for (const id of hbIds(p)) p.inventory[id] = (p.inventory[id] ?? 0) + p.huntingBag![id];
+    p.huntingBag = {};
+  }
+  if (p.huntingBag) for (const id of Object.keys(p.huntingBag)) if (!(p.huntingBag[id] > 0) || !DB.items[id]) delete p.huntingBag[id];
 }
 
 export function addItem(p: PlayerData, id: string, qty: number, opts?: { magic?: boolean }): void {
@@ -206,6 +241,11 @@ export function addItem(p: PlayerData, id: string, qty: number, opts?: { magic?:
   if (id === 'silver_coin') { p.silver = (p.silver ?? 0) + qty; return; }
   if (isGear(id)) {
     for (let i = 0; i < Math.max(1, qty); i++) addGear(p, makeGear(id, { mode: 'random', magic: opts?.magic === true ? true : opts?.magic === false ? false : undefined }));
+    return;
+  }
+  if ((p.inventory[id] ?? 0) <= 0 && hbAccepts(p, id) && ((p.huntingBag?.[id] ?? 0) > 0 || bagUsed(p) >= BAG_CAP)) { // v0.5.69: overflow / existing stack
+    p.huntingBag ??= {};
+    p.huntingBag[id] = (p.huntingBag[id] ?? 0) + qty;
     return;
   }
   p.inventory[id] = (p.inventory[id] ?? 0) + qty;
@@ -224,7 +264,14 @@ export function removeItem(p: PlayerData, id: string, qty = 1): boolean {
     return true;
   }
   const have = p.inventory[id] ?? 0;
-  if (have < qty) return false;
+  const inHB = p.huntingBag?.[id] ?? 0; // v0.5.69: spend from the Hunting Bag too
+  if (have + inHB < qty) return false;
+  if (have < qty) {
+    delete p.inventory[id];
+    p.huntingBag![id] = inHB - (qty - have);
+    if (p.huntingBag![id] <= 0) delete p.huntingBag![id];
+    return true;
+  }
   if (have === qty) delete p.inventory[id];
   else p.inventory[id] = have - qty;
   return true;

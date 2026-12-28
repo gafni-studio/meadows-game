@@ -1,7 +1,8 @@
-import { PlayerData, newPlayer, maxHp, maxMp, migrateGear, giveStarterGear } from './Player';
+import { PlayerData, newPlayer, maxHp, maxMp, migrateGear, giveStarterGear, ensureHuntingBag } from './Player';
 import { migrateBar } from './Bar';
 import { migrateMaterials } from './migrateMaterials';
 import { migrateQuests } from './Quests';
+import { isDone } from './quests/state';
 import { settle, migratePassives } from './Passives';
 import { DB } from '../data/db';
 import { AREA_ALIAS } from '../world/areas';
@@ -72,6 +73,7 @@ export function loadSave(): PlayerData {
     giveStarterGear(p); // v0.4.9: once, into empty armour slots
     migrateBar(p);
     migrateQuests(p);
+    ensureHuntingBag(p, isDone(p, 'ql_hunt_3')); // v0.5.69: Hunter Path reward for saves that finished it before the bag existed
     migratePassives(p); // v0.5.53: drops Meditation (refunds a running upgrade); Hunter unlock from old ranks, ql_hunt_3 and ql_mist
     settle(p, Date.now(), true); // finish a Hunter upgrade that completed while away
     p.area = AREA_ALIAS[p.area] ?? p.area; // v0.3.0: Sunny Pasture / Dirt Banks saves land in the matching half

@@ -155,3 +155,13 @@ canvas.doll-cv { width: 240px; height: 300px; max-width: 100%; background: trans
 
 /* shop: the modal keeps its height whether or not a tile is selected */
 #ui #p-shop .split { min-height: 420px; align-items: stretch; }
+
+/* v0.5.69: Hunting Bag popover (2 x 5, sits above the bag grid) */
+.bagcol { display: flex; flex-direction: column; gap: 8px; }
+.hbpop { background: #fff4d6; border: 2px solid #84543a; border-radius: 12px; padding: 6px 8px; box-shadow: 0 4px 10px rgba(60,35,15,.25); }
+.hbpop .label { font-weight: 700; color: #5a3a22; margin-bottom: 4px; }
+.hbpop p { margin: 4px 0 0; font-size: 12px; }
+.grid.hb { display: grid; grid-template-columns: repeat(5, 64px); gap: 6px; }
+.grid.hb .tile { width: 64px; height: 66px; }
+.grid.hb .tile img, .grid.hb .tile .empty { width: 46px; height: 46px; }
+.grid.hb .tile .price { display: none; }
