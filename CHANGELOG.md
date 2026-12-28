@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.54
+- World climbables: ropes by default, vines in Whisperwood, tinted-rope iron chains in shrines/ruins; 3 Dirt Banks West roots removed; vine depth pinned behind the Hero. See `docs/v0.5.54.md`.
+
 ## v0.5.53
 - One cozy-RPG UI system: new `src/cozy.css` (loaded last) with shared parchment / wood / gold tokens. The `all: unset` button reset and the stretched green 9-slice pills are gone; one rounded (10px) button family: Primary (gold), Secondary (parchment), Danger (crimson), Disabled. Tabs share one parchment look.
 - Nunito 500 / 600 bundled, so medium and semibold text no longer snaps to 700.
