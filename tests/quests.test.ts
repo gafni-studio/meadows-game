@@ -273,7 +273,9 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     // Antlers in the Mist: the first Stag kill always gives the antler
     p.level = 9; Q.offerAll(p, true);
     talk(p, 'wren');
-    Q.onKill(p, 'hollow_stag');
+    const dropped = Q.onKill(p, 'hollow_stag');
+    expect(dropped).toEqual(['stag_tine']); // v0.5.53: lands on the ground, picked up with E
+    P.addItem(p, 'stag_tine', 1);
     expect(p.inventory.stag_tine).toBe(1);
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_antlers')).toBe(true);

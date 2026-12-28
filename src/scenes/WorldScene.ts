@@ -1027,7 +1027,7 @@ export class WorldScene extends Phaser.Scene {
     Game.events.emit('xpgain', xp);
     Game.events.emit('streak', streak, pct);
     if (lv > 0) this.levelUpFx(lv);
-    Q.onKill(p, m.def.id);
+    const questDrops = Q.onKill(p, m.def.id);
     Q.onLevel(p);
     if (this.buffActive('spirit_flow')) { // v0.5.34 Spirit Flow: MP back on every kill
       const back = Sk.spiritFlow(Sk.rankOf(p, 'spirit_flow')).killMp;
@@ -1057,6 +1057,7 @@ export class WorldScene extends Phaser.Scene {
     if (p.level >= 5 && Q.isDone(p, 'ql_dirt_path') && rolled.some((d) => d.itemId === 'cracked_bank_stone')) p.questFlags.stone_seen = true;
     // v0.5.3: fur errand: each mouse gives a Fur while the bag is short of 10
     if (rolled.some((d) => d.bonus)) Game.toast("Hunter's Luck: a bonus roll", 'info');
+    for (const id of questDrops) rolled.push({ itemId: id, qty: 1, rare: false });
     for (const d of rolled) this.spawnDrop(m.x, m.y - 20, d.itemId, d.qty, d.rare, d.inst);
     Game.changed();
   }
@@ -1106,14 +1107,14 @@ export class WorldScene extends Phaser.Scene {
       const ctx = c!.getContext();
       ctx.translate(32, 16); ctx.scale(1, 0.5);
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 30);
-      g.addColorStop(0, 'rgba(255,255,255,0.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.55, 'rgba(255,255,255,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g; ctx.fillRect(-32, -32, 64, 64);
       c!.refresh();
     }
     const tint = quest ? 0xffe27a : unique ? 0xffb347 : d.inst?.magic ? 0x9ec8ff : 0xffffff;
-    const glow = this.add.image(d.x, d.y, 'drop_glow').setDepth(8).setTint(tint).setAlpha(0.25).setScale(0.6);
+    const glow = this.add.image(d.x, d.y, 'drop_glow').setDepth(8).setTint(tint).setAlpha(0.55).setScale(1.1);
     const tw = this.tweens.add({
-      targets: glow, alpha: d.inst && !d.inst.magic && !unique ? 0.3 : 0.5, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.easeInOut',
+      targets: glow, alpha: d.inst && !d.inst.magic && !unique ? 0.65 : 0.95, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.easeInOut',
       onUpdate: () => { if (d.active) glow.setPosition(d.x, d.y + d.displayHeight / 2 - 1); },
     });
     d.once('destroy', () => { tw.remove(); glow.destroy(); });
