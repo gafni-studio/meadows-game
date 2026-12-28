@@ -399,7 +399,8 @@ export class Hud {
     };
     const mh = P.maxHp(p), mm = P.maxMp(p), nx = xpToNext(p.level);
     set('#hud .hp', p.hp, mh, `HP ${Math.ceil(Math.max(0, p.hp))} / ${mh}${Game.regenActive ? '  ✚ regen' : ''}`);
-    $('#hud .hp').classList.toggle('regen', Game.regenActive);
+    // v0.5.60: class toggle only when the flag flips (it was a DOM write + style invalidation every 50 ms)
+    if (this.hudCache.regen !== Game.regenActive) { this.hudCache.regen = Game.regenActive; $('#hud .hp').classList.toggle('regen', Game.regenActive); }
     set('#hud .mp', p.mp, mm, `MP ${Math.floor(p.mp)} / ${mm}`);
     set('#hud .xp', p.xp, nx, `XP ${p.xp} / ${nx} (${((p.xp / nx) * 100).toFixed(1)}%)`);
     // v0.5.10: unspent points get their own gold pill with the key hint
@@ -421,7 +422,7 @@ export class Hud {
     }
     const buffTxt = buffs.join(' · ');
     if (c.buffs !== buffTxt) { c.buffs = buffTxt; $('#buffs').textContent = buffTxt; }
-    const track = $('#quest-track');
+    const track = (c.track ??= $('#quest-track'));
     if (track) {
       // v0.3.1: count lines, ready quests and farm entries (panels/tracker.ts). Repaint only on change so ✕ clicks land.
       const html = this.trackHidden || this.stack.includes('dialog') ? '' : trackerHtml(p); // v0.5.40: hidden during dialogue
@@ -474,22 +475,23 @@ export class Hud {
       `<div class="hb-group"><div class="hb-label">Basic</div><div class="hb-slots">${slot(keyLabel(bindOf('attack')), 'Attack', 'hold', 0, 1)}</div></div>` +
       grp('Attacks', GROUP_SLOTS.attack) + grp('Buffs', GROUP_SLOTS.buff) + grp('Consumables', GROUP_SLOTS.potion);
     const hb = $('#hotbar');
-    if (hb.dataset.last !== html) { hb.innerHTML = html; hb.dataset.last = html; c.cds = ''; }
+    if (hb.dataset.last !== html) { hb.innerHTML = html; hb.dataset.last = html; c.cds = ''; c.slots = undefined; }
     const cdKey = cds.map((v) => Math.round(v)).join(',');
     if (c.cds !== cdKey) {
       c.cds = cdKey;
-      const els = hb.querySelectorAll<HTMLElement>('.slot');
-      els.forEach((s, i) => {
-        let em = s.querySelector<HTMLElement>(':scope > em');
-        if (cds[i] > 0) {
-          if (!em) { em = document.createElement('em'); s.appendChild(em); }
-          em.style.height = `${cds[i]}%`;
-        } else if (em) em.remove();
+      // v0.5.60: slot elements cached per markup (no querySelectorAll per cooldown tick); height written only when the rounded % changed
+      const els = (c.slots ??= [...hb.querySelectorAll<HTMLElement>('.slot')].map((el) => ({ el, em: null as HTMLElement | null, pct: 0 })));
+      els.forEach((sl, i) => {
+        const pct = Math.round(cds[i] ?? 0);
+        if (pct > 0) {
+          if (!sl.em) { sl.em = document.createElement('em'); sl.el.appendChild(sl.em); sl.pct = -1; }
+          if (sl.pct !== pct) { sl.pct = pct; sl.em.style.height = `${cds[i]}%`; }
+        } else if (sl.em) { sl.em.remove(); sl.em = null; sl.pct = 0; }
       });
     }
   }
   /** v0.5.21a: last values written to the HUD DOM */
-  private hudCache: { lvl?: string; area?: string; coins?: string; buffs?: string; prod?: string; layout?: string; cds?: string; bars: Record<string, string> } = { bars: {} };
+  private hudCache: { lvl?: string; area?: string; coins?: string; buffs?: string; prod?: string; layout?: string; cds?: string; regen?: boolean; track?: HTMLElement; slots?: { el: HTMLElement; em: HTMLElement | null; pct: number }[]; bars: Record<string, string> } = { bars: {} };
 
   /** v0.2.9: every quest completion plays the banner and sound first, then the rewards screen. */
   private showRewards(r: RewardPayload) {

@@ -127,7 +127,7 @@ export function start(p: P.PlayerData, line: string, silent = false): boolean {
     Game.toast(`Journal: ${lineName(line)} — press J`, 'rare');
     Game.events.emit('quest', line);
     Game.changed();
-    Game.save();
+    Game.saveSoon();
   }
   return true;
 }
@@ -141,7 +141,7 @@ function advance(p: P.PlayerData, line: string, toastMsg?: string): void {
   Game.toast(toastMsg ?? (nxt ? `${lineName(line)}: ${nxt.objective}` : 'Quest updated'), 'info');
   Game.events.emit('quest', line);
   Game.changed();
-  Game.save();
+  Game.saveSoon();
   if (line === 'ql_intro') settleIntroPoint(p);
 }
 
@@ -214,7 +214,7 @@ function complete(p: P.PlayerData, line: string): void {
   Game.events.emit('quest-rewards', { line, name: lineName(line), flavor: done?.length ? done[done.length - 1] : `${lineName(line)} is done.`, rows, cards: [...cards, ...(skillName ? [{ label: skillName }] : [])], final: true });
   offerAll(p, false);
   Game.changed();
-  Game.save();
+  Game.saveSoon();
 }
 
 function grantSkill(p: P.PlayerData, id: string) {
@@ -368,7 +368,7 @@ export function onKill(p: P.PlayerData, monsterId: string): string[] {
       if (s.step === k.step) Game.toast(`${DB.monsters[monsterId]?.name ?? monsterId} falls. Return to ${giver}.`, 'info');
       else Game.toast(`${DB.monsters[monsterId]?.name ?? monsterId} falls. ${giver} will want to hear it.`, 'info');
       Game.changed();
-      Game.save();
+      Game.saveSoon();
     }
   }
   for (const line of LINES) {
@@ -383,19 +383,19 @@ export function onKill(p: P.PlayerData, monsterId: string): string[] {
       if (!inspectOk(p, `${line}:${s.step}`)) {
         Game.toast('The wraiths are quiet. Now inspect the mossy altar (E).', 'info');
         Game.changed();
-        Game.save();
+        Game.saveSoon();
       } else if (s.step === lastStep(line)) {
         Game.toast(COLLECT[`${line}:${s.step}`] && !hasCollect(p, COLLECT[`${line}:${s.step}`])
           ? `Hunt done. Still to gather: ${collectLabel(p, COLLECT[`${line}:${s.step}`])}.` : `Return to ${npcName(row(line, s.step)?.giver)}.`, 'info');
         Game.changed();
-        Game.save();
+        Game.saveSoon();
       } else {
         advance(p, line, line === 'ql_dirt_path' ? 'The path into the Dirt Banks is open. Follow it east.' : line === 'ql_warrior' ? 'The mice are cleared. Return to Calden with 10 Fur.' : undefined);
       }
     } else {
       Game.toast(progressOf(p, line, s.step), 'info');
       Game.changed();
-      Game.save();
+      Game.saveSoon();
     }
   }
   return out;
@@ -426,7 +426,7 @@ export function onDummyHit(p: P.PlayerData, dmg: number = DUMMY_MIN_DMG): boolea
     setState(p, line, { ...s, dummyHits: n });
     Game.toast(`Practice post ${n}/${need}`, 'info');
     if (n >= need) advance(p, line, 'Calden heard that. Return to him.');
-    else { Game.changed(); Game.save(); }
+    else { Game.changed(); Game.saveSoon(); }
   }
   return true;
 }
@@ -934,5 +934,5 @@ function inspectStep(p: P.PlayerData, id: string, key: string): void {
   Game.toast('The stone is bitter cold. The wraiths around it will not settle.', 'rare');
   const need = HUNT[key];
   if (need && huntDone(need, s.kills)) advance(p, line, 'The altar and the wraiths are done. Return to the Shrine Keeper.');
-  else { Game.toast(progressOf(p, line, s.step), 'info'); Game.changed(); Game.save(); }
+  else { Game.toast(progressOf(p, line, s.step), 'info'); Game.changed(); Game.saveSoon(); }
 }

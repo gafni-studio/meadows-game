@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.60
+- Perf pass #163: hit numbers are a baked bitmap font (zero canvas redraw / GPU upload per hit); mob HP bars share one Graphics (batch breaks); Whisperwood fog and light shafts cull off-screen; quest / drop / level-up saves go through `saveLater`; HUD skips unchanged regen class and caches hotbar slot elements. See docs/v0.5.60.md.
+
 ## v0.5.59
 - Holding a skill hotkey recasts it the moment it is ready (and castable), like holding F. Potions don't repeat.
 - Console `tp` and `help` list areas as `id (Display Name)` from map_layout; `tp` also takes a display name (`tp dirt cave`, `tp pilgrims road`).
