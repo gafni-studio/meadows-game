@@ -12,6 +12,31 @@ import { Game } from '../../systems/GameState';
 import { groundAt } from '../../world/surface';
 import type { WorldScene } from '../WorldScene';
 
+
+/**
+ * v0.5.46: a small texture drawn once and shared. The fog, light shafts and glow were world-wide `Graphics` objects, and
+ * Phaser's WebGL renderer re-triangulates every fill in a Graphics each frame (dozens of ellipses per layer, on screen or not).
+ * As images they are one quad each, and off-screen ones are culled.
+ */
+function baked(scene: WorldScene, key: string, w: number, h: number, draw: (g: Phaser.GameObjects.Graphics) => void): string {
+  if (!scene.textures.exists(key)) {
+    const g = scene.make.graphics({ x: 0, y: 0 }, false);
+    draw(g); g.generateTexture(key, w, h); g.destroy();
+  }
+  return key;
+}
+const softEllipse = (scene: WorldScene) => baked(scene, 'amb.ellipse', 64, 32, (g) => { g.fillStyle(0xffffff, 1).fillEllipse(32, 16, 64, 32); });
+const shaftTex = (scene: WorldScene) => baked(scene, 'amb.shaft', 170, 128, (g) => {
+  g.fillStyle(0xffffff, 1).fillPoints([{ x: 0, y: 0 }, { x: 70, y: 0 }, { x: 170, y: 128 }, { x: 60, y: 128 }], true);
+});
+/** Tween a 0..1 factor over images whose own alpha is `base[i] * factor` (what the Graphics' alpha did to its fills). */
+function fade(scene: WorldScene, imgs: Phaser.GameObjects.Image[], base: number[], to: number, cfg: Partial<Phaser.Types.Tweens.TweenBuilderConfig> = {}): { m: number } {
+  const o = { m: 1 };
+  const apply = () => imgs.forEach((im, i) => im.setAlpha(base[i] * o.m));
+  scene.tweens.add({ targets: o, m: to, onUpdate: apply, onComplete: apply, ...cfg });
+  return o;
+}
+
 export function buildAmbient(scene: WorldScene): void {
   switch (scene.geo.ambient) {
     case 'forest': forest(scene); break;
@@ -29,28 +54,34 @@ const W = (scene: WorldScene) => scene.physics.world.bounds.width;
 function forest(scene: WorldScene, scorched = false): void {
   const w = W(scene), h = H(scene);
   // Light shafts through the canopy (behind the mobs, additive, slowly breathing).
-  const shafts = scene.add.graphics().setDepth(0.5).setBlendMode(Phaser.BlendModes.ADD);
+  const shafts: Phaser.GameObjects.Image[] = [];
   for (let x = 140; x < w; x += 260 + ((x * 7) % 120)) {
-    shafts.fillStyle(0xfff4c8, 0.07);
-    shafts.fillPoints([{ x, y: 0 }, { x: x + 70, y: 0 }, { x: x + 170, y: h }, { x: x + 60, y: h }], true);
+    shafts.push(scene.add.image(x, 0, shaftTex(scene)).setOrigin(0, 0).setDisplaySize(170, h).setDepth(0.5).setAlpha(0.07).setBlendMode(Phaser.BlendModes.ADD));
   }
-  scene.tweens.add({ targets: shafts, alpha: 0.55, duration: 3200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  fade(scene, shafts, shafts.map(() => 0.07), 0.55, { duration: 3200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-  // Fog: three layers at different parallax depths, drifting.
-  const layers: Phaser.GameObjects.Graphics[] = [];
+  // Fog: three layers at different parallax depths, drifting. (v0.5.46: baked ellipse images, one tween per layer.)
+  const layers: { imgs: Phaser.GameObjects.Image[]; base: number[]; f: { m: number } }[] = [];
   [[0.3, 0.1, 0.5], [0.6, 0.08, 2.2], [1.15, 0.07, 14]].forEach(([sf, a, depth], i) => {
-    const g = scene.add.graphics().setScrollFactor(sf, 1).setDepth(depth).setAlpha(1);
+    const imgs: Phaser.GameObjects.Image[] = [];
     for (let k = 0; k < (w * sf) / 180 + 8; k++) {
       const fx = k * 180 + (i * 70), fy = h - 60 - ((k * 53 + i * 97) % (h * 0.8));
-      g.fillStyle(0xe4efe8, a).fillEllipse(fx, fy, 260 + (k % 3) * 60, 46 + (k % 2) * 18);
+      imgs.push(scene.add.image(fx, fy, softEllipse(scene)).setDisplaySize(260 + (k % 3) * 60, 46 + (k % 2) * 18).setScrollFactor(sf, 1).setDepth(depth).setTint(0xe4efe8).setAlpha(a));
     }
-    scene.tweens.add({ targets: g, x: 120 + i * 40, duration: 14000 + i * 5000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    layers.push(g);
+    scene.tweens.add({ targets: imgs, x: `+=${120 + i * 40}`, duration: 14000 + i * 5000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    layers.push({ imgs, base: imgs.map(() => a), f: { m: 1 } });
   });
+  // The Graphics alpha clamped at 1, so "thicker" mist (1.9) was the same as normal; keep that.
+  const setMist = (to: number, duration: number) => {
+    for (const L of layers) {
+      scene.tweens.killTweensOf(L.f);
+      scene.tweens.add({ targets: L.f, m: Math.min(1, to), duration, onUpdate: () => L.imgs.forEach((im, i) => im.setAlpha(L.base[i] * L.f.m)) });
+    }
+  };
   const onPhase = (p: number) => {
     // phase 2 thickens the mist; the death lifts it
-    for (const g of layers) scene.tweens.add({ targets: g, alpha: p === 2 ? 1.9 : p === 0 ? 0.35 : 1, duration: 1200 });
-    if (p === 0) scene.time.delayedCall(6000, () => layers.forEach((g) => scene.tweens.add({ targets: g, alpha: 1, duration: 3000 })));
+    setMist(p === 2 ? 1.9 : p === 0 ? 0.35 : 1, 1200);
+    if (p === 0) scene.time.delayedCall(6000, () => setMist(1, 3000));
   };
   Game.events.on('stag-phase', onPhase);
   scene.events.once('shutdown', () => Game.events.off('stag-phase', onPhase));
@@ -92,9 +123,9 @@ function veil(scene: WorldScene): void {
   // Screen-fixed multiply wash: cools the green kit toward misty blue-violet (above the world, below mobs' UI labels).
   const cam = scene.cameras.main;
   scene.add.rectangle(cam.width / 2, cam.height / 2, 4000, 3000, 0xc4d2ee, 1).setScrollFactor(0).setDepth(14.5).setBlendMode(Phaser.BlendModes.MULTIPLY);
-  const glow = scene.add.graphics().setDepth(0.6).setBlendMode(Phaser.BlendModes.ADD);
-  for (let x = 90; x < w; x += 300 + ((x * 11) % 140)) glow.fillStyle(0x8ab8ff, 0.05).fillEllipse(x, h - 20, 340, 120);
-  scene.tweens.add({ targets: glow, alpha: 0.4, duration: 3200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  const glows: Phaser.GameObjects.Image[] = [];
+  for (let x = 90; x < w; x += 300 + ((x * 11) % 140)) glows.push(scene.add.image(x, h - 20, softEllipse(scene)).setDisplaySize(340, 120).setTint(0x8ab8ff).setAlpha(0.05).setDepth(0.6).setBlendMode(Phaser.BlendModes.ADD));
+  fade(scene, glows, glows.map(() => 0.05), 0.4, { duration: 3200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   for (let i = 0; i < 60; i++) {
     const x = Math.random() * w, y0 = h - 20 - Math.random() * (h - 60);
     const e = scene.add.circle(x, y0, 1 + Math.random() * 1.2, Math.random() < 0.5 ? 0xbfe4ff : 0xe0c8ff, 0.85).setDepth(13).setBlendMode(Phaser.BlendModes.ADD);
@@ -116,7 +147,9 @@ function hills(scene: WorldScene): void {
   const draw = () => {
     const t = scene.time.now / 1000;
     g.clear();
+    const view = scene.cameras.main.worldView; // v0.5.46: only the tufts on screen (the whole world's were redrawn every 70 ms)
     for (const k of tufts) {
+      if (k.x < view.x - 40 || k.x > view.right + 40) continue;
       const gust = Math.sin(t * 1.3 + k.x * 0.004) * 0.5 + Math.sin(t * 3.1 + k.x * 0.02) * 0.2;
       const lean = gust * k.h * 0.9;
       g.lineStyle(2, 0x4f9a3f, 1).lineBetween(k.x, k.y, k.x + lean, k.y - k.h);

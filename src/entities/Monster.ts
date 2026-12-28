@@ -447,6 +447,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         else p.play(c.stand);
       }
     }
+    // v0.5.45: a living mob well outside the camera is not posed or drawn (hidden until it comes back in view)
+    const v = this.scene.cameras.main.worldView;
+    p.culled = this.alive && (this.x < v.x - 160 || this.x > v.right + 160 || this.y < v.y - 160 || this.y - 220 > v.bottom);
     p.update(dtMs, this.x, this.y);
   }
 

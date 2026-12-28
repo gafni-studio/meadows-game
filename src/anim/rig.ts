@@ -53,7 +53,16 @@ export interface Xform { x: number; y: number; r: number }
 const D2R = Math.PI / 180;
 
 /** Bones in parent-first order. */
+// v0.5.45: parents-first order is solved every frame per puppet; cache it per rig (re-built if the bone count changes, e.g. in the Studio)
+const orderCache = new WeakMap<RigDef, { n: number; order: string[] }>();
 export function boneOrder(rig: RigDef): string[] {
+  const n = Object.keys(rig.bones).length, hit = orderCache.get(rig);
+  if (hit && hit.n === n) return hit.order;
+  const order = buildBoneOrder(rig);
+  orderCache.set(rig, { n, order });
+  return order;
+}
+function buildBoneOrder(rig: RigDef): string[] {
   const out: string[] = [];
   const visit = (n: string) => {
     if (out.includes(n)) return;
