@@ -2,8 +2,11 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.71
+- A Light Worth Mending gets a 5 Prayer Candle step; Wren's Hunter Path dialogue rewritten, Spiritual Tracking live; Hunter training is instant (no timers); Drowned Hollow step 3 shows in the tracker; Antlers in the Mist locked to Lv 10 with 1,500 XP / 100c / 5 Nature Essence; Hollow Stag half HP during the quest. See docs/v0.5.71.md.
+
 ## v0.5.70
-- A Light Worth Mending gets a 5 Prayer Candle step; Wren's Hunter Path dialogue rewritten, Spiritual Tracking live; Hunter training is instant (no timers); Drowned Hollow step 3 shows in the tracker; Antlers in the Mist locked to Lv 10 with 1,500 XP / 100c / 5 Nature Essence; Hollow Stag half HP during the quest. See docs/v0.5.70.md.
+- UI pass #181: coin icons in every shop price (Book of a Hero = 1 Silver); bigger shop tiles; category filter tabs in Storage; Inventory grid exactly 35 slots; quest items droppable once their quest is done; set-bonus tiers on gear tooltips. See docs/v0.5.70.md.
 
 ## v0.5.69
 - Balance (#182): Prayer Candle (renamed, id kept) 2% Wisp / 10% Shrine Wisp; Cracked Lantern 0.7%; junk drops under 10%; Glowlight Mantle 5 SPI; wands/staves INT 3-9; leather 3 STR, Vest 450c/4 DEF, Pants 300c/3 DEF; Lv 7+ death penalty 5% of level threshold; SPI MP regen diminishing. See docs/v0.5.69.md.

@@ -1404,13 +1404,7 @@
       "node_id": "spiritual_eff_drops",
       "rank": 5,
       "material_id": "soul_shard",
-      "quantity": 12
-    },
-    {
-      "node_id": "spiritual_eff_drops",
-      "rank": 5,
-      "material_id": "soul_shard",
-      "quantity": 8
+      "quantity": 21
     },
     {
       "node_id": "spiritual_eff_drops",
@@ -1423,12 +1417,6 @@
       "rank": 5,
       "material_id": "copper_coin",
       "quantity": 32
-    },
-    {
-      "node_id": "spiritual_eff_drops",
-      "rank": 5,
-      "material_id": "soul_shard",
-      "quantity": 1
     },
     {
       "node_id": "spiritual_eff_drops",
@@ -1536,7 +1524,7 @@
       "node_id": "spiritual_eff_drops",
       "rank": 10,
       "material_id": "soul_shard",
-      "quantity": 24
+      "quantity": 26
     },
     {
       "node_id": "spiritual_eff_drops",
@@ -1549,12 +1537,6 @@
       "rank": 10,
       "material_id": "copper_coin",
       "quantity": 40
-    },
-    {
-      "node_id": "spiritual_eff_drops",
-      "rank": 10,
-      "material_id": "soul_shard",
-      "quantity": 2
     }
   ]
 }
