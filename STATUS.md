@@ -3,7 +3,8 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
-- **v0.5.69** (branch `claude/issue-183-20261228-2220`, issue #183): lantern candle step, Hunter Path dialogue + Spiritual Tracking, instant training, tracker fix, Antlers Lv 10 + rewards, Stag half HP. Only `npm run verify`. See `docs/v0.5.69.md`.
+- **v0.5.70** (branch `claude/issue-183-20261228-2220`, issue #183): lantern candle step, Hunter Path dialogue + Spiritual Tracking, instant training, tracker fix, Antlers Lv 10 + rewards, Stag half HP. Only `npm run verify`. See `docs/v0.5.70.md`.
+- **v0.5.69** (branch `claude/issue-182-20261228-2220`, issue #182): gear reqs, junk/candle/lantern drop rates, Lv 7+ death penalty, SPI MP regen curve. Only `npm run verify`. See `docs/v0.5.69.md`.
 - **v0.5.68** (PR #180, issue #178): 35-slot bag cap + pickup reservation + Stash->Bag guard, merged with v0.5.65 shop multi-buy (verified it respects the cap). See `docs/v0.5.68.md`.
 - **v0.5.67** (branch `claude/issue-174-20261228-2038`, issue #174): Whisperwood / Veil Glade / Briar Trail / Shrine Camp / Stag's Hollow rework + quest text audit. Only `npm run verify`; not checked by eye. See `docs/v0.5.67.md`.
 - **v0.5.66** (branch `claude/issue-173-20261228-2037`, issue #173): steeper Lv 7+ XP, lighter Hunter's Start counts, 14% Training Scroll drops. See `docs/v0.5.66.md`.

@@ -32,7 +32,7 @@ const MEDITATION_NODES = ['nature_prod', 'elemental_prod'];
 const SUB_CAT: Record<string, TreeId | 'spiritual'> = {
   wood: 'nature', hide: 'nature', stone: 'nature',
   earth: 'elemental', fire: 'elemental', ice: 'elemental', lightning: 'elemental',
-  holy: 'spiritual', soul: 'spiritual', curse: 'spiritual',
+  holy: 'spiritual', soul: 'spiritual', curse: 'spiritual', arcane: 'spiritual',
 };
 
 export function node(id: string): PassiveNode | undefined {
