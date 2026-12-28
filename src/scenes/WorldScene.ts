@@ -9,6 +9,8 @@ import { wobblePost, preloadSolhaven } from './world/kitProps';
 import { gateOpen, GATE_CLOSED_MSG } from '../systems/solhaven';
 import { buildHero, updatePuppets, heroAttack, heroCast, heroSwordTip, heroHurt, newHeroState, type HeroState } from './world/puppets';
 import { queueRigs, ensureRigs } from '../anim/assets';
+import { queueBackdrops, ensureBackdrops, evictBackdrops } from './world/backdrops';
+import { kitBackdropKeys } from './world/kit';
 import { rigsForArea, rigsForMob, backgroundRigs } from '../anim/areaRigs';
 import { DB, f, consumableEffect } from '../data/db';
 import { ASSUME, TILE, ATTACK_FEEL, PLAYER_HIT_KB, HIT_MONSTER, CONTACT, SKILL_SCHOOL, BOLT, STAGGER, SWING_LOCK_MS } from '../data/assumptions';
@@ -65,6 +67,9 @@ interface Bolt { kind: Fx.BoltKind; head: Phaser.GameObjects.Container; vx: numb
 /** v0.5.34: `spirit` = damage from Spirit Attack (Soul Drain / Soul Crush); `drain` = heal 15% of it and restore MP for 6%. */
 interface StrikeOpt { aoe?: number; wide?: number; burnS?: number; stun?: boolean; tint?: number; kbIf?: (m: Monster) => boolean; spirit?: boolean; drain?: boolean }
 
+/** v0.5.45: backdrop picture keys of an area's kit. */
+const areaBackdrops = (id: string): string[] => (AREAS[id] ? kitBackdropKeys(AREAS[id].kit, AREAS[id].ambient === 'cave') : []);
+const neighborAreas = (id: string): string[] => AREA_ORDER.map((a, i) => [Math.abs(i - AREA_ORDER.indexOf(id)), a] as const).filter(([, a]) => a !== id && AREAS[a]).sort((x, y) => x[0] - y[0]).slice(0, 2).map(([, a]) => a);
 const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'sunlit_hollow', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'solhaven', 'pilgrims_road', 'sunlit_ridge', 'weeping_grotto', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'canopy_sanctum', 'shrine_camp', 'veil_glade', 'forest_shrine', 'stag_hollow'];
 
 export class WorldScene extends Phaser.Scene {
@@ -173,7 +178,13 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** v0.4.3: only this area's rigs load before play; the other areas' load in the background (see `create`). */
-  preload() { queueRigs(this, rigsForArea(this.areaId)); preloadSolhaven(this, this.areaId); }
+  preload() {
+    queueRigs(this, rigsForArea(this.areaId)); preloadSolhaven(this, this.areaId);
+    // v0.5.45: the big sky/hill pictures load per area, not all at boot; ones outside this area and its two neighbours are freed
+    const near = neighborAreas(this.areaId);
+    evictBackdrops(this, [this.areaId, ...near].flatMap(areaBackdrops));
+    queueBackdrops(this, areaBackdrops(this.areaId));
+  }
 
   create() {
     const W = this.geo.widthTiles * TILE;
@@ -314,13 +325,15 @@ export class WorldScene extends Phaser.Scene {
     this.time.delayedCall(ENTRY_CAP_MS, reveal);
     // v0.5.28: neighbouring areas' rigs load only after the player has stood idle a good while after entry, one rig at a time.
     const neighborRigs = [...new Set(backgroundRigs(this.areaId, AREA_ORDER).slice(0, 2).flat())];
+    // v0.5.45: and the neighbours' backdrops, so a portal step does not wait on the network
+    const near = neighborAreas(this.areaId);
     const warmNext = (idx: number) => {
       if (!this.sys?.isActive() || idx >= neighborRigs.length) return;
       const moving = Math.abs((this.player?.body as Phaser.Physics.Arcade.Body | undefined)?.velocity.x ?? 0) > 8;
       const inCombat = this.time.now - this.lastCombatAt < 4000;
       if (!revealed || moving || inCombat || Game.menuOpen) { lastActiveAt = this.time.now; this.time.delayedCall(1000, () => warmNext(idx)); return; }
       if (this.time.now - lastActiveAt < 6000) { this.time.delayedCall(1000, () => warmNext(idx)); return; }
-      void ensureRigs(this, [neighborRigs[idx]]).then(() => {
+      void ensureRigs(this, [neighborRigs[idx]]).then(() => ensureBackdrops(this, near[idx] ? areaBackdrops(near[idx]) : [])).then(() => {
         if (this.sys?.isActive()) this.time.delayedCall(1200, () => warmNext(idx + 1));
       });
     };

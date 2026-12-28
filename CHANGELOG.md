@@ -2,12 +2,18 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
-## v0.5.45
+## v0.5.47
 - UI polish from Oded's playthrough: Skills window keeps one width before and after a Path; slimmer buttons and lighter body text; redundant control hints removed.
 - Shop: wider frame with parchment tabs, full gear stats with a diff against the worn piece, yellow quest mark, nothing selected after a sale, quantity slider for stacks.
 - Gear cards: no roll text; the green / red change sits beside the stat badge.
 - Calden: "Upgrade Gear" is its own option in his menu (out of Skills); upgrade costs smoothed.
 - Consumable quick slots start empty, can be dragged onto from the bag (and cleared by click); Jump is rebindable.
+
+## v0.5.46
+- Perf (issue #132, round 3): the Whisperwood / Veil fog, light shafts and glow were world-wide `Graphics` objects that Phaser re-triangulated every frame; they are now baked-ellipse/shaft images (culled off-screen). Meadow grass tufts redraw only on screen. The always-visible HUD no longer carries CSS `drop-shadow` filters or the infinite blended regen animation. See `docs/v0.5.46.md`.
+
+## v0.5.45
+- Perf (issue #132): puppets no longer rebuild bone order and a part->bone map every frame; mobs far off-screen are not posed or drawn. The 1920x1080 sky/hill backdrops (about half of all GPU texture memory) now load per area instead of all at boot: 91 -> 50 Mpx resident, faster boot. `scripts/perf.mjs` is a headless frame-time harness.
 
 ## v0.5.44
 - Pilgrim's Ascent (ported from PR #120 onto current main): Solhaven's east arch opens to Pilgrim's Road (Lv 10-11), Cairn Ridge (Lv 11-12) and the hidden Weeping Grotto. Crag Ram (approved cleanup) and the animated Ridge Hawk (replaces the Amber Shrine Moth) as rigged mobs, Curled Horn Flake / Speckled Eggshell junk wired, quest arc (Clear the Pilgrim's Road, Hides for the Forge, Hawks over the Ridge, The Lantern Pool) and Torin's forge. See `docs/v0.5.44.md`.

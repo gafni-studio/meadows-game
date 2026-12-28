@@ -3,7 +3,9 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
-- **v0.5.45** (branch `claude/issue-133-20261228-1126`): UI/UX polish, shop overhaul and safe selling, Calden's Upgrade Gear option, empty consumable slots + drag-to-bind, Jump keybind. Only `npm run verify`; not checked by eye (Skills width, shop layout, slider, drag onto HUD slots). See `docs/v0.5.45.md`.
+- **v0.5.47** (branch `claude/issue-133-20261228-1126`, PR #135): UI/UX polish, shop overhaul and safe selling, Calden's Upgrade Gear option, empty consumable slots + drag-to-bind, Jump keybind. See `docs/v0.5.47.md`.
+- **v0.5.46** (branch `claude/issue-132-20261228-1125`): lag round 3: baked ambient fog/shafts/glow instead of per-frame Graphics, grass tufts on-screen only, HUD filters removed. Not measured on a real GPU. See `docs/v0.5.46.md`.
+- **v0.5.45** (lag pass: puppet allocation cut, off-screen mob culling, per-area backdrop loading (GPU texture memory 91 -> 50 Mpx). Headless numbers in the doc. See `docs/v0.5.45.md`.
 - **v0.5.44** (branch `art/v0.5.44-pilgrims-ascent`, PR #131): Pilgrim's Ascent on current main (Pilgrim's Road, Cairn Ridge, Weeping Grotto), Crag Ram + Ridge Hawk rigs, junk drops, Torin's forge. Only `npm run verify`; not checked by eye (hawk height, kit joins, ladders, forge window). See `docs/v0.5.44.md`.
 - **v0.5.43** (branch `art/v0.5.43-whisperwood-quests-junk`, PR #130): ten junk items + drops, Forest Shrine altar, Silk in the Veil, The Cold Shrine, Carry the Warning East, four Solhaven side quests, Mire Toad Fiber fix. Only `npm run verify`; not checked by eye (altar placement). Glazed Pottery Shard and the three Pilgrim's Ascent / Old Quarry items have no source until those monsters exist. See `docs/v0.5.43.md`.
 - **v0.5.42** (branch `claude/issue-128-20261227-2259`): unified menus: shared tab bar, rarity tiles + gear diff, paper-doll Hero sheet, skill badges, Settings tab. Only `npm run verify`; not checked by eye (1080p / 720p). See `docs/v0.5.42.md`.
