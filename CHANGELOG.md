@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.54
+- Economy pass (#146): Magic Bolt 4 MP, MP regen 1.0 + 0.2·SPI, smoother Lv 4-7 XP curve, Power Strike R1 160%, Lightning/Fire Shard second sources and higher rates, Leather Scrap on Mole/Crow, more Training Scrolls and Monster Essence on Lv 3-9 mobs. See `docs/v0.5.54.md`.
+
 ## v0.5.53
 - One cozy-RPG UI system: new `src/cozy.css` (loaded last) with shared parchment / wood / gold tokens. The `all: unset` button reset and the stretched green 9-slice pills are gone; one rounded (10px) button family: Primary (gold), Secondary (parchment), Danger (crimson), Disabled. Tabs share one parchment look.
 - Nunito 500 / 600 bundled, so medium and semibold text no longer snaps to 700.

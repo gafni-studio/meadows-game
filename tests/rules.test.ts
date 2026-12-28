@@ -27,7 +27,7 @@ describe('Hero stats', () => {
     p.level = 1; p.stats.STR = 3; expect(P.maxHp(p)).toBe(106);
   });
   it('XP: levels 1-3 unchanged, x2.5 from level 4 (v0.5.12)', () => {
-    expect([1, 2, 3, 4, 5, 10].map(xpToNext)).toEqual([70, 173, 298, 1440, 1952, 5110]);
+    expect([1, 2, 3, 4, 5, 10].map(xpToNext)).toEqual([70, 173, 298, 600, 1000, 5110]);
   });
   it('magic attack scales with INT, attack with STR, and never the other way (v0.2.9)', () => {
     const { p } = freshHero();
@@ -481,7 +481,7 @@ describe('v0.5.33', () => {
     for (const r of dropTable) if (FAM.includes(r.item_id)) (by[r.monster_id] ??= new Set()).add(r.item_id);
     for (const [m, s] of Object.entries(by)) expect(s.size, m).toBe(1);
     expect([...by.spark_bug]).toEqual(['nature_essence']);
-    expect(dropTable.filter((r) => r.monster_id === 'spark_bug' && r.item_id.endsWith('_shard')).map((r) => [r.item_id, r.drop_rate])).toEqual([['lightning_shard', 1]]); // v0.5.39: a 1% teaser only
+    expect(dropTable.filter((r) => r.monster_id === 'spark_bug' && r.item_id.endsWith('_shard')).map((r) => [r.item_id, r.drop_rate])).toEqual([['lightning_shard', 4.5]]); // v0.5.54: 4.5% (was a 1% teaser)
     expect(DB.monsters.spark_bug.name).toBe('Cave Bug');
   });
   it('stone rates, Cinderback, Flame Cleave', () => {
