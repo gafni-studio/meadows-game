@@ -535,7 +535,7 @@ describe('v0.5.34', () => {
   });
   it('camp fixes: a Stash, Whisperwood spawns spread over five thornling and four toad zones', () => {
     expect(AREAS.whisperwood_camp.chest).toBeTruthy();
-    expect(AREAS.whisperwood.spawnZones.thornling.length).toBe(4); // v0.5.63: entrance, 2 on the upper tier, east end
+    expect(AREAS.whisperwood.spawnZones.thornling.length).toBe(6); // v0.5.69 // v0.5.63: entrance, 2 on the upper tier, east end
     expect(AREAS.whisperwood.spawnZones.mire_toad).toBeUndefined();
     expect(AREAS.whisperwood.water).toBeUndefined();
   });

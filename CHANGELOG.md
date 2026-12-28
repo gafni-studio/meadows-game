@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.69
+- Glowlight Mantle now wears the hooded moss mantle art (was bare torso); Whisperwood Wisps / Thornlings / Moss Lurkers spread to the east end; Veil Glade bog surface lowered (lift 12 -> 5). See docs/v0.5.69.md.
+
 ## v0.5.68
 - 35-slot bag cap, pickup slot reservation and Stash -> Bag guard; shop multi-buy verified to respect the cap (gear and new stacks). See docs/v0.5.68.md.
 

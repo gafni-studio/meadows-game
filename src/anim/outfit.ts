@@ -21,6 +21,7 @@ const SLOT_OF: Record<string, Slot> = {
 const UNIQUE: Record<string, { slot: Slot } & Piece> = {
   ember_carapace: { slot: 'torso', set: 'ember', item: 'carapace' },
   moss_woven_mantle: { slot: 'torso', set: 'moss', item: 'mantle' },
+  glowlight_mantle: { slot: 'torso', set: 'moss', item: 'mantle' }, // v0.5.69: was unmapped (bare torso); wears the hooded emerald mantle art (no glow-trim frame in the atlas yet)
   bullhide_girdle: { slot: 'legs', set: 'bullhide', item: 'girdle' },
   mire_hide_boots: { slot: 'boots', set: 'mire', item: 'boots' },
   sunstone_vest: { slot: 'torso', set: 'hide2', item: 'vest' }, // v0.5.44: Pilgrim's Vest wears the hide vest art
