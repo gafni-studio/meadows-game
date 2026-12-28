@@ -140,10 +140,10 @@
       "zone_id": "whisperwood",
       "order": 10,
       "level_range": "7-8",
-      "monster_ids": "moss_wolf, wisp, mire_toad",
-      "spawn_counts": "moss_wolf 4, wisp 5, mire_toad 3",
+      "monster_ids": "moss_wolf, shrine_wisp, mire_toad",
+      "spawn_counts": "moss_wolf 4, shrine_wisp 5, mire_toad 3",
       "connections": "south: whisperwood_camp; east: shrine_camp",
-      "notes": "v0.5.63: the weaker zone: Wolves, Wisps and Mire Toads only; the bog moved here from Whisperwood (low surface); the east gate leads to the Shrine Camp. v0.5.34: (was the Charred Glade) a cozy-eerie misty deep forest north of Whisperwood Camp, Nature + Spirit. Wolves and Boars on the floor, Widows in the canopy, Wraiths drifting over the overlooks. Old saves in charred_glade land here. v0.5.39: Possessed Mice and Lantern Wisps removed; the east gate leads to the Forest Shrine."
+      "notes": "v0.5.74: Shrine Wisps replace Wisps (10% Prayer Candle). v0.5.63: the weaker zone: Wolves, Wisps and Mire Toads only; the bog moved here from Whisperwood (low surface); the east gate leads to the Shrine Camp. v0.5.34: (was the Charred Glade) a cozy-eerie misty deep forest north of Whisperwood Camp, Nature + Spirit. Wolves and Boars on the floor, Widows in the canopy, Wraiths drifting over the overlooks. Old saves in charred_glade land here. v0.5.39: Possessed Mice and Lantern Wisps removed; the east gate leads to the Forest Shrine."
     },
     {
       "id": "forest_shrine",
@@ -154,7 +154,7 @@
       "monster_ids": "frost_moth, wraith",
       "spawn_counts": "frost_moth 6, wraith 2",
       "connections": "west: shrine_camp",
-      "notes": "v0.5.63: no Old Stumps, fewer Wraiths; reached from the Shrine Camp. v0.5.39: (was the Meadow Shrine) an old mossy shrine east of the Veil Glade. Lv 8 Frost Moths drift in the mist, Wraiths haunt the shrine steps, and one or two Old Stumps stand in the clearing. Wood, Fiber and Dust; Rune Stone and Soul Shard from Wraiths."
+      "notes": "v0.5.74: no Wraiths until The Cold Altar is relit (then 3 ambush Wraiths, and the normal ones haunt it). v0.5.63: no Old Stumps, fewer Wraiths; reached from the Shrine Camp. v0.5.39: (was the Meadow Shrine) an old mossy shrine east of the Veil Glade. Lv 8 Frost Moths drift in the mist, Wraiths haunt the shrine steps, and one or two Old Stumps stand in the clearing. Wood, Fiber and Dust; Rune Stone and Soul Shard from Wraiths."
     },
     {
       "id": "stag_hollow",

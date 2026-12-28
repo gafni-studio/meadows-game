@@ -46,6 +46,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/systems/fxChibi.ts` | painted FX sheets (arcs, hit spark, level-up burst): frame table + `playSheet` |
 | `src/scenes/WorldScene.ts` | scene shell, combat resolution, drops |
 | `src/scenes/world/secrets.ts` | v0.5.36 hidden landmarks (`AreaGeometry.secrets`: Hollow Oak, Ruined Arch, Lantern Shrine): shimmer, `E` / Up prompt; secret-quest data lives in `quests/maps.ts` (`INSPECT`, `ALT_GIVER`, `SECRET_TALK`) |
+| `src/scenes/world/coldAltar.ts` | v0.5.74 The Cold Altar: no Forest Shrine Wraiths until the altar is relit (`skipSpawn`), the relight pulse + 3 ambush Wraiths; quest steps in `Quests.ts` `inspectAltar` |
 | `src/scenes/world/lockedGate.ts` | v0.5.53 Solhaven's barred gate below Lv 10 (bars, padlock, "Gate is locked", no portal ring) |
 | `src/scenes/world/hitText.ts`, `entities/mobBars.ts` | v0.5.60 bitmap-font hit numbers (no texture upload per hit); one shared Graphics for all mob HP bars |
 | `src/scenes/world/` | `bossShrine.ts` (v0.5.34 signpost captions + boss respawn countdown), `terrain.ts`, `kit.ts` (the painted tile kit, every area; `banks.ts` / `wood.ts` hold the Dirt Banks and Whisperwood pieces; `kitProps.ts` places the chibi props, Pasture layout table with per-prop height), `puppets.ts` (Hero/NPC clip choice), `npcs.ts`, `player.ts` (input, climbing), `ambient.ts`, `projectiles.ts` |

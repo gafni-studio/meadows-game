@@ -751,31 +751,66 @@
       ]
     },
     {
-      "key": "ql_cold_shrine:1:wait",
+      "key": "ql_cold_shrine:1:ok",
       "lines": [
-        "The altar first, then the wraiths. Go and look."
+        "You came in from the Veil Glade. Good. The path is yours to walk.",
+        "The Forest Shrine, east of here, once kept Whisperwood’s fog warm and gentle.",
+        "Its altar has gone cold. Frost Moths drift out of the trees to it, restless, as if they were lost.",
+        "Go and look at the mossy altar. Press E or Up beside it. Then come back and tell me what you see."
       ]
     },
     {
-      "key": "ql_cold_shrine:1:wait_altar",
+      "key": "ql_cold_shrine:2:wait",
       "lines": [
-        "The wraiths are quiet already? Good work.",
-        "Now go and look at the altar, in the clearing. I need to know how cold it is."
+        "The altar, in the Forest Shrine. Press E beside it.",
+        "I need to know what the cold is hiding."
       ]
     },
     {
-      "key": "ql_cold_shrine:2:done",
+      "key": "ql_cold_shrine:3:ok",
       "lines": [
-        "The altar was cold? And the wraiths gathered round it?",
-        "The old wards are growing quiet. Wild magic leaks where they thin.",
-        "Thank you. I should have gone myself, years ago."
+        "A ward stone, cracked by frost, tucked in the roots. I feared as much.",
+        "It can be mended. Wax to seal the crack, and a flame to wake the old roots.",
+        "Bring me three Shrine Wax Seals. The Frost Moths carry them out of the cold, in the Forest Shrine.",
+        "And one Prayer Candle. The Shrine Wisps in the Veil Glade burn them down to stubs.",
+        "Then light the altar yourself. Go carefully."
+      ]
+    },
+    {
+      "key": "ql_cold_shrine:4:wait",
+      "lines": [
+        "Three Shrine Wax Seals from the Frost Moths. One Prayer Candle from the Shrine Wisps.",
+        "Gather them, then take them to the altar. Do not bring them to me first."
+      ]
+    },
+    {
+      "key": "ql_cold_shrine:5:wait",
+      "lines": [
+        "You have what the altar needs. Go to the Forest Shrine and light it.",
+        "Press E beside the altar."
+      ]
+    },
+    {
+      "key": "ql_cold_shrine:6:wait",
+      "lines": [
+        "The wraiths are not done. Whatever came, it came for the altar. Finish them."
+      ]
+    },
+    {
+      "key": "ql_cold_shrine:7:done",
+      "lines": [
+        "The altar flared? And then the wraiths?",
+        "It named the Hollow Stag as its guardian. Of course. Then the ward was never only cracked.",
+        "I should not have asked you to light it. It has drawn something darker to the shrine, and I cannot hold it alone.",
+        "Elder Orion in Solhaven will know what this is. Go east, through the Dirt Cave, once the gate lets you through.",
+        "Thank you. I am sorry. Take this, and go carefully."
       ]
     },
     {
       "key": "ql_warning_east:1:ok",
       "lines": [
         "Elder Orion should hear this, and I cannot leave the shrine.",
-        "Tell him the forest wards are growing quiet. Say it plainly.",
+        "Tell him the altar flared, and the wraiths came. Say it plainly.",
         "Solhaven is east, through the Dirt Cave. Go carefully."
       ]
     },
@@ -783,7 +818,7 @@
       "key": "ql_warning_east:2:done",
       "lines": [
         "The Keeper sent you? Sit, then. Tell me.",
-        "Quiet wards, a cold altar, wraiths that will not rest.",
+        "A cold altar, a flare, and wraiths that came for it.",
         "It is what I feared. Solhaven will hear of it. You have done well to carry it."
       ]
     },

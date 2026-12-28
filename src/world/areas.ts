@@ -607,7 +607,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnZones: {
       // v0.5.63: Wolves, Wisps and Mire Toads only (Lv 7-8)
       moss_wolf: [{ x: [8, 37], n: 2 }, { x: [66, 112], n: 2 }],
-      wisp: [{ x: [10, 110], n: 4, fly: 0.6 }, { x: [47, 63], y: 5, n: 1, fly: 0.6 }],
+      shrine_wisp: [{ x: [10, 110], n: 4 }, { x: [47, 63], y: 5, n: 1 }], // v0.5.74: Shrine Wisps (10% Prayer Candle) instead of Wisps, next to the Shrine Camp
       mire_toad: [{ x: [42, 59], n: 3 }],
     },
   },
@@ -643,7 +643,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     portals: [{ x: 1, dir: 'west', arriveX: 36.5 }], // v0.5.63: back to the Shrine Camp
     spawnZones: {
       frost_moth: [{ x: [12, 26], y: 5, n: 1 }, { x: [72, 86], y: 5, n: 1 }, { x: [8, 90], n: 4 }],
-      wraith: [{ x: [42, 58], y: 5, n: 1 }, { x: [30, 80], n: 1 }], // v0.5.63: fewer Wraiths, no Old Stump
+      wraith: [{ x: [42, 58], y: 5, n: 1 }, { x: [30, 80], n: 1 }], // v0.5.63: fewer Wraiths, no Old Stump. v0.5.74: none until the altar is relit (see shrine.ts)
     },
   },
 

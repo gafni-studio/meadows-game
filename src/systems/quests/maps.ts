@@ -20,6 +20,7 @@ export const COLLECT: Record<string, Record<string, number>> = {
   'ql_branches:2': { canopy_tendril: 4 },
   'ql_hollow:4': { bog_reed: 3 },
   'ql_antlers:2': { stag_tine: 1 },
+  'ql_cold_shrine:5': { shrine_wax_seal: 3, prayer_candle_stub: 1 }, // v0.5.74: taken at the altar when it is relit
   'ql_secret_lantern:2': { prayer_candle_stub: 5 }, // v0.5.65: A Light Worth Mending, extra step
   'ql_secret_shrine:1': { wisp_glimmer: 3 }, // v0.5.36: offered at the Lantern Shrine (INSPECT), no NPC
   // v0.5.37: Solhaven
@@ -40,10 +41,12 @@ export const PREVIEW: Record<string, Record<string, number>> = {
   'ql_warrior:4': { mouse_pelt: 10 },
   'ql_magician:2': { clean_wool: 6, crow_quill: 4 },
   'ql_hollow:2': { bog_reed: 3 },
+  'ql_cold_shrine:4': { shrine_wax_seal: 3, prayer_candle_stub: 1 }, // v0.5.74: counts while gathering; used up at the altar (step 5)
 };
 /** Steps that finish by themselves once their PREVIEW items are in the bag (toast shown). */
 export const BAG_ADVANCE: Record<string, string> = {
   'ql_magician:2': 'Return to Tamsin.',
+  'ql_cold_shrine:4': 'Seals and candle in hand. Light the altar in the Forest Shrine.',
   'ql_hollow:2': 'Three bundles. Now follow the stag’s tracks along the Briar Trail.',
 };
 
@@ -76,7 +79,7 @@ export const HUNT: Record<string, Record<string, number>> = {
   'ql_sol_bounty:2': { briar_boar: 6, moss_wolf: 6 }, // v0.5.37
   // v0.5.43
   'ql_silk_veil:2': { soul_silk_widow: 6 },
-  'ql_cold_shrine:1': { wraith: 6 }, // plus inspecting the altar (INSPECT_STEP)
+  'ql_cold_shrine:6': { wraith: 3 }, // v0.5.74: the ambush at the relit altar
   'ql_sol_embers:2': { ember_beetle: 10 }, // stand-in for Fire Imps (not in the game yet)
   'ql_pa_road:2': { sun_ram: 8 }, // v0.5.44: Pilgrim's Ascent
   'ql_pa_hawks:2': { ridge_hawk: 8 },
@@ -85,7 +88,7 @@ export const HUNT: Record<string, Record<string, number>> = {
 /** v0.5.43: where the tracker points a hunt step when the foes live in several areas (default: first area with a spawn zone). */
 export const HUNT_AREA: Record<string, string> = {
   'ql_silk_veil:2': 'briar_trail',
-  'ql_cold_shrine:1': 'forest_shrine',
+  'ql_cold_shrine:6': 'forest_shrine',
 };
 
 /** Place to reach: area and optional x-range in tiles. */
@@ -111,11 +114,11 @@ export const TALKSTEP = new Set([
   'ql_mist:1', 'ql_mist:3', 'ql_lanterns:1', 'ql_branches:1', 'ql_hollow:1', 'ql_antlers:1',
   'ql_hunt_1:1', 'ql_hunt_2:1', 'ql_hunt_3:1', 'ql_shrine_hunt:1', 'ql_shrine_word:1', 'ql_shrine_word:2', 'ql_shrine_word:3', // v0.5.29
   'ql_sol_welcome:1', 'ql_sol_welcome:2', 'ql_sol_welcome:3', 'ql_sol_welcome:4', 'ql_sol_forge:1', 'ql_sol_reagent:1', 'ql_sol_bounty:1', // v0.5.37: Solhaven
-  'ql_silk_veil:1', 'ql_cold_shrine:2', 'ql_warning_east:1', 'ql_warning_east:2', 'ql_sol_cloaks:1', 'ql_sol_lamps:1', 'ql_sol_embers:1', // v0.5.43
+  'ql_silk_veil:1', 'ql_cold_shrine:1', 'ql_cold_shrine:3', 'ql_cold_shrine:7', 'ql_warning_east:1', 'ql_warning_east:2', 'ql_sol_cloaks:1', 'ql_sol_lamps:1', 'ql_sol_embers:1', // v0.5.43
   'ql_dirt_cave:1', 'ql_pa_road:1', 'ql_pa_hides:1', 'ql_pa_hawks:1', // v0.5.44: Pilgrim's Ascent
 ]);
 /** Steps where the NPC only answers "not yet" (the player is doing something). */
-export const WAIT_ONLY = new Set(['ql_quiet_work:2', 'ql_magician:2', 'ql_mist:2', 'ql_hollow:2', 'ql_hollow:3']);
+export const WAIT_ONLY = new Set(['ql_cold_shrine:2', 'ql_cold_shrine:4', 'ql_cold_shrine:5', 'ql_quiet_work:2', 'ql_magician:2', 'ql_mist:2', 'ql_hollow:2', 'ql_hollow:3']);
 
 /** Steps completed by something the player does. */
 export const ACTION: Record<string, string> = {
@@ -162,7 +165,7 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   ql_sol_bounty: (p) => isDone(p, 'ql_sol_welcome'),
   // v0.5.43: the rest of Whisperwood, the bridge to Solhaven, and four Solhaven side quests
   ql_silk_veil: (p) => p.level >= 8 && isDone(p, 'ql_branches'),
-  ql_cold_shrine: (p) => p.level >= 8 && isDone(p, 'ql_shrine_word'),
+  ql_cold_shrine: (p) => p.level >= 7 && !!p.questFlags?.visited_shrine_camp, // v0.5.74: alive the moment the Hero walks into the Shrine Camp (no Lanterns gate)
   ql_warning_east: (p) => p.level >= SOLHAVEN_LEVEL && isDone(p, 'ql_cold_shrine'),
   ql_sol_cloaks: (p) => isDone(p, 'ql_sol_welcome'),
   ql_sol_lamps: (p) => isDone(p, 'ql_sol_welcome'),
@@ -194,11 +197,6 @@ export const PATH_REVEAL: Record<string, string> = { ql_warrior: 'Warrior Path r
 // Hidden until triggered: no `!` anywhere beforehand (a line shows in the journal and over its NPC only once started).
 /** Inspecting a hidden landmark (secret id) starts / finishes this line. */
 export const INSPECT: Record<string, string> = { lantern_shrine: 'ql_secret_shrine', solhaven_nook: 'ql_sol_nook', grotto_pool: 'ql_pa_relic' }; // v0.5.37: + the Solhaven rooftop nook; v0.5.44: + the Weeping Grotto pool
-/**
- * v0.5.43: a landmark (secret id) the Hero must inspect on this "line:step", on top of that step's hunt. Sets the flag
- * `inspected_<id>`; the step advances once the hunt is done and the flag is set (either order).
- */
-export const INSPECT_STEP: Record<string, string> = { cold_altar: 'ql_cold_shrine:1' };
 /** v0.5.44: an inspect that only answers at a level (the pool wakes for a Lv 11+ Hero). */
 export const INSPECT_LEVEL: Record<string, number> = { ql_pa_relic: 11 };
 /** A second NPC who takes a step (the step's `giver` is the first). */
