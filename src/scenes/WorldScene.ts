@@ -28,7 +28,7 @@ import { Monster } from '../entities/Monster';
 import { Controls } from '../systems/Controls';
 import { Game } from '../systems/GameState';
 import * as P from '../systems/Player';
-import { computeHit, incomingDamage, rollHit, rollMonsterAttack, affinityOf, weakDamage } from '../systems/Combat';
+import { computeHit, levelDefense, incomingDamage, rollHit, rollMonsterAttack, affinityOf, weakDamage } from '../systems/Combat';
 import * as Sk from '../systems/Skills';
 import { playSfx, playMusic } from '../systems/Sfx';
 import { perfFrame, perfEvent } from '../systems/Perf';
@@ -520,7 +520,7 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     const rageAtk = this.buffActive('rage') ? Sk.rageNumbers(p).atk : 0; // v0.5.24: flat
-    const { dmg, crit } = computeHit(P.attack(p) + rageAtk, mult, best.def.defense, P.critChance(p));
+    const { dmg, crit } = computeHit(P.attack(p) + rageAtk, mult, best.def.defense, P.critChance(p), 0, p.level, best.def.level);
     this.floatText(...this.hitXY(best), `${dmg}`, crit ? '#ffcf33' : '#ffffff', crit ? 15 : 12);
     playSfx(crit ? 'crit' : 'hit');
     const feel = ATTACK_FEEL[kind];
@@ -836,7 +836,7 @@ export class WorldScene extends Phaser.Scene {
     const aff = affinityOf(m.def.id, SKILL_SCHOOL[kind]);
     if (aff === 'immune') { this.floatText(...this.hitXY(m), 'Immune', '#9fd8ff', 11); m.provoke(); return { landed: false, crit: false }; }
     const rageAtk = this.buffActive('rage') ? Sk.rageNumbers(p).atk : 0; // v0.5.24: flat
-    let { dmg, crit } = computeHit(P.magicAttack(p) + rageAtk, mul, m.def.defense, P.critChance(p));
+    let { dmg, crit } = computeHit(P.magicAttack(p) + rageAtk, mul, m.def.defense, P.critChance(p), 0, p.level, m.def.level);
     if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 9); }
     dmg = Math.round(dmg * (1 + P.schoolDamagePct(p, SKILL_SCHOOL[kind]) / 100)); // v0.5.12 Unique gear
     const color = crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : ({ magic_bolt: '#cfe6ff', fire_bolt: '#ffb070', thorn_volley: '#b6ee86', chain_spark: '#a6ecff' } as Record<string, string>)[kind] ?? '#ffffff';
@@ -922,7 +922,7 @@ export class WorldScene extends Phaser.Scene {
         if (kind === 'flame_cleave') Fx.impactFlash(this, hitX, hitY, 0x9fd8ff, 14);
         continue;
       }
-      let { dmg, crit } = computeHit((opt.spirit ? P.spiritAttack(p) : P.attack(p)) + rageAtk, mul, m.def.defense, P.critChance(p));
+      let { dmg, crit } = computeHit((opt.spirit ? P.spiritAttack(p) : P.attack(p)) + rageAtk, mul, m.def.defense, P.critChance(p), 0, p.level, m.def.level);
       if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 9); }
       dmg = Math.round(dmg * (1 + P.schoolDamagePct(p, SKILL_SCHOOL[kind]) / 100)); // v0.5.12 Unique gear
       this.floatText(...this.hitXY(m), `${dmg}`, crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : opt.spirit ? '#d6b8ff' : '#ffb070', crit ? 15 : aff === 'weak' ? 14 : 12);
@@ -990,7 +990,7 @@ export class WorldScene extends Phaser.Scene {
     const rageDef = this.buffActive('rage') ? Sk.rageNumbers(p).def : 0; // v0.5.24: flat
     const digging = this.buffActive('dig_in');
     const matk = rollMonsterAttack(m.def.attack, m.def.attack_min, m.def.attack_max) * (contact ? CONTACT.fraction : 1) * mult;
-    let dmg = p.cheats.god ? 0 : incomingDamage(matk, Math.max(0, P.defense(p) * (digging ? 1.5 : 1) - rageDef), 0, m.def.level, p.level);
+    let dmg = p.cheats.god ? 0 : incomingDamage(matk, levelDefense(Math.max(0, P.defense(p) * (digging ? 1.5 : 1) - rageDef), m.def.level, p.level), 0, m.def.level, p.level);
     // v0.2.8 Mana Shield: a ward that dulls every incoming hit (swings, pebbles and bumps alike).
     if (this.buffActive('mana_shield') && dmg > 0) {
       dmg = Math.max(1, dmg - Math.floor((dmg * Sk.manaShieldPct(p)) / 100));
