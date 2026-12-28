@@ -22,6 +22,8 @@ export interface PlayerData {
   coins: number;
   /** v0.5.59: Silver wallet (1 Silver = 1,000 Copper); missing on old saves = 0. */
   silver?: number;
+  /** v0.5.73: Hunting Bag contents (up to 10 material stacks); only used while the bag item is carried. */
+  huntingBag?: Record<string, number>;
   inventory: Record<string, number>; // stackable item_id → qty (materials, consumables, junk; NOT gear)
   /** Bag layout: stack item_id or gear uid. */
   bagSlots: (string | null)[];
@@ -142,7 +144,7 @@ export function maxMp(p: PlayerData): number {
   return f(`mp_base_${cls(p)}`) + f(`mp_per_level_${cls(p)}`) * (p.level - 1) + statOf(p, 'INT') * f('mp_per_int') + affixBonus(p, 'mp');
 }
 export function mpRegenPerSec(p: PlayerData): number {
-  // v0.5.69: diminishing SPI returns: 0.2/pt for 1-5, 0.1/pt for 6-10, 0.05/pt beyond.
+  // v0.5.73: diminishing SPI returns: 0.2/pt for 1-5, 0.1/pt for 6-10, 0.05/pt beyond.
   const spi = Math.max(0, statOf(p, 'SPI'));
   const spiRegen = Math.min(spi, 5) * f('mp_regen_per_spi') + Math.max(0, Math.min(spi, 10) - 5) * (f('mp_regen_per_spi') / 2) + Math.max(0, spi - 10) * (f('mp_regen_per_spi') / 4);
   return f('mp_regen_base') + spiRegen + affixBonus(p, 'mpRegen');
@@ -200,7 +202,42 @@ export function bagUsed(p: PlayerData): number {
 export function canCarry(p: PlayerData, id: string, isInst = false): boolean {
   if (id === 'copper_coin' || id === 'silver_coin') return true;
   if (!isInst && !isGear(id) && (p.inventory[id] ?? 0) > 0) return true;
+  if (!isInst && hbAccepts(p, id)) return true; // v0.5.73: the Hunting Bag takes materials when the bag is full
   return bagUsed(p) < BAG_CAP;
+}
+
+// ───────────── v0.5.73: Hunting Bag (10 extra material slots) ─────────────
+export const HB_ID = 'hunting_bag';
+export const HB_SLOTS = 10;
+export const hasHB = (p: PlayerData): boolean => (p.inventory[HB_ID] ?? 0) > 0;
+/** v0.5.73: how many of a stack the Hunter carries: main bag plus Hunting Bag (cost checks and displayed counts). */
+export const owned = (p: PlayerData, id: string): number => (p.inventory[id] ?? 0) + (hasHB(p) ? (p.huntingBag?.[id] ?? 0) : 0);
+export const hbIds = (p: PlayerData): string[] => Object.keys(p.huntingBag ?? {}).filter((id) => (p.huntingBag![id] ?? 0) > 0);
+/** True if the carried Hunting Bag can take (more of) this material. */
+export function hbAccepts(p: PlayerData, id: string): boolean {
+  if (!hasHB(p) || isGear(id) || DB.items[id]?.item_type !== 'material') return false;
+  return (p.huntingBag?.[id] ?? 0) > 0 || hbIds(p).length < HB_SLOTS;
+}
+/** Move a material stack (or `qty`) between the bag and the Hunting Bag. Returns false when it does not fit. */
+export function hbMove(p: PlayerData, id: string, toHB: boolean, qty?: number): boolean {
+  p.huntingBag ??= {};
+  const src = toHB ? p.inventory : p.huntingBag, dst = toHB ? p.huntingBag : p.inventory;
+  const n = Math.min(qty ?? src[id] ?? 0, src[id] ?? 0);
+  if (n <= 0) return false;
+  if (toHB ? !hbAccepts(p, id) : ((p.inventory[id] ?? 0) <= 0 && bagUsed(p) >= BAG_CAP)) return false;
+  dst[id] = (dst[id] ?? 0) + n;
+  src[id] -= n;
+  if (src[id] <= 0) delete src[id];
+  return true;
+}
+/** Load-time: the bag is a Hunter Path reward, so a save that already finished it (before the item existed) gets one. */
+export function ensureHuntingBag(p: PlayerData, earned: boolean): void {
+  if (!hasHB(p) && earned) p.inventory[HB_ID] = 1;
+  if (!hasHB(p) && hbIds(p).length) { // bag item lost: give the contents back to the main bag
+    for (const id of hbIds(p)) p.inventory[id] = (p.inventory[id] ?? 0) + p.huntingBag![id];
+    p.huntingBag = {};
+  }
+  if (p.huntingBag) for (const id of Object.keys(p.huntingBag)) if (!(p.huntingBag[id] > 0) || !DB.items[id]) delete p.huntingBag[id];
 }
 
 export function addItem(p: PlayerData, id: string, qty: number, opts?: { magic?: boolean }): void {
@@ -209,6 +246,11 @@ export function addItem(p: PlayerData, id: string, qty: number, opts?: { magic?:
   if (id === 'silver_coin') { p.silver = (p.silver ?? 0) + qty; return; }
   if (isGear(id)) {
     for (let i = 0; i < Math.max(1, qty); i++) addGear(p, makeGear(id, { mode: 'random', magic: opts?.magic === true ? true : opts?.magic === false ? false : undefined }));
+    return;
+  }
+  if ((p.inventory[id] ?? 0) <= 0 && hbAccepts(p, id) && ((p.huntingBag?.[id] ?? 0) > 0 || bagUsed(p) >= BAG_CAP)) { // v0.5.73: overflow / existing stack
+    p.huntingBag ??= {};
+    p.huntingBag[id] = (p.huntingBag[id] ?? 0) + qty;
     return;
   }
   p.inventory[id] = (p.inventory[id] ?? 0) + qty;
@@ -227,7 +269,14 @@ export function removeItem(p: PlayerData, id: string, qty = 1): boolean {
     return true;
   }
   const have = p.inventory[id] ?? 0;
-  if (have < qty) return false;
+  const inHB = p.huntingBag?.[id] ?? 0; // v0.5.73: spend from the Hunting Bag too
+  if (have + inHB < qty) return false;
+  if (have < qty) {
+    delete p.inventory[id];
+    p.huntingBag![id] = inHB - (qty - have);
+    if (p.huntingBag![id] <= 0) delete p.huntingBag![id];
+    return true;
+  }
   if (have === qty) delete p.inventory[id];
   else p.inventory[id] = have - qty;
   return true;
@@ -312,7 +361,7 @@ export function gainXp(p: PlayerData, amount: number): number {
   return gained;
 }
 
-/** game_rules.death_penalty: lose 5% of XP progress (Lv 1-6); v0.5.69: from Lv 7, 5% of the level's XP threshold. Never below 0, no level loss. Returns XP lost. */
+/** game_rules.death_penalty: lose 5% of XP progress (Lv 1-6); v0.5.70: from Lv 7, 5% of the level's XP threshold. Never below 0, no level loss. Returns XP lost. */
 export function applyDeathPenalty(p: PlayerData): number {
   const lost = p.level >= 7 ? Math.min(p.xp, Math.floor(xpToNext(p.level) * 0.05)) : Math.floor(p.xp * 0.05);
   p.xp = Math.max(0, p.xp - lost);
@@ -395,6 +444,7 @@ export function moveSlot(p: PlayerData, from: Container, fromIdx: number, to: Co
   const a = layout(p, from), b = layout(p, to);
   const ref = a[fromIdx];
   if (!ref) return false;
+  if (ref === HB_ID && from !== to) return false; // v0.5.73: the Hunting Bag never goes to storage (a stored one would be granted again on load)
   const piece = p.gearItems[ref];
   if (piece) {
     if (from === to) {

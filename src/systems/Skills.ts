@@ -132,7 +132,7 @@ export function nextCost(id: string, nextRank: number): Cost[] {
 }
 
 export function canAfford(p: P.PlayerData, costs: Cost[]): boolean {
-  return costs.every((c) => (c.itemId === 'copper_coin' ? p.coins : (p.inventory[c.itemId] ?? 0)) >= c.qty);
+  return costs.every((c) => (c.itemId === 'copper_coin' ? p.coins : P.owned(p, c.itemId)) >= c.qty);
 }
 
 export function pay(p: P.PlayerData, costs: Cost[]): boolean {

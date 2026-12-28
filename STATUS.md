@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.73** (branch `claude/issue-185-20261228-2222`, issue #185): Hunting Bag. Only `npm run verify`; popover not checked by eye. See `docs/v0.5.73.md`.
 - **v0.5.72** (issue #184): Glowlight Mantle worn art, even Whisperwood spawns, lower Veil Glade water. Only `npm run verify`. See `docs/v0.5.72.md`.
 - **v0.5.71** (branch `claude/issue-183-20261228-2220`, issue #183): lantern candle step, Hunter Path dialogue + Spiritual Tracking, instant training, tracker fix, Antlers Lv 10 + rewards, Stag half HP. Only `npm run verify`. See `docs/v0.5.71.md`.
 - **v0.5.70** (branch `claude/issue-181-20261228-2220`, issue #181): shop coin-icon prices + bigger tiles, Storage filters, 35-slot grid compaction, quest items droppable after their quest, set bonuses on gear tooltips. Only `npm run verify`; not checked by eye. See `docs/v0.5.70.md`.

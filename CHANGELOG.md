@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.73
+- Hunting Bag (issue #185): reward for A Hunter's Start (finished saves get it on load). 1 slot, 10 extra material slots, popover with drag in / out, `n/10` badge, overflow when the bag is full, never sold. See docs/v0.5.73.md.
+
 ## v0.5.72
 - Glowlight Mantle wears the existing moss-woven mantle torso art in the world and Character Sheet (was bare torso; the climb rig does not show worn gear); Whisperwood Wisps / Thornlings / Moss Lurkers spread to the east end; Veil Glade bog surface lowered (lift 12 -> 5). See docs/v0.5.72.md.
 

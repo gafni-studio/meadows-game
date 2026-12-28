@@ -5,7 +5,7 @@
 import { DB, tab } from '../data/db';
 import { makeGear } from './Gear';
 import type { PlayerData } from './Player';
-import { addGear, canCarry, removeItem } from './Player';
+import { addGear, canCarry, owned, removeItem } from './Player';
 import { isDone } from './quests/state';
 
 interface Row { id: string; item_id: string; level: number; copper: number; materials: string }
@@ -26,7 +26,7 @@ export interface Plan { recipe: Recipe; needs: Need[]; levelOk: boolean; copperO
 export function planFor(p: PlayerData, id: string): Plan | null {
   const recipe = RECIPES.find((r) => r.id === id);
   if (!recipe) return null;
-  const needs = recipe.mats.map(([m, n]) => ({ id: m, name: DB.items[m]?.name ?? m, have: p.inventory[m] ?? 0, need: n, ok: (p.inventory[m] ?? 0) >= n }));
+  const needs = recipe.mats.map(([m, n]) => ({ id: m, name: DB.items[m]?.name ?? m, have: owned(p, m), need: n, ok: owned(p, m) >= n }));
   const levelOk = p.level >= recipe.level, copperOk = p.coins >= recipe.copper;
   return { recipe, needs, levelOk, copperOk, ok: levelOk && copperOk && needs.every((n) => n.ok) };
 }

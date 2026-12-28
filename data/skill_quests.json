@@ -1024,7 +1024,7 @@
       "gate_value": null,
       "reward_xp": 300,
       "reward_coins": 65,
-      "reward_items": "mint_draught x6",
+      "reward_items": "mint_draught x6, hunting_bag x1",
       "unlock_skill": null,
       "giver": "wren"
     },

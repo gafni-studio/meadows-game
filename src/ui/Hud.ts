@@ -106,6 +106,8 @@ export class Hud {
   private historyIdx = -1;
   /** Stack picked up for moving (keyboard M or mouse drag). */
   private held: { c: P.Container; idx: number } | null = null;
+  /** v0.5.73: Hunting Bag popover open; the material id being dragged out of it. */
+  private hbOpen = false; private heldHb: string | null = null;
   private dragSkill: string | null = null; // v0.5.53
   /** v0.5.26: the action waiting for a key in the Keybindings window. */
   private rebinding: BindAction | null = null;
@@ -576,7 +578,12 @@ export class Hud {
   private placeHeld(target: HTMLElement | null) {
     const h = this.held;
     this.held = null;
-    if (h && target?.dataset.idx !== undefined && target.dataset.c) {
+    if (h && h.c === 'bag' && target?.dataset.item === P.HB_ID) { // v0.5.73: drop a material on the Hunting Bag tile
+      const ref = Game.player.bagSlots[h.idx];
+      if (ref && ref !== P.HB_ID && !Game.player.gearItems[ref]) this.hbTransfer(ref, true); else this.toast('Materials only', 'warn');
+      return;
+    }
+    if (h && target?.dataset.idx !== undefined && target.dataset.c && target.dataset.c !== 'hb') {
       const moved = P.moveSlot(Game.player, h.c, h.idx, target.dataset.c as P.Container, Number(target.dataset.idx));
       if (!moved && h.c !== target.dataset.c && target.dataset.c === 'bag') this.toast(`Inventory full (${P.bagUsed(Game.player)}/${P.BAG_CAP})`, 'warn');
       if (h.c !== target.dataset.c && moved) Q.onAction(Game.player, target.dataset.c === 'storage' ? 'chest_put' : 'chest_take');
@@ -624,6 +631,7 @@ export class Hud {
   private requestDrop(id: string, uid?: string) {
     if (!Game.scene || Game.dead) return;
     if (isQuestItem(Game.player, id)) { this.toast('Quest item: keep it', 'warn'); return; } // v0.5.54
+    if (id === P.HB_ID) { this.toast('Cannot drop the Hunting Bag', 'warn'); return; } // v0.5.73
     if (uid && Game.player.gearItems[uid]) {
       this.dropItem = id; this.dropUid = uid; this.sel.drop = 'dropall'; this.open('drop'); return;
     }
@@ -634,6 +642,7 @@ export class Hud {
     this.doDrop(id, 1);
   }
   private doDrop(id: string, qty: number, uid?: string | null) {
+    if (id === P.HB_ID) return; // v0.5.73
     if (isQuestItem(Game.player, id)) return; // v0.5.54: also guards the confirm window and hotbar paths
     const g = uid ? Game.player.gearItems[uid] : undefined;
     const label = g ? displayName(g) : `${DB.items[id].name} ×${qty}`;
@@ -647,13 +656,14 @@ export class Hud {
       const node = (e.target as HTMLElement).closest<HTMLElement>('.pnode[data-skill][data-mode="skill"]');
       if (node) { this.dragSkill = node.dataset.skill ?? null; e.dataTransfer?.setData('text/plain', this.dragSkill ?? ''); if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'; return; }
       const t = (e.target as HTMLElement).closest('.tile') as HTMLElement | null;
+      if (t?.dataset.hbid) { this.heldHb = t.dataset.hbid; e.dataTransfer?.setData('text/plain', t.dataset.hbid); if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'; return; } // v0.5.73
       if (!t?.dataset.item || t.dataset.idx === undefined) { e.preventDefault(); return; }
       this.held = { c: t.dataset.c as P.Container, idx: Number(t.dataset.idx) };
       e.dataTransfer?.setData('text/plain', t.dataset.item);
       if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
       t.classList.add('held');
     });
-    document.addEventListener('dragover', (e) => { if (this.held || this.dragSkill) e.preventDefault(); });
+    document.addEventListener('dragover', (e) => { if (this.held || this.dragSkill || this.heldHb) e.preventDefault(); });
     document.addEventListener('drop', (e) => {
       if (this.dragSkill) {
         const id = this.dragSkill; this.dragSkill = null; e.preventDefault();
@@ -665,8 +675,18 @@ export class Hud {
         }
         return;
       }
+      if (this.heldHb) { // v0.5.73: dragged out of the Hunting Bag: any bag tile or the bag grid takes it
+        const id = this.heldHb; this.heldHb = null; e.preventDefault();
+        if ((e.target as HTMLElement).closest('.grid.bag')) this.hbTransfer(id, false);
+        this.renderPanels(); return;
+      }
       if (!this.held) return;
       e.preventDefault();
+      if (this.held.c === 'bag' && (e.target as HTMLElement).closest('.hbpop')) { // v0.5.73: bag material dropped on the popover
+        const ref = Game.player.bagSlots[this.held.idx]; this.held = null;
+        if (ref && !Game.player.gearItems[ref]) this.hbTransfer(ref, true); else this.toast('Materials only', 'warn');
+        this.renderPanels(); return;
+      }
       const t = (e.target as HTMLElement).closest('.tile') as HTMLElement | null;
       const inPanel = (e.target as HTMLElement).closest('.panel');
       const qs = (e.target as HTMLElement).closest<HTMLElement>('[data-bslot]'); // v0.5.45: drag a consumable onto a quick slot
@@ -682,7 +702,7 @@ export class Hud {
         this.renderPanels();
       } else { this.held = null; this.renderPanels(); }
     });
-    document.addEventListener('dragend', () => { document.body.classList.remove('dragging'); this.dragSkill = null; if (this.held) { this.held = null; this.renderPanels(); } });
+    document.addEventListener('dragend', () => { document.body.classList.remove('dragging'); this.dragSkill = null; this.heldHb = null; if (this.held) { this.held = null; this.renderPanels(); } });
   }
 
   // ───────────────────────── windows ─────────────────────────
@@ -714,6 +734,7 @@ export class Hud {
   /** `upgradeVendor` names who is at the gear bench. */
   upgradeVendor: 'Calden' | 'Wren' | 'Torin' = 'Calden';
   private close(p: Panel) {
+    if (p === 'inventory') this.hbOpen = false;
     if (p === 'skills') this.atCalden = false;
     if (p === 'welcome' && !Game.player.welcomed) { Game.player.welcomed = true; Game.save(); } // v0.5.15
     if (p === 'dialog') { this.tw.stop(); this.dialogTalk = null; this.dlgMode = 'info'; this.enterGuardUntil = performance.now() + 350; }
@@ -1007,7 +1028,7 @@ export class Hud {
       <div class="tabs"><span class="label">Equipped</span><span class="coins">${C.walletHtml(p, iconUrl)}</span></div>
       <div class="eqrow"><div class="grid eq">${eq}</div>${this.quickSlotsHtml()}</div>
       <div class="tabs bagtabs">${this.invTabsHtml()}</div>
-      <div class="split"><div class="grid bag">${items}</div><div class="preview" id="inv-preview"></div></div>
+      <div class="split"><div class="bagcol">${this.hbOpen && P.hasHB(p) ? this.hbPopHtml() : ''}<div class="grid bag">${items}</div></div><div class="preview" id="inv-preview"></div></div>
       `;
   }
 
@@ -1032,8 +1053,8 @@ export class Hud {
       const ty = DB.items[id]?.item_type;
       if (tab === 'gear') return ty === 'gear';
       if (tab === 'consumable') return ty === 'consumable';
-      if (tab === 'material') return ty === 'material' || ty === 'currency';
-      if (tab === 'misc') return ty === 'misc';
+      if (tab === 'material') return ty === 'material' || ty === 'currency' || ref === P.HB_ID; // v0.5.73: the Hunting Bag sits under Materials
+      if (tab === 'misc') return ty === 'misc' && ref !== P.HB_ID;
       if (tab === 'quest') return Q.questNeedsItem(p, id);
       return true;
     };
@@ -1053,8 +1074,27 @@ export class Hud {
         return this.tile(`inv:${ref}`, piece.itemId, 'inv', piece.magic ? '✦' : '', '', false,
           `${base} data-uid="${piece.uid}" draggable="true" ${attrFor(piece.itemId, piece.uid)}`, piece);
       }
-      return this.tile(`inv:${ref}`, ref, 'inv', `${p.inventory[ref]}`, '', false, `${base} draggable="true" ${attrFor(ref)}`);
+      const label = ref === P.HB_ID ? `${P.hbIds(p).length}/${P.HB_SLOTS}` : `${p.inventory[ref]}`; // v0.5.73: fill badge
+      return this.tile(`inv:${ref}`, ref, 'inv', label, '', false, `${base} draggable="true" ${attrFor(ref)}`);
     }).join('');
+  }
+
+  /** v0.5.73: the Hunting Bag popover: 10 material slots (2 x 5), drag out or click to select, Take out in the detail pane. */
+  private hbPopHtml(): string {
+    const p = Game.player;
+    const ids = P.hbIds(p);
+    const cells = Array.from({ length: P.HB_SLOTS }, (_, i) => {
+      const id = ids[i];
+      return id ? this.tile(`hb:${id}`, id, 'hb', `${p.huntingBag![id]}`, '', false, `data-c="hb" data-idx="${i}" data-hbid="${id}" draggable="true"`)
+        : this.tile(`hb-slot:${i}`, null, 'hb', '', '', false, `data-c="hb" data-idx="${i}"`);
+    }).join('');
+    return `<div class="hbpop"><div class="label">Hunting Bag <span class="slotcount">${ids.length}/${P.HB_SLOTS}</span></div><div class="grid hb">${cells}</div><p class="muted">Materials only. Drag out, or select and Take out.</p></div>`;
+  }
+
+  /** v0.5.73: move a material stack between the bag and the Hunting Bag. */
+  private hbTransfer(id: string, toHB: boolean) {
+    if (!P.hbMove(Game.player, id, toHB)) { this.toast(toHB ? (P.hasHB(Game.player) && DB.items[id]?.item_type === 'material' ? 'Hunting Bag is full' : 'Materials only') : `Inventory full (${P.bagUsed(Game.player)}/${P.BAG_CAP})`, 'warn'); return; }
+    Game.save(); Game.changed();
   }
 
   /** Tiles for every slot of a container (filled stacks + empty slots, all selectable and draggable). */
@@ -1165,10 +1205,12 @@ export class Hud {
     }
     if (mode === 'inv' && usable) btns.push(`<button data-use="${id}">Use</button>`);
     if (mode === 'inv' && g && piece) btns.push(lock ? `<button disabled class="locked-btn" title="${esc(lock)}">Equip · ${esc(lock)}</button>` : `<button data-equip="${piece.uid}">Equip</button>`);
-    if ((mode === 'storage' || mode === 'bagstore') && el.dataset.xfer) btns.push(`<button data-xfer="1" data-c="${el.dataset.c}" data-idx="${el.dataset.idx}">${mode === 'storage' ? 'Take' : 'Store'}</button>`);
+    if ((mode === 'storage' || mode === 'bagstore') && el.dataset.xfer && id !== P.HB_ID) btns.push(`<button data-xfer="1" data-c="${el.dataset.c}" data-idx="${el.dataset.idx}">${mode === 'storage' ? 'Take' : 'Store'}</button>`);
     if (mode === 'equipped' && el.dataset.slot) btns.push(`<button data-unequip="${el.dataset.slot}">Unequip</button>`);
+    if (mode === 'hb') btns.push(`<button data-act="hbmove" data-item="${id}" data-to="out">Take out</button>`); // v0.5.73
+    if (mode === 'inv' && !g && P.hbAccepts(p, id) && (p.inventory[id] ?? 0) > 0) btns.push(`<button data-act="hbmove" data-item="${id}" data-to="in">To Hunting Bag</button>`);
     if (mode === 'inv') {
-      btns.push(`<button data-act="askdrop" data-item="${id}"${piece ? ` data-uid="${piece.uid}"` : ''}>Drop</button>`);
+      if (id !== P.HB_ID) btns.push(`<button data-act="askdrop" data-item="${id}"${piece ? ` data-uid="${piece.uid}"` : ''}>Drop</button>`); // v0.5.73: the Hunting Bag is never dropped
       if (it.item_type === 'consumable') {
         for (const i of GROUP_SLOTS.potion) btns.push(`<button data-act="bind" data-item="${id}" data-slot="${i + 1}">Bind to ${slotKey(i)}</button>`);
       }
@@ -1367,6 +1409,7 @@ export class Hud {
     // a plain click sound; buttons with their own sound (close, buy, sell, train, upgrade, +stat) skip it
     if (!d.close && !d.buy && !d.sell && !d.train && !d.trainable && !d.upg && !d.forge && !d.stat) playSfx('ui_click');
     if (panel === 'skills' && this.highlightSkill) this.highlightSkill = null; // v0.3.1: the pulse ends on the first click
+    if (panel === 'inventory' && d.key === 'inv:hunting_bag' && !this.held) { this.hbOpen = !this.hbOpen; this.sel.inventory = d.key; this.renderPanels(); t.blur(); return; } // v0.5.73: click opens / closes the popover
     // v0.5.53: a second mouse click on the already-selected entry deselects it (detail pane empties)
     const entry = t.classList.contains('tile') || t.classList.contains('pnode');
     if (panel && d.key && entry && !this.viaKey && !this.held && SELECT_ONLY.has(panel) && panel !== 'skills' && (this.sel[panel] === d.key || t.classList.contains('sel')) && !d.equip && !d.unequip) {
@@ -1430,6 +1473,7 @@ export class Hud {
     else if (d.farmx) { Farm.remove(p, d.farmx); Game.save(); }
     else if (d.ptab) { this.pathTab = d.ptab; this.sel.skills = undefined; }
     else if (d.invtab) { this.invTab = d.invtab as typeof this.invTab; this.sel.inventory = undefined; this.sel.storage = undefined; }
+    else if (d.act === 'hbmove' && d.item) { this.hbTransfer(d.item, d.to === 'in'); this.sel.inventory = 'none'; this.renderPanels(); }
     else if (d.act === 'askdrop') { this.requestDrop(d.item ?? this.dropItem ?? '', d.uid); }
     else if (d.act === 'bind' && d.item && d.slot) {
       if (DB.items[d.item]?.item_type === 'consumable') {
