@@ -19,7 +19,7 @@ export function renderUpgrade(vendor: 'Calden' | 'Wren' | 'Torin' = 'Calden'): v
     const cls = plan?.ok ? '' : ' dim';
     const tail = plan ? `→ +${plan.to}` : 'MAX';
     return `<button class="tile t-gear${cls}" data-nav data-key="up:${g.uid}" data-upg="${g.uid}">
-      <img src="${iconUrl(g.itemId)}" alt=""><span class="qty">${worn.has(g.uid) ? 'worn' : ''}</span><span class="price">${esc(tail)}</span></button>`;
+      <img src="${iconUrl(g.itemId)}" alt=""><span class="qty"${worn.has(g.uid) ? ' title="Equipped"' : ''}>${worn.has(g.uid) ? '(E)' : ''}</span><span class="price">${esc(tail)}</span></button>`;
   }).join('');
   // v0.5.38: Torin's forge: the forge recipes come first, once Hides for the Forge is done
   const forge = vendor === 'Torin' && F.forgeOpen(p) ? F.RECIPES.map((r) => {

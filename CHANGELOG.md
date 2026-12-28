@@ -2,8 +2,15 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
-## v0.5.64
-- Balance: XP curve steeper from Lv 7 (4.5k / 7k / 12k, then 19k, 29k, 43k, 62k, 88k for Lv 10-14); A Hunter's Start now 20 Thornlings and 10 Moss Lurkers (text synced); Training Scroll 14% (1-2) on nine early mobs. See docs/v0.5.64.md.
+## v0.5.66
+- Balance: XP curve steeper from Lv 7 (4.5k / 7k / 12k, then 19k, 29k, 43k, 62k, 88k for Lv 10-14); A Hunter's Start now 20 Thornlings and 10 Moss Lurkers (text synced); Training Scroll 14% (1-2) on nine early mobs. See docs/v0.5.66.md.
+
+## v0.5.65
+- Gear Upgrade: equipped pieces show a compact `(E)` badge instead of `worn`.
+- Shop Buy: `-1 [n] +1` quantity stepper (typed field, 1-99, capped by wallet and bag space); the button shows `Buy N (total c)`; resets to 1 on item change. Shop & Stash currency exchange is icon-only (`1000 [copper] → 1 [silver]` and back). See docs/v0.5.65.md.
+
+## v0.5.63
+- Mire Toad tongue is now a tapered, curved lash with outline, gloss and a droplet splash (cleans up if the toad dies). A hit while climbing now detaches the Hero with gravity and a small sideways nudge: no upward launch. See docs/v0.5.63.md.
 
 ## v0.5.62
 - Perf pass #163: hit numbers are a baked bitmap font (zero canvas redraw / GPU upload per hit); mob HP bars share one Graphics (batch breaks); Whisperwood fog and light shafts cull off-screen; quest / drop / level-up saves go through `saveLater`; HUD skips unchanged regen class and caches hotbar slot elements. See docs/v0.5.62.md.
