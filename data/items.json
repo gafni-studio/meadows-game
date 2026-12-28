@@ -1833,7 +1833,7 @@
       "sellable_only": true,
       "sell_price": 20,
       "description": "A wax stub, burned low at some shrine.",
-      "notes": "v0.5.43: sell-only junk. Wisp, Shrine Wisp, Wraith.",
+      "notes": "v0.5.43: sell-only junk. Wisp, Shrine Wisp, Wraith. v0.5.65: renamed Prayer Candle; 5 are turned in for A Light Worth Mending.",
       "desc": "A wax stub, burned low at some shrine."
     },
     {

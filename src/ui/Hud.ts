@@ -445,9 +445,8 @@ export class Hud {
       p.passiveReport = undefined;
       this.toast(msg, 'rare');
     }
-    // v0.5.53: the HUD line shows the Hunter training in progress (Meditation's essence rates are gone)
-    const hup = p.huntUpgrade;
-    const prodHtml = hup ? `<div id="prod-track">Training ${esc(Pa.node(hup.nodeId)?.name ?? '')} ${Pa.formatDur(Math.max(0, hup.doneAt - wall))}</div>` : '';
+    // v0.5.65: training is instant, so the HUD line has no training clock any more
+    const prodHtml = '';
     if (c.prod !== prodHtml) { c.prod = prodHtml; const line = $('#prod-line'); if (line) line.innerHTML = prodHtml; }
 
     const cd = (id: string) => Math.max(0, (Game.cooldowns[id] ?? 0) - now);
@@ -966,16 +965,16 @@ export class Hud {
     if (this.shopTab === 'buy') {
       for (const s of DB.shop.filter((s) => s.role === 'sell' && DB.items[s.item_id] && (s.vendor ?? 'mara') === this.shopVendor)) {
         const price = shopPrice(s.item_id, this.shopVendor)!;
-        tiles += this.tile(`buy:${s.item_id}`, s.item_id, 'buy', '', `${price}c`, C.walletCopper(p) < price, `data-buy="${s.item_id}"`);
+        tiles += this.tile(`buy:${s.item_id}`, s.item_id, 'buy', '', C.priceHtml(price, iconUrl), C.walletCopper(p) < price, `data-buy="${s.item_id}"`);
       }
     } else {
       for (const id of this.sortedInv()) {
         const price = vendorBuyPrice(id);
-        tiles += this.tile(`sell:${id}`, id, 'sell', `${p.inventory[id]}`, price !== null ? `${price}c` : '—', price === null, price !== null ? `data-sell="${id}"` : '');
+        tiles += this.tile(`sell:${id}`, id, 'sell', `${p.inventory[id]}`, price !== null ? C.priceHtml(price, iconUrl) : '—', price === null, price !== null ? `data-sell="${id}"` : '');
       }
       for (const g of Object.values(p.gearItems).filter((g) => g.container === 'bag' && !Object.values(p.equipment).includes(g.uid))) {
         const price = vendorBuyPrice(g.itemId, g);
-        tiles += this.tile(`sell:${g.uid}`, g.itemId, 'sell', g.magic ? '✦' : '', price !== null ? `${price}c` : '—', price === null, price !== null ? `data-sell="${g.itemId}" data-uid="${g.uid}"` : `data-uid="${g.uid}"`, g);
+        tiles += this.tile(`sell:${g.uid}`, g.itemId, 'sell', g.magic ? '✦' : '', price !== null ? C.priceHtml(price, iconUrl) : '—', price === null, price !== null ? `data-sell="${g.itemId}" data-uid="${g.uid}"` : `data-uid="${g.uid}"`, g);
       }
       if (!tiles) tiles = '<p class="muted">Nothing to sell yet.</p>';
     }
@@ -1004,14 +1003,10 @@ export class Hud {
       return this.tile(`eq:${s}`, id, 'equipped', '', s, false, `data-slot="${s}"${piece ? ` data-uid="${piece.uid}"` : ''}`, piece);
     }).join('');
     const items = this.bagTiles();
-    const tabBtn = (id: typeof this.invTab, label: string) =>
-      `<button data-nav data-key="tab:${id}" data-invtab="${id}" class="${this.invTab === id ? 'on' : ''}">${label}</button>`;
     $('#p-inventory').innerHTML = `<div class="frame-title">Inventory <span class="slotcount">${P.bagUsed(p)}/${P.BAG_CAP}</span><button class="x" data-close="inventory">×</button></div>${menuTabsHtml('inventory')}
       <div class="tabs"><span class="label">Equipped</span><span class="coins">${C.walletHtml(p, iconUrl)}</span></div>
       <div class="eqrow"><div class="grid eq">${eq}</div>${this.quickSlotsHtml()}</div>
-      <div class="tabs bagtabs">
-        ${tabBtn('all', 'All')}${tabBtn('gear', 'Gear')}${tabBtn('consumable', 'Consumables')}${tabBtn('material', 'Materials')}${tabBtn('misc', 'Junk')}${tabBtn('quest', 'Quest')}
-      </div>
+      <div class="tabs bagtabs">${this.invTabsHtml()}</div>
       <div class="split"><div class="grid bag">${items}</div><div class="preview" id="inv-preview"></div></div>
       `;
   }
@@ -1027,26 +1022,27 @@ export class Hud {
     return `<div class="qslots"><span class="label">Quick slots</span>${cells}</div>`;
   }
 
-  /** Bag tiles for the current inventory tab. Empty slots only appear on All. Click selects — no instant use/equip. */
-  private bagTiles(): string {
-    const p = Game.player;
-    const tab = this.invTab;
-    const typeOf = (ref: string): string | undefined => {
-      const piece = p.gearItems[ref];
-      return DB.items[piece ? piece.itemId : ref]?.item_type;
-    };
-    const match = (ref: string | null): boolean => {
+  /** v0.5.69: does a slot ref (stack id, gear uid or empty) pass the current category tab? Shared by Inventory and Storage. */
+  private tabMatch(): (ref: string | null) => boolean {
+    const p = Game.player, tab = this.invTab;
+    return (ref) => {
       if (!ref) return tab === 'all';
-      const ty = typeOf(ref);
       if (tab === 'all') return true;
+      const id = p.gearItems[ref]?.itemId ?? ref;
+      const ty = DB.items[id]?.item_type;
       if (tab === 'gear') return ty === 'gear';
       if (tab === 'consumable') return ty === 'consumable';
       if (tab === 'material') return ty === 'material' || ty === 'currency';
       if (tab === 'misc') return ty === 'misc';
-      if (tab === 'quest') return Q.questNeedsItem(p, piece0(ref));
+      if (tab === 'quest') return Q.questNeedsItem(p, id);
       return true;
     };
-    const piece0 = (ref: string) => p.gearItems[ref]?.itemId ?? ref;
+  }
+
+  /** Bag tiles for the current inventory tab. Empty slots only appear on All. Click selects — no instant use/equip. */
+  private bagTiles(): string {
+    const p = Game.player;
+    const match = this.tabMatch();
     const attrFor = (_id: string, uid?: string) => uid ? `data-uid="${uid}"` : '';
     return P.layout(p, 'bag').map((ref, i) => {
       if (!match(ref)) return '';
@@ -1066,7 +1062,9 @@ export class Hud {
     const p = Game.player;
     const cnt = c === 'bag' ? p.inventory : p.storage;
     const prefix = c === 'bag' ? 'inv' : 'st';
+    const match = this.tabMatch();
     return P.layout(p, c).map((ref, i) => {
+      if (!match(ref)) return '';
       const base = `data-c="${c}" data-idx="${i}"`;
       if (!ref) return this.tile(`${c}-slot:${i}`, null, mode, '', '', false, base);
       const piece = p.gearItems[ref];
@@ -1084,11 +1082,19 @@ export class Hud {
     return `<div class="tabs convert"><button data-nav data-key="c2s" data-act="c2s" class="secondary" title="1000 Copper = 1 Silver"${p.coins < C.COPPER_PER_SILVER ? ' disabled' : ''}>1000 <img src="${iconUrl('copper_coin')}" alt="Copper"> → 1 <img src="${iconUrl('silver_coin')}" alt="Silver"></button><button data-nav data-key="s2c" data-act="s2c" class="secondary" title="1 Silver = 1000 Copper"${(p.silver ?? 0) < 1 ? ' disabled' : ''}>1 <img src="${iconUrl('silver_coin')}" alt="Silver"> → 1000 <img src="${iconUrl('copper_coin')}" alt="Copper"></button></div>`;
   }
 
+  /** v0.5.69: the category tabs (Inventory and Storage share one filter). */
+  private invTabsHtml(): string {
+    const tabBtn = (id: typeof this.invTab, label: string) =>
+      `<button data-nav data-key="tab:${id}" data-invtab="${id}" class="${this.invTab === id ? 'on' : ''}">${label}</button>`;
+    return `${tabBtn('all', 'All')}${tabBtn('gear', 'Gear')}${tabBtn('consumable', 'Consumables')}${tabBtn('material', 'Materials')}${tabBtn('misc', 'Junk')}${tabBtn('quest', 'Quest')}`;
+  }
+
   private renderStorage() {
     const store = this.slotTiles('storage', () => 'data-xfer="1"', 'storage');
     const bag = this.slotTiles('bag', () => 'data-xfer="1"', 'bagstore');
     $('#p-storage').innerHTML = `<div class="frame-title">Storage chest<button class="x" data-close="storage">×</button></div>
       <div class="tabs"><span class="label">Wallet</span><span class="coins">${C.walletHtml(Game.player, iconUrl)}</span></div>${this.convertRow()}
+      <div class="tabs bagtabs">${this.invTabsHtml()}</div>
       <div class="two"><div><div class="label">Chest</div><div class="grid st">${store}</div></div>
       <div><div class="label">Bag</div><div class="grid st">${bag}</div></div>
       <div class="preview" id="storage-preview"></div></div>
@@ -1130,7 +1136,7 @@ export class Hud {
       lock = lockBadge(p, id);
       if (lock && el.dataset.mode !== 'equipped') lockHtml = `<span class="lock-badge">🔒 ${esc(lock)}</span>`;
       if (piece && U.levelOf(piece) > 0) lines.push(`Upgrade: +${U.levelOf(piece)} / +${U.MAX_UPGRADE}`);
-      if (g.family) lines.push(`Family: ${U.FAMILY_NAME[g.family]}`);
+      if (g.family) { lines.push(`Family: ${U.FAMILY_NAME[g.family]}`); lines.push(U.setBonusHtml(p, g.family)); } // v0.5.69
       if (isUnique(id)) lines.push(`<span class="unique-tag">Unique</span>${uniqueLines(id).map((l) => `<br>${esc(l)}`).join('')}`);
       if (piece?.magic) lines.push(`<span class="magic-tag">Magic · ${esc(piece.prefix ?? '')}</span>`);
       lines.push(`Slot: ${g.slot}`);
@@ -1155,7 +1161,7 @@ export class Hud {
       const unit = vendorBuyPrice(id, piece)!;
       // v0.5.45: a stack gets a quantity slider (default 1); the button shows the total
       if (have > 1) sellSlider = `<div class="sell-q"><button class="sq-btn secondary" data-sellstep="-1" data-sellfor="${id}" data-unit="${unit}" data-max="${have}" aria-label="Fewer">−</button><b class="sq-n">${this.sellQty}</b><button class="sq-btn secondary" data-sellstep="1" data-sellfor="${id}" data-unit="${unit}" data-max="${have}" aria-label="More">+</button></div>`; // v0.5.53: custom stepper (was a range slider)
-      btns.push(`<button data-sell="${id}" data-qty="${this.sellQty}"${piece ? ` data-uid="${piece.uid}"` : ''}>Sell ${have > 1 ? `×${this.sellQty} ` : ''}(${unit * this.sellQty}c)</button>`);
+      btns.push(`<button data-sell="${id}" data-qty="${this.sellQty}"${piece ? ` data-uid="${piece.uid}"` : ''}>Sell ${have > 1 ? `×${this.sellQty} ` : ''}(${C.priceHtml(unit * this.sellQty, iconUrl)})</button>`);
     }
     if (mode === 'inv' && usable) btns.push(`<button data-use="${id}">Use</button>`);
     if (mode === 'inv' && g && piece) btns.push(lock ? `<button disabled class="locked-btn" title="${esc(lock)}">Equip · ${esc(lock)}</button>` : `<button data-equip="${piece.uid}">Equip</button>`);
@@ -1184,7 +1190,7 @@ export class Hud {
       <p>${esc(descOf(it))}</p>
       ${lines.length ? `<div class="pv-eff">${lines.join('<br>')}</div>` : ''}
       <table class="pv-stats">
-        ${mode === 'sell' && vendorBuyPrice(id, piece) !== null ? `<tr><td>Sells for</td><td>${vendorBuyPrice(id, piece)}c</td></tr>` : ''}
+        ${mode === 'sell' && vendorBuyPrice(id, piece) !== null ? `<tr><td>Sells for</td><td>${C.priceHtml(vendorBuyPrice(id, piece)!, iconUrl)}</td></tr>` : ''}
         <tr><td>Owned</td><td>${isGear(id) ? `${ownedGear} piece${ownedGear === 1 ? '' : 's'}${worn ? ' (this one equipped)' : ''}` : `${p.inventory[id] ?? 0}${p.storage[id] ? ` · ${p.storage[id]} in storage` : ''}`}</td></tr>
       </table>
       ${sellSlider}${buyStepper}${btns.length ? `<div class="pv-btns">${btns.join('')}</div>` : ''}
@@ -1305,7 +1311,7 @@ export class Hud {
     this.buyQty = clampQty(raw, max);
     const box = from.closest('.preview');
     const bb = box?.querySelector<HTMLButtonElement>('button[data-buy]');
-    if (bb) { bb.dataset.qty = String(this.buyQty); bb.textContent = buyLabel(this.buyQty, price); bb.disabled = max < 1; }
+    if (bb) { bb.dataset.qty = String(this.buyQty); bb.innerHTML = buyLabel(this.buyQty, price); bb.disabled = max < 1; }
     const inp = box?.querySelector<HTMLInputElement>('input.buy-n');
     if (inp && writeInput) inp.value = String(this.buyQty);
   }
@@ -1332,7 +1338,7 @@ export class Hud {
       this.sellQty = Math.max(1, Math.min(Number(stepBtn.dataset.max), this.sellQty + Number(stepBtn.dataset.sellstep)));
       const box = stepBtn.closest('.preview');
       const sb = box?.querySelector<HTMLElement>('button[data-sell]');
-      if (sb) { sb.dataset.qty = String(this.sellQty); sb.textContent = `Sell ×${this.sellQty} (${Number(stepBtn.dataset.unit) * this.sellQty}c)`; }
+      if (sb) { sb.dataset.qty = String(this.sellQty); sb.innerHTML = `Sell ×${this.sellQty} (${C.priceHtml(Number(stepBtn.dataset.unit) * this.sellQty, iconUrl)})`; }
       const n = box?.querySelector('.sq-n'); if (n) n.textContent = String(this.sellQty);
       playSfx('ui_click'); return;
     }
@@ -1423,7 +1429,7 @@ export class Hud {
     else if (d.farm) { const on = Farm.toggle(p, d.farm); this.toast(on ? `Added ${DB.skills[d.farm].name} to the farm list` : 'Removed from the farm list', 'info'); Game.save(); }
     else if (d.farmx) { Farm.remove(p, d.farmx); Game.save(); }
     else if (d.ptab) { this.pathTab = d.ptab; this.sel.skills = undefined; }
-    else if (d.invtab) { this.invTab = d.invtab as typeof this.invTab; this.sel.inventory = undefined; }
+    else if (d.invtab) { this.invTab = d.invtab as typeof this.invTab; this.sel.inventory = undefined; this.sel.storage = undefined; }
     else if (d.act === 'askdrop') { this.requestDrop(d.item ?? this.dropItem ?? '', d.uid); }
     else if (d.act === 'bind' && d.item && d.slot) {
       if (DB.items[d.item]?.item_type === 'consumable') {
@@ -1465,7 +1471,7 @@ export class Hud {
       const qty = uid ? 1 : Math.max(1, Math.min(Number(d.qty) || 1, p.inventory[d.sell] ?? 0));
       const ok = unit !== null && (uid ? !!P.removeGear(p, uid) : P.removeItem(p, d.sell, qty));
       if (ok && unit !== null) {
-        p.coins += unit * qty; this.toast(`Sold ${DB.items[d.sell].name}${qty > 1 ? ` ×${qty}` : ''} for ${unit * qty}c`, 'loot'); playSfx('sell'); Game.save();
+        p.coins += unit * qty; this.toast(`Sold ${DB.items[d.sell].name}${qty > 1 ? ` ×${qty}` : ''} for ${C.priceText(unit * qty)}`, 'loot'); playSfx('sell'); Game.save();
         // v0.5.45: safe selling: once the tile is gone nothing is selected, so a fast double click cannot sell the next item
         if (uid || !(p.inventory[d.sell] > 0)) this.sel.shop = 'none'; else this.sellQty = 1;
       }

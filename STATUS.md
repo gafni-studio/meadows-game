@@ -3,7 +3,9 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
-- **v0.5.70** (issue #184): Glowlight Mantle worn art, even Whisperwood spawns, lower Veil Glade water. Only `npm run verify`. See `docs/v0.5.70.md`.
+- **v0.5.72** (issue #184): Glowlight Mantle worn art, even Whisperwood spawns, lower Veil Glade water. Only `npm run verify`. See `docs/v0.5.72.md`.
+- **v0.5.71** (branch `claude/issue-183-20261228-2220`, issue #183): lantern candle step, Hunter Path dialogue + Spiritual Tracking, instant training, tracker fix, Antlers Lv 10 + rewards, Stag half HP. Only `npm run verify`. See `docs/v0.5.71.md`.
+- **v0.5.70** (branch `claude/issue-181-20261228-2220`, issue #181): shop coin-icon prices + bigger tiles, Storage filters, 35-slot grid compaction, quest items droppable after their quest, set bonuses on gear tooltips. Only `npm run verify`; not checked by eye. See `docs/v0.5.70.md`.
 - **v0.5.69** (branch `claude/issue-182-20261228-2220`, issue #182): gear reqs, junk/candle/lantern drop rates, Lv 7+ death penalty, SPI MP regen curve. Only `npm run verify`. See `docs/v0.5.69.md`.
 - **v0.5.68** (PR #180, issue #178): 35-slot bag cap + pickup reservation + Stash->Bag guard, merged with v0.5.65 shop multi-buy (verified it respects the cap). See `docs/v0.5.68.md`.
 - **v0.5.67** (branch `claude/issue-174-20261228-2038`, issue #174): Whisperwood / Veil Glade / Briar Trail / Shrine Camp / Stag's Hollow rework + quest text audit. Only `npm run verify`; not checked by eye. See `docs/v0.5.67.md`.

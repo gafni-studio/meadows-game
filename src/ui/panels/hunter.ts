@@ -8,7 +8,7 @@ import { reqBox } from '../req';
 
 const NW = 100, NH = 118, GX = 134, PAD = 10;
 
-/** The tree: Nature Tracking -> Elemental Tracking -> Hunter's Luck, then a dashed slot for the next passive tree. */
+/** The tree: Nature -> Elemental -> Spiritual Tracking -> Hunter's Luck, then a dashed slot for the next passive tree. */
 export function hunterTreeHtml(): string {
   const p = Game.player;
   const nodes = Pa.liveNodes();
@@ -22,12 +22,10 @@ export function hunterTreeHtml(): string {
       lines.push(`<path class="ln fam-nature${Pa.rankOf(p, nodes[c - 1].id) > 0 ? ' lit' : ''}" d="M ${a.rx} ${a.y} L ${b.lx} ${b.y}"/>`);
     }
     const r = Pa.rankOf(p, n.id), max = n.max_rank ?? 10;
-    const busy = p.huntUpgrade;
-    const up = busy?.nodeId === n.id;
     const costs = r < max ? Pa.nextCost(n.id, r + 1) : [];
     const afford = costs.length > 0 && costs.every((x) => (x.itemId === 'copper_coin' ? p.coins : (p.inventory[x.itemId] ?? 0)) >= x.qty);
-    const label = up ? '…' : r > 0 ? `${r}/${max}` : afford ? 'Learn' : 'Need items';
-    out.push(`<button class="pnode st-${r > 0 ? 'trained' : 'available'} fam-nature${!afford && r < max && !up ? ' poor' : ''}${up ? ' ready' : ''}" style="left:${px(c)}px;top:${PAD}px" data-nav data-key="pn:${n.id}" data-node="${n.id}" data-mode="passive"${!busy && afford && r < max ? ` data-upgrade="${n.id}"` : ''}>
+    const label = r > 0 ? `${r}/${max}` : afford ? 'Learn' : 'Need items';
+    out.push(`<button class="pnode st-${r > 0 ? 'trained' : 'available'} fam-nature${!afford && r < max ? ' poor' : ''}" style="left:${px(c)}px;top:${PAD}px" data-nav data-key="pn:${n.id}" data-node="${n.id}" data-mode="passive"${afford && r < max ? ` data-upgrade="${n.id}"` : ''}>
       <span class="pn-ico"><img src="art/skills-chibi/${n.id}.png" alt=""></span><span class="pn-name">${esc(n.name)}</span><span class="pn-state">${label}</span><span class="pn-fam">Hunter</span></button>`);
   });
   // room for the fourth passive tree
@@ -39,7 +37,7 @@ export function hunterTreeHtml(): string {
 }
 
 export function hunterLead(): string {
-  return `Passives: Tracking raises category drop rates; Hunter's Luck is ${Math.round(Pa.luckChance(Game.player) * 100)}% for a bonus roll on every kill. Trained over time, one at a time.`;
+  return `Passives: Tracking raises category drop rates; Hunter's Luck is ${Math.round(Pa.luckChance(Game.player) * 100)}% for a bonus roll on every kill. Training is instant.`;
 }
 
 export function renderHunterPreview(box: HTMLElement, el: HTMLElement): void {
@@ -52,13 +50,12 @@ export function renderHunterPreview(box: HTMLElement, el: HTMLElement): void {
     const have = c.itemId === 'copper_coin' ? p.coins : (p.inventory[c.itemId] ?? 0);
     return { ok: have >= c.qty, name: c.itemId === 'copper_coin' ? 'Copper' : DB.items[c.itemId]?.name ?? c.itemId, have, need: c.qty, icon: iconUrl(c.itemId) || undefined };
   });
-  const up = p.huntUpgrade;
-  const act = r >= max ? 'Max rank' : up ? (up.nodeId === n.id ? `Training — ${Pa.formatDur(Pa.remainingMs(p))}` : 'Another passive is training') : 'Enter: start training';
+  const act = r >= max ? 'Max rank' : rows.every((c) => c.ok) ? 'Enter: train' : 'Missing materials';
   box.innerHTML = `<div class="pv-name">${esc(n.name)}</div>
     <div class="pv-type">Hunter · passive · rank ${r}/${max}</div>
     <p>${esc(Pa.flavor(n))}</p>
     <div class="pv-eff">${esc(Pa.preview(p, n.id))}</div>
-    ${r < max ? reqBox(`Cost for rank ${r + 1} · ${Pa.formatDur(Pa.upgradeMinutes(r + 1) * 60000)} to finish`, rows) : ''}
-    ${r < max && !up && rows.every((c) => c.ok) ? `<div class="pv-btns"><button data-upgrade="${n.id}">Train</button></div>` : ''}
+    ${r < max ? reqBox(`Cost for rank ${r + 1}`, rows) : ''}
+    ${r < max && rows.every((c) => c.ok) ? `<div class="pv-btns"><button data-upgrade="${n.id}">Train</button></div>` : ''}
     <div class="pv-act">${act}</div>`;
 }

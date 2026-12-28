@@ -347,6 +347,12 @@ export function shouldSpawn(p: P.PlayerData, monsterId: string): boolean {
   return s.step === k.step;
 }
 
+/** v0.5.65: the Hollow Stag has half HP while Antlers in the Mist is active, so the quest fight is brisk. Applied when it spawns. */
+export const STAG_QUEST_HP_MUL = 0.5;
+export function monsterHpMul(p: P.PlayerData, monsterId: string): number {
+  return monsterId === 'hollow_stag' && isActive(p, 'ql_antlers') ? STAG_QUEST_HP_MUL : 1;
+}
+
 /** Returns quest items the kill drops on the ground (v0.5.53: Live Ember, Stag's Tine wait for E, with a glow). */
 export function onKill(p: P.PlayerData, monsterId: string): string[] {
   const out: string[] = [];
