@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.48** (branch `claude/issue-139-20261228-1321`): lag pass 4, HUD repaint at 20 Hz. Not measured (no GPU in CI); open candidates in `docs/v0.5.48.md`.
 - **v0.5.47** (branch `claude/issue-133-20261228-1126`, PR #135): UI/UX polish, shop overhaul and safe selling, Calden's Upgrade Gear option, empty consumable slots + drag-to-bind, Jump keybind. See `docs/v0.5.47.md`.
 - **v0.5.46** (branch `claude/issue-132-20261228-1125`): lag round 3: baked ambient fog/shafts/glow instead of per-frame Graphics, grass tufts on-screen only, HUD filters removed. Not measured on a real GPU. See `docs/v0.5.46.md`.
 - **v0.5.45** (lag pass: puppet allocation cut, off-screen mob culling, per-area backdrop loading (GPU texture memory 91 -> 50 Mpx). Headless numbers in the doc. See `docs/v0.5.45.md`.

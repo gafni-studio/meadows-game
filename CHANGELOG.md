@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.48
+- Lag pass 4: HUD repaint limited to 20 Hz instead of every animation frame. Not measured on a real GPU; see `docs/v0.5.48.md` for open candidates.
+
 ## v0.5.47
 - UI polish from Oded's playthrough: Skills window keeps one width before and after a Path; slimmer buttons and lighter body text; redundant control hints removed.
 - Shop: wider frame with parchment tabs, full gear stats with a diff against the worn piece, yellow quest mark, nothing selected after a sale, quantity slider for stacks.

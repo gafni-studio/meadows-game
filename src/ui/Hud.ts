@@ -177,7 +177,10 @@ export class Hud {
     window.addEventListener('keydown', (e) => this.onKey(e));
     this.setupDrag();
     this.setupConsole();
-    const tick = () => { this.renderHud(); requestAnimationFrame(tick); };
+    // v0.5.48: the HUD rebuilt its hotbar/tracker/passive strings and ran ~15 querySelectors on every rAF (60-144 Hz) next to Phaser's
+    // own frame. Bars, cooldowns and timers read fine at 20 Hz, so repaint at most every 50 ms and leave the main thread to the game.
+    let last = 0;
+    const tick = (t: number) => { if (t - last >= 50) { last = t; this.renderHud(); } requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
 
