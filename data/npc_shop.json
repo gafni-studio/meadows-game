@@ -207,7 +207,7 @@
       "vendor": "bramble",
       "item_id": "leather_vest",
       "role": "sell",
-      "price": 200,
+      "price": 450,
       "currency": "copper_coin",
       "stock": "unlimited",
       "notes": "Leather set"
@@ -217,7 +217,7 @@
       "vendor": "bramble",
       "item_id": "leather_pants",
       "role": "sell",
-      "price": 200,
+      "price": 300,
       "currency": "copper_coin",
       "stock": "unlimited",
       "notes": "Leather set"

@@ -2,8 +2,11 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.70
+- Glowlight Mantle wears the existing moss-woven mantle torso art in the world and Character Sheet (was bare torso; the climb rig does not show worn gear); Whisperwood Wisps / Thornlings / Moss Lurkers spread to the east end; Veil Glade bog surface lowered (lift 12 -> 5). See docs/v0.5.70.md.
+
 ## v0.5.69
-- Glowlight Mantle now wears the hooded moss mantle art (was bare torso); Whisperwood Wisps / Thornlings / Moss Lurkers spread to the east end; Veil Glade bog surface lowered (lift 12 -> 5). See docs/v0.5.69.md.
+- Balance (#182): Prayer Candle (renamed, id kept) 2% Wisp / 10% Shrine Wisp; Cracked Lantern 0.7%; junk drops under 10%; Glowlight Mantle 5 SPI; wands/staves INT 3-9; leather 3 STR, Vest 450c/4 DEF, Pants 300c/3 DEF; Lv 7+ death penalty 5% of level threshold; SPI MP regen diminishing. See docs/v0.5.69.md.
 
 ## v0.5.68
 - 35-slot bag cap, pickup slot reservation and Stash -> Bag guard; shop multi-buy verified to respect the cap (gear and new stacks). See docs/v0.5.68.md.
