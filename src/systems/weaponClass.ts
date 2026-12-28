@@ -11,7 +11,7 @@ const BY_ID: Record<string, WeaponClass> = {
   oak_wand: 'wand', ember_wand: 'wand', spark_touched_wand: 'wand',
   worn_staff: 'staff', briar_staff: 'staff', grove_staff: 'staff', steel_staff: 'staff', sprite_stone_staff: 'staff', elder_staff: 'staff',
   greatsword: 'greatsword', double_axe: 'double_axe',
-  magic_sword: 'sword', staghorn_blade: 'sword', quarterstaff: 'staff', // v0.5.34
+  magic_sword: 'sword', staghorn_blade: 'sword', sunstone_blade: 'sword', quarterstaff: 'staff', // v0.5.34
 };
 
 /** Swing interval multiplier: knives fast, swords/clubs normal, wands/staffs slower, the big two slowest. */

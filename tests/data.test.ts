@@ -128,7 +128,7 @@ describe('quests and dialogue', () => {
 describe('art exists for what the data references', () => {
   it('every item has an icon', () => {
     // v0.5.27: the five new weapons only have chibi icons (the old icons/ folder is legacy)
-    const NEW = new Set(['bone', 'sharp_tooth', 'thick_hide', 'iron_ore', 'rune_stone', 'chieftains_sigil', 'diamond', 'ancient_relic', 'grotto_relic', 'sunstone_blade', 'sunstone_vest', 'amber_charm', /* v0.5.44: no icon yet */ /* v0.5.39: chibi-only icons (no legacy icons/ copy) */ 'oak_wand', 'ember_wand', 'elder_staff', 'greatsword', 'double_axe', 'magic_sword', 'quarterstaff', 'cracked_lantern', /* v0.5.43 */ 'split_chestnut_burr', 'clinging_seed_pods', 'banded_snail_shell', 'wrapped_silk_parcel', 'prayer_candle_stub', 'curled_horn_flake', 'speckled_eggshell', 'patched_goblin_pouch', 'cracked_burial_urn', 'glazed_pottery_shard']); // v0.5.34
+    const NEW = new Set(['bone', 'sharp_tooth', 'thick_hide', 'iron_ore', 'rune_stone', 'chieftains_sigil', 'diamond', 'ancient_relic', /* v0.5.39: chibi-only icons (no legacy icons/ copy) */ 'oak_wand', 'ember_wand', 'elder_staff', 'greatsword', 'double_axe', 'magic_sword', 'quarterstaff', 'cracked_lantern', /* v0.5.43 */ 'split_chestnut_burr', 'clinging_seed_pods', 'banded_snail_shell', 'wrapped_silk_parcel', 'prayer_candle_stub', 'curled_horn_flake', 'speckled_eggshell', 'patched_goblin_pouch', 'cracked_burial_urn', 'glazed_pottery_shard', /* v0.5.44: chibi-only */ 'grotto_relic', 'sunstone_blade', 'sunstone_vest', 'amber_charm']); // v0.5.34
     const missing = Object.keys(DB.items).filter((id) => !NEW.has(id) && !DB.gear[id]?.unique && !existsSync(`public/art/icons/${id}.png`));
     expect(missing).toEqual([]);
   });

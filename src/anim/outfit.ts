@@ -23,6 +23,8 @@ const UNIQUE: Record<string, { slot: Slot } & Piece> = {
   moss_woven_mantle: { slot: 'torso', set: 'moss', item: 'mantle' },
   bullhide_girdle: { slot: 'legs', set: 'bullhide', item: 'girdle' },
   mire_hide_boots: { slot: 'boots', set: 'mire', item: 'boots' },
+  sunstone_vest: { slot: 'torso', set: 'hide2', item: 'vest' }, // v0.5.44: Pilgrim's Vest wears the hide vest art
+  amber_charm: { slot: 'gloves', set: 'leather2', item: 'gloves' }, // v0.5.44: wrist charm shows the leather glove
   wisp_thread_cowl: { slot: 'head', set: 'wisp', item: 'cowl_v2' }, // v0.5.34: v2 heads (with _blink / _hurt)
   shrine_light_charm: { slot: 'head', set: 'shrine', item: 'charm_v2' },
 };
