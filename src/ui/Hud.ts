@@ -1080,7 +1080,7 @@ export class Hud {
   /** v0.5.59: Copper <-> Silver buttons (Shop and Stash). */
   private convertRow(): string {
     const p = Game.player;
-    return `<div class="tabs convert"><button data-nav data-key="c2s" data-act="c2s" class="secondary"${p.coins < C.COPPER_PER_SILVER ? ' disabled' : ''}>1,000 Copper → 1 Silver</button><button data-nav data-key="s2c" data-act="s2c" class="secondary"${(p.silver ?? 0) < 1 ? ' disabled' : ''}>1 Silver → 1,000 Copper</button></div>`;
+    return `<div class="tabs convert"><button data-nav data-key="c2s" data-act="c2s" class="secondary" title="1000 Copper = 1 Silver"${p.coins < C.COPPER_PER_SILVER ? ' disabled' : ''}>1000 <img src="${iconUrl('copper_coin')}" alt="Copper"> → 1 <img src="${iconUrl('silver_coin')}" alt="Silver"></button><button data-nav data-key="s2c" data-act="s2c" class="secondary" title="1 Silver = 1000 Copper"${(p.silver ?? 0) < 1 ? ' disabled' : ''}>1 <img src="${iconUrl('silver_coin')}" alt="Silver"> → 1000 <img src="${iconUrl('copper_coin')}" alt="Copper"></button></div>`;
   }
 
   private renderStorage() {
