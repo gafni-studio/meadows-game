@@ -810,7 +810,8 @@ export function journal(p: P.PlayerData): JournalEntry[] {
     ].filter(Boolean).join(' · ');
     out.push({
       line, name: head.name, desc: descOf(head) || head.desc, status, step: s.step,
-      steps: steps.map((r) => ({
+      // v0.5.58: future steps stay hidden: show finished steps and the current one (the first step while only offered)
+      steps: steps.filter((r) => s.done || r.step <= Math.max(s.step, 1)).map((r) => ({
         n: r.step, objective: r.objective,
         current: !s.done && r.step === s.step,
         done: s.done || r.step < s.step,

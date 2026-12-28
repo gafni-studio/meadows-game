@@ -2,8 +2,23 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.62
+- Perf pass #163: hit numbers are a baked bitmap font (zero canvas redraw / GPU upload per hit); mob HP bars share one Graphics (batch breaks); Whisperwood fog and light shafts cull off-screen; quest / drop / level-up saves go through `saveLater`; HUD skips unchanged regen class and caches hotbar slot elements. See docs/v0.5.62.md.
+
+## v0.5.61
+- Silver currency (1 Silver = 1,000 Copper) with Copper <-> Silver conversion in Shop and Stash.
+- Book of a Hero (Bramble, 1,000c): confirmed attribute respec.
+- Bag cap 40 -> 35.
+
 ## v0.5.60
-- Perf pass #163: hit numbers are a baked bitmap font (zero canvas redraw / GPU upload per hit); mob HP bars share one Graphics (batch breaks); Whisperwood fog and light shafts cull off-screen; quest / drop / level-up saves go through `saveLater`; HUD skips unchanged regen class and caches hotbar slot elements. See docs/v0.5.60.md.
+- Journal icons (quest tiles, Copper, item rewards, Shrine pin) work again: they are inlined data URIs and were being prefixed with the site base path.
+- Journal and Skill Tree: clicking the selected entry no longer deselects it.
+- Journal shows only finished and current objectives; future steps stay hidden.
+- Mist on the North Road: "Find Wren in the Whisperwood camp north of Meadow East."
+- Ember in the Scale: no level / STR requirement; Flame Cleave is learned in the Skill Tree; reward is 3 Elemental Essence + 1 Fire Shard (plus XP / Copper).
+- Dialogue no longer states levels ("Wow, you've gotten strong...").
+- Ila's Exchange: click buttons to choose the material to give and to swap.
+- Quest potion rewards raised to 5-10, Draughts from the Whisperwood chain on, HP / MP alternating.
 
 ## v0.5.59
 - Holding a skill hotkey recasts it the moment it is ready (and castable), like holding F. Potions don't repeat.

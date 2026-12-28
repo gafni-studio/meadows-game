@@ -14,6 +14,7 @@ import * as Sk from '../systems/Skills';
 import { GROUP_SLOTS } from '../systems/Bar';
 import { slotKey, bindOf, keyLabel, keyNameOf, isReserved, setBind, resetBinds, onBindsChange, slotOfKey, BIND_ROWS, type BindAction } from '../systems/Keybinds';
 import * as Q from '../systems/Quests';
+import * as C from '../systems/currency';
 import { isQuestItem } from '../systems/quests/wants';
 import * as Pa from '../systems/Passives';
 import * as Ex from '../systems/Exchange';
@@ -108,6 +109,7 @@ export class Hud {
   /** v0.5.26: the action waiting for a key in the Keybindings window. */
   private rebinding: BindAction | null = null;
   private dropItem: string | null = null;
+  private confirmKind: 'erase' | 'respec' = 'erase';
   private dropUid: string | null = null;
   private invTab: 'all' | 'gear' | 'consumable' | 'material' | 'misc' | 'quest' = 'all';
   private helpOpen = false;
@@ -137,6 +139,7 @@ export class Hud {
     this.paintHelp();
     onBindsChange(() => { this.paintHelp(); this.renderPanels(); });
     Game.events.on('changed', () => this.renderPanels());
+    Game.events.on('ask-respec', () => { if ((Game.player.inventory[C.BOOK_ID] ?? 0) > 0) { this.confirmKind = 'respec'; this.sel.confirm = 'no'; this.open('confirm'); } });
     Game.events.on('toast', (m: string, k: string, icon?: string) => this.toast(m, k, icon));
     initStreakBadge();
     Game.events.on('levelup', (lvl: number, pts: number) => this.levelBanner(lvl, pts));
@@ -224,7 +227,7 @@ export class Hud {
       return;
     }
     if (top === 'confirm' && !e.ctrlKey && !e.altKey && !e.metaKey) {
-      if (k === 'y' || k === 'Y') { e.preventDefault(); resetAndReload(); return; } // v0.5.40: Enter acts on the selected button (Cancel first)
+      if (k === 'y' || k === 'Y') { e.preventDefault(); if (this.confirmKind === 'respec') this.doRespec(); else resetAndReload(); return; } // v0.5.40: Enter acts on the selected button (Cancel first)
       if (k === 'n' || k === 'N') { e.preventDefault(); this.close('confirm'); return; }
     }
     if ((top === 'inventory' || top === 'storage') && !e.ctrlKey && !e.altKey && !e.metaKey) {
@@ -412,7 +415,7 @@ export class Hud {
     const lvlHtml = `Lv ${p.level} Hero${p.unspent ? ` <span class="pts">▲ ${p.unspent} point${p.unspent > 1 ? 's' : ''} · press C</span>` : ''}${p.cheated ? ' ⚑' : ''}`;
     if (c.lvl !== lvlHtml) { c.lvl = lvlHtml; $('#lvl').innerHTML = lvlHtml; $('#lvl').title = p.cheated ? 'Test console used on this save' : ''; }
     if (c.area !== this.areaName) { c.area = this.areaName; $('#area').textContent = this.areaName; }
-    const coinsHtml = `<img src="${iconUrl('copper_coin')}"> ${p.coins} Copper${p.cheats.god ? ' · <b>GOD</b>' : ''}`;
+    const coinsHtml = `${C.walletHtml(p, iconUrl, true)}${p.cheats.god ? ' · <b>GOD</b>' : ''}`;
     if (c.coins !== coinsHtml) { c.coins = coinsHtml; $('#coins').innerHTML = coinsHtml; }
 
     const now = Date.now();
@@ -605,6 +608,17 @@ export class Hud {
   }
 
   /** Drop to the ground; confirm first for stacks, valuables, and every gear instance. */
+  /** v0.5.59: the Book is consumed only here, after the player confirmed. */
+  private doRespec() {
+    const p = Game.player;
+    this.close('confirm');
+    if (!P.removeItem(p, C.BOOK_ID)) return;
+    const n = C.respec(p);
+    playSfx('add_attribute');
+    this.toast(n ? `Attributes reset: ${n} point${n > 1 ? 's' : ''} refunded` : 'Book used. No points were spent', 'loot', C.BOOK_ID);
+    Game.save();
+  }
+
   private requestDrop(id: string, uid?: string) {
     if (!Game.scene || Game.dead) return;
     if (isQuestItem(Game.player, id)) { this.toast('Quest item: keep it', 'warn'); return; } // v0.5.54
@@ -918,7 +932,9 @@ export class Hud {
         <div class="btns col">${rows}<button data-nav data-key="kreset" data-act="resetkeys">Reset defaults</button><button data-nav data-key="kback" data-close="keys">Back</button></div>`;
     }
     if (this.stack.includes('confirm')) {
-      $('#p-confirm').innerHTML = `<h3>Erase save?</h3><p>This deletes your character and starts over.</p>
+      if (this.confirmKind === 'respec') $('#p-confirm').innerHTML = `<h3>Read the Book of a Hero?</h3><p>All attribute points return to you to spend again. The book is used up.</p>
+        <div class="btns"><button data-nav data-key="no" data-close="confirm" class="primary">Cancel</button><button data-nav data-key="yes" data-act="respec">Reset attributes</button></div>`;
+      else $('#p-confirm').innerHTML = `<h3>Erase save?</h3><p>This deletes your character and starts over.</p>
         <div class="btns"><button data-nav data-key="no" data-close="confirm" class="primary">Cancel</button><button data-nav data-key="yes" data-act="erase" class="danger">Erase save</button></div>`;
     }
     for (const name of this.stack) this.applySelection(name);
@@ -946,7 +962,7 @@ export class Hud {
     if (this.shopTab === 'buy') {
       for (const s of DB.shop.filter((s) => s.role === 'sell' && DB.items[s.item_id] && (s.vendor ?? 'mara') === this.shopVendor)) {
         const price = shopPrice(s.item_id, this.shopVendor)!;
-        tiles += this.tile(`buy:${s.item_id}`, s.item_id, 'buy', '', `${price}c`, p.coins < price, `data-buy="${s.item_id}"`);
+        tiles += this.tile(`buy:${s.item_id}`, s.item_id, 'buy', '', `${price}c`, C.walletCopper(p) < price, `data-buy="${s.item_id}"`);
       }
     } else {
       for (const id of this.sortedInv()) {
@@ -961,7 +977,8 @@ export class Hud {
     }
     $('#p-shop').innerHTML = `<div class="frame-title">${this.shopVendor === 'bramble' ? "Bramble's Stall" : this.shopVendor === 'lyra' ? "Lyra's Apothecary" : "Mara's Shop"}<button class="x" data-close="shop">×</button></div>
       <div class="tabs"><button data-nav data-key="tab:buy" data-tab="buy" class="${this.shopTab === 'buy' ? 'on' : ''}">Buy</button><button data-nav data-key="tab:sell" data-tab="sell" class="${this.shopTab === 'sell' ? 'on' : ''}">Sell</button>${Tr.destinations(p, Game.areaId).length ? '<button data-nav data-key="travel" data-act="opentravel">Travel</button>' : ''}
-      <span class="coins"><img src="${iconUrl('copper_coin')}"> ${p.coins}</span></div>
+      <span class="coins">${C.walletHtml(p, iconUrl)}</span></div>
+      ${this.convertRow()}
       <div class="split"><div class="grid">${tiles}</div><div class="preview" id="shop-preview"></div></div>
 `;
   }
@@ -986,7 +1003,7 @@ export class Hud {
     const tabBtn = (id: typeof this.invTab, label: string) =>
       `<button data-nav data-key="tab:${id}" data-invtab="${id}" class="${this.invTab === id ? 'on' : ''}">${label}</button>`;
     $('#p-inventory').innerHTML = `<div class="frame-title">Inventory<button class="x" data-close="inventory">×</button></div>${menuTabsHtml('inventory')}
-      <div class="tabs"><span class="label">Equipped</span><span class="coins"><img src="${iconUrl('copper_coin')}"> ${p.coins}</span></div>
+      <div class="tabs"><span class="label">Equipped</span><span class="coins">${C.walletHtml(p, iconUrl)}</span></div>
       <div class="eqrow"><div class="grid eq">${eq}</div>${this.quickSlotsHtml()}</div>
       <div class="tabs bagtabs">
         ${tabBtn('all', 'All')}${tabBtn('gear', 'Gear')}${tabBtn('consumable', 'Consumables')}${tabBtn('material', 'Materials')}${tabBtn('misc', 'Junk')}${tabBtn('quest', 'Quest')}
@@ -1057,10 +1074,17 @@ export class Hud {
     }).join('');
   }
 
+  /** v0.5.59: Copper <-> Silver buttons (Shop and Stash). */
+  private convertRow(): string {
+    const p = Game.player;
+    return `<div class="tabs convert"><button data-nav data-key="c2s" data-act="c2s" class="secondary"${p.coins < C.COPPER_PER_SILVER ? ' disabled' : ''}>1,000 Copper → 1 Silver</button><button data-nav data-key="s2c" data-act="s2c" class="secondary"${(p.silver ?? 0) < 1 ? ' disabled' : ''}>1 Silver → 1,000 Copper</button></div>`;
+  }
+
   private renderStorage() {
     const store = this.slotTiles('storage', () => 'data-xfer="1"', 'storage');
     const bag = this.slotTiles('bag', () => 'data-xfer="1"', 'bagstore');
     $('#p-storage').innerHTML = `<div class="frame-title">Storage chest<button class="x" data-close="storage">×</button></div>
+      <div class="tabs"><span class="label">Wallet</span><span class="coins">${C.walletHtml(Game.player, iconUrl)}</span></div>${this.convertRow()}
       <div class="two"><div><div class="label">Chest</div><div class="grid st">${store}</div></div>
       <div><div class="label">Bag</div><div class="grid st">${bag}</div></div>
       <div class="preview" id="storage-preview"></div></div>
@@ -1109,7 +1133,7 @@ export class Hud {
     }
     const buy = shopPrice(id, this.shopVendor);
     const mode = el.dataset.mode ?? '';
-    const usable = it.item_type === 'consumable' && !!(eff.hp || eff.mp || eff.buff || eff.travel);
+    const usable = it.item_type === 'consumable' && !!(eff.hp || eff.mp || eff.buff || eff.travel || id === C.BOOK_ID);
     const btns: string[] = [];
     let sellSlider = '';
     if (mode === 'buy' && buy !== null) btns.push(`<button data-buy="${id}">Buy 1 (${buy}c)</button>`);
@@ -1133,7 +1157,7 @@ export class Hud {
       }
     }
     const action: Record<string, string> = {
-      buy: buy !== null ? (p.coins >= buy ? '' : '<span class="warn">Not enough copper</span>') : '',
+      buy: buy !== null ? (C.walletCopper(p) >= buy ? '' : '<span class="warn">Not enough copper</span>') : '',
       sell: vendorBuyPrice(id, piece) !== null ? '' : `<span class="warn">${this.shopVendor === 'bramble' ? 'Bramble' : this.shopVendor === 'lyra' ? 'Lyra' : 'Mara'} does not buy this</span>`,
       inv: '',
       equipped: '',
@@ -1226,10 +1250,12 @@ export class Hud {
       const n = Ex.maxBatches(p, gid);
       box.innerHTML = `<div class="pv-name">${esc(it.name)}</div><div class="pv-type">give ${Ex.SWAP_IN}</div>
         <p>You have ${have}. ${n ? `You can make ${n} swap${n > 1 ? 's' : ''}.` : `Need ${Ex.SWAP_IN} to swap.`}</p>
-        <div class="pv-act">${n ? 'Enter: choose this to give' : 'Not enough'}</div>`;
+        <div class="pv-btns">${n ? (this.exGive === gid ? '<button disabled>Chosen to give</button>' : `<button data-exgive="${gid}">Give ${Ex.SWAP_IN} ${esc(it.name)}</button>`) : '<button disabled>Not enough</button>'}</div>
+        <div class="pv-act">${n ? 'Enter: choose this to give' : ''}</div>`; // v0.5.58: clickable buttons
     } else {
       box.innerHTML = `<div class="pv-name">${esc(it.name)}</div><div class="pv-type">take ${Ex.SWAP_OUT}</div>
         <p>${this.exGive ? `${Ex.SWAP_IN} ${esc(DB.items[this.exGive].name)} for 1 ${esc(it.name)}. You have ${have}.` : ''}</p>
+        <div class="pv-btns">${this.exGive ? `<button data-exget="${id}">Swap for 1 ${esc(it.name)}</button>` : ''}</div>
         <div class="pv-act">Enter: swap</div>`;
     }
   }
@@ -1298,7 +1324,7 @@ export class Hud {
     if (panel === 'skills' && this.highlightSkill) this.highlightSkill = null; // v0.3.1: the pulse ends on the first click
     // v0.5.53: a second mouse click on the already-selected entry deselects it (detail pane empties)
     const entry = t.classList.contains('tile') || t.classList.contains('pnode');
-    if (panel && d.key && entry && !this.viaKey && !this.held && SELECT_ONLY.has(panel) && (this.sel[panel] === d.key || t.classList.contains('sel')) && !d.equip && !d.unequip) {
+    if (panel && d.key && entry && !this.viaKey && !this.held && SELECT_ONLY.has(panel) && panel !== 'skills' && (this.sel[panel] === d.key || t.classList.contains('sel')) && !d.equip && !d.unequip) {
       this.sel[panel] = 'none'; this.applySelection(panel); t.blur(); return;
     }
     if (panel && d.key) this.sel[panel] = d.key;
@@ -1315,7 +1341,6 @@ export class Hud {
     if (d.dlg === 'back') { this.backTalk(); t.blur(); return; }
     if (d.dollslot) { this.sel.stats = this.sel.stats === `slot:${d.dollslot}` && !this.viaKey ? 'none' : `slot:${d.dollslot}`; this.renderPanels(); return; } // v0.5.53: second click deselects
     if (d.menu) { this.switchMenu(d.menu as MenuPanel); t.blur(); return; }
-    if (d.line && t.classList.contains('jr-row') && !this.viaKey && t.classList.contains('sel')) { this.sel.journal = 'none'; this.renderPanels(); return; } // v0.5.53: second click deselects
     if (d.jtab) { journalTab.current = d.jtab as JTab; this.sel.journal = undefined; }
     else if (d.pinrow || d.pin) { this.pinQuest((d.pinrow ?? d.pin)!); }
     else if (d.close) this.close(d.close as Panel);
@@ -1380,9 +1405,15 @@ export class Hud {
       }
     }
     else if (d.unequip) P.unequip(p, d.unequip as P.EquipSlot);
+    else if (d.act === 'c2s' || d.act === 's2c') {
+      const n = d.act === 'c2s' ? C.toSilver(p, 1) : C.toCopper(p, 1); // v0.5.59: one Silver per click
+      if (n) { playSfx('buy'); this.toast(d.act === 'c2s' ? '1,000 Copper → 1 Silver' : '1 Silver → 1,000 Copper', 'loot'); Game.save(); }
+      else this.toast(d.act === 'c2s' ? 'Need 1,000 Copper' : 'No Silver to convert', 'warn');
+    }
     else if (d.buy) {
       const price = shopPrice(d.buy, this.shopVendor);
-      if (price !== null && p.coins >= price) { p.coins -= price; if (isGear(d.buy)) P.addGear(p, makeGear(d.buy, { mode: 'typical', magic: false })); else P.addItem(p, d.buy, 1); this.toast(`Bought ${DB.items[d.buy].name}`, 'loot'); playSfx('buy'); Q.onAction(p, 'buy', d.buy); Game.save(); }
+      if (price !== null && !P.canCarry(p, d.buy, isGear(d.buy))) this.toast(`Inventory full (${P.bagUsed(p)}/${P.BAG_CAP})`, 'warn');
+      else if (price !== null && C.pay(p, price)) { if (isGear(d.buy)) P.addGear(p, makeGear(d.buy, { mode: 'typical', magic: false })); else P.addItem(p, d.buy, 1); this.toast(`Bought ${DB.items[d.buy].name}`, 'loot'); playSfx('buy'); Q.onAction(p, 'buy', d.buy); Game.save(); }
       else this.toast('Not enough copper', 'warn');
     } else if (d.sell && isQuestItem(p, d.sell)) {
       this.toast('Quest item: keep it', 'warn'); // v0.5.54
@@ -1410,7 +1441,8 @@ export class Hud {
     }
     else if (d.act === 'export') { Game.save(); exportSave(p); this.toast('Save exported', 'info'); }
     else if (d.act === 'objectives') this.showTracker();
-    else if (d.act === 'reset') { this.sel.confirm = 'no'; this.open('confirm'); }
+    else if (d.act === 'reset') { this.confirmKind = 'erase'; this.sel.confirm = 'no'; this.open('confirm'); }
+    else if (d.act === 'respec') this.doRespec();
     else if (d.act === 'erase') { resetAndReload(); }
     Game.changed();
     t.blur(); // keep keyboard focus on the game

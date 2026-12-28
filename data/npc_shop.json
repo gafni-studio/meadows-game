@@ -1,6 +1,6 @@
 {
   "tab": "npc_shop",
-  "note": "v0.5.53: Town Scroll 10c, Oak Wand 80c. DRAFT — Meadows town vendor (one NPC for now). Sells for Copper Coin only. Stock is unlimited in v0. Healing and MP drinks use meadow names (Meadow Dew, Clear Dew, Spring Draught, Mint Draught). Sell-back: misc with sellable_only = true (junk, curios, rare junk) at 100% of items.sell_price; consumables at 50% of shop price; gear at 50% of items.sell_price (or 50% of shop price if listed here). Materials and essences are not bought. Crafting is deferred. No leather or weapons in this shop — those stay as drops.  v0.2.3: Short Sword at 30 Copper (an exception to \"no weapons in this shop\"); Wild Apple replaced by Strawberry and Blueberry. v0.5.10: Meadow Dew 10 Copper.  v0.5.29: `vendor` column; rows without it are Mara's. Bramble (Whisperwood Camp) sells the Leather set at 200c plus a few consumables; buy-back always uses Mara's prices. v0.5.33: Town Scroll at Mara and Bramble; Bramble sells all of Mara's consumables and the Briar Staff; Double Axe is a rare drop, no longer sold.  v0.5.37: Lyra's Apothecary (Solhaven).",
+  "note": "v0.5.53: Town Scroll 10c, Oak Wand 80c. DRAFT — Meadows town vendor (one NPC for now). Sells for Copper Coin only. Stock is unlimited in v0. Healing and MP drinks use meadow names (Meadow Dew, Clear Dew, Spring Draught, Mint Draught). Sell-back: misc with sellable_only = true (junk, curios, rare junk) at 100% of items.sell_price; consumables at 50% of shop price; gear at 50% of items.sell_price (or 50% of shop price if listed here). Materials and essences are not bought. Crafting is deferred. No leather or weapons in this shop — those stay as drops.  v0.2.3: Short Sword at 30 Copper (an exception to \"no weapons in this shop\"); Wild Apple replaced by Strawberry and Blueberry. v0.5.10: Meadow Dew 10 Copper.  v0.5.29: `vendor` column; rows without it are Mara's. Bramble (Whisperwood Camp) sells the Leather set at 200c plus a few consumables; buy-back always uses Mara's prices. v0.5.33: Town Scroll at Mara and Bramble; Bramble sells all of Mara's consumables and the Briar Staff; Double Axe is a rare drop, no longer sold.  v0.5.37: Lyra's Apothecary (Solhaven). v0.5.59: Bramble sells the Book of a Hero (1,000 Copper = 1 Silver).",
   "columns": [
     "id",
     "vendor",
@@ -400,6 +400,16 @@
       "currency": "copper_coin",
       "stock": "unlimited",
       "notes": "Same as Mara"
+    },
+    {
+      "id": "bramble_book_of_a_hero",
+      "vendor": "bramble",
+      "item_id": "book_of_a_hero",
+      "role": "sell",
+      "price": 1000,
+      "currency": "copper_coin",
+      "stock": "unlimited",
+      "notes": "v0.5.59: respec book, 1 Silver"
     }
   ]
 }

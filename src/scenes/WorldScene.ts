@@ -1069,7 +1069,7 @@ export class WorldScene extends Phaser.Scene {
     // v0.2.6: the first Ember Beetle killed at level 6+ (once Ember in the Scale can start) always drops a Smoldering Scale
     // (once per character); v0.2.9: the same for the first Burrow Mole at level 5+ and a Cracked Bank Stone, so a ready
     // player can never be locked out of those quests.
-    if (['ember_beetle', 'cinderback'].includes(m.def.id) && p.level >= 6 && Q.isDone(p, 'ql_crack') && !p.questFlags.scale_seen && !(p.inventory.smoldering_scale ?? 0)
+    if (['ember_beetle', 'cinderback'].includes(m.def.id) && Q.isDone(p, 'ql_crack') && !p.questFlags.scale_seen && !(p.inventory.smoldering_scale ?? 0)
       && !rolled.some((d) => d.itemId === 'smoldering_scale')) {
       rolled.push({ itemId: 'smoldering_scale', qty: 1, rare: true });
     }
@@ -1199,6 +1199,7 @@ export class WorldScene extends Phaser.Scene {
       this.travel(stop, AREAS[stop].spawnX);
       return;
     }
+    if (id === 'book_of_a_hero') { Game.events.emit('ask-respec'); return; } // v0.5.59: the HUD asks, then consumes
     const eff = consumableEffect(id);
     if (!eff.hp && !eff.mp && !eff.buff) return;
     if (eff.buff && this.buffActive(id)) { Game.toast(`${DB.items[id].name} is already active`, 'warn'); return; }
