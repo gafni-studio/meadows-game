@@ -2,6 +2,11 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.50
+- Early-game dialogue and objectives: Pell's gift line, Mara's junk line (no Bones; she won't buy materials you need), plainer objectives (no keybinds), Path lore from Calden, "until you are strong enough" instead of a level number.
+- Tamsin's Chat now explains STR, INT, AGI and SPI in one conversation; Calden's Power Strike line names Monster Essence and Training Scrolls only.
+- Wool Before Winter: 12 Wool, no Fur. Rage (The Bargain of Rage) starts only after Power Strike rank 1.
+
 ## v0.5.49
 - Old Bone retired; Bone (Uncommon) drops 5-8% from Boar, Angry Bull, Moss Wolf and Briar Boar. Rank 5 recipes that used Feather / Wool now use Bone.
 - Skills: Training Scrolls on every rank of every skill; Rank 1-2 cuts (Power Strike, Rage, Dig In, Magic Bolt, Mana Shield, Thorn Volley, Spirit Flow); locked skills no longer show costs; Chain Spark follows Fire Bolt and Root Lash sits after Thorn Volley.
