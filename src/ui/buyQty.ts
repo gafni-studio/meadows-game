@@ -2,6 +2,7 @@
 import type { PlayerData } from '../systems/Player';
 import * as P from '../systems/Player';
 import * as C from '../systems/currency';
+import { iconUrl } from '../art/sprites';
 
 export const BUY_MAX = 99;
 
@@ -18,7 +19,8 @@ export function clampQty(raw: unknown, max: number): number {
   return Math.max(1, Math.min(Math.max(1, max), Number.isFinite(n) ? n : 1));
 }
 
-export const buyLabel = (qty: number, price: number): string => `Buy ${qty} (${price * qty}c)`;
+/** v0.5.69: coin icons instead of a trailing `c` (innerHTML, not textContent). */
+export const buyLabel = (qty: number, price: number): string => `Buy ${qty} (${C.priceHtml(price * qty, iconUrl)})`;
 
 export function stepperHtml(id: string, qty: number, price: number): string {
   const a = `data-buyfor="${id}" data-price="${price}"`;

@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.69
+- UI pass #181: coin icons in every shop price (Book of a Hero = 1 Silver); bigger shop tiles; category filter tabs in Storage; Inventory grid exactly 35 slots; quest items droppable once their quest is done; set-bonus tiers on gear tooltips. See docs/v0.5.69.md.
+
 ## v0.5.68
 - 35-slot bag cap, pickup slot reservation and Stash -> Bag guard; shop multi-buy verified to respect the cap (gear and new stacks). See docs/v0.5.68.md.
 
