@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as P from '../src/systems/Player';
 import { buyMax } from '../src/ui/buyQty';
 
-// v0.5.67: shop multi-buy never passes the 35-slot bag
+// v0.5.68: shop multi-buy never passes the 35-slot bag
 describe('shop multi-buy respects BAG_CAP', () => {
   it('new stack blocked at 35/35, existing stack still buyable, gear limited to free slots', () => {
     const p = P.newPlayer();

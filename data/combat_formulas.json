@@ -249,27 +249,51 @@
     },
     {
       "key": "xp_to_next_7",
-      "value": 3108,
-      "notes": "Level 7 → 8. v0.5.12: x2.5 from Lv4 (was 1243).",
-      "num": 3108
+      "value": 4500,
+      "notes": "Level 7 → 8. v0.5.63: steeper from Lv 7.",
+      "num": 4500
     },
     {
       "key": "xp_to_next_8",
-      "value": 3742,
-      "notes": "Level 8 → 9. v0.5.12: x2.5 from Lv4 (was 1497).",
-      "num": 3742
+      "value": 7000,
+      "notes": "Level 8 → 9. v0.5.63: steeper from Lv 7.",
+      "num": 7000
     },
     {
       "key": "xp_to_next_9",
-      "value": 4410,
-      "notes": "Level 9 → 10. v0.5.12: x2.5 from Lv4 (was 1764).",
-      "num": 4410
+      "value": 12000,
+      "notes": "Level 9 → 10. v0.5.63: steeper from Lv 7.",
+      "num": 12000
     },
     {
       "key": "xp_to_next_10",
-      "value": 5110,
-      "notes": "Level 10 → 11. v0.5.12: x2.5 from Lv4 (was 2044).",
-      "num": 5110
+      "value": 19000,
+      "notes": "Level 10 → 11. v0.5.63: steeper from Lv 7.",
+      "num": 19000
+    },
+    {
+      "key": "xp_to_next_11",
+      "value": 29000,
+      "notes": "Level 11 → 12. v0.5.63: steeper from Lv 7.",
+      "num": 29000
+    },
+    {
+      "key": "xp_to_next_12",
+      "value": 43000,
+      "notes": "Level 12 → 13. v0.5.63: steeper from Lv 7.",
+      "num": 43000
+    },
+    {
+      "key": "xp_to_next_13",
+      "value": 62000,
+      "notes": "Level 13 → 14. v0.5.63: steeper from Lv 7.",
+      "num": 62000
+    },
+    {
+      "key": "xp_to_next_14",
+      "value": 88000,
+      "notes": "Level 14 → 15. v0.5.63: steeper from Lv 7.",
+      "num": 88000
     },
     {
       "key": "design_ttk_regular",

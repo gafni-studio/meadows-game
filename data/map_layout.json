@@ -96,10 +96,10 @@
       "zone_id": "whisperwood",
       "order": 6,
       "level_range": "5-10",
-      "monster_ids": "wisp, thornling, mire_toad, moss_lurker",
-      "spawn_counts": "wisp 9, thornling 5, mire_toad 4, moss_lurker 5",
+      "monster_ids": "wisp, thornling, moss_lurker",
+      "spawn_counts": "wisp 12, thornling 6, moss_lurker 5",
       "connections": "south: meadow_east; east: whisperwood_camp",
-      "notes": "v0.3.0: misty forest north of Meadow East. Wren’s camp at the edge. Forest floor (Wisps at the entrance, Thornlings, Mire Toads in the bog), canopy in tiers (Moss Lurkers, Wisps), and the Hollow past the bog (Hollow Stag). Opens with Mist on the North Road. v0.5.29: the east exit past the bog leads to Whisperwood Camp. v0.5.34: Thornlings and Toads are spread along the whole floor and bog; the Hollow Stag moved to its own room off the camp."
+      "notes": "v0.3.0: misty forest north of Meadow East. Wren’s camp at the edge. Forest floor (Wisps at the entrance, Thornlings, Mire Toads in the bog), canopy in tiers (Moss Lurkers, Wisps), and the Hollow past the bog (Hollow Stag). Opens with Mist on the North Road. v0.5.29: the east exit past the bog leads to Whisperwood Camp. v0.5.63: the bog and the Mire Toads moved to the Veil Glade; the floor runs dry to the camp exit. Thornlings: 1 at the entrance, 2 on the upper tier by the Moss Lurkers, 3 at the east end; +3 Wisps (entrance, camp exit); a new rope in the middle. v0.5.34: Thornlings and Toads were spread along the whole floor and bog; the Hollow Stag moved to its own room off the camp."
     },
     {
       "id": "whisperwood_camp",
@@ -109,7 +109,7 @@
       "level_range": "safe",
       "monster_ids": "(none)",
       "spawn_counts": "—",
-      "connections": "west: whisperwood; east: briar_trail; north: veil_glade; south: stag_hollow",
+      "connections": "west: whisperwood; east: briar_trail; north: veil_glade",
       "notes": "v0.5.29: a safe camp east of Whisperwood. Wren (moved here), Bramble's stall (Leather set), a tent and a fire. Reached only through Whisperwood. v0.5.32: a north path leads to the Veil Glade. v0.5.34: a Stash, Wren upgrades gear, and a signposted path south to the Stag's Hollow boss room."
     },
     {
@@ -118,10 +118,10 @@
       "zone_id": "whisperwood",
       "order": 8,
       "level_range": "7-10",
-      "monster_ids": "moss_wolf, soul_silk_widow, briar_boar, wraith, shrine_wisp",
-      "spawn_counts": "moss_wolf 6, soul_silk_widow 4, briar_boar 4, wraith 3, shrine_wisp 4",
-      "connections": "west: whisperwood_camp; east: shrine_camp",
-      "notes": "v0.5.36: a wooded ridge (three mounds, bough ledges at 6 and 11, vine / rope / root climbs, lantern nooks). The Ruined Arch on the high bough opens the hidden Canopy Sanctum with Up or E. v0.5.34: the Lv7-10 trail past the camp: Moss Wolves and Possessed Mice first, Widows and Briar Boars in the middle, Lantern Wisps, Wraiths and Shrine Wisps toward the shrine. v0.5.39: Possessed Mice and Lantern Wisps removed."
+      "monster_ids": "soul_silk_widow, briar_boar, wraith",
+      "spawn_counts": "soul_silk_widow 6, briar_boar 6, wraith 5",
+      "connections": "west: whisperwood_camp; east: stag_hollow",
+      "notes": "v0.5.63: Spiders, Boars and Wraiths only (Wolves moved to the Veil Glade); the east end leads to the Stag's Hollow. v0.5.36: a wooded ridge (three mounds, bough ledges at 6 and 11, vine / rope / root climbs, lantern nooks). The Ruined Arch on the high bough opens the hidden Canopy Sanctum with Up or E. v0.5.34: the Lv7-10 trail past the camp: Moss Wolves and Possessed Mice first, Widows and Briar Boars in the middle, Lantern Wisps, Wraiths and Shrine Wisps toward the shrine. v0.5.39: Possessed Mice and Lantern Wisps removed."
     },
     {
       "id": "shrine_camp",
@@ -131,19 +131,19 @@
       "level_range": "safe",
       "monster_ids": "(none)",
       "spawn_counts": "—",
-      "connections": "west: briar_trail",
-      "notes": "v0.5.29: a small shrine clearing with a camp and the Shrine Keeper. Two short quests; fast travel. Reached only from the Briar Trail."
+      "connections": "west: veil_glade; east: forest_shrine",
+      "notes": "v0.5.29: a small shrine clearing with a camp and the Shrine Keeper. Two short quests; fast travel. v0.5.63: now between the Veil Glade and the Forest Shrine."
     },
     {
       "id": "veil_glade",
       "name": "Veil Glade",
       "zone_id": "whisperwood",
       "order": 10,
-      "level_range": "8-10",
-      "monster_ids": "moss_wolf, briar_boar, soul_silk_widow, wraith",
-      "spawn_counts": "moss_wolf 4, briar_boar 4, soul_silk_widow 4, wraith 5",
-      "connections": "south: whisperwood_camp; east: forest_shrine",
-      "notes": "v0.5.34: (was the Charred Glade) a cozy-eerie misty deep forest north of Whisperwood Camp, Nature + Spirit. Wolves and Boars on the floor, Widows in the canopy, Wraiths drifting over the overlooks. Old saves in charred_glade land here. v0.5.39: Possessed Mice and Lantern Wisps removed; the east gate leads to the Forest Shrine."
+      "level_range": "7-8",
+      "monster_ids": "moss_wolf, wisp, mire_toad",
+      "spawn_counts": "moss_wolf 4, wisp 5, mire_toad 3",
+      "connections": "south: whisperwood_camp; east: shrine_camp",
+      "notes": "v0.5.63: the weaker zone: Wolves, Wisps and Mire Toads only; the bog moved here from Whisperwood (low surface); the east gate leads to the Shrine Camp. v0.5.34: (was the Charred Glade) a cozy-eerie misty deep forest north of Whisperwood Camp, Nature + Spirit. Wolves and Boars on the floor, Widows in the canopy, Wraiths drifting over the overlooks. Old saves in charred_glade land here. v0.5.39: Possessed Mice and Lantern Wisps removed; the east gate leads to the Forest Shrine."
     },
     {
       "id": "forest_shrine",
@@ -151,10 +151,10 @@
       "zone_id": "whisperwood",
       "order": 11,
       "level_range": "8-10",
-      "monster_ids": "frost_moth, wraith, old_stump",
-      "spawn_counts": "frost_moth 6, wraith 4, old_stump 2",
-      "connections": "west: veil_glade",
-      "notes": "v0.5.39: (was the Meadow Shrine) an old mossy shrine east of the Veil Glade. Lv 8 Frost Moths drift in the mist, Wraiths haunt the shrine steps, and one or two Old Stumps stand in the clearing. Wood, Fiber and Dust; Rune Stone and Soul Shard from Wraiths."
+      "monster_ids": "frost_moth, wraith",
+      "spawn_counts": "frost_moth 6, wraith 2",
+      "connections": "west: shrine_camp",
+      "notes": "v0.5.63: no Old Stumps, fewer Wraiths; reached from the Shrine Camp. v0.5.39: (was the Meadow Shrine) an old mossy shrine east of the Veil Glade. Lv 8 Frost Moths drift in the mist, Wraiths haunt the shrine steps, and one or two Old Stumps stand in the clearing. Wood, Fiber and Dust; Rune Stone and Soul Shard from Wraiths."
     },
     {
       "id": "stag_hollow",
@@ -164,8 +164,8 @@
       "level_range": "boss 10",
       "monster_ids": "hollow_stag",
       "spawn_counts": "hollow_stag 1",
-      "connections": "north: whisperwood_camp",
-      "notes": "v0.5.34: the Hollow Stag's own room, signposted south of Whisperwood Camp. A respawn shrine by the entrance counts down its 10-minute return."
+      "connections": "west: briar_trail",
+      "notes": "v0.5.63: at the east end of the Briar Trail. v0.5.34: the Hollow Stag's own room. A respawn shrine by the entrance counts down its 10-minute return."
     },
     {
       "id": "sunlit_hollow",

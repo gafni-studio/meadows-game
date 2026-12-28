@@ -2,8 +2,14 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.68
+- 35-slot bag cap, pickup slot reservation and Stash -> Bag guard; shop multi-buy verified to respect the cap (gear and new stacks). See docs/v0.5.68.md.
+
 ## v0.5.67
-- Merged v0.5.65 shop multi-buy; verified it respects the 35-slot bag cap (gear and new stacks). See docs/v0.5.67.md.
+- World rework #174: Stag's Hollow at the end of the Briar Trail; Shrine Camp between Veil Glade and Forest Shrine; Veil Glade = Wolves / Wisps / Mire Toads with the bog (lower water); Briar Trail = Spiders / Boars / Wraiths; Forest Shrine without Old Stumps, 2 Wraiths; Whisperwood Thornling / Wisp splits and a middle rope; quest text follows the moved mobs (Silk on the Briar, Drowned Hollow in the Veil Glade). See docs/v0.5.67.md.
+
+## v0.5.66
+- Balance: XP curve steeper from Lv 7 (4.5k / 7k / 12k, then 19k, 29k, 43k, 62k, 88k for Lv 10-14); A Hunter's Start now 20 Thornlings and 10 Moss Lurkers (text synced); Training Scroll 14% (1-2) on nine early mobs. See docs/v0.5.66.md.
 
 ## v0.5.65
 - Gear Upgrade: equipped pieces show a compact `(E)` badge instead of `worn`.

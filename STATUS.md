@@ -3,7 +3,9 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
-- **v0.5.67** (PR #180, issue #178): 35-slot bag cap + pickup reservation + Stash->Bag guard, merged with v0.5.65 shop multi-buy (verified it respects the cap). See `docs/v0.5.67.md`.
+- **v0.5.68** (PR #180, issue #178): 35-slot bag cap + pickup reservation + Stash->Bag guard, merged with v0.5.65 shop multi-buy (verified it respects the cap). See `docs/v0.5.68.md`.
+- **v0.5.67** (branch `claude/issue-174-20261228-2038`, issue #174): Whisperwood / Veil Glade / Briar Trail / Shrine Camp / Stag's Hollow rework + quest text audit. Only `npm run verify`; not checked by eye. See `docs/v0.5.67.md`.
+- **v0.5.66** (branch `claude/issue-173-20261228-2037`, issue #173): steeper Lv 7+ XP, lighter Hunter's Start counts, 14% Training Scroll drops. See `docs/v0.5.66.md`.
 - **v0.5.65** (issue #171): Gear Upgrade `(E)` badge; shop Buy quantity stepper; icon-only currency exchange. See `docs/v0.5.65.md`.
 - **v0.5.63** (branch `claude/issue-172-20261228-2037`, issue #172): Mire Toad tongue visual + no knockback launch off ropes. Only `npm run verify`. See `docs/v0.5.63.md`.
 - **v0.5.62** (branch `claude/issue-163-20261228-1924`, issue #163): deep perf pass (bitmap hit numbers, shared mob bars, fog cull, HUD dirty checks, `saveSoon`). Only `npm run verify`; not profiled in a browser. See `docs/v0.5.62.md`.

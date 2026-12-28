@@ -27,7 +27,9 @@ describe('Hero stats', () => {
     p.level = 1; p.stats.STR = 3; expect(P.maxHp(p)).toBe(106);
   });
   it('XP: levels 1-3 unchanged, x2.5 from level 4 (v0.5.12)', () => {
-    expect([1, 2, 3, 4, 5, 10].map(xpToNext)).toEqual([70, 173, 298, 600, 1000, 5110]);
+    expect([1, 2, 3, 4, 5, 10].map(xpToNext)).toEqual([70, 173, 298, 600, 1000, 19000]);
+    expect([7, 8, 9, 11, 12, 13, 14].map(xpToNext)).toEqual([4500, 7000, 12000, 29000, 43000, 62000, 88000]); // v0.5.63
+    expect(xpToNext(15)).toBeGreaterThan(xpToNext(14)); expect(xpToNext(30)).toBeGreaterThan(xpToNext(15)); // v0.5.66: no drop after Lv 14
   });
   it('magic attack scales with INT, attack with STR, and never the other way (v0.2.9)', () => {
     const { p } = freshHero();
@@ -160,7 +162,7 @@ describe('the split Meadows and Whisperwood (v0.3.0)', () => {
     meadow_east: ['crow', 'wool_sheep', 'boar', 'angry_bull'],
     dirt_banks_west: ['burrow_mole', 'earth_sprite'],
     dirt_banks_east: ['ember_beetle', 'spark_bug', 'earth_sprite'],
-    whisperwood: ['wisp', 'thornling', 'mire_toad', 'moss_lurker'], // v0.5.34: the Stag has its own room (stag_hollow)
+    whisperwood: ['wisp', 'thornling', 'moss_lurker'], // v0.5.34: the Stag has its own room (stag_hollow); v0.5.63: the bog and toads moved to the Veil Glade
   };
   it('every half has its listed mobs and no others, each with a place to spawn', () => {
     for (const [id, mobs] of Object.entries(HALVES)) {
@@ -438,13 +440,13 @@ describe('v0.5.29 Whisperwood Camp, Briar Trail, Shrine Camp', () => {
     const { destinations } = await import('../src/systems/travel');
     expect(DB.areas.whisperwood.links.east).toBe('whisperwood_camp');
     expect(DB.areas.whisperwood_camp.links).toMatchObject({ west: 'whisperwood', east: 'briar_trail' });
-    expect(DB.areas.briar_trail.links).toMatchObject({ west: 'whisperwood_camp', east: 'shrine_camp' });
-    expect(DB.areas.shrine_camp.links).toEqual({ west: 'briar_trail' });
+    expect(DB.areas.briar_trail.links).toMatchObject({ west: 'whisperwood_camp', east: 'stag_hollow' });
+    expect(DB.areas.shrine_camp.links).toEqual({ west: 'veil_glade', east: 'forest_shrine' }); // v0.5.63
     expect(AREAS.whisperwood_camp.safe && AREAS.shrine_camp.safe && !AREAS.briar_trail.safe).toBe(true);
     for (const id of ['whisperwood', 'whisperwood_camp', 'briar_trail', 'shrine_camp']) for (const pt of AREAS[id].portals) expect(DB.areas[id].links[pt.dir], `${id} ${pt.dir}`).toBeTruthy();
     expect(AREAS.whisperwood_camp.npcs.map((n) => n.id).sort()).toEqual(['bramble', 'wren']);
     expect(AREAS.whisperwood.npcs).toEqual([]);
-    expect(Object.keys(DB.areas.briar_trail.spawns).sort()).toEqual(['briar_boar', 'moss_wolf', 'shrine_wisp', 'soul_silk_widow', 'wraith']);
+    expect(Object.keys(DB.areas.briar_trail.spawns).sort()).toEqual(['briar_boar', 'soul_silk_widow', 'wraith']); // v0.5.63
     for (const m of Object.keys(DB.areas.briar_trail.spawns)) expect(AREAS.briar_trail.spawnZones[m]?.length, m).toBeGreaterThan(0);
     // fast travel: only to places already visited
     const p = P.newPlayer();
@@ -515,12 +517,12 @@ describe('v0.5.34', () => {
     for (const id of ['moss_wolf', 'briar_boar', 'soul_silk_widow', 'wraith']) expect(MOB_RIGS[id], id).toBeTruthy();
     expect(NPC_RIGS.bramble.height).toBe(150);
     for (const a of ['briar_trail', 'veil_glade']) for (const m of Object.keys(DB.areas[a].spawns)) expect(AREAS[a].spawnZones[m]?.length, `${a} ${m}`).toBeGreaterThan(0);
-    expect(Object.keys(DB.areas.veil_glade.spawns).sort()).toEqual(['briar_boar', 'moss_wolf', 'soul_silk_widow', 'wraith']);
+    expect(Object.keys(DB.areas.veil_glade.spawns).sort()).toEqual(['mire_toad', 'moss_wolf', 'wisp']); // v0.5.63
     expect(AREAS.charred_glade).toBeUndefined();
   });
   it('Hollow Stag: own room off the camp, 10 min respawn, guaranteed Spirit Essence + 25-99 Copper, no second essence', () => {
     expect(DB.monsters.hollow_stag.respawn_s).toBe(600);
-    expect(DB.areas.whisperwood_camp.links.south).toBe('stag_hollow');
+    expect(DB.areas.briar_trail.links.east).toBe('stag_hollow'); // v0.5.63
     expect(AREAS.stag_hollow.bossShrine?.boss).toBe('hollow_stag');
     expect(AREAS.stag_hollow.spawnZones.hollow_stag?.length).toBeGreaterThan(0);
     const t = dropTable.filter((r) => r.monster_id === 'hollow_stag') as (typeof dropTable[number] & { min_qty: number; max_qty: number })[];
@@ -533,8 +535,9 @@ describe('v0.5.34', () => {
   });
   it('camp fixes: a Stash, Whisperwood spawns spread over five thornling and four toad zones', () => {
     expect(AREAS.whisperwood_camp.chest).toBeTruthy();
-    expect(AREAS.whisperwood.spawnZones.thornling.length).toBeGreaterThanOrEqual(5);
-    expect(AREAS.whisperwood.spawnZones.mire_toad.length).toBeGreaterThanOrEqual(4);
+    expect(AREAS.whisperwood.spawnZones.thornling.length).toBe(4); // v0.5.63: entrance, 2 on the upper tier, east end
+    expect(AREAS.whisperwood.spawnZones.mire_toad).toBeUndefined();
+    expect(AREAS.whisperwood.water).toBeUndefined();
   });
   it('Spirit skills: Soul Drain, Soul Crush, Spirit Flow (no Spirit Bolt / Soul Ritual)', () => {
     for (const id of ['soul_drain', 'soul_crush', 'spirit_flow']) { expect(DB.skills[id].branch, id).toBe('spiritual'); expect(DB.skills[id].scaling_stat, id).toBe('SPI'); }
@@ -583,14 +586,16 @@ describe('v0.5.36 hidden zones', () => {
 });
 
 describe('v0.5.39 Forest Shrine', () => {
-  it('is reached east of the Veil Glade and holds Frost Moth, Wraith and one or two Old Stumps', () => {
-    expect(DB.areas.veil_glade.links.east).toBe('forest_shrine');
-    expect(DB.areas.forest_shrine.links).toEqual({ west: 'veil_glade' });
+  it('v0.5.63: Veil Glade <-> Shrine Camp <-> Forest Shrine, Briar Trail <-> Stag Hollow; the Forest Shrine has Frost Moth + 2 Wraiths, no Old Stump', () => {
+    expect(DB.areas.veil_glade.links.east).toBe('shrine_camp');
+    expect(DB.areas.forest_shrine.links).toEqual({ west: 'shrine_camp' });
+    expect(DB.areas.stag_hollow.links).toEqual({ west: 'briar_trail' });
+    expect(AREAS.veil_glade.water?.[0].lift).toBeLessThan(28);
     expect(DB.areas.meadow_shrine).toBeUndefined();
     expect(DB.areas.forest_shrine.name).toBe('Forest Shrine');
-    expect(Object.keys(DB.areas.forest_shrine.spawns).sort()).toEqual(['frost_moth', 'old_stump', 'wraith']);
-    expect(DB.areas.forest_shrine.spawns.old_stump).toBeLessThanOrEqual(2);
-    for (const id of ['veil_glade', 'forest_shrine']) for (const pt of AREAS[id].portals) expect(DB.areas[id].links[pt.dir], `${id} ${pt.dir}`).toBeTruthy();
+    expect(Object.keys(DB.areas.forest_shrine.spawns).sort()).toEqual(['frost_moth', 'wraith']);
+    expect(DB.areas.forest_shrine.spawns.wraith).toBe(2);
+    for (const id of ['veil_glade', 'shrine_camp', 'forest_shrine', 'briar_trail', 'stag_hollow', 'whisperwood_camp']) for (const pt of AREAS[id].portals) expect(DB.areas[id].links[pt.dir], `${id} ${pt.dir}`).toBeTruthy();
     for (const id of ['veil_glade', 'forest_shrine', 'briar_trail', 'canopy_sanctum']) for (const m of Object.keys(DB.areas[id].spawns)) expect(splitCount(AREAS[id].spawnZones[m], DB.areas[id].spawns[m]).reduce((a, b) => a + b, 0), `${id} ${m}`).toBe(DB.areas[id].spawns[m]);
   });
 });
