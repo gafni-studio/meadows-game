@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.59** (branch `claude/issue-165-20261228-1925`, issue #165): hold-to-recast skill keys, console area names from map_layout. Only `npm run verify`. See `docs/v0.5.59.md`.
 - **v0.5.58** (branch `claude/issue-155-20261228-1811`): quest-item protection, Live Ember re-grant, persistent boss respawns, save hardening, Save Import. See `docs/v0.5.58.md`.
 - **v0.5.57** (branch `claude/issue-154-20261228-1811`, issue #154): perf pass from audit #147 (setDepth guard, mob UI cull, mob sleep, NPC cull, allocation cuts, firefly loop). Only `npm run verify`; not measured or checked by eye. See `docs/v0.5.57.md`.
 - **v0.5.56** (branch `claude/issue-156-20261228-1811`, issue #156): economy & balance pass from #146 (data only). Only `npm run verify`; pacing not playtested. See `docs/v0.5.56.md`.
