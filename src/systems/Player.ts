@@ -20,6 +20,8 @@ export interface PlayerData {
   hp: number;
   mp: number;
   coins: number;
+  /** v0.5.59: Silver wallet (1 Silver = 1,000 Copper); missing on old saves = 0. */
+  silver?: number;
   inventory: Record<string, number>; // stackable item_id → qty (materials, consumables, junk; NOT gear)
   /** Bag layout: stack item_id or gear uid. */
   bagSlots: (string | null)[];
@@ -75,7 +77,7 @@ export function newPlayer(): PlayerData {
   const pts = f('player_points_per_level'); // level 1 already has 5 × 1 points to spend
   const p: PlayerData = {
     version: 1, classId: 'warrior', level: 1, xp: 0, unspent: pts,
-    stats: { STR: 0, INT: 0, AGI: 0, SPI: 0 }, hp: 1, mp: 1, coins: 0,
+    stats: { STR: 0, INT: 0, AGI: 0, SPI: 0 }, hp: 1, mp: 1, coins: 0, silver: 0,
     inventory: {}, bagSlots: [], storage: {}, storageSlots: [], gearItems: {}, equipment: {}, area: 'meadow_town', x: 200,
     skillRanks: {}, skillBar: [null, null, null, null, null, null, null],
     questFlags: { hunt_gate: true }, questLog: {}, // v0.5.29: a new game earns Hunting from Wren's hunt
@@ -184,8 +186,8 @@ export function attackIntervalMs(p: PlayerData): number {
   return (830 * attackRateOf(p.equipment.weapon ? inst(p, p.equipment.weapon)?.itemId : undefined)) / (1 + statOf(p, 'AGI') * 0.005);
 }
 
-/** v0.5.33: the bag holds 40 slots: one per stack plus one per carried (not worn) gear piece. */
-export const BAG_CAP = 40;
+/** v0.5.33: the bag holds 35 slots (v0.5.59, was 40; an old save over the cap keeps everything, it just cannot pick up more): one per stack plus one per carried (not worn) gear piece. */
+export const BAG_CAP = 35;
 export function bagUsed(p: PlayerData): number {
   const worn = new Set(Object.values(p.equipment));
   return Object.values(p.inventory).filter((n) => n > 0).length
@@ -193,7 +195,7 @@ export function bagUsed(p: PlayerData): number {
 }
 /** Can this pick-up fit? Coins never use a slot; a stack that already exists always takes more. */
 export function canCarry(p: PlayerData, id: string, isInst = false): boolean {
-  if (id === 'copper_coin') return true;
+  if (id === 'copper_coin' || id === 'silver_coin') return true;
   if (!isInst && !isGear(id) && (p.inventory[id] ?? 0) > 0) return true;
   return bagUsed(p) < BAG_CAP;
 }
@@ -201,6 +203,7 @@ export function canCarry(p: PlayerData, id: string, isInst = false): boolean {
 export function addItem(p: PlayerData, id: string, qty: number, opts?: { magic?: boolean }): void {
   if (!Number.isFinite(qty) || qty <= 0) return; // v0.5.54: a zero / negative / NaN grant never touches the bag
   if (id === 'copper_coin') { p.coins += qty; return; }
+  if (id === 'silver_coin') { p.silver = (p.silver ?? 0) + qty; return; }
   if (isGear(id)) {
     for (let i = 0; i < Math.max(1, qty); i++) addGear(p, makeGear(id, { mode: 'random', magic: opts?.magic === true ? true : opts?.magic === false ? false : undefined }));
     return;

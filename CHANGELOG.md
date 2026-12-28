@@ -2,6 +2,11 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.61
+- Silver currency (1 Silver = 1,000 Copper) with Copper <-> Silver conversion in Shop and Stash.
+- Book of a Hero (Bramble, 1,000c): confirmed attribute respec.
+- Bag cap 40 -> 35.
+
 ## v0.5.60
 - Journal icons (quest tiles, Copper, item rewards, Shrine pin) work again: they are inlined data URIs and were being prefixed with the site base path.
 - Journal and Skill Tree: clicking the selected entry no longer deselects it.
