@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { TILE } from '../../data/assumptions';
 import { ART, OFFX, OFFY, VIEW_W, restScrollY } from '../../view';
 import type { WorldScene } from '../WorldScene';
-import { caveTint, preloadBanks, riverSpans, riverBed, riverFront, rootClimb } from './banks';
+import { caveTint, preloadBanks, riverSpans, riverBed, riverFront } from './banks';
 import { deferBackdrop } from './backdrops';
 import { preloadWood, bogSpans, bogBed, bogFront, vineClimb } from './wood';
 
@@ -40,7 +40,7 @@ const NO_FRONT = new Set(['solhaven', 'ridge', 'grotto']);
 const S = ART; // world units per kit px (5/16)
 const FEET = 5;
 const CAP = 64 * S, TOP_H = 96 * S;
-const DEPTH = { sky: -30, far: -20, near: -10, base: 1, under: 1.9, platform: 2, climb: 2.2, front: 10.5 };
+const DEPTH = { sky: -30, far: -20, near: -10, base: 1, under: 1.9, platform: 2, climb: 2.2, vine: 2.1, front: 10.5 };
 
 export function preloadKits(scene: Phaser.Scene): void {
   preloadBanks(scene); // v0.5.5: Dirt Banks has its own piece list
@@ -174,28 +174,25 @@ export function kitTerrain(scene: WorldScene, kit: KitId, W: number, H: number, 
   }
 }
 
-/** Ladders and ropes from top / mid / bottom pieces. `top` and `bottom` are the climb's walking lines (physics). */
+/** v0.5.54: iron chains hang in shrines and ruins (Solhaven's stone, Pilgrim's Ascent, the shrine rooms). */
+const CHAIN_AREAS = new Set(['solhaven', 'pilgrims_road', 'sunlit_ridge', 'weeping_grotto', 'forest_shrine', 'canopy_sanctum', 'shrine_camp']);
+const CHAIN_TINT = 0x8d96a3;
+
+/** v0.5.54: every climb is a rope (default), a hanging vine (Whisperwood kit) or an iron chain (shrines / ruins); no runged ladders.
+ *  Gameplay (`kind`) is unchanged: only the drawing is chosen here. Rope pieces come from Meadow East's kit, loaded everywhere. */
 export function kitClimbs(scene: WorldScene, kit: KitId): void {
-  const p = kit === 'dirt_banks' || kit === 'whisperwood' ? 'east' : kit === 'sunlit_ridge' || kit === 'weeping_grotto' ? 'solhaven' : PREFIX[kit]; // v0.5.38: Pilgrim's Ascent ladders are Solhaven's // v0.5.5/6: cave and forest ropes are Meadow East's
+  const style = CHAIN_AREAS.has(scene.areaId) ? 'chain' : kit === 'whisperwood' ? 'vine' : 'rope';
   for (const c of scene.climbs) {
-    if (kit === 'dirt_banks' && c.kind === 'root') {
-      rootClimb((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d, ox = 0, oy = 0) => img(scene, k, x, y, d, ox, oy), c, FEET, DEPTH.climb);
-    } else if (c.kind === 'vine') {
-      vineClimb((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d, ox = 0) => img(scene, k, x, y, d, ox), c, FEET, DEPTH.climb);
-    } else if (c.kind === 'rope') {
-      const top = c.top - FEET - 14; // loop sits on the lip, mostly above it
-      const bot = c.bottom + 6;
-      img(scene, `${p}.rope_top`, c.x, top, DEPTH.climb, 0.5);
-      run(scene, `${p}.rope_mid`, c.x - 16 * S, top + 128 * S, 32 * S, bot - 96 * S - (top + 128 * S), DEPTH.climb);
-      img(scene, `${p}.rope_bottom`, c.x, bot - 96 * S, DEPTH.climb, 0.5);
-    } else {
-      // v0.5.38b: Solhaven's ladder_top is flat-topped (rails end at row 0, no hooks over the lip), so in Pilgrim's Ascent the top sits on the walking line
-      const flat = scene.areaId === 'pilgrims_road' || scene.areaId === 'sunlit_ridge' || scene.areaId === 'weeping_grotto';
-      const top = flat ? c.top - FEET - 3 : c.top - FEET - 8; // both rails hook over the lip (~8 px = kit 24-28 px)
-      const bot = c.bottom + 6; // feet sit in the ground grass
-      img(scene, `${p}.ladder_top`, c.x, top + 3, DEPTH.climb, 0.5); // v0.5.35: tucked so the top rung sits flush with the grass
-      run(scene, `${p}.ladder_mid`, c.x - 32 * S, top + 96 * S, 64 * S, bot - 64 * S - (top + 96 * S), DEPTH.climb);
-      img(scene, `${p}.ladder_bottom`, c.x, bot - 64 * S, DEPTH.climb, 0.5);
+    // v0.5.54: vines sit behind the Hero (10) and every mob (8); one explicit depth so they never cover a climber or a passer-by
+    if (style === 'vine') {
+      vineClimb((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d, ox = 0) => img(scene, k, x, y, d, ox), c, FEET, DEPTH.vine);
+      continue;
     }
+    const top = c.top - FEET - 14; // loop sits on the lip, mostly above it
+    const bot = c.bottom + 6;
+    const tint = (o: Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite) => (style === 'chain' ? o.setTint(CHAIN_TINT) : o);
+    tint(img(scene, 'east.rope_top', c.x, top, DEPTH.climb, 0.5));
+    tint(run(scene, 'east.rope_mid', c.x - 16 * S, top + 128 * S, 32 * S, bot - 96 * S - (top + 128 * S), DEPTH.climb));
+    tint(img(scene, 'east.rope_bottom', c.x, bot - 96 * S, DEPTH.climb, 0.5));
   }
 }

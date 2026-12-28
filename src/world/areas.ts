@@ -264,8 +264,8 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 56, y0: 3, y1: 8, kind: 'root' },
       { x: 92, y0: 3, y1: 8, kind: 'root' },
       // v0.5.24: second roots at the far end of each long ledge
-      { x: 29.5, y0: 3, y1: 8, kind: 'root' }, { x: 62.5, y0: 3, y1: 8, kind: 'root' }, { x: 99, y0: 3, y1: 8, kind: 'root' },
-      { x: 27, y0: 0, y1: 3, kind: 'root' }, { x: 59.5, y0: 0, y1: 3, kind: 'root' },
+      { x: 29.5, y0: 3, y1: 8, kind: 'root' }, // v0.5.54: the leftover roots at 62.5, 99 and 59.5 are gone
+      { x: 27, y0: 0, y1: 3, kind: 'root' },
     ],
     decor: [
       { slot: 'deco.sign', x: 4 }, { slot: 'deco.rock', x: 12, y: 3 }, { slot: 'deco.clod', x: 26, y: 3 }, { slot: 'deco.bush', x: 18, y: 8 },
