@@ -100,6 +100,19 @@ function forest(scene: WorldScene, scorched = false): void {
     scene.tweens.add({ targets: imgs, x: `+=${120 + i * 40}`, duration: 14000 + i * 5000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     layers.push({ imgs, base: imgs.map(() => a), f: { m: 1 } });
   });
+  // v0.5.60: the ~120 fog + shaft images spanned the whole world and were all batched every frame (Whisperwood is the widest forest);
+  // show only those near the view, re-checked 8x a second. Parallax layers compare in their own space: eff = x + scrollX * (1 - sf).
+  const cull = () => {
+    const cam = scene.cameras.main, v = cam.worldView;
+    for (const s of shafts) s.setVisible(s.x < v.right && s.x + 170 > v.x);
+    layers.forEach((L, i) => {
+      const sf = [0.3, 0.6, 1.15][i];
+      const off = cam.scrollX * (1 - sf);
+      for (const im of L.imgs) { const x = im.x + off, hw = im.displayWidth / 2; im.setVisible(x + hw > v.x && x - hw < v.right); }
+    });
+  };
+  scene.time.addEvent({ delay: 120, loop: true, callback: cull });
+  cull();
   // The Graphics alpha clamped at 1, so "thicker" mist (1.9) was the same as normal; keep that.
   const setMist = (to: number, duration: number) => {
     for (const L of layers) {

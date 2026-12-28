@@ -1,3 +1,4 @@
+import { setMobBar } from './mobBars';
 import Phaser from 'phaser';
 import { MonsterDef } from '../data/db';
 import { ANIM, ASSUME, TILE, MONSTER_FEEL, MONSTER_SCALE, STAGGER_RES, AI, RANGED, GIVE_UP_MS, MOB_JUMP, MOB_KIND, MobKind, CONTACT, STAGGER, jit } from '../data/assumptions';
@@ -58,7 +59,6 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   dir = 1; // reposition direction
   wanderTarget: number;
   nextWanderAt = 0;
-  bar: Phaser.GameObjects.Graphics;
   label: Phaser.GameObjects.Text;
   alert: Phaser.GameObjects.Text;
   speed: number;
@@ -124,7 +124,6 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.setTint(this.namedTint);
     }
     (this.body as Phaser.Physics.Arcade.Body).setCollideWorldBounds(true);
-    this.bar = scene.add.graphics().setDepth(20);
     const color = NAMED[def.id] ? '#ffe08a' : def.aggression === 'aggressive' ? '#ffd2d2' : '#ffffff';
     this.label = scene.add
       .text(x, groundY, `Lv${def.level} ${def.name}`, { fontFamily: 'monospace', fontSize: '11px', color, stroke: '#000', strokeThickness: 3 })
@@ -222,7 +221,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.puppet.play(clip, { restart: true, once: true });
       this.scene.tweens.add({ targets: this, alpha: 0, delay: this.puppet.lengthOf(clip ?? '') + 250, duration: 350, onComplete: () => this.setVisible(false) });
     } else if (!Looks.death(this)) this.scene.tweens.add({ targets: this, alpha: 0, y: this.y - 10, duration: 300, onComplete: () => this.setVisible(false) });
-    this.bar.clear();
+    setMobBar(this.scene, this, null);
     this.label.setVisible(false);
     const rs = Number(this.def.respawn_s) || 0;
     if (rs > 0) { this.respawnAt = this.scene.time.now + rs * 1000; this.scene.time.delayedCall(rs * 1000, () => this.respawn()); }
@@ -234,7 +233,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.hp = 0;
     this.body2.enable = false;
     this.setVisible(false).setAlpha(0);
-    this.bar.clear();
+    setMobBar(this.scene, this, null);
     this.label.setVisible(false);
     this.respawnAt = this.scene.time.now + remainMs;
     this.scene.time.delayedCall(remainMs, () => this.respawn());
@@ -511,7 +510,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   drawUi() {
     // v0.5.54: off-screen: hide once, then do nothing until it is back in view
     if (this.uiCulled) {
-      if (!this.uiHidden) { this.uiHidden = true; this.label.setVisible(false); this.alert.setVisible(false); this.bar.clear(); this.barKey = ''; }
+      if (!this.uiHidden) { this.uiHidden = true; this.label.setVisible(false); this.alert.setVisible(false); setMobBar(this.scene, this, null); this.barKey = ''; }
       return;
     }
     if (this.uiHidden) { this.uiHidden = false; this.label.setVisible(true); this.alert.setVisible(this.state === 'windup'); }
@@ -524,15 +523,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const key = hurt ? `${this.hp}|${this.x}|${top}|${w}` : '';
     if (key === this.barKey) return;
     this.barKey = key;
-    this.bar.clear();
-    if (hurt) {
-      this.bar.fillStyle(0x000000, 0.7).fillRect(this.x - w / 2, top - 9, w, 5);
-      this.bar.fillStyle(0xe04040, 1).fillRect(this.x - w / 2 + 1, top - 8, (w - 2) * (this.hp / this.def.hp), 3);
-    }
+    setMobBar(this.scene, this, hurt ? { x: this.x, y: top - 9, w, frac: this.hp / this.def.hp } : null);
   }
 
   destroy(fromScene?: boolean) {
-    this.bar?.destroy();
+    setMobBar(this.scene, this, null);
     this.label?.destroy();
     this.alert?.destroy();
     Looks.destroy(this);

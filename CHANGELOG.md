@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.62
+- Perf pass #163: hit numbers are a baked bitmap font (zero canvas redraw / GPU upload per hit); mob HP bars share one Graphics (batch breaks); Whisperwood fog and light shafts cull off-screen; quest / drop / level-up saves go through `saveLater`; HUD skips unchanged regen class and caches hotbar slot elements. See docs/v0.5.62.md.
+
 ## v0.5.61
 - Silver currency (1 Silver = 1,000 Copper) with Copper <-> Silver conversion in Shop and Stash.
 - Book of a Hero (Bramble, 1,000c): confirmed attribute respec.

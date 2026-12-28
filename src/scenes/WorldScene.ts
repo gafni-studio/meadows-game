@@ -1,5 +1,6 @@
 import { updateHint } from './world/hint';
 import { DUMMY_MIN_DMG } from '../systems/quests/maps';
+import { makeHitText, tintOf } from './world/hitText';
 import Phaser from 'phaser';
 import { NAME_K, VIEW_H, ZOOM, restScrollY } from '../view';
 import type { Puppet } from '../anim/Puppet';
@@ -96,7 +97,7 @@ export class WorldScene extends Phaser.Scene {
   wasMenu = false;
   /** v0.5.23: brief fade/hold on zone entry so GPU texture uploads settle before input unlocks. */
   entryHoldUntil = 0;
-  private floatPool: Phaser.GameObjects.Text[] = [];
+  private floatPool: Phaser.GameObjects.BitmapText[] = [];
   private saveTimer?: Phaser.Time.TimerEvent;
   private savePending = false;
   secrets: SecretSpot[] = []; // v0.5.36: hidden landmarks
@@ -298,7 +299,7 @@ export class WorldScene extends Phaser.Scene {
     // v0.5.23: pre-allocate floating combat text pool so combat hits never create/destroy Text textures.
     this.floatPool = [];
     for (let i = 0; i < 16; i++) {
-      this.floatPool.push(this.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: '12px', color: '#ffffff', stroke: '#000', strokeThickness: 4, fontStyle: 'bold' }).setOrigin(0.5).setDepth(40).setVisible(false));
+      this.floatPool.push(makeHitText(this));
     }
     // v0.5.28: keep the screen black and input held until the area's own rigs have been drawn and frames are smooth again
     // then fade in. Capped at ENTRY_CAP_MS.
@@ -1105,7 +1106,7 @@ export class WorldScene extends Phaser.Scene {
       const beam = this.add.rectangle(cx, this.player.y, 46, 220, 0xfff2a8, 0.35).setOrigin(0.5, 1).setDepth(7);
       this.tweens.add({ targets: beam, alpha: 0, scaleX: 0.2, duration: 900, onComplete: () => beam.destroy() });
     }
-    Game.save();
+    this.saveLater();
   }
 
   /** v0.5.10: a small twinkle that rides a dropped piece of gear until it is picked up or expires. */
@@ -1156,7 +1157,7 @@ export class WorldScene extends Phaser.Scene {
     d.setVelocity(this.facing * 60, -180);
     d.holdUntil = Game.now + 8000; // v0.5.10: do not vacuum back what the player just dropped
     Game.changed();
-    Game.save();
+    this.saveLater();
     return true;
   }
 
@@ -1436,10 +1437,9 @@ export class WorldScene extends Phaser.Scene {
 
   floatText(x: number, y: number, text: string, color: string, size: number) {
     if (!text) return;
-    const pooled = this.floatPool.pop();
-    const t = pooled
-      ? pooled.setPosition(x, y).setText(text).setColor(color).setFontSize(size).setAlpha(1).setVisible(true)
-      : this.add.text(x, y, text, { fontFamily: 'monospace', fontSize: `${size}px`, color, stroke: '#000', strokeThickness: 4, fontStyle: 'bold' }).setOrigin(0.5).setDepth(40);
+    // v0.5.60: bitmap-font numbers (hitText.ts): text + tint + size only, zero canvas redraws / GPU uploads per hit
+    const t = this.floatPool.pop() ?? makeHitText(this);
+    t.setPosition(x, y).setText(text).setTint(tintOf(color)).setFontSize(size).setAlpha(1).setVisible(true);
     this.tweens.add({
       targets: t, y: y - 36, alpha: 0, duration: 900, ease: 'Cubic.easeOut',
       onComplete: () => {

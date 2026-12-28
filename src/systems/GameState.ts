@@ -42,6 +42,8 @@ export const Game = {
   areaId: '',
   load() { this.player = loadSave(); },
   save() { if (isWiping() || !this.player || this.titleOpen) return; writeSave(this.player); this.events.emit('saved'); },
+  /** v0.5.60: gameplay-triggered saves (quest steps, kills, drops, level-ups) go through the world scene's combat-deferred saveLater so localStorage never blocks a combat frame. */
+  saveSoon() { const sc = this.scene; if (sc && sc.sys?.isActive()) sc.saveLater(); else this.save(); },
   changed() { this.events.emit('changed'); },
   toast(msg: string, kind: 'info' | 'loot' | 'rare' | 'warn' | 'level' = 'info', icon?: string) { this.events.emit('toast', msg, kind, icon); },
 };
