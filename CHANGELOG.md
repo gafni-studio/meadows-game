@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.59
+
+- Hit numbers redraw their canvas once per hit instead of three times. See docs/v0.5.59.md.
+
 ## v0.5.58
 - Quest items (quest-only items and anything an active step wants) can't be dropped or sold. If Cinderback is down and the Live Ember is gone, Calden hands over a new one.
 - Boss / named-mob respawn timers (Hollow Stag, Old Stump, Golden Sheep) are saved as wall-clock kill times: changing area or reloading no longer skips them.
