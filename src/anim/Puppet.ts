@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { carry, drawOrder, solve, Springs, type RigDef } from './rig';
+import { carry, drawOrderCached, solve, Springs, type RigDef, type Xform } from './rig';
 import { clipLength, eventsBetween, sample, type Clip } from './clip';
 import { clipsOf, pivotOf, rigDef, rigKey } from './assets';
 import { ZOOM } from '../view';
@@ -41,6 +41,8 @@ export class Puppet {
   private onDone?: () => void;
   private readonly parts = new Map<string, Phaser.GameObjects.Image>();
   private readonly springs: Springs;
+  private readonly wSpring: Record<string, Xform> = {};
+  private readonly wDraw: Record<string, Xform> = {};
   /** v0.5.45: part -> bone, built once (was a new Map every frame per puppet) */
   private readonly boneOf = new Map<string, string>();
   /** v0.5.45: set by the host to skip posing while far off-screen */
@@ -129,9 +131,10 @@ export class Puppet {
       }
     }
     const pose = sample(clip, this.holdAt ?? this.t);
-    const extra = this.rig.springs ? this.springs.step(solve(this.rig, pose), Math.min(dtMs, 50) / 1000) : undefined;
-    const w = solve(this.rig, pose, extra);
-    const order = drawOrder(this.rig, pose);
+    // v0.5.54: two per-puppet scratch maps (springs read the first; `drawn.w` keeps the second until the next frame)
+    const extra = this.rig.springs ? this.springs.step(solve(this.rig, pose, undefined, this.wSpring), Math.min(dtMs, 50) / 1000) : undefined;
+    const w = solve(this.rig, pose, extra, this.wDraw);
+    const order = drawOrderCached(this.rig, pose);
     const f = this.flip ? -1 : 1;
     const sx = this.s * this.mulX, sy = this.s * this.mulY;
     this.drawn = { w, x, y, f };
@@ -157,8 +160,8 @@ export class Puppet {
           .setRotation(f * t.r)
           .setScale(f * sx, sy)
           .setAlpha(this.alpha)
-          .setDepth(this.depth + i * 0.001)
           .setVisible(true);
+        setDepthIf(img, this.depth + i * 0.001);
         return;
       }
       if (img.texture.key !== rigKey(this.id)) img.setTexture(rigKey(this.id), frame);
@@ -168,8 +171,8 @@ export class Puppet {
         .setRotation(f * t.r)
         .setScale(f * sx, sy)
         .setAlpha(this.alpha)
-        .setDepth(this.depth + i * 0.001)
         .setVisible(true);
+      setDepthIf(img, this.depth + i * 0.001);
     });
     this.flushDrawn();
   }
@@ -214,6 +217,9 @@ export class Puppet {
 
   destroy(): void { this.parts.forEach((i) => i.destroy()); this.parts.clear(); }
 }
+
+/** v0.5.54: Phaser re-sorts the display list on every setDepth; only call it when the depth really changed. */
+function setDepthIf(img: Phaser.GameObjects.Image, d: number): void { if (img.depth !== d) img.setDepth(d); }
 
 /** Stop a game object drawing itself while it keeps its position, body, alpha and tweens (the puppet draws instead). */
 export function hideHost(go: Phaser.GameObjects.GameObject): void {

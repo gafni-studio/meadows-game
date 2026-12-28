@@ -402,6 +402,7 @@ export class WorldScene extends Phaser.Scene {
 
     playerInput(this, time, delta, menu);
     updateHint(this);
+    this.dropsFrame = -1; // v0.5.54: nearbyDrops() is computed once per frame (cache cleared here)
     if (!Game.dead && !menu) for (const d of this.nearbyDrops()) if (!d.picking && this.autoPicks(d)) this.pickupDrop(d);
 
     if (!Game.dead) {
@@ -412,7 +413,12 @@ export class WorldScene extends Phaser.Scene {
     this.player.setAlpha(Game.now < this.hurtFlashUntil && !Game.dead ? (Math.floor(time / 80) % 2 ? 0.35 : 1) : 1);
 
     const target = { x: this.player.x, y: this.player.y, halfW: SPRITES['player.warrior'].w * 0.4, targetable: !Game.dead };
+    // v0.5.54: idle mobs more than 1.5 view-widths from the camera sleep (no AI, no body); they wake inside 1.3
+    const view = this.cameras.main.worldView, camX = view.centerX;
     for (const m of this.monsters) {
+      const far = Math.abs(m.x - camX);
+      if (m.asleep) { if (far > view.width * 1.3) continue; m.wake(); }
+      else if (m.alive && far > view.width * 1.5 && m.state === 'idle') { m.updatePuppet(delta); m.drawUi(); m.sleep(); if (m.asleep) continue; }
       m.updatePuppet(delta);
       const a = m.tick(time, target);
       if (a === 'swing') this.monsterSwings(m);
@@ -1245,10 +1251,17 @@ export class WorldScene extends Phaser.Scene {
   }
 
   // ───────────────────────── interaction ─────────────────────────
+  private dropsFrame = -1;
+  private dropsNear: Drop[] = [];
   private nearbyDrops(): Drop[] {
-    return (this.drops.getChildren() as Drop[]).filter(
-      (d) => Phaser.Math.Distance.Between(d.x, d.y, this.player.x, this.player.y - 20) < ASSUME.pickupRadius,
-    );
+    // v0.5.54: update() clears the stamp at the top of the frame; later callers (hint, prompt) reuse the list unless a drop was
+    // picked / destroyed since (then it is rebuilt, cheap)
+    const n = this.drops.getLength();
+    if (this.dropsFrame === n) return this.dropsNear.filter((d) => d.active);
+    const px = this.player.x, py = this.player.y - 20, r = ASSUME.pickupRadius;
+    this.dropsNear = (this.drops.getChildren() as Drop[]).filter((d) => Phaser.Math.Distance.Between(d.x, d.y, px, py) < r);
+    this.dropsFrame = n;
+    return this.dropsNear;
   }
   /** v0.5.10: walking over a drop picks it up (E still works); what the Hero just dropped from the bag waits for E.
    *  v0.5.53: gear and quest items also wait for E, so the Hero sees them (and their glow) before taking them. */

@@ -99,15 +99,15 @@
     },
     {
       "key": "mp_regen_base",
-      "value": "0.5 MP/s",
+      "value": "1.0 MP/s",
       "notes": "Out of combat and in combat (same in v0).",
-      "num": 0.5
+      "num": 1.0
     },
     {
       "key": "mp_regen_per_spi",
-      "value": "0.15 MP/s",
-      "notes": "Regen = 0.5 + SPI × 0.15.",
-      "num": 0.15
+      "value": "0.2 MP/s",
+      "notes": "Regen = 1.0 + SPI × 0.2. v0.5.54: was 0.5 + 0.15 × SPI.",
+      "num": 0.2
     },
     {
       "key": "attack_formula",
@@ -231,21 +231,21 @@
     },
     {
       "key": "xp_to_next_4",
-      "value": 1440,
-      "notes": "Level 4 → 5. v0.5.12: x2.5 from Lv4 (was 576).",
-      "num": 1440
+      "value": 600,
+      "notes": "Level 4 → 5. v0.5.54: smoothed (was 1440).",
+      "num": 600
     },
     {
       "key": "xp_to_next_5",
-      "value": 1952,
-      "notes": "Level 5 → 6. v0.5.12: x2.5 from Lv4 (was 781).",
-      "num": 1952
+      "value": 1000,
+      "notes": "Level 5 → 6. v0.5.54: smoothed (was 1952).",
+      "num": 1000
     },
     {
       "key": "xp_to_next_6",
-      "value": 2510,
-      "notes": "Level 6 → 7. v0.5.12: x2.5 from Lv4 (was 1004).",
-      "num": 2510
+      "value": 1600,
+      "notes": "Level 6 → 7. v0.5.54: smoothed (was 2510).",
+      "num": 1600
     },
     {
       "key": "xp_to_next_7",
