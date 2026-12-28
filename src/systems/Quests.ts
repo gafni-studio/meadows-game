@@ -342,19 +342,21 @@ export function shouldSpawn(p: P.PlayerData, monsterId: string): boolean {
   return s.step === k.step;
 }
 
-export function onKill(p: P.PlayerData, monsterId: string): void {
+/** Returns quest items the kill drops on the ground (v0.5.53: Live Ember, Stag's Tine wait for E, with a glow). */
+export function onKill(p: P.PlayerData, monsterId: string): string[] {
+  const out: string[] = [];
   const k = KILL_LINE[monsterId];
   if (k) {
     const s = state(p, k.line);
     if (isActive(p, k.line) && (s.step === k.step || ((monsterId === 'bank_cracker' || monsterId === 'cinderback') && s.step >= 2 && s.step <= k.step))) {
       setState(p, k.line, { ...s, killed: true });
       if (monsterId === 'cinderback') {
-        P.addItem(p, 'live_ember', 1);
+        out.push('live_ember');
         Game.toast('Live Ember — take it to Calden', 'rare', 'live_ember');
       }
       // v0.3.0: the first Hollow Stag kill during Antlers in the Mist always gives its antler.
       if (monsterId === 'hollow_stag') {
-        P.addItem(p, 'stag_tine', 1); // v0.5.53: a quest-only tine; the Hollow Antler material stays on the drop table
+        out.push('stag_tine'); // v0.5.53: a quest-only tine; the Hollow Antler material stays on the drop table
         Game.toast('Stag’s Tine — take it to Wren', 'rare', 'stag_tine');
       }
       const giver = npcName(row(k.line, k.step)?.giver);
@@ -391,6 +393,7 @@ export function onKill(p: P.PlayerData, monsterId: string): void {
       Game.save();
     }
   }
+  return out;
 }
 
 /** Reach-a-place checks. */
