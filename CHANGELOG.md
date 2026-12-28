@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.64
+- Bag is a fixed 35-slot grid with a used/35 counter; simultaneous pick-ups reserve slots so the bag can't pass 35; Stash -> Bag blocks at 35/35. See docs/v0.5.64.md.
+
 ## v0.5.63
 - Mire Toad tongue is now a tapered, curved lash with outline, gloss and a droplet splash (cleans up if the toad dies). A hit while climbing now detaches the Hero with gravity and a small sideways nudge: no upward launch. See docs/v0.5.63.md.
 

@@ -1216,9 +1216,26 @@ export class WorldScene extends Phaser.Scene {
     Game.changed();
   }
 
+  /** v0.5.64: slots already promised to drops still flying in (addItem only runs when the tween ends). */
+  private reserveSlot(d: Drop): boolean {
+    const p = Game.player;
+    if (d.itemId === 'copper_coin' || d.itemId === 'silver_coin') return true;
+    const flying = (this.drops.getChildren() as Drop[]).filter((o) => o !== d && o.picking && o.active);
+    const stacks = new Set<string>();
+    let pending = 0;
+    for (const o of flying) {
+      if (o.itemId === 'copper_coin' || o.itemId === 'silver_coin') continue;
+      if (o.inst) pending++;
+      else if ((p.inventory[o.itemId] ?? 0) <= 0 && !stacks.has(o.itemId)) { stacks.add(o.itemId); pending++; }
+    }
+    if (d.inst) return P.bagUsed(p) + pending < P.BAG_CAP;
+    if ((p.inventory[d.itemId] ?? 0) > 0 || stacks.has(d.itemId)) return true;
+    return P.bagUsed(p) + pending < P.BAG_CAP;
+  }
+
   /** Pop up, then fly to the player along a short arc (same bounce-y feel as a drop), then toast. */
   private pickupDrop(d: Drop, delay = 0) {
-    if (!P.canCarry(Game.player, d.itemId, !!d.inst)) { // v0.5.33: 40-slot bag
+    if (!P.canCarry(Game.player, d.itemId, !!d.inst) || !this.reserveSlot(d)) { // v0.5.33: 35-slot bag; v0.5.64: counts in-flight drops
       if (Game.now - this.fullToastAt > 1500) { this.fullToastAt = Game.now; Game.toast(`Inventory full (${P.bagUsed(Game.player)}/${P.BAG_CAP})`, 'warn'); }
       return;
     }

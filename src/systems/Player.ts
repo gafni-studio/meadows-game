@@ -339,7 +339,7 @@ export function evasion(p: PlayerData): number {
 }
 
 // ───────────── bag / storage slots (v0.1.2) ─────────────
-export const BAG_SIZE = 24;
+export const BAG_SIZE = BAG_CAP; // v0.5.64: the grid is exactly the cap (was 24)
 export const STORAGE_SIZE = 30;
 export type Container = 'bag' | 'storage';
 
@@ -372,6 +372,8 @@ export function layout(p: PlayerData, c: Container): (string | null)[] {
   const extra = [...extraStacks, ...extraGear];
   const need = Math.max(size, slots.filter(Boolean).length + extra.length);
   while (slots.length < need) slots.push(null);
+  // v0.5.64: drop empty trailing slots past the grid size (legacy over-cap items stay put)
+  while (slots.length > size && slots[slots.length - 1] === null) slots.pop();
   for (const id of extra) {
     const i = slots.indexOf(null);
     if (i < 0) slots.push(id); else slots[i] = id;
@@ -401,6 +403,8 @@ export function moveSlot(p: PlayerData, from: Container, fromIdx: number, to: Co
     }
     if (dest < 0 || dest >= b.length) dest = b.indexOf(null);
     if (from === to) return true;
+    const swapTarget = dest >= 0 && b[dest] ? p.gearItems[b[dest]!] : undefined;
+    if (to === 'bag' && !swapTarget && bagUsed(p) >= BAG_CAP) return false; // v0.5.64: full bag takes no new slot
     const target = dest >= 0 ? b[dest] : null;
     const tg = target ? p.gearItems[target] : undefined;
     if (tg) {
@@ -432,6 +436,7 @@ export function moveSlot(p: PlayerData, from: Container, fromIdx: number, to: Co
   if (n <= 0) return false;
   const existing = b.indexOf(ref);
   if (existing < 0) {
+    if (to === 'bag' && bagUsed(p) >= BAG_CAP) return false; // v0.5.64
     if (toIdx < 0 || b[toIdx]) toIdx = b.indexOf(null);
     if (toIdx < 0) return false;
     b[toIdx] = ref;
