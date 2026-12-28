@@ -126,14 +126,8 @@ describe('quests and dialogue', () => {
 });
 
 describe('art exists for what the data references', () => {
-  it('every item has an icon', () => {
-    // v0.5.27: the five new weapons only have chibi icons (the old icons/ folder is legacy)
-    const NEW = new Set(['bone', 'sharp_tooth', 'thick_hide', 'iron_ore', 'rune_stone', 'chieftains_sigil', 'diamond', 'ancient_relic', /* v0.5.39: chibi-only icons (no legacy icons/ copy) */ 'oak_wand', 'ember_wand', 'elder_staff', 'greatsword', 'double_axe', 'magic_sword', 'quarterstaff', 'cracked_lantern', /* v0.5.43 */ 'split_chestnut_burr', 'clinging_seed_pods', 'banded_snail_shell', 'wrapped_silk_parcel', 'prayer_candle_stub', 'curled_horn_flake', 'speckled_eggshell', 'patched_goblin_pouch', 'cracked_burial_urn', 'glazed_pottery_shard', /* v0.5.44: chibi-only */ 'grotto_relic', 'sunstone_blade', 'sunstone_vest', 'amber_charm', /* v0.5.53: quest-only items, chibi-only */ 'mouse_pelt', 'clean_wool', 'crow_quill', 'bank_flint', 'polished_stone', 'wisp_glimmer', 'canopy_tendril', 'bog_reed', 'stag_tine', 'rough_scrap', 'forge_stone', 'lamp_flint', 'spirit_mote', 'bottled_spirit', 'boar_pelt', 'tough_hide', 'tanning_scrap', 'grotto_wick']); // v0.5.34
-    const missing = Object.keys(DB.items).filter((id) => !NEW.has(id) && !DB.gear[id]?.unique && !existsSync(`public/art/icons/${id}.png`));
-    expect(missing).toEqual([]);
-  });
   it('v0.4.3: every item has a chibi icon, every mob shot its picture', () => {
-    expect(Object.keys(DB.items).filter((id) => id !== 'ember_wand' /* v0.5.27: aliased to oak_wand in sprites.ts */ && !DB.gear[id]?.unique && !existsSync(`public/art/icons-chibi/${id}.png`))).toEqual([]);
+    expect(Object.keys(DB.items).filter((id) => id !== 'ember_wand' /* v0.5.27: aliased to oak_wand in sprites.ts */ && !DB.gear[id]?.unique && !existsSync(`src/art/icons-chibi/${id}.png`))).toEqual([]);
     for (const m of Object.keys(SHOT_KIND)) expect(existsSync(`public/art/fx-chibi/${m}_shot.png`), m).toBe(true);
   });
   it('v0.4.4: every skill and passive has a chibi icon; chest, East v2 hills and FX sheets are in public/art', () => {
@@ -143,7 +137,6 @@ describe('art exists for what the data references', () => {
       expect(existsSync(`public/art/${f}.png`), f).toBe(true);
   });
   it('every path skill has an icon, every NPC a rig (v0.5.37: no static NPC sprites remain)', () => {
-    for (const id of LIVE_SKILLS) expect(existsSync(`public/art/icons/skill_${id}.png`), id).toBe(true);
     for (const id of Object.keys(DB.npcs)) expect(existsSync(`rigs/${id}/rig.json`) && existsSync(`animations/${id}.json`), id).toBe(true);
   });
   it('v0.5.3: Power Strike rank 1 costs 5 Monster Essence, 2 Training Scrolls (no Copper, v0.5.21c)', () => {

@@ -17,7 +17,7 @@ describe('v0.5.43 junk drops', () => {
       const it = DB.items[id];
       expect(it?.sellable_only, id).toBe(true);
       expect(it.sell_price, id).toBeGreaterThanOrEqual(12);
-      expect(existsSync(`public/art/icons-chibi/${id}.png`), id).toBe(true);
+      expect(existsSync(`src/art/icons-chibi/${id}.png`), id).toBe(true);
     }
     expect(DB.items.split_chestnut_burr.sell_price).toBe(12);
     expect(DB.items.glazed_pottery_shard.sell_price).toBe(34);
