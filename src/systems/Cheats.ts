@@ -26,6 +26,9 @@ const scene = () => {
   return Game.scene;
 };
 
+/** v0.5.59: `id (Display Name)` for every area, read from map_layout. */
+function areaList(): string { return Object.keys(AREAS).map((k) => `${k} (${DB.areas[k]?.name ?? k})`).join(', '); }
+
 export const COMMANDS: Record<string, Cmd> = {
   whodrops: {
     usage: 'whodrops <item>', help: 'List monsters (and area) that drop an item, with chance and qty. Partial names ok.',
@@ -169,10 +172,14 @@ export const COMMANDS: Record<string, Cmd> = {
     },
   },
   tp: {
-    usage: 'tp <area>', help: `Teleport (${Object.keys(AREAS).join(', ')})`, cheat: true,
-    run: ([a]) => {
-      const area = Object.keys(AREAS).find((k) => k === a || k.startsWith(a ?? '#'));
-      if (!area) throw new Error(`Unknown area. Areas: ${Object.keys(AREAS).join(', ')}`);
+    usage: 'tp <area>', help: `Teleport by id or name (${areaList()})`, cheat: true,
+    run: (args) => {
+      // v0.5.59: ids and display names come from map_layout, so renamed areas never go stale.
+      const a = args.join(' ').toLowerCase().replace(/[’']/g, '');
+      const ids = Object.keys(AREAS);
+      const norm = (k: string) => (DB.areas[k]?.name ?? '').toLowerCase().replace(/[’']/g, '');
+      const area = ids.find((k) => k === a || norm(k) === a) ?? ids.find((k) => a && (k.startsWith(a) || norm(k).startsWith(a)));
+      if (!area) throw new Error(`Unknown area. Areas: ${areaList()}`);
       scene().travel(area);
       return `→ ${DB.areas[area]?.name ?? area}`;
     },

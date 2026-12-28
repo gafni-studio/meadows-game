@@ -637,6 +637,16 @@ export class WorldScene extends Phaser.Scene {
     else Game.toast('Empty slot', 'info');
   }
 
+  /** v0.5.59: key still held: recast a hotbar skill once it is ready and castable (silent: no toasts, no buffering). Potions never repeat. */
+  holdRecast(slot: number): void {
+    const id = Sk.barOf(Game.player)[slot];
+    if (!id || !Sk.isHotbarSkill(id) || Game.dead) return;
+    const s = Sk.skill(id);
+    if (!s || !Sk.known(Game.player, id)) return;
+    if ((Game.cooldowns[id] ?? 0) > Date.now() || Game.now < this.swingReadyAt || Game.player.mp < s.mp_cost) return;
+    this.useSkill(id, true);
+  }
+
   /** v0.5.18: a skill press up to 150 ms early is kept and fires the moment it is ready (`buffered` = this is that retry). */
   useSkill(id: string, buffered = false): boolean {
     const s = Sk.skill(id);
@@ -1058,7 +1068,7 @@ export class WorldScene extends Phaser.Scene {
     // v0.2.6: the first Ember Beetle killed at level 6+ (once Ember in the Scale can start) always drops a Smoldering Scale
     // (once per character); v0.2.9: the same for the first Burrow Mole at level 5+ and a Cracked Bank Stone, so a ready
     // player can never be locked out of those quests.
-    if (['ember_beetle', 'cinderback'].includes(m.def.id) && p.level >= 6 && Q.isDone(p, 'ql_crack') && !p.questFlags.scale_seen && !(p.inventory.smoldering_scale ?? 0)
+    if (['ember_beetle', 'cinderback'].includes(m.def.id) && Q.isDone(p, 'ql_crack') && !p.questFlags.scale_seen && !(p.inventory.smoldering_scale ?? 0)
       && !rolled.some((d) => d.itemId === 'smoldering_scale')) {
       rolled.push({ itemId: 'smoldering_scale', qty: 1, rare: true });
     }
