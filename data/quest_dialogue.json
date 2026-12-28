@@ -12,15 +12,16 @@
         "Ah — a new face at the gate. Welcome to Sunfield.",
         "Small place. Good people. Everyone here knows one thing worth knowing.",
         "See the mark over a head? That one’s got something for you.",
-        "Here, five Copper. Mara at the counter will show you what it buys."
+        "Here’s something to help you start your adventure. Mara at the counter will show you how the shop works."
       ]
     },
     {
       "key": "ql_intro:2:ok",
       "lines": [
-        "Pell sent you? Then you’ve got five Copper and no idea what to do with it.",
+        "Pell sent you? Then you’ve got five Copper and no idea what to do with it. Everyone does, the first day.",
         "Strawberries are five. Buy one. That’s how a shop works.",
-        "And bring me your junk. Bones, pegs, shiny bits. I pay fair. I don’t buy what you need."
+        "Bring me your junk: pegs, shiny bits. Sunfield has traded in odds and ends since before the well was dug. I pay fair.",
+        "I don’t buy materials you’ll need. Keep the wool, fur and stone. The Paths will ask for them."
       ]
     },
     {
@@ -33,10 +34,10 @@
     {
       "key": "ql_intro:6:ok",
       "lines": [
-        "Everything out there carries a little of where it came from. Nature. Elemental. Basic, for the plain blows.",
+        "Everything in the Meadows carries a little of where it came from. Nature. Elemental. Basic, for the plain blows.",
         "Kill enough, and that becomes essence. Essence is how a skill takes root.",
-        "Training is done right here with me. Ila runs the essence bench in town, but she won’t see you before you’re level 5.",
-        "Tamsin is counting something by the well. She always is. Come back to me after."
+        "Training is done right here with me. Ila runs the essence bench in town, but she won’t see you until you are strong enough.",
+        "Tamsin is counting something by the well. She always is. Spend your first point, ask her what it means, then come back to me."
       ]
     },
     {
@@ -48,7 +49,7 @@
     {
       "key": "ql_warrior:1:ok",
       "lines": [
-        "Every Hero walks a Path. The Warrior’s is mine to teach.",
+        "Every Hero walks a Path. Sunfield was raised by people who chose one: Nature, Elemental, Warrior. The Warrior’s is mine to teach.",
         "It starts with a swing. Not a pretty one. An honest one.",
         "Three blows on the post. Each one has to land hard: 15 or more, or it doesn’t count. Level up if you must."
       ]
@@ -77,7 +78,7 @@
       "key": "ql_warrior:5:done",
       "lines": [
         "That’s a Warrior’s first day.",
-        "Here’s your Path. Power Strike is its first step — Monster Essence, a few scrolls, a little Copper, and it’s yours.",
+        "Here’s your Path. Power Strike is its first step: Monster Essence and a few Training Scrolls, and it’s yours.",
         "Walk it as far as you like."
       ]
     },
@@ -106,21 +107,21 @@
     {
       "key": "ql_warm_coat:1:ok",
       "lines": [
-        "Winter’s three months off and my stock is thin. Wool and fur are what I’m short of.",
-        "Eight Wool from the sheep, twelve Fur from the mice. I don’t need a flock. A coat’s worth.",
+        "Winter’s three months off and my stock is thin. Wool is what I’m short of.",
+        "Twelve Wool from the sheep. I don’t need a flock. A coat’s worth.",
         "You’ll be paid in more than Copper. I count, but I’m not cruel."
       ]
     },
     {
       "key": "ql_warm_coat:2:wait",
       "lines": [
-        "Eight and twelve, Hero. I counted the sheep myself."
+        "Twelve Wool, Hero. I counted the sheep myself."
       ]
     },
     {
       "key": "ql_warm_coat:2:done",
       "lines": [
-        "Good wool. Thick fur. That’ll keep a blow off your ribs.",
+        "Good wool. Thick and tight. That’ll keep a blow off your ribs.",
         "Not a knight’s coat. A good one.",
         "If you ever want to sell me junk, the shop is still here."
       ]

@@ -52,6 +52,8 @@ export function offerHtml(c: Q.OfferCard): string {
 
 /** v0.5.40: casual chat rotates through the NPC's lines (two pages at a time) so it is never the same greeting twice in a row. */
 const chatAt: Record<string, number> = {};
+/** v0.5.50: NPCs whose whole greeting is one conversation (Tamsin's STR / INT / AGI / SPI talk must not be split across two chats). */
+const CHAT_WHOLE = new Set(['tamsin']);
 function chatPool(npc: string): string[] {
   const g = Q.greeting(npc);
   return g?.pages ?? (DB.npcs?.[npc]?.desc ? [DB.npcs[npc].desc as string] : []);
@@ -62,7 +64,7 @@ export function chatTalk(npc: string): Q.TalkResult | null {
   const pool = chatPool(npc);
   if (!pool.length) return null;
   const i = chatAt[npc] ?? 0;
-  const take = Math.min(2, pool.length);
+  const take = CHAT_WHOLE.has(npc) ? pool.length : Math.min(2, pool.length);
   chatAt[npc] = (i + take) % pool.length;
   const pages = Array.from({ length: take }, (_, k) => pool[(i + k) % pool.length]);
   return { speaker: DB.npcs?.[npc]?.name ?? npc, npc, pages };

@@ -2,6 +2,11 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.52
+- Early-game dialogue and objectives: Pell's gift line, Mara's junk line (no Bones; she won't buy materials you need), plainer objectives (no keybinds), Path lore from Calden, "until you are strong enough" instead of a level number.
+- Tamsin's Chat now explains STR, INT, AGI and SPI in one conversation; Calden's Power Strike line names Monster Essence and Training Scrolls only.
+- Wool Before Winter: 12 Wool, no Fur. Rage (The Bargain of Rage) starts only after Power Strike rank 1.
+
 ## v0.5.51
 - Lag pass 4: WebGL context no longer uses a 4x MSAA 1080p back buffer (`antialiasGL: false`) and asks for the high-performance GPU; HUD repaints at 20 Hz instead of every frame; `scripts/perf.mjs` reports JS time per frame. Software-GL frame time -20..24%; see `docs/v0.5.51.md`.
 

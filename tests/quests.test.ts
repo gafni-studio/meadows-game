@@ -146,7 +146,9 @@ describe('quests appear gradually (v0.2.9)', () => {
     playWarrior(p);
     expect(at(p, 2)).toEqual([]);
     expect(at(p, 3)).toEqual(['ql_dirt_path', 'ql_warm_coat']);
-    expect(at(p, 4)).toEqual(['ql_blood', 'ql_dirt_path', 'ql_warm_coat']);
+    expect(at(p, 4)).toEqual(['ql_dirt_path', 'ql_warm_coat']); // v0.5.48: Rage waits for Power Strike rank 1
+    p.skillRanks.power_strike = 1;
+    expect(at(p, 4)).toEqual(['ql_blood', 'ql_dirt_path', 'ql_magician', 'ql_warm_coat']);
     Q.markDone(p, 'ql_dirt_path');
     expect(at(p, 4)).not.toContain('ql_quiet_work'); // v0.5.27: Ila's lessons start at level 5
     expect(at(p, 4)).not.toContain('ql_dirt_keeps');
@@ -350,8 +352,8 @@ describe('v0.5.14 playtest fixes', () => {
     Q.migrateQuests(q);
     expect(step(q, 'ql_intro').step).toBe(8);
   });
-  it('Wool Before Winter needs 8 wool and 12 fur; the shop marks quest items', () => {
-    expect(COLLECT['ql_warm_coat:2']).toEqual({ wool: 8, fur: 12 });
+  it('Wool Before Winter needs 12 wool and no fur; the shop marks quest items', () => {
+    expect(COLLECT['ql_warm_coat:2']).toEqual({ wool: 12 });
     const { p } = freshHero();
     expect(Q.questNeedsItem(p, 'fur')).toBe(false);
   });
