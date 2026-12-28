@@ -317,6 +317,11 @@ export function settleIntroPoint(p: P.PlayerData, silent = false): void {
 }
 
 /** v0.5.14: true when an active quest step needs this item (shop mark): the intro Strawberry, or a collect/preview item. */
+/** v0.5.53: an item that some quest step asks you to bring (shown as "Quest Item" instead of "Junk"). */
+export function isQuestItem(itemId: string): boolean {
+  return Object.values(COLLECT).some((m) => (m[itemId] ?? 0) > 0);
+}
+
 export function questNeedsItem(p: P.PlayerData, itemId: string): boolean {
   if (introAction(p) === 'buy_strawberry' && itemId === 'strawberry') return true;
   return LINES.some((line) => {
