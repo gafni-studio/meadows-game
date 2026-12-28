@@ -102,6 +102,7 @@ const { makeGear } = await import('../src/systems/Gear');
 const { HIT, HIT_MONSTER, MONSTER_FEEL, MONSTER_SCALE, SKILL_SCHOOL, SWING_LOCK_MS, AFFINITY } = await import('../src/data/assumptions');
 const { isTwoHanded, TWO_HAND_CD_MUL } = await import('../src/systems/weaponClass');
 type PlayerData = import('../src/systems/Player').PlayerData;
+type EquipSlot = import('../src/systems/Player').EquipSlot;
 
 const stag = DB.monsters[BOSS_ID];
 const feel = MONSTER_FEEL[BOSS_ID];
@@ -139,7 +140,7 @@ function makePlayer(b: Build, v: Variant, extra: Extra = {}): PlayerData {
   for (const id of b.gear) {
     const g = makeGear(id, { mode: 'mid', magic: false });
     p.gearItems[g.uid] = g;
-    p.equipment[DB.gear[id].slot as P.EquipSlot] = g.uid;
+    p.equipment[DB.gear[id].slot as EquipSlot] = g.uid;
   }
   const w = p.gearItems[p.equipment.weapon!];
   if (extra.mpAffix) w.affixes.push({ stat: 'mp', value: extra.mpAffix } as never);
@@ -151,17 +152,14 @@ function makePlayer(b: Build, v: Variant, extra: Extra = {}): PlayerData {
 
 // ── incoming: what the Stag does to the player ──
 function incoming(p: PlayerData, buffs: string[]) {
-  const rageDef = buffs.includes('rage') ? Sk.rageFlat(RANK_CAP).def : 0;
-  const dig = buffs.includes('dig_in');
-  const shield = buffs.includes('mana_shield') ? Sk.manaShieldPct(p) : 0;
-  const def = C.levelDefense(Math.max(0, P.defense(p) * (dig ? 1.5 : 1) - rageDef), stag.level, p.level);
-  const avg = quad(() => {
-    let d = C.incomingDamage(C.rollMonsterAttack(stag.attack, stag.attack_min, stag.attack_max), def, 0, stag.level, p.level);
-    if (shield && d > 0) d = Math.max(1, d - Math.floor((d * shield) / 100)); // same as WorldScene.monsterSwings
-    return d;
-  }, 0, 1);
+  // v0.5.75: Rage and Dig In are shares of defense, added together (WorldScene.monsterSwings)
+  const defMul = 1 + (buffs.includes('dig_in') ? Sk.digInNumbers(p).defPct : 0) / 100 - (buffs.includes('rage') ? Sk.rageNumbers(p).defPct : 0) / 100;
+  const def = C.levelDefense(Math.max(0, P.defense(p) * defMul), stag.level, p.level);
+  const avg = quad(() => C.incomingDamage(C.rollMonsterAttack(stag.attack, stag.attack_min, stag.attack_max), def, 0, stag.level, p.level), 0, 1);
   const hitPct = C.hitChance(stagAcc, P.evasion(p), stag.level, p.level, HIT_MONSTER);
-  const hits = P.maxHp(p) / avg; // landed hits the Hero survives
+  // v0.5.75: Mana Shield is a finite layer on top of HP (buff lasts the fight, shield absorbs first)
+  const shield = buffs.includes('mana_shield') ? Sk.manaShieldAmount(p) : 0;
+  const hits = (P.maxHp(p) + shield) / avg; // landed hits the Hero survives
   return { avg, hitPct, hits, secs: (hits / (hitPct / 100)) * (STAG_SWING_MS / 1000) };
 }
 
@@ -172,7 +170,7 @@ function actions(p: PlayerData, rage: boolean, key: string): Act[] {
   const ck = key + (rage ? '+r' : '');
   const hit = actCache.get(ck);
   if (hit) return hit;
-  const rageAtk = rage ? Sk.rageFlat(RANK_CAP).atk : 0;
+  const rageAtk = (base: number) => (rage ? Math.round((base * Sk.rageNumbers(p).atkPct) / 100) : 0); // v0.5.75: % of base attack
   const hitP = C.hitChance(P.accuracy(p), stagEva, p.level, stag.level, HIT) / 100;
   const crit = P.critChance(p);
   const cdMul = isTwoHanded(p.equipment.weapon ? p.gearItems[p.equipment.weapon].itemId : undefined) ? TWO_HAND_CD_MUL : 1;
@@ -180,7 +178,7 @@ function actions(p: PlayerData, rage: boolean, key: string): Act[] {
     const aff = C.affinityOf(BOSS_ID, school as never);
     const bonus = 1 + P.schoolDamagePct(p, school ?? 'basic') / 100;
     return hitP * quad(() => {
-      let d = C.computeHit(atk + rageAtk, mul, stag.defense, 0, 0, p.level, stag.level).dmg; // crit weighted by quad()
+      let d = C.computeHit(atk + rageAtk(atk), mul, stag.defense, 0, 0, p.level, stag.level).dmg; // crit weighted by quad()
       if (aff === 'weak') d = C.weakDamage(d);
       if (aff === 'immune') d = 0;
       return Math.round(d * bonus);
@@ -275,7 +273,7 @@ const wins = (k: (r: Row) => number) => rows.filter((r) => k(r) < r.surviveS).le
 console.log(`Scenarios that kill the Stag before dying: normal HP ${wins((r) => r.ttkNormal)} / ${rows.length}, quest half-HP ${wins((r) => r.ttkHalf)} / ${rows.length}`);
 
 // ── attribute value: +1 point of each stat, per build's first variant, best rotation and all buffs the build can use ──
-const bestKill = (b: Build, p: PlayerData, buffs: string[], mul: number) => Math.min(...rotations.map((r) => killTime(p, `v|${Math.random()}`, buffs, r.order, stag.hp * mul)));
+const bestKill = (p: PlayerData, buffs: string[], mul: number) => Math.min(...rotations.map((r) => killTime(p, `v|${Math.random()}`, buffs, r.order, stag.hp * mul)));
 console.log('\n=== Attribute value: +1 point (first spread of each build, all its buffs, best rotation) ===');
 console.log(`${pad('build', 10)} ${pad('stat', 7)} ${pad('+HP', 4)} ${pad('+MP', 4)} ${pad('+DEF', 5)} ${pad('survive', 20)} kill normal / half  (negative = faster)`);
 const mpVsHp: string[] = [];
@@ -283,7 +281,7 @@ const pc = (a: number, z: number) => (Number.isFinite(a) && Number.isFinite(z) ?
 for (const b of BUILDS) {
   const v = b.variants[0];
   const buffs = BUFF_COMBOS.filter((c) => c.every((x) => b.buffs.includes(x))).at(-1)!;
-  const measure = (p: PlayerData) => ({ surv: incoming(p, buffs).secs, k: HP_CASES.map((h) => bestKill(b, p, buffs, h.mul)), hp: P.maxHp(p), mp: P.maxMp(p), def: P.defense(p) });
+  const measure = (p: PlayerData) => ({ surv: incoming(p, buffs).secs, k: HP_CASES.map((h) => bestKill(p, buffs, h.mul)), hp: P.maxHp(p), mp: P.maxMp(p), def: P.defense(p) });
   const base = measure(makePlayer(b, v));
   for (const st of ['STR', 'INT', 'SPI', 'AGI'] as const) {
     const m = measure(makePlayer(b, { ...v, stats: { ...v.stats, [st]: (v.stats[st] ?? 0) + 1 } }));
@@ -292,7 +290,7 @@ for (const b of BUILDS) {
   // Isolate the pools: +2 HP (what 1 STR gives) vs +5 MP (what 1 INT gives), no attack change.
   const hpOnly = measure(makePlayer(b, v, { hpAffix: f('hp_per_str') }));
   const mpOnly = measure(makePlayer(b, v, { mpAffix: f('mp_per_int') }));
-  mpVsHp.push(`${pad(b.name, 10)} +${f('hp_per_str')} max HP = +${((f('hp_per_str') / base.hp) * 100).toFixed(1)}% HP pool, survive ${pc(hpOnly.surv, base.surv)}   |   +${f('mp_per_int')} max MP = +${((f('mp_per_int') / base.mp) * 100).toFixed(1)}% MP pool, kill time ${pc(mpOnly.k[0], base.k[0])} (normal) / ${pc(mpOnly.k[1], base.k[1])} (half)`);
+  mpVsHp.push(`${pad(b.name, 10)} +${f('hp_per_str')} max HP = +${((f('hp_per_str') / base.hp) * 100).toFixed(1)}% HP pool, survive ${pc(hpOnly.surv, base.surv)}   |   +${f('mp_per_int')} max MP = +${((f('mp_per_int') / base.mp) * 100).toFixed(1)}% MP pool, survive ${pc(mpOnly.surv, base.surv)} (Mana Shield layer), kill time ${pc(mpOnly.k[0], base.k[0])} (normal) / ${pc(mpOnly.k[1], base.k[1])} (half)`);
 }
 console.log('\n=== INT +5 MP vs STR +2 HP (pool effect only, attack bonus excluded) ===');
 mpVsHp.forEach((l) => console.log(l));
