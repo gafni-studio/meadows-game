@@ -49,3 +49,18 @@ export function respec(p: PlayerData): number {
   p.hp = Math.min(p.hp, maxHp(p)); p.mp = Math.min(p.mp, maxMp(p)); // the STR / INT bonus is gone
   return n;
 }
+
+/** v0.5.69: a Copper price as icons: whole Silver first ("1 [silver]"), then the Copper left over ("1 [silver] 200 [copper]"). */
+export function priceHtml(copper: number, icon: (id: string) => string): string {
+  const s = Math.floor(copper / COPPER_PER_SILVER), c = copper % COPPER_PER_SILVER;
+  const img = (id: string, alt: string) => `<img class="pc" src="${icon(id)}" alt="${alt}">`;
+  const parts: string[] = [];
+  if (s > 0) parts.push(`${s}${img('silver_coin', 'Silver')}`);
+  if (c > 0 || s === 0) parts.push(`${c}${img('copper_coin', 'Copper')}`);
+  return parts.join(' ');
+}
+/** v0.5.69: the same price as plain text for toasts ("1 Silver 200 Copper"). */
+export function priceText(copper: number): string {
+  const s = Math.floor(copper / COPPER_PER_SILVER), c = copper % COPPER_PER_SILVER;
+  return [s > 0 ? `${s} Silver` : '', c > 0 || s === 0 ? `${c} Copper` : ''].filter(Boolean).join(' ');
+}

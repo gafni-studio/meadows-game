@@ -375,6 +375,12 @@ export function layout(p: PlayerData, c: Container): (string | null)[] {
   const extra = [...extraStacks, ...extraGear];
   const need = Math.max(size, slots.filter(Boolean).length + extra.length);
   while (slots.length < need) slots.push(null);
+  // v0.5.69: pull items parked past the grid size into empty slots inside it, so the grid is exactly `size` unless truly over cap
+  for (let i = size; i < slots.length; i++) {
+    if (!slots[i]) continue;
+    const j = slots.indexOf(null);
+    if (j >= 0 && j < size) { slots[j] = slots[i]; slots[i] = null; }
+  }
   // v0.5.64: drop empty trailing slots past the grid size (legacy over-cap items stay put)
   while (slots.length > size && slots[slots.length - 1] === null) slots.pop();
   for (const id of extra) {
