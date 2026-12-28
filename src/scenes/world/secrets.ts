@@ -18,7 +18,7 @@ export function buildSecrets(scene: WorldScene): void {
   for (const s of scene.geo.secrets ?? []) {
     const y = scene.groundY - (s.y ?? 0) * TILE;
     // the shimmer sits low in the doorway / on the shrine's lamp, hidden until the Hero is near
-    const glow = scene.add.circle(s.x * TILE, y - (s.prop === 'lantern_shrine' ? 46 : 22), 3, 0xfff2a8, 0.9).setDepth(3).setVisible(false);
+    const glow = scene.add.circle(s.x * TILE, y - (s.prop === 'lantern_shrine' ? 46 : s.prop === 'forest_shrine_altar' ? 40 : 22), 3, 0xfff2a8, 0.9).setDepth(3).setVisible(false);
     scene.tweens.add({ targets: glow, alpha: 0.25, scale: 1.8, yoyo: true, repeat: -1, duration: 700 });
     if (s.label) { // v0.5.37: a sealed spoke arch is named over its top (the gate art is 442 kit px tall)
       scene.worldLabels.push(scene.add.text(s.x * TILE, y + 4 - 442 * ART - 4, s.label, { fontFamily: 'monospace', fontSize: '11px', color: '#ffd7a0', stroke: '#000', strokeThickness: 3 })

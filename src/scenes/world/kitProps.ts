@@ -16,7 +16,7 @@ import type { WorldScene } from '../WorldScene';
 const PROPS = ['barrel', 'bush_berries', 'bush_round', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'crate', 'fence', 'flowers_pink', 'flowers_white',
   'lamp_post', 'practice_post_v3', 'practice_post_v3_hit1', 'practice_post_v3_hit2', 'practice_post_v3_hit3', 'rock_large', 'rocks_small', 'bank_rock', 'clod', 'river_stones', 'shop_goods', 'shop_market', 'signpost', 'tree_blossom', 'tree_round', 'tree_tall', 'well',
   'farm_gate_v2', 'haystack', 'hay_bale', 'scarecrow', 'water_trough', 'oak_old', 'camp_tent', 'campfire', 'oak_dark', 'fern', 'mushrooms', 'reeds', 'dead_tree',
-  'hollow_oak', 'ruined_arch', 'lantern_shrine'];
+  'hollow_oak', 'ruined_arch', 'lantern_shrine', 'forest_shrine_altar'];
 
 /** x in kit px (Town, West) or, for `tiles` kits, in tiles; h = height in tiles of the surface the prop stands on (v0.5.6). */
 type Prop = [name: string, x: number, h?: number];
