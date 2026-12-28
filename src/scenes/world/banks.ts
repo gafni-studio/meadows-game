@@ -1,3 +1,4 @@
+import { deferBackdrop } from './backdrops';
 import Phaser from 'phaser';
 import { TILE } from '../../data/assumptions';
 import { ART } from '../../view';
@@ -21,8 +22,8 @@ export const caveTint = (scene: WorldScene): number | undefined => (scene.geo.ki
 
 export function preloadBanks(scene: Phaser.Scene): void {
   for (const n of BANKS_TILES) scene.load.image(`banks.${n}`, `art/banks/${n}.png`);
-  for (const n of ['far', 'near']) scene.load.image(`banks.${n}`, `art/banks/${n}.png`);
-  scene.load.image('banks.cave', 'art/banks/cave.jpg');
+  for (const n of ['far', 'near']) deferBackdrop(`banks.${n}`, `art/banks/${n}.png`); // v0.5.45: loaded per area
+  deferBackdrop('banks.cave', 'art/banks/cave.jpg');
 }
 
 /** River x ranges (world units): the base ground uses river_bed there and no front grass. */

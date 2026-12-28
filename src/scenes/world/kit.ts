@@ -3,6 +3,7 @@ import { TILE } from '../../data/assumptions';
 import { ART, OFFX, OFFY, VIEW_W, restScrollY } from '../../view';
 import type { WorldScene } from '../WorldScene';
 import { caveTint, preloadBanks, riverSpans, riverBed, riverFront, rootClimb } from './banks';
+import { deferBackdrop } from './backdrops';
 import { preloadWood, bogSpans, bogBed, bogFront, vineClimb } from './wood';
 
 /**
@@ -44,17 +45,18 @@ const DEPTH = { sky: -30, far: -20, near: -10, base: 1, under: 1.9, platform: 2,
 export function preloadKits(scene: Phaser.Scene): void {
   preloadBanks(scene); // v0.5.5: Dirt Banks has its own piece list
   preloadWood(scene); // v0.5.6
-  for (const n of SOL_TILES) scene.load.image(`solhaven.${n}`, `art/solhaven_kit/${n}.png`); // v0.5.37b: no grass_front, rope or portal pieces
-  for (const n of RIDGE_TILES) scene.load.image(`ridge.${n}`, `art/sunlit_ridge_kit/${n}.png`); // v0.5.38
-  for (const n of RIDGE_TILES.concat(['sky', 'far'])) scene.load.image(`grotto.${n}`, `art/weeping_grotto_kit/${n}.png`);
-  scene.load.image('pasture.near', 'art/pasture/near-hills.png');
+  const bd = (key: string, file: string) => (/\.(sky|far|near)$/.test(key) ? deferBackdrop(key, file) : scene.load.image(key, file)); // v0.5.45: the big pictures load per area
+  for (const n of SOL_TILES) bd(`solhaven.${n}`, `art/solhaven_kit/${n}.png`); // v0.5.37b: no grass_front, rope or portal pieces
+  for (const n of RIDGE_TILES) bd(`ridge.${n}`, `art/sunlit_ridge_kit/${n}.png`); // v0.5.38
+  for (const n of RIDGE_TILES.concat(['sky', 'far'])) bd(`grotto.${n}`, `art/weeping_grotto_kit/${n}.png`);
+  deferBackdrop('pasture.near', 'art/pasture/near-hills.png');
   for (const id of (Object.keys(PREFIX) as KitId[]).filter((k) => !OWN_PRELOAD.has(k))) {
     const p = PREFIX[id];
     for (const n of TILES) if (id !== 'meadow_town' || !FLAT.has(n)) scene.load.image(`${p}.${n}`, `art/${p}/${n}.png`);
-    scene.load.image(`${p}.sky`, `art/${p}/sky-deband.webp`); // art: de-banded West/East/Town skies (lossless WebP)
+    deferBackdrop(`${p}.sky`, `art/${p}/sky-deband.webp`); // art: de-banded West/East/Town skies (lossless WebP)
     const v2 = id === 'meadow_east' ? '-v2' : ''; // v0.4.4: East's v2 hills tile straight
-    scene.load.image(`${p}.far`, `art/${p}/far-hills${v2}.png`);
-    scene.load.image(`${p}.near`, `art/${p}/near-hills${v2}.png`);
+    deferBackdrop(`${p}.far`, `art/${p}/far-hills${v2}.png`);
+    deferBackdrop(`${p}.near`, `art/${p}/near-hills${v2}.png`);
   }
 }
 /** v0.5.5: Dirt Banks has no portal piece of its own: West uses Meadow West's, the cave Meadow East's. */
@@ -79,6 +81,11 @@ const img = (scene: WorldScene, key: string, x: number, y: number, depth: number
   const tint = caveTint(scene);
   return tint === undefined ? i : i.setTint(tint);
 };
+
+/** v0.5.45: the picture keys an area's kit draws as backdrop (the cave is one fixed picture). */
+export function kitBackdropKeys(kit: KitId, cave: boolean): string[] {
+  return kit === 'dirt_banks' && cave ? ['banks.cave'] : backdrop(kit);
+}
 
 /** Sky and two hill layers, tiled sideways. v0.4.4: all three kits tile straight (East's -v2 hills
  *  continue edge to edge); the sky does not tile, so it stays fixed. */

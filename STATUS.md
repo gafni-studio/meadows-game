@@ -3,7 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
-- **v0.5.45** (branch `claude/issue-132-20261228-0904`): lag pass: puppet per-frame allocation cut, off-screen mob culling. Only `npm run verify`; no FPS numbers yet. See `docs/v0.5.45.md`.
+- **v0.5.45** (lag pass: puppet allocation cut, off-screen mob culling, per-area backdrop loading (GPU texture memory 91 -> 50 Mpx). Headless numbers in the doc. See `docs/v0.5.45.md`.
 - **v0.5.44** (branch `art/v0.5.44-pilgrims-ascent`, PR #131): Pilgrim's Ascent on current main (Pilgrim's Road, Cairn Ridge, Weeping Grotto), Crag Ram + Ridge Hawk rigs, junk drops, Torin's forge. Only `npm run verify`; not checked by eye (hawk height, kit joins, ladders, forge window). See `docs/v0.5.44.md`.
 - **v0.5.43** (branch `art/v0.5.43-whisperwood-quests-junk`, PR #130): ten junk items + drops, Forest Shrine altar, Silk in the Veil, The Cold Shrine, Carry the Warning East, four Solhaven side quests, Mire Toad Fiber fix. Only `npm run verify`; not checked by eye (altar placement). Glazed Pottery Shard and the three Pilgrim's Ascent / Old Quarry items have no source until those monsters exist. See `docs/v0.5.43.md`.
 - **v0.5.42** (branch `claude/issue-128-20261227-2259`): unified menus: shared tab bar, rarity tiles + gear diff, paper-doll Hero sheet, skill badges, Settings tab. Only `npm run verify`; not checked by eye (1080p / 720p). See `docs/v0.5.42.md`.
