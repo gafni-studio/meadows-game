@@ -1328,7 +1328,7 @@ export class Hud {
       <div class="cs-right"><p class="pts-line">Level ${p.level} Hero · ${p.unspent ? `<span class="pts big">▲ ${p.unspent} point${p.unspent > 1 ? 's' : ''} to spend</span>` : 'No points to spend'}</p>
       <div class="statlist">${coreStatsHtml(p)}</div>${derivedHtml(p)}
       ${(Game.buffs.rage ?? 0) > Date.now() ? `<div class="muted">Rage: +${rage.atk} attack / -${rage.def} defense (active)</div>` : ''}
-      ${gearBits.length ? `<div class="muted equip-total">From gear: ${esc(gearBits.join(' · '))}</div>` : ''}${syn}</div></div>${hint('Enter +1 point')}`;
+      ${gearBits.length ? `<div class="muted equip-total">From gear: ${esc(gearBits.join(' · '))}</div>` : ''}${syn}</div></div>`;
     paintHeroDoll(Game.scene, document.querySelector<HTMLCanvasElement>('#p-stats canvas.doll-cv')); // v0.5.42: live rig, so gear changes show at once
     if (selSlot) { const el = document.querySelector<HTMLElement>(`#p-stats [data-dollslot="${selSlot}"]`); if (el) this.renderPreview('stats', el); }
   }

@@ -158,13 +158,13 @@ canvas.doll-cv { width: 240px; height: 300px; max-width: 100%; background: trans
 #ui #p-shop .split .grid { max-height: 520px; }
 
 /* v0.5.47: flat green panel buttons (no chunky dark lower edge of the border art); wood, danger, primary and secondary keep their own looks */
-#ui .panel button:not(.tile):not(.statrow):not(.x):not(.pnode):not(.qt-x):not(.mtab):not(.primary):not(.secondary):not(.danger):not([data-key="back"]):not([data-key="no"]):not([data-key="resume"]):not([data-act="sort"]):not(.obj-btn):not(.pv-btns button):not(.step):not(.sr-wide) {
+#ui .panel button:not(.tile):not(.statrow):not(.x):not(.pnode):not(.qt-x):not(.mtab):not(.primary):not(.secondary):not(.danger):not([data-key="back"]):not([data-key="no"]):not([data-key="resume"]):not([data-act="sort"]):not(.obj-btn):not(.pv-btns button):not(.step):not(.sr-wide):not(.doll-slot):not(.doll-cell):not(.jr-tab):not(.jr-row):not(.jr-pinbtn):not(.menutabs button):not(.bagtabs button):not(.tabs button):not(.dlg-opts button):not(.kquick):not(.locked-btn) {
   border-image: none; border: 2px solid #3b6f33; border-radius: 8px; background: linear-gradient(#6aaa55, #4a8a3c); color: #fffbe8; padding: 0 14px; box-shadow: inset 0 1px 0 #ffffff44; }
-#ui .panel button:not(.tile):not(.statrow):not(.x):not(.pnode):not(.qt-x):not(.mtab):not(.primary):not(.secondary):not(.danger):not([data-key="back"]):not([data-key="no"]):not([data-key="resume"]):not([data-act="sort"]):not(.obj-btn):not(.pv-btns button):not(.step):not(.sr-wide):hover { background: linear-gradient(#78b862, #569a47); }
+#ui .panel button:not(.tile):not(.statrow):not(.x):not(.pnode):not(.qt-x):not(.mtab):not(.primary):not(.secondary):not(.danger):not([data-key="back"]):not([data-key="no"]):not([data-key="resume"]):not([data-act="sort"]):not(.obj-btn):not(.pv-btns button):not(.step):not(.sr-wide):not(.doll-slot):not(.doll-cell):not(.jr-tab):not(.jr-row):not(.jr-pinbtn):not(.menutabs button):not(.bagtabs button):not(.tabs button):not(.dlg-opts button):not(.kquick):not(.locked-btn):hover { background: linear-gradient(#78b862, #569a47); }
 
 /* NPC choice rows: the game's body face at a lighter weight */
-#ui .dlg-opts button { font-family: var(--font-body); font-weight: 600; }
-#ui .dlg-opts .o-sub { font-family: var(--font-body); font-weight: 600; }
+#ui .dlg-opts button { font-family: var(--font-body); font-weight: 500; }
+#ui .dlg-opts .o-sub { font-family: var(--font-body); font-weight: 500; }
 #ui .panel button.primary, #ui .panel button.secondary, #ui .panel button.danger { font-family: var(--font-body); }
 
 /* Calden / Wren / Torin Upgrade Gear: crisp contrast (tiles, stat preview, cost rows) */
