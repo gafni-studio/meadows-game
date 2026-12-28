@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.63
+- Balance: XP curve steeper from Lv 7 (4.5k / 7k / 12k, then 19k, 29k, 43k, 62k, 88k for Lv 10-14); A Hunter's Start now 20 Thornlings and 10 Moss Lurkers (text synced); Training Scroll 14% (1-2) on nine early mobs. See docs/v0.5.63.md.
+
 ## v0.5.62
 - Perf pass #163: hit numbers are a baked bitmap font (zero canvas redraw / GPU upload per hit); mob HP bars share one Graphics (batch breaks); Whisperwood fog and light shafts cull off-screen; quest / drop / level-up saves go through `saveLater`; HUD skips unchanged regen class and caches hotbar slot elements. See docs/v0.5.62.md.
 
