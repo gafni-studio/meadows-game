@@ -148,7 +148,7 @@ describe('art exists for what the data references', () => {
   });
   it('v0.5.3: Power Strike rank 1 costs 5 Monster Essence, 2 Training Scrolls (no Copper, v0.5.21c)', () => {
     const r1 = Object.fromEntries(skillCosts.filter((r) => r.skill_id === 'power_strike' && r.rank === 1).map((r) => [r.material_id, r.quantity]));
-    expect(r1).toEqual({ monster_essence: 24, training_scroll: 10, fur: 12 }); // v0.5.39: the locked Rank 1 recipe
+    expect(r1).toEqual({ monster_essence: 24, training_scroll: 10 }); // v0.5.49: Essence + Training Scrolls only
   });
 });
 
@@ -213,10 +213,10 @@ describe('22 materials and the drop rules (v0.5.39)', () => {
   });
   it('locked recipes: spot checks on the first and last ranks', () => {
     const at = (s: string, r: number) => Object.fromEntries(skillCosts.filter((x) => x.skill_id === s && x.rank === r).map((x) => [x.material_id, x.quantity]));
-    expect(at('rage', 1)).toEqual({ monster_essence: 22, training_scroll: 6, wool: 12 });
-    expect(at('soul_crush', 5)).toEqual({ spirit_essence: 110, stone: 32, feather: 28, soul_shard: 15, bone: 9, rune_stone: 7, ancient_relic: 1 });
-    expect(at('chain_spark', 5)).toEqual({ elemental_essence: 108, metal_scrap: 32, wool: 28, lightning_shard: 15, iron_ore: 8, rune_stone: 6, diamond: 1 });
-    expect(at('spirit_flow', 3)).toEqual({ spirit_essence: 60, dust: 20, fiber: 18, soul_shard: 8, rune_stone: 4 });
+    expect(at('rage', 1)).toEqual({ monster_essence: 22, training_scroll: 6, wool: 6 });
+    expect(at('soul_crush', 5)).toEqual({ spirit_essence: 110, stone: 32, feather: 28, training_scroll: 16, soul_shard: 15, bone: 9, rune_stone: 7, ancient_relic: 1 });
+    expect(at('chain_spark', 5)).toEqual({ elemental_essence: 108, metal_scrap: 32, training_scroll: 16, bone: 6, lightning_shard: 15, iron_ore: 8, rune_stone: 6, diamond: 1 });
+    expect(at('spirit_flow', 3)).toEqual({ spirit_essence: 60, dust: 20, fiber: 18, training_scroll: 12, soul_shard: 8, rune_stone: 4 });
   });
 });
 
@@ -228,5 +228,38 @@ describe('skill tree layout (v0.5.39)', () => {
       const skills = Sk.pathSkills(pid).map((s) => s.id).sort();
       expect(nodes).toEqual(skills);
     }
+  });
+});
+
+describe('v0.5.49 Bone, recipes, tree', () => {
+  const at = (s: string, r: number) => Object.fromEntries(skillCosts.filter((x) => x.skill_id === s && x.rank === r).map((x) => [x.material_id, x.quantity]));
+  it('Old Bone is retired; Bone drops 5-8% from Boar, Angry Bull, Moss Wolf, Briar Boar', () => {
+    expect(DB.items.old_bone).toBeUndefined();
+    expect(drops.some((d) => d.item_id === 'old_bone')).toBe(false);
+    for (const m of ['boar', 'angry_bull', 'moss_wolf', 'briar_boar']) {
+      const d = drops.find((x) => x.monster_id === m && x.item_id === 'bone')!;
+      expect(d.drop_rate, m).toBeGreaterThanOrEqual(5); expect(d.drop_rate, m).toBeLessThanOrEqual(8);
+    }
+  });
+  it('every rank of every skill asks for Training Scrolls', () => {
+    for (const s of Object.keys(DB.skills)) for (const rk of new Set(skillCosts.filter((x) => x.skill_id === s).map((x) => x.rank))) expect(at(s, rk).training_scroll, `${s} r${rk}`).toBeGreaterThan(0);
+  });
+  it('Rank 1-2 cuts', () => {
+    expect(at('power_strike', 1).fur).toBeUndefined();
+    expect(at('power_strike', 2).leather_scrap).toBe(10);
+    expect(at('dig_in', 1)).toMatchObject({ feather: 6, wool: 6 });
+    expect(at('magic_bolt', 1).wool).toBeUndefined();
+    expect(at('mana_shield', 1).wool).toBe(6);
+    expect(at('mana_shield', 2).stone).toBe(10);
+    expect(at('thorn_volley', 1)).toMatchObject({ leather_scrap: 4 });
+    expect(at('spirit_flow', 1).feather).toBeUndefined();
+  });
+  it('Chain Spark follows Fire Bolt; Root Lash and Chain Spark do not share a slot', async () => {
+    const Sk = await import('../src/systems/Skills');
+    expect(DB.skills.chain_spark.prev_skill_id).toBe('fire_bolt');
+    expect(DB.skills.root_lash.prev_skill_id).toBe('thorn_volley');
+    const n = Sk.TREE_LAYOUT.magician.nodes;
+    expect(n.chain_spark.r).toBe(n.fire_bolt.r);
+    expect(n.root_lash.r).toBe(n.thorn_volley.r);
   });
 });

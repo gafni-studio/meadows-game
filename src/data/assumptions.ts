@@ -64,8 +64,24 @@ export const HIT = { base: 85, perAccEva: 1.5, perLevel: 2, min: 50, max: 98 };
 export const HIT_MONSTER = { base: 78, perAccEva: 1, perLevel: 3.5, min: 40, max: 95 };
 
 /** Player accuracy/evasion: base + AGI × perAgi + level × perLevel. */
-export const PLAYER_ACC = { base: 10, perAgi: 1, perLevel: 0.5 };
-export const PLAYER_EVA = { base: 8, perAgi: 0.8, perLevel: 0.5 };
+// v0.5.49: +1 per level (was 0.5) so Accuracy and Evasion matter
+export const PLAYER_ACC = { base: 10, perAgi: 1, perLevel: 1 };
+export const PLAYER_EVA = { base: 8, perAgi: 0.8, perLevel: 1 };
+
+/**
+ * v0.5.49: a mob's effective stats are its table values plus its level. Accuracy +1 per level; Evasion is half the table
+ * value plus 2 per level: a mob well above the Hero is hard to hit, one below him rarely dodges and misses the Hero more.
+ */
+export const MONSTER_SCALE = { accPerLevel: 1, evaBaseMul: 0.5, evaPerLevel: 2 };
+
+/**
+ * v0.5.49 stagger resistance: the chance (0-1) a hit does not stagger a mob (it only pushes: no hitstun, the wind-up carries on).
+ * 0 on small mobs; 0.1-0.4 on large beasts, brutes and the mini-bosses.
+ */
+export const STAGGER_RES: Record<string, number> = {
+  boar: 0.1, briar_boar: 0.15, angry_bull: 0.25, sun_ram: 0.2, mire_toad: 0.1, moss_lurker: 0.2, wool_shoulder: 0.2, golden_sheep: 0.2,
+  bank_cracker: 0.3, cinderback: 0.3, old_stump: 0.4, hollow_stag: 0.4,
+};
 
 /**
  * Per-monster combat-feel stats.
@@ -73,13 +89,13 @@ export const PLAYER_EVA = { base: 8, perAgi: 0.8, perLevel: 0.5 };
  * the player misses them ~10%). kbRes 0 = full knockback, 1 = immovable.
  * range = attack reach in px (edge to edge, after spacing), windupMs = telegraph before a swing.
  */
-export interface MonsterFeel { acc: number; eva: number; kbRes: number; range: number; windupMs: [number, number] }
+export interface MonsterFeel { acc: number; eva: number; kbRes: number; staggerRes?: number; range: number; windupMs: [number, number] }
 export const MONSTER_FEEL: Record<string, MonsterFeel> = {
   // range = melee reach (edge to edge, px). v0.2.6: longer reaches so mobs connect from a step away (was 4-28; Boar 44 is the longest).
   // windupMs = random telegraph per swing (v0.1.2: was fixed 380-450).
   field_mouse: { acc: 8, eva: 7, kbRes: 0.0, range: 16, windupMs: [225, 495] },
   wool_sheep: { acc: 9, eva: 6, kbRes: 0.6, range: 18, windupMs: [288, 540] },
-  golden_sheep: { acc: 10, eva: 9, kbRes: 0.6, range: 18, windupMs: [288, 540] }, // v0.5.36: the rare Sunlit Hollow sheep
+  golden_sheep: { acc: 13, eva: 12, kbRes: 0.6, range: 18, windupMs: [288, 540] }, // v0.5.36: the rare Sunlit Hollow sheep
   crow: { acc: 10, eva: 10, kbRes: 0.2, range: 14, windupMs: [360, 540] },
   burrow_mole: { acc: 10, eva: 6, kbRes: 0.5, range: 22, windupMs: [315, 585] },
   earth_sprite: { acc: 11, eva: 11, kbRes: 0.15, range: 38, windupMs: [252, 495] },
@@ -121,7 +137,7 @@ export const RANGED = {
   projectileSpeed: 120, // px/s (player runs 148; same 0.8× ratio as 150/190)
   projectileLifeMs: 2800,
   hitRadius: 14,
-  cooldownMs: [2200, 3600] as [number, number],
+  cooldownMs: [3400, 5200] as [number, number], // v0.5.49: slower (was 2200-3600) for every ranged mob
 };
 /** v0.3.0 per-mob projectiles: Wisp motes are slow glowing orbs, Thornling thorns are quick green barbs. */
 export const SHOT_KIND: Record<string, { speed: number; tex: string; spin: number }> = {

@@ -2,6 +2,12 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.49
+- Old Bone retired; Bone (Uncommon) drops 5-8% from Boar, Angry Bull, Moss Wolf and Briar Boar. Rank 5 recipes that used Feather / Wool now use Bone.
+- Skills: Training Scrolls on every rank of every skill; Rank 1-2 cuts (Power Strike, Rage, Dig In, Magic Bolt, Mana Shield, Thorn Volley, Spirit Flow); locked skills no longer show costs; Chain Spark follows Fire Bolt and Root Lash sits after Thorn Volley.
+- Combat: slower ranged mobs, monster stagger resistance, Accuracy / Evasion +1 per level with level-scaled mob stats.
+- World: smaller Field Mice; Sunlit Hollow's oak moved to mid Meadow East with no marker or prompt; stronger Golden Sheep with gear + junk drops (5 min respawn).
+
 ## v0.5.47
 - UI polish from Oded's playthrough: Skills window keeps one width before and after a Path; slimmer buttons and lighter body text; redundant control hints removed.
 - Shop: wider frame with parchment tabs, full gear stats with a diff against the worn piece, yellow quest mark, nothing selected after a sale, quantity slider for stacks.

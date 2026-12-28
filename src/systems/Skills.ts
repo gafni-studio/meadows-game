@@ -285,13 +285,14 @@ export const TREE_LAYOUT: Record<string, { nodes: Record<string, TreeNodePos>; f
       magic_bolt: { c: 0, r: 1 },
       mana_shield: { c: 1, r: 1 },
       fire_bolt: { c: 2, r: 0 }, thorn_volley: { c: 2, r: 2 },
-      chain_spark: { c: 3, r: 2 },
+      // v0.5.49: Chain Spark follows Fire Bolt; Root Lash takes its old spot after Thorn Volley
+      chain_spark: { c: 3, r: 0 },
       // v0.5.39: Root Lash and Spirit Flow moved to the Magician
-      spirit_flow: { c: 2, r: 1 }, root_lash: { c: 3, r: 3 },
+      spirit_flow: { c: 2, r: 1 }, root_lash: { c: 3, r: 2 },
     },
     future: [
-      { c: 3, r: 0, from: 'fire_bolt', label: 'later', family: 'elemental' },
-      { c: 4, r: 2, from: 'chain_spark', label: 'later', family: 'spiritual' },
+      { c: 4, r: 0, from: 'chain_spark', label: 'later', family: 'elemental' },
+      { c: 4, r: 2, from: 'root_lash', label: 'later', family: 'spiritual' },
     ],
   },
 };

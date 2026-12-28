@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { MonsterDef } from '../data/db';
-import { ANIM, ASSUME, TILE, MONSTER_FEEL, AI, RANGED, GIVE_UP_MS, MOB_JUMP, MOB_KIND, MobKind, CONTACT, STAGGER, jit } from '../data/assumptions';
+import { ANIM, ASSUME, TILE, MONSTER_FEEL, MONSTER_SCALE, STAGGER_RES, AI, RANGED, GIVE_UP_MS, MOB_JUMP, MOB_KIND, MobKind, CONTACT, STAGGER, jit } from '../data/assumptions';
 import type { AreaGeometry } from '../world/areas';
 import * as Kind from './mobs/kinds';
 import * as Looks from './mobs/looks';
@@ -82,7 +82,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     super(scene, x, groundY, slot);
     this.slot = slot;
     this.def = def;
-    this.feel = MONSTER_FEEL[def.id] ?? MONSTER_FEEL.default;
+    const base = MONSTER_FEEL[def.id] ?? MONSTER_FEEL.default;
+    // v0.5.49: accuracy and evasion grow with the mob's level; stagger resistance per mob
+    this.feel = { ...base, acc: base.acc + def.level * MONSTER_SCALE.accPerLevel, eva: base.eva * MONSTER_SCALE.evaBaseMul + def.level * MONSTER_SCALE.evaPerLevel, staggerRes: STAGGER_RES[def.id] ?? 0 };
     this.hp = def.hp;
     this.spawnX = x;
     this.home = x;
@@ -170,7 +172,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (kb > 0) this.heroHitAt = Date.now();
     // v0.5.17 stagger: a hit during the wind-up cancels the attack, even on a mob too heavy to be pushed.
     const now = this.scene.time.now;
-    const immune = kb > 0 && now < this.staggerImmuneUntil;
+    const immune = kb > 0 && (now < this.staggerImmuneUntil || Math.random() < (this.feel.staggerRes ?? 0)); // v0.5.49: resistance = a hit that does not stagger
     const winding = this.state === 'windup' && kb > 0 && !immune;
     if (winding) {
       this.staggerChain = now - this.lastStaggerAt <= STAGGER.windowMs ? this.staggerChain + 1 : 1;

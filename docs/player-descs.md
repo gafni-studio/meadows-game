@@ -52,7 +52,6 @@ The sheet is the source of truth. `desc` is shown in game (tooltips and NPC/ques
 - `mint_sprig` — A sprig of fresh mint.
 - `broken_twig` — A snapped twig, too broken to use as material.
 - `lost_button` — A plain lost button.
-- `old_bone` — An old dry bone.
 - `torn_cloth` — A scrap of torn cloth.
 - `cracked_shell` — A cracked, empty shell.
 - `wooden_sword` — A plain wooden sword.

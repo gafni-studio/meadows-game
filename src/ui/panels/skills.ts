@@ -133,7 +133,7 @@ export function renderSkillPreview(hud: Hud, box: HTMLElement, el: HTMLElement) 
     <p>${esc(descOf(sk))}</p>
     <div class="pv-eff">${esc(sk.effect)}</div>
     <div class="pv-eff">${esc(Sk.rankPreview(id, r))} · ${sk.mp_cost} MP</div>
-    ${r < max ? costChips(`Cost for rank ${r + 1}`, costRows, hud.highlightSkill === id ? 'hl' : '') : ''}
+    ${r < max && un.ok ? costChips(`Cost for rank ${r + 1}`, costRows, hud.highlightSkill === id ? 'hl' : '') : ''}
     ${r < max && un.ok ? `<div class="pv-btns"><button data-train="${id}" class="train${Sk.canAfford(p, costs) ? '' : ' poor'}">${known ? 'Train' : 'Learn'} rank ${r + 1}</button></div>` : ''}
     ${r < max && un.ok ? `<div class="pv-farm"><button data-farm="${id}" class="${Farm.has(p, id) ? 'on' : ''}">${Farm.has(p, id) ? '✓ On the farm list (click to remove)' : 'Add to farm list'}</button></div>` : ''}
     <div class="pv-act">${act}${known ? ` · ${slotsHint}` : ''}</div>`;

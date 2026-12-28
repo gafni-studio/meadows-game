@@ -116,7 +116,7 @@ describe('Paths', () => {
     expect(Sk.unlockStatus(p, Sk.skill('root_lash')!).ok).toBe(true);
   });
   it('recipes are explicit per rank (no 1.6× scaling)', () => {
-    expect(Sk.nextCost('power_strike', 2)).toEqual(expect.arrayContaining([{ itemId: 'monster_essence', qty: 32 }, { itemId: 'leather_scrap', qty: 14 }])); // v0.5.39 locked recipe
+    expect(Sk.nextCost('power_strike', 2)).toEqual(expect.arrayContaining([{ itemId: 'monster_essence', qty: 32 }, { itemId: 'leather_scrap', qty: 10 }])); // v0.5.39 locked recipe
     expect(Pa.nextCost('nature_prod', 1)).toEqual(expect.arrayContaining([{ itemId: 'nature_essence', qty: 5 }, { itemId: 'stone', qty: 10 }]));
   });
   it('passive production is a whole-number table', () => {
@@ -556,7 +556,7 @@ describe('v0.5.34', () => {
 
 describe('v0.5.36 hidden zones', () => {
   it('Hollow Oak and Ruined Arch open hidden zones that return to them; no portal rings, no links', () => {
-    for (const [from, hid, back] of [['meadow_west', 'sunlit_hollow', 'hollow_oak'], ['briar_trail', 'canopy_sanctum', 'ruined_arch']] as const) {
+    for (const [from, hid, back] of [['meadow_east', 'sunlit_hollow', 'hollow_oak'], ['briar_trail', 'canopy_sanctum', 'ruined_arch']] as const) {
       const entry = AREAS[from].secrets!.find((s) => s.to === hid)!;
       expect(entry.prop, from).toBe(back);
       const exit = AREAS[hid].secrets!.find((s) => s.to === from)!;
@@ -574,7 +574,8 @@ describe('v0.5.36 hidden zones', () => {
   it('hidden zones list their mobs, each with a place to spawn; the rare Golden Sheep is one', () => {
     for (const id of ['sunlit_hollow', 'canopy_sanctum']) for (const m of Object.keys(DB.areas[id].spawns)) expect(AREAS[id].spawnZones[m]?.length, `${id} ${m}`).toBeGreaterThan(0);
     expect(DB.areas.sunlit_hollow.spawns.golden_sheep).toBe(1);
-    expect(DB.monsters.golden_sheep.respawn_s).toBeGreaterThanOrEqual(300);
+    expect(DB.monsters.golden_sheep.respawn_s).toBe(300);
+    expect(DB.monsters.golden_sheep.hp).toBeGreaterThan(DB.monsters.wool_shoulder.hp); // v0.5.49
   });
   it('Meadow West and Briar Trail are multi-tier now', () => {
     for (const id of ['meadow_west', 'briar_trail']) {

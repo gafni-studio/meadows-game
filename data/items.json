@@ -325,20 +325,6 @@
       "desc": "A sprig of fresh mint."
     },
     {
-      "id": "old_bone",
-      "name": "Old Bone",
-      "item_type": "misc",
-      "subtype_id": null,
-      "rarity": null,
-      "native_zone": "meadows",
-      "passively_gatherable": false,
-      "sellable_only": true,
-      "sell_price": 4,
-      "description": "An old dry bone.",
-      "notes": "DRAFT. Sellable junk drop.",
-      "desc": "An old dry bone."
-    },
-    {
       "id": "wooden_sword",
       "name": "Practice Sword",
       "item_type": "gear",
@@ -1231,7 +1217,7 @@
       "sellable_only": false,
       "sell_price": 8,
       "description": "A clean, sturdy bone.",
-      "notes": "v0.5.39: new crafting material.",
+      "notes": "v0.5.49: Uncommon crafting material; drops 5-8% from Boar, Angry Bull, Moss Wolf, Briar Boar (replaces the retired Old Bone junk). v0.5.39: new crafting material.",
       "desc": "A clean, sturdy bone."
     },
     {

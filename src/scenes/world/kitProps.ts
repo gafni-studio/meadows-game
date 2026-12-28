@@ -33,7 +33,7 @@ const PASTURE: Prop[] = [
 /** v0.5.33: Meadow East layout (x in tiles, h = ledge height; none = the ground or block under x). Ladders at 24/32/60/74/97/104, ropes 72/95.5. */
 const EAST: Prop[] = [
   ['signpost', 4], ['bush_round', 8.5], ['flowers_pink', 11], ['tree_round', 17], ['flowers_white', 21], ['rocks_small', 27.5],
-  ['bush_berries', 40], ['tree_tall', 44], ['flowers_pink', 47], ['rock_large', 49], ['tree_round', 56], ['bush_round', 63], ['flowers_white', 67], ['rocks_small', 77.5],
+  ['bush_berries', 40], ['tree_tall', 44], ['flowers_pink', 47], ['rock_large', 49], ['tree_round', 56], ['bush_round', 63], ['flowers_white', 65.5], ['rocks_small', 77.5],
   ['fence', 84], ['tree_round', 88], ['bush_berries', 90], ['tree_tall', 100.5], ['flowers_pink', 108], ['rock_large', 112], ['bush_round', 121], ['fence', 130], ['signpost', 136],
   ['tree_tall', 28, 6], ['bush_round', 62, 6], ['tree_round', 100, 6],
   ['tree_tall', 69, 11], ['tree_round', 79, 11], ['tree_tall', 86, 11], ['signpost', 89, 11],
