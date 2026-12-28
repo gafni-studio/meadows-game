@@ -2,8 +2,12 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
-## v0.5.54
+## v0.5.57
 - Perf pass from audit #147 (no art change): `setDepth` only when the depth changed; mob label / alert / HP bar hidden and not redrawn off-screen, HP bar redrawn only on change; idle mobs > 1.5 view-widths away sleep (no AI, body off) and wake inside 1.3; off-screen NPC puppets not posed; scratch reuse in `solve` / `sample` / `eventsBetween`, `drawOrder` cached per key, `nearbyDrops` once per frame, `declutterMobLabels` scratch rects; fireflies = one baked disc + one update loop instead of Circle + 2 tweens each.
+
+## v0.5.54
+- Fix for itch.io "Too many files in zip (1003 > 1000)": `dist/` is now 706 entries (677 files).
+- The 174 chibi item icons are bundled into the JS as data URIs (`src/art/iconData.ts`, sources in `src/art/icons-chibi/`); the legacy `public/art/icons/` folder (123 unused files) is deleted.
 
 ## v0.5.53
 - One cozy-RPG UI system: new `src/cozy.css` (loaded last) with shared parchment / wood / gold tokens. The `all: unset` button reset and the stretched green 9-slice pills are gone; one rounded (10px) button family: Primary (gold), Secondary (parchment), Danger (crimson), Disabled. Tabs share one parchment look.
