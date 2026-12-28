@@ -1824,7 +1824,7 @@
     },
     {
       "id": "prayer_candle_stub",
-      "name": "Prayer Candle Stub",
+      "name": "Prayer Candle",
       "item_type": "misc",
       "subtype_id": null,
       "rarity": null,

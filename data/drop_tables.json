@@ -509,7 +509,7 @@
     {
       "monster_id": "ember_beetle",
       "item_id": "warm_grain",
-      "drop_rate": 15,
+      "drop_rate": 9,
       "min_qty": 1,
       "max_qty": 2,
       "unlock_requirement_id": null
@@ -1269,7 +1269,7 @@
     {
       "monster_id": "wisp",
       "item_id": "worn_charm",
-      "drop_rate": 12,
+      "drop_rate": 9,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2189,7 +2189,7 @@
     {
       "monster_id": "wisp",
       "item_id": "cracked_lantern",
-      "drop_rate": 1.2,
+      "drop_rate": 0.7,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2197,7 +2197,7 @@
     {
       "monster_id": "thornling",
       "item_id": "split_chestnut_burr",
-      "drop_rate": 22,
+      "drop_rate": 7,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2205,7 +2205,7 @@
     {
       "monster_id": "moss_lurker",
       "item_id": "split_chestnut_burr",
-      "drop_rate": 22,
+      "drop_rate": 7,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2213,7 +2213,7 @@
     {
       "monster_id": "old_stump",
       "item_id": "split_chestnut_burr",
-      "drop_rate": 20,
+      "drop_rate": 7,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2221,7 +2221,7 @@
     {
       "monster_id": "moss_wolf",
       "item_id": "clinging_seed_pods",
-      "drop_rate": 20,
+      "drop_rate": 7,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2229,7 +2229,7 @@
     {
       "monster_id": "briar_boar",
       "item_id": "clinging_seed_pods",
-      "drop_rate": 22,
+      "drop_rate": 7,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2237,7 +2237,7 @@
     {
       "monster_id": "hollow_stag",
       "item_id": "clinging_seed_pods",
-      "drop_rate": 20,
+      "drop_rate": 7,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2245,7 +2245,7 @@
     {
       "monster_id": "angry_bull",
       "item_id": "clinging_seed_pods",
-      "drop_rate": 18,
+      "drop_rate": 9,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2253,7 +2253,7 @@
     {
       "monster_id": "mire_toad",
       "item_id": "banded_snail_shell",
-      "drop_rate": 24,
+      "drop_rate": 7,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2261,7 +2261,7 @@
     {
       "monster_id": "soul_silk_widow",
       "item_id": "wrapped_silk_parcel",
-      "drop_rate": 26,
+      "drop_rate": 7,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2269,7 +2269,7 @@
     {
       "monster_id": "frost_moth",
       "item_id": "wrapped_silk_parcel",
-      "drop_rate": 18,
+      "drop_rate": 9,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2277,7 +2277,7 @@
     {
       "monster_id": "wisp",
       "item_id": "prayer_candle_stub",
-      "drop_rate": 18,
+      "drop_rate": 2,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2285,7 +2285,7 @@
     {
       "monster_id": "shrine_wisp",
       "item_id": "prayer_candle_stub",
-      "drop_rate": 20,
+      "drop_rate": 10,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2293,7 +2293,7 @@
     {
       "monster_id": "wraith",
       "item_id": "prayer_candle_stub",
-      "drop_rate": 20,
+      "drop_rate": 8,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2301,7 +2301,7 @@
     {
       "monster_id": "wraith",
       "item_id": "cracked_burial_urn",
-      "drop_rate": 18,
+      "drop_rate": 9,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2357,7 +2357,7 @@
     {
       "monster_id": "sun_ram",
       "item_id": "curled_horn_flake",
-      "drop_rate": 22,
+      "drop_rate": 7,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2413,7 +2413,7 @@
     {
       "monster_id": "ridge_hawk",
       "item_id": "speckled_eggshell",
-      "drop_rate": 22,
+      "drop_rate": 7,
       "min_qty": 1,
       "max_qty": 1,
       "unlock_requirement_id": null
@@ -2469,7 +2469,7 @@
     {
       "monster_id": "golden_sheep",
       "item_id": "bright_bead",
-      "drop_rate": 25,
+      "drop_rate": 7,
       "min_qty": 1,
       "max_qty": 2,
       "unlock_requirement_id": null

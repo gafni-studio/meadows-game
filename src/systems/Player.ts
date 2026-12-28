@@ -142,7 +142,10 @@ export function maxMp(p: PlayerData): number {
   return f(`mp_base_${cls(p)}`) + f(`mp_per_level_${cls(p)}`) * (p.level - 1) + statOf(p, 'INT') * f('mp_per_int') + affixBonus(p, 'mp');
 }
 export function mpRegenPerSec(p: PlayerData): number {
-  return f('mp_regen_base') + statOf(p, 'SPI') * f('mp_regen_per_spi') + affixBonus(p, 'mpRegen');
+  // v0.5.69: diminishing SPI returns: 0.2/pt for 1-5, 0.1/pt for 6-10, 0.05/pt beyond.
+  const spi = Math.max(0, statOf(p, 'SPI'));
+  const spiRegen = Math.min(spi, 5) * f('mp_regen_per_spi') + Math.max(0, Math.min(spi, 10) - 5) * (f('mp_regen_per_spi') / 2) + Math.max(0, spi - 10) * (f('mp_regen_per_spi') / 4);
+  return f('mp_regen_base') + spiRegen + affixBonus(p, 'mpRegen');
 }
 /** Out-of-combat HP regen per second (assumptions.REGEN + magic affixes). */
 export function hpRegenPerSec(p: PlayerData): number {
@@ -309,9 +312,9 @@ export function gainXp(p: PlayerData, amount: number): number {
   return gained;
 }
 
-/** game_rules.death_penalty: lose 5% of current-level XP progress, never below 0 (no level loss). Returns XP lost. */
+/** game_rules.death_penalty: lose 5% of XP progress (Lv 1-6); v0.5.69: from Lv 7, 5% of the level's XP threshold. Never below 0, no level loss. Returns XP lost. */
 export function applyDeathPenalty(p: PlayerData): number {
-  const lost = Math.floor(p.xp * 0.05);
+  const lost = p.level >= 7 ? Math.min(p.xp, Math.floor(xpToNext(p.level) * 0.05)) : Math.floor(p.xp * 0.05);
   p.xp = Math.max(0, p.xp - lost);
   return lost;
 }
