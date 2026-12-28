@@ -492,12 +492,11 @@ export const AREAS: Record<string, AreaGeometry> = {
     // v0.5.29: the east exit sits on the ground right before the Hollow (the Stag's arena starts at tile 152), so the camp is reached through the bog but not through the boss.
     portals: [{ x: 1, y: 1, dir: 'south', arriveX: 90, arriveY: 11 }, { x: 150.5, dir: 'east', arriveX: 3 }],
     spawnZones: {
-      // v0.5.63: +3 Wisps (1 at the entrance, 2 by the camp exit)
-      wisp: [{ x: [18, 80], n: 6, fly: 0.6 }, { x: [45, 59], y: 9, n: 1, fly: 0.6 }, { x: [37, 49], y: 13, n: 1, fly: 0.6 }, { x: [71, 83], y: 13, n: 1, fly: 0.6 },
-        { x: [5, 16], n: 1, fly: 0.6 }, { x: [132, 148], n: 2, fly: 0.6 }],
-      // v0.5.63: 1 at the entrance, 2 on the upper tier by the Moss Lurkers, 3 where the Mire Toads used to be
-      thornling: [{ x: [6, 16], y: 1, n: 1 }, { x: [58, 70], y: 5, n: 1 }, { x: [76, 88], y: 5, n: 1 }, { x: [114, 148], y: 1, n: 3 }],
-      moss_lurker: [{ x: [57, 71], y: 5, n: 1 }, { x: [75, 89], y: 5, n: 1 }, { x: [27, 41], y: 9, n: 1 }, { x: [63, 77], y: 9, n: 1 }, { x: [53, 67], y: 13, n: 1 }],
+      // v0.5.69: spread over the whole floor (was bunched west of tile ~90, nothing from the middle to the east end); same counts
+      wisp: [{ x: [18, 150], n: 6, fly: 0.6 }, { x: [45, 59], y: 9, n: 1, fly: 0.6 }, { x: [37, 49], y: 13, n: 1, fly: 0.6 }, { x: [71, 83], y: 13, n: 1, fly: 0.6 },
+        { x: [5, 16], n: 1, fly: 0.6 }, { x: [90, 150], n: 2, fly: 0.6 }],
+      thornling: [{ x: [6, 16], y: 1, n: 1 }, { x: [40, 52], y: 5, n: 1 }, { x: [76, 88], y: 5, n: 1 }, { x: [96, 118], y: 1, n: 1 }, { x: [120, 134], y: 1, n: 1 }, { x: [136, 150], y: 1, n: 1 }],
+      moss_lurker: [{ x: [27, 41], y: 9, n: 1 }, { x: [53, 67], y: 13, n: 1 }, { x: [63, 77], y: 9, n: 1 }, { x: [75, 89], y: 5, n: 1 }, { x: [93, 102], y: 5, n: 1 }],
     },
   },
 
@@ -587,7 +586,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     kit: 'whisperwood',
     safe: false,
     spawnX: 4 * 32,
-    water: [{ x: 40, w: 21, kind: 'bog', lift: 12 }], // v0.5.63: the bog from Whisperwood, with a low surface (wading, toads on top)
+    water: [{ x: 40, w: 21, kind: 'bog', lift: 5 }], // v0.5.69: lift 12 -> 5 (ankle height). v0.5.63: the bog from Whisperwood, with a low surface (wading, toads on top)
     platforms: [
       { x: 28, y: 1.5, w: 11.25 }, { x: 70, y: 1.5, w: 11.25 }, { x: 100, y: 1.5, w: 11.25 },
       { x: 12, y: 5, w: 16.25 }, { x: 46, y: 5, w: 18.75 }, { x: 84, y: 5, w: 16.25 },

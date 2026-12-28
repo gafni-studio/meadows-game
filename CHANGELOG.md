@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.72
+- Glowlight Mantle wears the existing moss-woven mantle torso art in the world and Character Sheet (was bare torso; the climb rig does not show worn gear); Whisperwood Wisps / Thornlings / Moss Lurkers spread to the east end; Veil Glade bog surface lowered (lift 12 -> 5). See docs/v0.5.72.md.
+
 ## v0.5.71
 - A Light Worth Mending gets a 5 Prayer Candle step; Wren's Hunter Path dialogue rewritten, Spiritual Tracking live; Hunter training is instant (no timers); Drowned Hollow step 3 shows in the tracker; Antlers in the Mist locked to Lv 10 with 1,500 XP / 100c / 5 Nature Essence; Hollow Stag half HP during the quest. See docs/v0.5.71.md.
 
