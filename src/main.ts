@@ -3,11 +3,14 @@ import './style.css';
 import '@fontsource/fraunces/600.css'; // v0.5.40: bundled UI fonts (offline / itch.io safe)
 import '@fontsource/fraunces/700.css';
 import '@fontsource/nunito/400.css';
+import '@fontsource/nunito/500.css'; // v0.5.53: medium + semibold, so text stops snapping to chunky 700
+import '@fontsource/nunito/600.css';
 import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/800.css';
 import './skin.css'; // v0.4.6: chibi UI skin, layered over style.css
 import './ui.css'; // v0.5.40: UI foundation, wide dialogue box, cards
 import './menus.css'; // v0.5.42: unified menus
+import './cozy.css'; // v0.5.53: one button / tab / choice-card / dimming system, loaded last
 import { BootScene } from './scenes/BootScene';
 import { WorldScene } from './scenes/WorldScene';
 import { Hud } from './ui/Hud';

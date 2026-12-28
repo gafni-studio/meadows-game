@@ -51,6 +51,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/anim/` | `Puppet.ts` (draws a rig from a clip), `assets.ts` (bundles `rigs/` + `animations/`, loads atlases on demand), `areaRigs.ts` (which rigs an area needs), `clipMap.ts` (clip mapping), `rig.ts` + `clip.ts` (shared with the Studio) |
 | `src/world/areas.ts`, `surface.ts` | area geometry (blocks, platforms, climbs, portals, spawns); ground/ledge queries |
 | `src/entities/Monster.ts`, `mobs/` | mob AI, movement kinds, looks, Hollow Stag |
+| `src/cozy.css` | v0.5.53 design system: tokens, the one button family, tabs, dialogue choice cards, modal dimming (loaded last) |
 | `src/ui/req.ts` | met/missing requirement lines (green check / red cross) |
 | `src/ui/Hud.ts`, `ui/panels/` | DOM HUD, windows, keys, the backtick test console (`src/systems/Cheats.ts`); `ui/fit.ts` scales the UI stage |
 | `src/ui/debugMenu.ts`, `scenes/world/clipViewer.ts`, `systems/quests/debug.ts` | the F2 debug menu, its clip viewer, quest-step jump |

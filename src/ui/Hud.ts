@@ -103,6 +103,7 @@ export class Hud {
   private historyIdx = -1;
   /** Stack picked up for moving (keyboard M or mouse drag). */
   private held: { c: P.Container; idx: number } | null = null;
+  private dragSkill: string | null = null; // v0.5.53
   /** v0.5.26: the action waiting for a key in the Keybindings window. */
   private rebinding: BindAction | null = null;
   private dropItem: string | null = null;
@@ -158,16 +159,6 @@ export class Hud {
     Game.events.on('dead', (d: boolean) => ($('#dead').hidden = !d));
     Game.events.on('npc', (id: string, role: string, name: string) => routeNpc(this, id, role, name));
     document.addEventListener('click', (e) => this.onClick(e));
-    // v0.5.45: the sell slider updates the quantity and the button total in place (no re-render, so dragging stays smooth)
-    document.addEventListener('input', (e) => {
-      const r = e.target as HTMLInputElement;
-      if (!r.dataset?.sellq) return;
-      this.sellQty = Number(r.value);
-      const box = r.closest('.preview');
-      const btn = box?.querySelector<HTMLElement>('button[data-sell]');
-      if (btn) { btn.dataset.qty = String(this.sellQty); btn.textContent = `Sell ×${this.sellQty} (${Number(r.dataset.unit) * this.sellQty}c)`; }
-      const n = box?.querySelector('.sq-n'); if (n) n.textContent = `×${this.sellQty}`;
-    });
     // v0.5.16: shared list selection (ui/select.ts): hover = tooltip only, click / arrows = sticky selection.
     installListSelect({
       selected: (panel) => this.sel[panel as Panel],
@@ -343,7 +334,7 @@ export class Hud {
   }
   private selectedEl(panel: Panel): HTMLElement | null {
     const els = this.navEls(panel);
-    if (panel === 'shop' && this.sel.shop === 'none') return null; // v0.5.45: nothing selected until the player picks
+    if (this.sel[panel] === 'none') return null; // v0.5.45 / v0.5.53: nothing selected until the player picks (also after a second click)
     // Default to the first tile (not the tab row) so Enter acts on an item right away.
     return els.find((el) => el.dataset.key === this.sel[panel]) ?? els.find((el) => el.dataset.dlg === 'next') ?? els.find((el) => el.classList.contains('pnode')) ?? els.find((el) => el.classList.contains('tile') && !!el.dataset.item && el.dataset.mode !== 'equipped') ?? els.find((el) => el.classList.contains('tile') && el.dataset.mode !== 'equipped') ?? els.find((el) => el.classList.contains('tile')) ?? els[0] ?? null;
   }
@@ -376,7 +367,7 @@ export class Hud {
   private applySelection(panel: Panel) {
     const els = this.navEls(panel);
     const cur = this.selectedEl(panel);
-    if (!cur && panel === 'shop') { for (const el of els) el.classList.remove('sel'); const pv = document.querySelector<HTMLElement>('#shop-preview'); if (pv) pv.innerHTML = '<p class="muted">Select an item.</p>'; return; }
+    if (!cur && this.sel[panel] === 'none') { for (const el of els) el.classList.remove('sel'); const pv = document.querySelector<HTMLElement>(`#${panel}-preview`); if (pv) pv.innerHTML = '<p class="muted">Select an item.</p>'; return; }
     for (const el of els) {
       el.classList.toggle('sel', el === cur);
       el.classList.toggle('held', !!this.held && el.dataset.c === this.held.c && Number(el.dataset.idx) === this.held.idx && !!el.dataset.item);
@@ -462,7 +453,7 @@ export class Hud {
     const cds: number[] = [];
     const slot = (key: string, name: string, sub: string, cdMs: number, total: number, icon = '', bslot = -1) => {
       cds.push(cdMs > 0 ? Math.min(100, (cdMs / total) * 100) : 0);
-      return `<div class="slot${name ? '' : ' empty'}"${bslot >= 5 ? ` data-bslot="${bslot}"` : ''}><kbd>${key}</kbd><div class="s-ico">${icon ? `<img src="${icon}" alt="">` : ''}</div><div class="s-name">${esc(name || '—')}</div><small class="s-sub">${esc(sub)}</small></div>`;
+      return `<div class="slot${name ? '' : ' empty'}"${bslot >= 0 ? ` data-bslot="${bslot}"` : ''}><kbd>${key}</kbd><div class="s-ico">${icon ? `<img src="${icon}" alt="">` : ''}</div><div class="s-name">${esc(name || '—')}</div><small class="s-sub">${esc(sub)}</small></div>`;
     };
     const bar = Sk.barOf(p);
     const barSlot = (i: number) => {
@@ -472,7 +463,7 @@ export class Hud {
       if (Sk.isHotbarSkill(id)) {
         const sk = DB.skills[id];
         const r = Sk.rankOf(p, id);
-        return slot(key, sk.name, `r${r} · ${sk.mp_cost} MP`, cd(id), Sk.cooldownOf(id), skillIconUrl(id));
+        return slot(key, sk.name, `r${r} · ${sk.mp_cost} MP`, cd(id), Sk.cooldownOf(id), skillIconUrl(id), i); // v0.5.53: every slot takes a drop
       }
       if (Sk.isHotbarItem(id)) {
         const it = DB.items[id];
@@ -634,6 +625,9 @@ export class Hud {
 
   private setupDrag() {
     document.addEventListener('dragstart', (e) => {
+      // v0.5.53: a trained skill node drags onto a hotbar slot, like a consumable
+      const node = (e.target as HTMLElement).closest<HTMLElement>('.pnode[data-skill][data-mode="skill"]');
+      if (node) { this.dragSkill = node.dataset.skill ?? null; e.dataTransfer?.setData('text/plain', this.dragSkill ?? ''); if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'; return; }
       const t = (e.target as HTMLElement).closest('.tile') as HTMLElement | null;
       if (!t?.dataset.item || t.dataset.idx === undefined) { e.preventDefault(); return; }
       this.held = { c: t.dataset.c as P.Container, idx: Number(t.dataset.idx) };
@@ -641,8 +635,18 @@ export class Hud {
       if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
       t.classList.add('held');
     });
-    document.addEventListener('dragover', (e) => { if (this.held) e.preventDefault(); });
+    document.addEventListener('dragover', (e) => { if (this.held || this.dragSkill) e.preventDefault(); });
     document.addEventListener('drop', (e) => {
+      if (this.dragSkill) {
+        const id = this.dragSkill; this.dragSkill = null; e.preventDefault();
+        const slot = (e.target as HTMLElement).closest<HTMLElement>('[data-bslot]');
+        if (slot) {
+          const err = Sk.assignBar(Game.player, Number(slot.dataset.bslot), id);
+          if (err) this.toast(err, 'warn'); else { this.toast(`Bound ${DB.skills[id].name} to ${slotKey(Number(slot.dataset.bslot))}`, 'info'); Game.save(); }
+          Game.changed(); this.renderPanels();
+        }
+        return;
+      }
       if (!this.held) return;
       e.preventDefault();
       const t = (e.target as HTMLElement).closest('.tile') as HTMLElement | null;
@@ -660,12 +664,13 @@ export class Hud {
         this.renderPanels();
       } else { this.held = null; this.renderPanels(); }
     });
-    document.addEventListener('dragend', () => { if (this.held) { this.held = null; this.renderPanels(); } });
+    document.addEventListener('dragend', () => { this.dragSkill = null; if (this.held) { this.held = null; this.renderPanels(); } });
   }
 
   // ───────────────────────── windows ─────────────────────────
   open(p: Panel) {
     if (!this.stack.includes(p) && (p === 'inventory' || p === 'storage' || p === 'shop')) this.sel[p] = undefined; // reopen at the first item
+    if (this.sel[p] === 'none') this.sel[p] = undefined; // v0.5.53: a deselect does not outlive the window
     // v0.5.3: tutorial steps pre-select what they ask for: the Strawberry in Mara's shop, the Strawberry in the bag for Q
     const act = Q.introAction(Game.player);
     if (p === 'shop' && act === 'buy_strawberry' && !this.stack.includes(p)) this.sel.shop = 'buy:strawberry';
@@ -835,6 +840,7 @@ export class Hud {
     Game.menuOpen = this.stack.length > 0;
     Game.talking = this.stack.includes('dialog');
     Game.storageOpen = this.stack.includes('storage');
+    $('#ui').classList.toggle('dimmed', this.stack.some((x) => x !== 'dialog')); // v0.5.53: soft veil behind windows
     const top = this.stack[this.stack.length - 1];
     for (const name of PANELS) {
       const el = $(`#p-${name}`);
@@ -911,7 +917,7 @@ export class Hud {
     if (this.stack.includes('keys')) {
       const rows = BIND_ROWS.map((r) => `<div class="aud-row">${r.label}: <button data-nav data-key="bind:${r.action}" data-act="rebind" data-bind="${r.action}">${this.rebinding === r.action ? 'press a key…' : keyLabel(bindOf(r.action))}</button></div>`).join('');
       $('#p-keys').innerHTML = `<h3>Keybindings</h3><p>Move and aim: arrow keys. Pick a row, press Enter, then the new key (letters, 0–9, Shift, Space).</p>
-        <div class="btns col">${rows}<button data-nav data-key="kreset" data-act="resetkeys">Reset defaults</button><button data-nav data-key="kback" data-close="keys">Back</button></div>${hint(this.rebinding ? 'Press the new key · Esc cancel' : '')}`;
+        <div class="btns col">${rows}<button data-nav data-key="kreset" data-act="resetkeys">Reset defaults</button><button data-nav data-key="kback" data-close="keys">Back</button></div>`;
     }
     if (this.stack.includes('confirm')) {
       $('#p-confirm').innerHTML = `<h3>Erase save?</h3><p>This deletes your character and starts over.</p>
@@ -989,7 +995,7 @@ export class Hud {
         ${tabBtn('all', 'All')}${tabBtn('gear', 'Gear')}${tabBtn('consumable', 'Consumables')}${tabBtn('material', 'Materials')}${tabBtn('misc', 'Junk')}${tabBtn('quest', 'Quest')}
       </div>
       <div class="split"><div class="grid bag">${items}</div><div class="preview" id="inv-preview"></div></div>
-      ${hint(this.held ? 'Moving: ←↑↓→ pick a slot · Enter / M place · Esc cancel' : '')}`;
+      `;
   }
 
   /** v0.5.45: the consumable quick slots inside the bag: drop a potion on one (or use the key buttons in its detail pane); click a bound one to empty it. */
@@ -1061,7 +1067,7 @@ export class Hud {
       <div class="two"><div><div class="label">Chest</div><div class="grid st">${store}</div></div>
       <div><div class="label">Bag</div><div class="grid st">${bag}</div></div>
       <div class="preview" id="storage-preview"></div></div>
-      ${hint(this.held ? 'Moving: ←↑↓→ pick a slot · Enter / M place · Esc cancel' : 'Enter move stack · 1 move one · M move · drag with the mouse')}`;
+      `;
   }
 
     /** Item preview for the hovered/selected tile. */
@@ -1075,7 +1081,7 @@ export class Hud {
     const id = el.dataset.item;
     if (!id) {
       box.innerHTML = el.dataset.slot ? `<div class="pv-name">${esc(el.dataset.slot)} slot</div><p class="muted">Empty. Equip gear from your bag.</p>`
-        : el.dataset.idx !== undefined ? `<p class="muted">Empty slot${this.held ? ' — Enter to place here' : ''}.</p>` : '<p class="muted">Select an item.</p>';
+        : el.dataset.idx !== undefined ? `<p class="muted">Empty slot${this.held ? ' — click to place here' : ''}.</p>` : '<p class="muted">Select an item.</p>';
       return;
     }
     const p = Game.player;
@@ -1117,7 +1123,7 @@ export class Hud {
       this.sellQty = Math.max(1, Math.min(have, this.sellQty));
       const unit = vendorBuyPrice(id, piece)!;
       // v0.5.45: a stack gets a quantity slider (default 1); the button shows the total
-      if (have > 1) sellSlider = `<div class="sell-q"><input type="range" min="1" max="${have}" value="${this.sellQty}" data-sellq="${id}" data-unit="${unit}" aria-label="Quantity"><b class="sq-n">×${this.sellQty}</b></div>`;
+      if (have > 1) sellSlider = `<div class="sell-q"><button class="sq-btn secondary" data-sellstep="-1" data-sellfor="${id}" data-unit="${unit}" data-max="${have}" aria-label="Fewer">−</button><b class="sq-n">${this.sellQty}</b><button class="sq-btn secondary" data-sellstep="1" data-sellfor="${id}" data-unit="${unit}" data-max="${have}" aria-label="More">+</button></div>`; // v0.5.53: custom stepper (was a range slider)
       btns.push(`<button data-sell="${id}" data-qty="${this.sellQty}"${piece ? ` data-uid="${piece.uid}"` : ''}>Sell ${have > 1 ? `×${this.sellQty} ` : ''}(${unit * this.sellQty}c)</button>`);
     }
     if (mode === 'inv' && usable) btns.push(`<button data-use="${id}">Use</button>`);
@@ -1242,7 +1248,7 @@ export class Hud {
       <p class="muted">${esc(lead)}</p>
       <div class="split"><div class="grid sk">${tiles}</div><div class="preview" id="passives-preview"></div></div>
       <ul class="pass-list">${list}</ul>
-      ${hint('Enter train · Tab switch')}`;
+      `;
   }
 
   private renderPassivePreview(box: HTMLElement, el: HTMLElement) {
@@ -1292,7 +1298,7 @@ export class Hud {
     $('#p-exchange').innerHTML = `<div class="frame-title">Ila's Exchange<button class="x" data-close="exchange">×</button></div>
       <p class="muted">Ten common materials (or listed shards) for one matching essence. Steep, by design.${Pa.featureUnlocked(p, 'meditation') ? ' Meditation lessons: T.' : ''}</p>
       <div class="split"><div class="grid sk">${tiles}</div><div class="preview" id="exchange-preview"></div></div>
-      ${hint('Enter exchange 1')}`;
+      `;
   }
 
   private renderExchangePreview(box: HTMLElement, el: HTMLElement) {
@@ -1337,6 +1343,15 @@ export class Hud {
   }
 
   private onClick(e: MouseEvent) {
+    const stepBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-sellstep]');
+    if (stepBtn) { // v0.5.53: Sell quantity - / + updates in place (no re-render)
+      this.sellQty = Math.max(1, Math.min(Number(stepBtn.dataset.max), this.sellQty + Number(stepBtn.dataset.sellstep)));
+      const box = stepBtn.closest('.preview');
+      const sb = box?.querySelector<HTMLElement>('button[data-sell]');
+      if (sb) { sb.dataset.qty = String(this.sellQty); sb.textContent = `Sell ×${this.sellQty} (${Number(stepBtn.dataset.unit) * this.sellQty}c)`; }
+      const n = box?.querySelector('.sq-n'); if (n) n.textContent = String(this.sellQty);
+      playSfx('ui_click'); return;
+    }
     const pinEl = (e.target as HTMLElement).closest<HTMLElement>('[data-pinrow]'); // v0.5.41: the pin icon sits inside a row button
     if (pinEl) { e.stopPropagation(); this.pinQuest(pinEl.dataset.pinrow!); return; }
     const qs = (e.target as HTMLElement).closest<HTMLElement>('.qslot[data-bslot]'); // v0.5.45: click a bound quick slot in the bag to empty it
@@ -1362,6 +1377,11 @@ export class Hud {
     // a plain click sound; buttons with their own sound (close, buy, sell, train, upgrade, +stat) skip it
     if (!d.close && !d.buy && !d.sell && !d.train && !d.trainable && !d.upg && !d.forge && !d.stat) playSfx('ui_click');
     if (panel === 'skills' && this.highlightSkill) this.highlightSkill = null; // v0.3.1: the pulse ends on the first click
+    // v0.5.53: a second mouse click on the already-selected entry deselects it (detail pane empties)
+    const entry = t.classList.contains('tile') || t.classList.contains('pnode');
+    if (panel && d.key && entry && !this.viaKey && !this.held && SELECT_ONLY.has(panel) && this.sel[panel] === d.key && !d.equip && !d.unequip) {
+      this.sel[panel] = 'none'; this.applySelection(panel); t.blur(); return;
+    }
     if (panel && d.key) this.sel[panel] = d.key;
     // v0.5.16/v0.5.25: a mouse click on any list tile or node only selects it; Buy / Sell / Train / Upgrade / Exchange / Move are buttons in the detail pane.
     if (panel && !this.viaKey && !this.held && SELECT_ONLY.has(panel) && (t.classList.contains('tile') || t.classList.contains('pnode'))) {
