@@ -9,6 +9,7 @@ import { groundAt } from '../../world/surface';
 import { kitParallax, kitTerrain, kitClimbs, kitPortalKey } from './kit';
 import { kitProps } from './kitProps';
 import { textBox } from './labels';
+import { lockedGate } from './lockedGate';
 import type { WorldScene } from '../WorldScene';
 
 export const GROUND_H = 64;
@@ -86,6 +87,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
     const pbx = textBox(plabel);
     plabel.x += Math.max(8 - pbx.x, 0) - Math.max(pbx.right - (W - 8), 0); // v0.5.10: 8 px margin
     scene.worldLabels.push(plabel);
+    if (frame && target === 'solhaven') lockedGate(scene, frame, img, plabel, `→ ${tname}`); // v0.5.53: barred and padlocked below Lv 10, no ring
     const arriveY = p.arriveY != null ? p.arriveY : undefined;
     scene.portals.push({ x: p.x * TILE, y: py, dir: p.dir, arriveX: p.arriveX * TILE, arriveY, target: implemented ? target : undefined });
   }

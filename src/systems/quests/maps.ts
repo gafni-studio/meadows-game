@@ -31,6 +31,7 @@ export const COLLECT: Record<string, Record<string, number>> = {
   'ql_sol_lamps:2': { stone: 8, earth_shard: 4 }, // Metal Scrap has no source yet; Iron Ore is too rare (2.5%)
   // v0.5.44: Pilgrim's Ascent
   'ql_pa_hides:2': { wool: 12, leather_scrap: 8 },
+  'ql_dirt_cave:3': { cave_bug_husk: 3, glowing_cave_crystal: 3 }, // v0.5.53: quest-only items, not materials
   'ql_pa_relic:1': { soul_shard: 1 }, // the Weeping Grotto lantern pool (INSPECT), no NPC
 };
 /** Items shown as progress on a step before they are turned in (not consumed there). */
@@ -79,6 +80,7 @@ export const HUNT: Record<string, Record<string, number>> = {
   'ql_sol_embers:2': { ember_beetle: 10 }, // stand-in for Fire Imps (not in the game yet)
   'ql_pa_road:2': { sun_ram: 8 }, // v0.5.44: Pilgrim's Ascent
   'ql_pa_hawks:2': { ridge_hawk: 8 },
+  'ql_dirt_cave:3': { ember_beetle: 5, spark_bug: 4 }, // v0.5.53: Into the Dirt Cave (Lv 5)
 };
 /** v0.5.43: where the tracker points a hunt step when the foes live in several areas (default: first area with a spawn zone). */
 export const HUNT_AREA: Record<string, string> = {
@@ -88,10 +90,11 @@ export const HUNT_AREA: Record<string, string> = {
 
 /** Place to reach: area and optional x-range in tiles. */
 export const REACH: Record<string, { area: string; xMin?: number; xMax?: number }> = {
-  // v0.3.0: the far ground of Meadow East; the Banks start at Dirt Banks West.
+  // v0.3.0: the far ground of Meadow East; the Banks start at Dirt Banks.
   'ql_blood:2': { area: 'meadow_east', xMin: 118 },
   'ql_crack:2': { area: 'dirt_banks_west' },
   'ql_dirt_path:3': { area: 'dirt_banks_west' },
+  'ql_dirt_cave:2': { area: 'dirt_banks_east' }, // v0.5.53
   'ql_mist:2': { area: 'whisperwood_camp' }, // v0.5.29: Wren moved to the camp past the bog
   'ql_hollow:3': { area: 'whisperwood', xMin: 146 },
 };
@@ -109,7 +112,7 @@ export const TALKSTEP = new Set([
   'ql_hunt_1:1', 'ql_hunt_2:1', 'ql_hunt_3:1', 'ql_shrine_hunt:1', 'ql_shrine_word:1', 'ql_shrine_word:2', 'ql_shrine_word:3', // v0.5.29
   'ql_sol_welcome:1', 'ql_sol_welcome:2', 'ql_sol_welcome:3', 'ql_sol_welcome:4', 'ql_sol_forge:1', 'ql_sol_reagent:1', 'ql_sol_bounty:1', // v0.5.37: Solhaven
   'ql_silk_veil:1', 'ql_cold_shrine:2', 'ql_warning_east:1', 'ql_warning_east:2', 'ql_sol_cloaks:1', 'ql_sol_lamps:1', 'ql_sol_embers:1', // v0.5.43
-  'ql_pa_road:1', 'ql_pa_hides:1', 'ql_pa_hawks:1', // v0.5.44: Pilgrim's Ascent
+  'ql_dirt_cave:1', 'ql_pa_road:1', 'ql_pa_hides:1', 'ql_pa_hawks:1', // v0.5.44: Pilgrim's Ascent
 ]);
 /** Steps where the NPC only answers "not yet" (the player is doing something). */
 export const WAIT_ONLY = new Set(['ql_quiet_work:2', 'ql_magician:2', 'ql_mist:2', 'ql_hollow:2', 'ql_hollow:3']);
@@ -139,6 +142,7 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   ql_blood: (p) => p.level >= 4 && isDone(p, 'ql_warrior') && (p.skillRanks.power_strike ?? 0) >= 1, // v0.5.48: Rage waits for Power Strike rank 1
   ql_quiet_work: (p) => p.level >= 5 && isDone(p, 'ql_dirt_path'),
   ql_dirt_keeps: (p) => p.level >= 5 && isDone(p, 'ql_dirt_path'),
+  ql_dirt_cave: (p) => p.level >= 5 && isDone(p, 'ql_dirt_path'), // v0.5.53: sends the Hero into the Dirt Cave
   // v0.3.0 Whisperwood chain: Pell opens it at level 5, Wren gives the rest by level.
   ql_mist: (p) => p.level >= 5 && isDone(p, 'ql_dirt_path'),
   ql_lanterns: (p) => isDone(p, 'ql_mist'),

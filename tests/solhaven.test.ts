@@ -29,7 +29,7 @@ describe('v0.5.37 Solhaven gate and city', () => {
     expect(SOLHAVEN_LEVEL).toBe(10);
     expect(GATE_CLOSED_MSG).toMatch(/Level 10/);
   });
-  it('Dirt Banks East leads east to Solhaven and back, through painted gates', () => {
+  it('Dirt Cave leads east to Solhaven and back, through painted gates', () => {
     expect(DB.areas.dirt_banks_east.links.east).toBe('solhaven');
     expect(DB.areas.solhaven.links.west).toBe('dirt_banks_east');
     expect(AREAS.dirt_banks_east.portals.find((p) => p.dir === 'east')?.frame).toBe('solhaven_gate');
@@ -65,7 +65,7 @@ describe('v0.5.37 Solhaven gate and city', () => {
       expect(SPOKES[a.id].lore.length, a.id).toBeGreaterThan(20);
     }
   });
-  it('a Lv 1-9 Hero never respawns or scrolls to Solhaven; a Lv 10 Hero from Dirt Banks East does', () => {
+  it('a Lv 1-9 Hero never respawns or scrolls to Solhaven; a Lv 10 Hero from Dirt Cave does', () => {
     expect(nearestStop('dirt_banks_east', 9)).not.toBe('solhaven');
     expect(nearestStop('dirt_banks_east', 10)).toBe('solhaven');
     const { p } = freshHero();
