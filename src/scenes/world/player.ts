@@ -71,7 +71,10 @@ export function playerInput(scene: WorldScene, time: number, delta: number, menu
     } else if (scene.controls.down('attack')) {
       swing();
     }
-    for (let i = 0; i < 7; i++) if (scene.controls.pressed(slotAction(i))) scene.useHotbar(i);
+    for (let i = 0; i < 7; i++) {
+      if (scene.controls.pressed(slotAction(i))) scene.useHotbar(i);
+      else if (scene.controls.down(slotAction(i))) scene.holdRecast(i); // v0.5.59: a held skill key recasts like held F
+    }
     if (scene.controls.pressed('interact')) scene.interact();
     else if (scene.controls.pressed('up') && nearSecret(scene)) scene.interact(); // v0.5.36: Up also opens a hidden landmark
     // Walk wobble: ~35% slower than v0.1.2 (period 95 vs 70) and tied to actual move speed.

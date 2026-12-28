@@ -1,10 +1,10 @@
-/** v0.5.59: playtest fixes: Ember in the Scale, hidden future objectives, no literal levels in dialogue. */
+/** v0.5.60: playtest fixes: Ember in the Scale, hidden future objectives, no literal levels in dialogue. */
 import { describe, it, expect } from 'vitest';
 import * as Q from '../src/systems/Quests';
 import { DB, tab } from '../src/data/db';
 import { freshHero } from './helpers';
 
-describe('v0.5.59', () => {
+describe('v0.5.60', () => {
   it('Ember in the Scale: no gate, no skill lock, Fire Shard reward', () => {
     const rows = Q.rowsOf('ql_hot');
     expect(rows.every((r) => !r.gate_level && !r.gate_stat)).toBe(true);

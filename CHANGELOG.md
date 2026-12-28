@@ -2,7 +2,7 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
-## v0.5.59
+## v0.5.60
 - Journal icons (quest tiles, Copper, item rewards, Shrine pin) work again: they are inlined data URIs and were being prefixed with the site base path.
 - Journal and Skill Tree: clicking the selected entry no longer deselects it.
 - Journal shows only finished and current objectives; future steps stay hidden.
@@ -11,6 +11,10 @@ One section per release, newest first. The full write-up of each release is `doc
 - Dialogue no longer states levels ("Wow, you've gotten strong...").
 - Ila's Exchange: click buttons to choose the material to give and to swap.
 - Quest potion rewards raised to 5-10, Draughts from the Whisperwood chain on, HP / MP alternating.
+
+## v0.5.59
+- Holding a skill hotkey recasts it the moment it is ready (and castable), like holding F. Potions don't repeat.
+- Console `tp` and `help` list areas as `id (Display Name)` from map_layout; `tp` also takes a display name (`tp dirt cave`, `tp pilgrims road`).
 
 ## v0.5.58
 - Quest items (quest-only items and anything an active step wants) can't be dropped or sold. If Cinderback is down and the Live Ember is gone, Calden hands over a new one.
