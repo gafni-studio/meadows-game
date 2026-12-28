@@ -2,6 +2,13 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.67
+- Merged v0.5.65 shop multi-buy; verified it respects the 35-slot bag cap (gear and new stacks). See docs/v0.5.67.md.
+
+## v0.5.65
+- Gear Upgrade: equipped pieces show a compact `(E)` badge instead of `worn`.
+- Shop Buy: `-1 [n] +1` quantity stepper (typed field, 1-99, capped by wallet and bag space); the button shows `Buy N (total c)`; resets to 1 on item change. Shop & Stash currency exchange is icon-only (`1000 [copper] → 1 [silver]` and back). See docs/v0.5.65.md.
+
 ## v0.5.64
 - Bag is a fixed 35-slot grid with a used/35 counter; simultaneous pick-ups reserve slots so the bag can't pass 35; Stash -> Bag blocks at 35/35. See docs/v0.5.64.md.
 

@@ -3,6 +3,8 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.67** (PR #180, issue #178): 35-slot bag cap + pickup reservation + Stash->Bag guard, merged with v0.5.65 shop multi-buy (verified it respects the cap). See `docs/v0.5.67.md`.
+- **v0.5.65** (issue #171): Gear Upgrade `(E)` badge; shop Buy quantity stepper; icon-only currency exchange. See `docs/v0.5.65.md`.
 - **v0.5.63** (branch `claude/issue-172-20261228-2037`, issue #172): Mire Toad tongue visual + no knockback launch off ropes. Only `npm run verify`. See `docs/v0.5.63.md`.
 - **v0.5.62** (branch `claude/issue-163-20261228-1924`, issue #163): deep perf pass (bitmap hit numbers, shared mob bars, fog cull, HUD dirty checks, `saveSoon`). Only `npm run verify`; not profiled in a browser. See `docs/v0.5.62.md`.
 - **v0.5.61** (branch `claude/issue-166-20261228-1926`): Silver, Book of a Hero, 35-slot bag. Only `npm run verify`; not checked by eye. See `docs/v0.5.61.md`.
