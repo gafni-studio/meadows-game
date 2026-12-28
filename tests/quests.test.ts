@@ -366,14 +366,14 @@ describe('v0.5.14 playtest fixes', () => {
 });
 
 describe('v0.5.29 Hunting chain and the Shrine Camp', () => {
-  it('Wren hunts: 20 Wisps, 30 Thornlings, 40 Moss Lurkers; Hunting opens only after step 3 (old saves keep it)', async () => {
+  it('Wren hunts: 30 Wisps, 20 Thornlings, 10 Moss Lurkers; Hunting opens only after step 3 (old saves keep it)', async () => {
     const Pa = await import('../src/systems/Passives');
     const { p, rewards } = freshHero();
     p.level = 8;
     p.questLog = { ql_intro: { step: 11, done: true }, ql_mist: { step: 3, done: true }, ql_lanterns: { step: 2, done: true }, ql_branches: { step: 2, done: true }, ql_hollow: { step: 4, done: true }, ql_antlers: { step: 2, done: true } };
     Q.offerAll(p, true);
     expect(Pa.hunterUnlocked(p)).toBe(false);
-    for (const [line, mob, n] of [['ql_hunt_1', 'wisp', 30], ['ql_hunt_2', 'thornling', 30], ['ql_hunt_3', 'moss_lurker', 30]] as const) {
+    for (const [line, mob, n] of [['ql_hunt_1', 'wisp', 30], ['ql_hunt_2', 'thornling', 20], ['ql_hunt_3', 'moss_lurker', 10]] as const) {
       talk(p, 'wren');
       for (let i = 0; i < n - 1; i++) Q.onKill(p, mob);
       expect(Q.isDone(p, line)).toBe(false);

@@ -69,8 +69,8 @@ export const HUNT: Record<string, Record<string, number>> = {
   'ql_branches:2': { moss_lurker: 5, thornling: 3 },
   // v0.5.29: the Hunting chain (Wren) and the Shrine Camp hunt
   'ql_hunt_1:2': { wisp: 30 },
-  'ql_hunt_2:2': { thornling: 30 },
-  'ql_hunt_3:2': { moss_lurker: 30 },
+  'ql_hunt_2:2': { thornling: 20 },
+  'ql_hunt_3:2': { moss_lurker: 10 },
   'ql_shrine_hunt:2': { shrine_wisp: 8, moss_wolf: 6 },
   'ql_secret_nod:1': { wisp: 12, thornling: 6 }, // v0.5.36
   'ql_sol_bounty:2': { briar_boar: 6, moss_wolf: 6 }, // v0.5.37
