@@ -42,7 +42,7 @@ export function renderJournal(sel: string | undefined): string | undefined {
   const counts = tabCounts(entries);
   const groups = groupByZone(entries, journalTab.current, hereZone());
   const lines = flatLines(groups);
-  const line = pickLine(lines, sel);
+  const line = sel === 'none' ? undefined : pickLine(lines, sel); // v0.5.53: 'none' = deselected
 
   const tabs = JTABS.map((t) => `<button class="jr-tab${t.id === journalTab.current ? ' on' : ''}" data-jtab="${t.id}">${t.label} <b>${counts[t.id]}</b></button>`).join('');
   const rows = groups.map((g) => `<div class="jr-zone">${esc(g.zone)}</div>${g.entries.map((e) => {
@@ -58,7 +58,7 @@ export function renderJournal(sel: string | undefined): string | undefined {
     <div class="jr-book"><div class="jr-left"><div class="jr-tabs">${tabs}</div><div class="jr-list">${rows}</div></div>
     <div class="jr-spine"></div><div class="jr-right" id="jr-right">${line ? detailHtml(p, line) : '<p class="muted jr-empty">Select a quest.</p>'}</div></div>
     `;
-  return line ? `q:${line}` : undefined;
+  return line ? `q:${line}` : sel === 'none' ? 'none' : undefined;
 }
 
 function detailHtml(p: typeof Game.player, line: string): string {

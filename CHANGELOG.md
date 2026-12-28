@@ -2,6 +2,14 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.53
+- One cozy-RPG UI system: new `src/cozy.css` (loaded last) with shared parchment / wood / gold tokens. The `all: unset` button reset and the stretched green 9-slice pills are gone; one rounded (10px) button family: Primary (gold), Secondary (parchment), Danger (crimson), Disabled. Tabs share one parchment look.
+- Nunito 500 / 600 bundled, so medium and semibold text no longer snaps to 700.
+- NPC choices are warm rounded left-aligned cards; a soft veil dims the screen behind windows.
+- Shop: Sell tiles keep price and stack count in opposite corners; the quantity slider is a `-` / count / `+` stepper.
+- Menus share one minimum height; Storage tiles 58x58; keyboard hint footers removed.
+- Skills: trained skills drag onto any hotbar slot. A second click on a selected tile / skill deselects it.
+
 ## v0.5.52
 - Early-game dialogue and objectives: Pell's gift line, Mara's junk line (no Bones; she won't buy materials you need), plainer objectives (no keybinds), Path lore from Calden, "until you are strong enough" instead of a level number.
 - Tamsin's Chat now explains STR, INT, AGI and SPI in one conversation; Calden's Power Strike line names Monster Essence and Training Scrolls only.
