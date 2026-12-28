@@ -57,11 +57,12 @@ export const ASSUME = {
  *
  * Hit chance (attacker → defender):
  *   hit% = clamp(base + (acc − eva) × perAccEva + (attackerLevel − defenderLevel) × perLevel, min, max)
- * v0.1.2: monsters use HIT_MONSTER — ~77-79% against an equal-level player, −3.5% per level the
- * player is above the mob, floor 40%. The player keeps HIT (≈90% at parity).
+ * v0.1.2: monsters use HIT_MONSTER — ~77-79% against an equal-level player, −5.5% per level the
+ * player is above the mob, floor 30%. The player keeps HIT (≈90% at parity), −4.5% per level the mob leads, floor 35%
+ * (v0.5.53 steeper level gap).
  */
-export const HIT = { base: 85, perAccEva: 1.5, perLevel: 2, min: 50, max: 98 };
-export const HIT_MONSTER = { base: 78, perAccEva: 1, perLevel: 3.5, min: 40, max: 95 };
+export const HIT = { base: 85, perAccEva: 1.5, perLevel: 4.5, min: 35, max: 98 };
+export const HIT_MONSTER = { base: 78, perAccEva: 1, perLevel: 5.5, min: 30, max: 95 };
 
 /** Player accuracy/evasion: base + AGI × perAgi + level × perLevel. */
 // v0.5.49: +1 per level (was 0.5) so Accuracy and Evasion matter
@@ -341,3 +342,7 @@ export const BOLT = {
   shieldBasePct: 30,
   shieldMaxPct: 60,
 };
+
+/** v0.5.53: effective defense ±10% per level gap (defender above attacker = more), capped at ×3, floored at 0. */
+export const DEFENSE_PER_LEVEL = 0.1;
+export const DEFENSE_LEVEL_CAP = 3;

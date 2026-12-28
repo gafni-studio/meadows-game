@@ -1,5 +1,5 @@
 import { f } from '../data/db';
-import { DAMAGE, HIT, AFFINITY, School, WEAK_MUL } from '../data/assumptions';
+import { DAMAGE, HIT, DEFENSE_PER_LEVEL, DEFENSE_LEVEL_CAP, AFFINITY, School, WEAK_MUL } from '../data/assumptions';
 
 export type HitCfg = typeof HIT;
 
@@ -14,8 +14,19 @@ export function hitVariance(): number {
   return lo + Math.random() * (hi - lo);
 }
 
+/**
+ * v0.5.53: effective defense shifts ±10% per level the defender is above (+) or below (−) the attacker, floor 0,
+ * cap ×3. Player hitting a mob: mob defense grows with its level lead. Mob hitting the player: player defense
+ * shrinks against higher-level mobs and grows against lower-level ones.
+ */
+export function levelDefense(defense: number, attackerLevel: number, defenderLevel: number): number {
+  const k = Math.max(0, Math.min(DEFENSE_LEVEL_CAP, 1 + DEFENSE_PER_LEVEL * (defenderLevel - attackerLevel)));
+  return defense * k;
+}
+
 /** combat_formulas.damage_formula: max(min_damage, floor(skill_multiplier × attack × hit_variance − target_defense)), then crit. */
-export function computeHit(attack: number, skillMultiplier: number, targetDefense: number, critChancePct: number, dmgBonusPct = 0) {
+export function computeHit(attack: number, skillMultiplier: number, targetDefense: number, critChancePct: number, dmgBonusPct = 0, attackerLevel?: number, defenderLevel?: number) {
+  if (attackerLevel != null && defenderLevel != null) targetDefense = levelDefense(targetDefense, attackerLevel, defenderLevel);
   const roll = hitVariance();
   const pre = skillMultiplier * attack * (1 + dmgBonusPct / 100) * roll;
   let dmg = Math.max(minDamage(pre), Math.floor(pre - targetDefense));
