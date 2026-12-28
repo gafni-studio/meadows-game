@@ -2,6 +2,12 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.54
+- Quest items (quest-only items and anything an active step wants) can't be dropped or sold. If Cinderback is down and the Live Ember is gone, Calden hands over a new one.
+- Boss / named-mob respawn timers (Hollow Stag, Old Stump, Golden Sheep) are saved as wall-clock kill times: changing area or reloading no longer skips them.
+- Save hardening: backup key `meadows.save.bak` before migrations, NaN / negative hp, mp, coins, xp fixed on load, orphan gear purged, `addItem` ignores qty <= 0, failed `localStorage` writes never crash autosave.
+- Settings: Import save next to Export save, with validation.
+
 ## v0.5.53
 - One cozy-RPG UI system: new `src/cozy.css` (loaded last) with shared parchment / wood / gold tokens. The `all: unset` button reset and the stretched green 9-slice pills are gone; one rounded (10px) button family: Primary (gold), Secondary (parchment), Danger (crimson), Disabled. Tabs share one parchment look.
 - Nunito 500 / 600 bundled, so medium and semibold text no longer snaps to 700.

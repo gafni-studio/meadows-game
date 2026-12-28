@@ -23,7 +23,7 @@ import { buildAmbient } from './world/ambient';
 import { buildSecrets, nearSecret, updateSecrets, type SecretSpot } from './world/secrets';
 import { SPRITES, iconKey, DROP_SIZE } from '../art/sprites';
 import { fitSlot, applyBody } from '../art/SpriteFactory';
-import { Monster } from '../entities/Monster';
+import { Monster, isSlowRespawn } from '../entities/Monster';
 import { Controls } from '../systems/Controls';
 import { Game } from '../systems/GameState';
 import * as P from '../systems/Player';
@@ -365,6 +365,12 @@ export class WorldScene extends Phaser.Scene {
       return b.velocity.y >= 0 && (b.bottom <= pb.top + 16 || b.prev.y + b.height <= pb.top + 6);
     });
     this.monsters.push(m);
+    // v0.5.54: a boss / named mob killed within its respawn window stays down across area changes and reloads (wall clock).
+    const killedAt = Game.player?.respawns?.[id];
+    if (killedAt && isSlowRespawn(def)) {
+      const left = killedAt + def.respawn_s * 1000 - Date.now();
+      if (left > 0 && left <= def.respawn_s * 1000) m.restDead(left);
+    }
     return m;
   }
 
@@ -1027,6 +1033,7 @@ export class WorldScene extends Phaser.Scene {
     Game.events.emit('xpgain', xp);
     Game.events.emit('streak', streak, pct);
     if (lv > 0) this.levelUpFx(lv);
+    if (isSlowRespawn(m.def)) (p.respawns ??= {})[m.def.id] = Date.now();
     const questDrops = Q.onKill(p, m.def.id);
     Q.onLevel(p);
     if (this.buffActive('spirit_flow')) { // v0.5.34 Spirit Flow: MP back on every kill

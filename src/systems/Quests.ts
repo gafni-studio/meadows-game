@@ -500,6 +500,11 @@ function finishTalkStep(p: P.PlayerData, line: string, step: number, pages: stri
 
 /** Talk to an NPC. Returns the conversation, or null if they have nothing quest-related to say. */
 export function talk(p: P.PlayerData, npc: string): TalkResult | null {
+  // v0.5.54: Hot Edge softlock: Cinderback is down but the Live Ember was dropped / sold / lost, so Calden hands over a new one.
+  if (npc === 'calden' && isActive(p, 'ql_hot') && state(p, 'ql_hot').step === 3 && state(p, 'ql_hot').killed && !hasItem(p, 'live_ember')) {
+    P.addItem(p, 'live_ember', 1);
+    Game.toast('Calden gives you a new Live Ember', 'info', 'live_ember');
+  }
   // v0.5.36: a secret quest opens in conversation (no marker before): Wren or Ila, with the Antler Crown or trained Hunter passives.
   const secret = secretOffer(p, npc);
   if (secret) return { ...say(npc, TALK[`${secret}:0:start:${npc}`] ?? TALK[`${secret}:0:start`], () => start(p, secret)), offer: true, line: secret };

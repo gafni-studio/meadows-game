@@ -32,6 +32,9 @@ export interface Target { x: number; y: number; halfW: number; targetable: boole
 /** v0.3.0 spawn options: patrol one ledge only, hover (tiles), the stag's arena, Wren's camp, terrain for slopes. */
 export interface MobOpts { ledge?: boolean; fly?: number; arena?: [number, number]; camp?: [number, number]; terrain?: { geo: AreaGeometry; groundY: number } }
 
+/** v0.5.54: bosses / named mobs with a long respawn (Old Stump, Golden Sheep, Hollow Stag) keep their timer in the save. */
+export const isSlowRespawn = (def: MonsterDef): boolean => (Number(def.respawn_s) || 0) >= 240;
+
 export class Monster extends Phaser.Physics.Arcade.Sprite {
   def: MonsterDef;
   feel: (typeof MONSTER_FEEL)[string];
@@ -215,6 +218,18 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.label.setVisible(false);
     const rs = Number(this.def.respawn_s) || 0;
     if (rs > 0) { this.respawnAt = this.scene.time.now + rs * 1000; this.scene.time.delayedCall(rs * 1000, () => this.respawn()); }
+  }
+
+  /** v0.5.54: re-enter an area while the boss / named mob is still down: start out dead with `remainMs` to go (no death clip). */
+  restDead(remainMs: number) {
+    this.set('dead');
+    this.hp = 0;
+    this.body2.enable = false;
+    this.setVisible(false).setAlpha(0);
+    this.bar.clear();
+    this.label.setVisible(false);
+    this.respawnAt = this.scene.time.now + remainMs;
+    this.scene.time.delayedCall(remainMs, () => this.respawn());
   }
 
   /** Restore a named-mob tint (clearTint would wash out Wool-Shoulder etc.). */

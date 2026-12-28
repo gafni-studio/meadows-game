@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.54** (branch `claude/issue-155-20261228-1811`): quest-item protection, Live Ember re-grant, persistent boss respawns, save hardening, Save Import. See `docs/v0.5.54.md`.
 - **v0.5.53** (branch `claude/issue-142-20261228-1547`): unified UI design system (`src/cozy.css`), Nunito 500/600, shop stepper and tile fix, skill drag-to-hotbar, click-to-deselect. Only `npm run verify`; not checked by eye. See `docs/v0.5.53.md`.
 - **Unversioned** (branch `claude/issue-144-20261228-1557`, issue #144): Meadow East oak + crow/boar at the east end, Bone 1-4%, Town Scroll 10c / Oak Wand 80c, Earth Sprite Lv 4 / Cave Bug Lv 5, all monster HP -12%, berry/dew drops, Dirt Cave + Dirt Banks rename, quest Into the Dirt Cave, barred Solhaven gate, river end flush. Version bump at merge. Only `npm run verify`; not checked by eye (oak, bars, water end, quest-item icons are copies).
 - **v0.5.52** (branch `claude/issue-136-20261228-1513`): early-game quest, dialogue and lore polish (data + Tamsin greeting + Rage gate). See `docs/v0.5.52.md`.
