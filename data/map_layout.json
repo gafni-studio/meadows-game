@@ -44,7 +44,7 @@
       "monster_ids": "field_mouse, wool_sheep, crow",
       "spawn_counts": "field_mouse 8, wool_sheep 6, crow 2",
       "connections": "west: sunny_pasture; east: meadow_town",
-      "notes": "v0.5.36: rebuilt as terraced hills (two mounds and a low east one), meadow ledges with ladders and a rope, and the Hollow Oak between the hills: Up or E at it opens the hidden Sunlit Hollow. Mice, sheep and crows are spread across the tiers."
+      "notes": "v0.5.36: rebuilt as terraced hills (two mounds and a low east one), meadow ledges with ladders and a rope, and (v0.5.49: the Hollow Oak moved to Meadow East). Mice, sheep and crows are spread across the tiers."
     },
     {
       "id": "meadow_east",
@@ -176,7 +176,7 @@
       "monster_ids": "field_mouse, wool_sheep, golden_sheep",
       "spawn_counts": "field_mouse 10, wool_sheep 6, golden_sheep 1",
       "connections": "",
-      "notes": "v0.5.36 hidden zone: no portal ring. Reached with Up or E at the Hollow Oak in Meadow West; the oak at the west end leads back. A compact grove with denser Mice and Sheep, one rare Golden Sheep and a small nook on a high ledge."
+      "notes": "v0.5.36 hidden zone: no portal ring. v0.5.49: reached with Up or E at the Hollow Oak mid-map in Meadow East (no marker, no prompt); the oak at the west end leads back. A compact grove with denser Mice and Sheep, one rare Golden Sheep and a small nook on a high ledge."
     },
     {
       "id": "canopy_sanctum",

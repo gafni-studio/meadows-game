@@ -380,7 +380,7 @@
       "desc": "A spark that leaps from foe to foe.",
       "notes": "v0.2.8: the deepest Magician skill in this release, paced toward blue.",
       "path_id": "magician",
-      "prev_skill_id": "thorn_volley"
+      "prev_skill_id": "fire_bolt"
     },
     {
       "id": "soul_drain",

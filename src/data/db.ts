@@ -93,7 +93,7 @@ export function f(key: string): number {
 }
 
 /** v0.2.6: named foes without their own table roll their base mob's table. */
-const DROP_BASE: Record<string, string> = { wool_shoulder: 'wool_sheep', golden_sheep: 'wool_sheep', bank_cracker: 'burrow_mole', cinderback: 'ember_beetle' };
+const DROP_BASE: Record<string, string> = { wool_shoulder: 'wool_sheep', bank_cracker: 'burrow_mole', cinderback: 'ember_beetle' };
 
 export function dropsFor(monsterId: string): DropRow[] {
   const id = DROP_BASE[monsterId] ?? monsterId;

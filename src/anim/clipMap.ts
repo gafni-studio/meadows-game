@@ -78,7 +78,7 @@ export const MOB_RIGS: Record<string, { rig: string; clips: ClipSet; size: numbe
   // v0.5.34: the forest / spirit mobs, all rigged (no static PNG mobs remain)
   'moss_wolf', 'briar_boar', 'soul_silk_widow', 'wraith',
   'sun_ram', 'ridge_hawk', // v0.5.44: Pilgrim's Ascent
-].map((id) => [id, { rig: id === 'moss_wolf' ? 'wolf' : id === 'golden_sheep' ? 'wool_sheep' : id, clips: MOB, size: 0.85 }])); // v0.5.34: the Wolf (id moss_wolf) uses the plain wolf rig
+].map((id) => [id, { rig: id === 'moss_wolf' ? 'wolf' : id === 'golden_sheep' ? 'wool_sheep' : id, clips: MOB, size: id === 'field_mouse' ? 0.7 : 0.85 }])); // v0.5.49: Field Mice slightly smaller. v0.5.34: the Wolf (id moss_wolf) uses the plain wolf rig
 
 /** v0.5.28: every clip that counts as a swing in progress (random basics + the up-attack); the down strike reuses smash_v2. */
 export const isAttackClip = (name: string): boolean => HERO_MORE.attacks.includes(name) || name === HERO_MORE.attackUp;

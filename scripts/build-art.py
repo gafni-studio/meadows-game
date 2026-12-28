@@ -155,7 +155,7 @@ ICONS = {
     'meadow_dew': G('td115'), 'clear_dew': G('td116'), 'spring_draught': G('td127'), 'mint_draught': G('td128'),
     'barley_cake': G('fa10'), 'wild_apple': G('fa57'), 'strawberry': hue(G('fa57'), 5, 1.7, 1.15), 'blueberry': hue(G('fa57'), 230, 1.5, 0.95), 'mint_sprig': G('fa36'),
     # misc / junk / curios
-    'broken_twig': grey(G('fa104'), 0.9), 'lost_button': G('td101'), 'old_bone': grey(G('pp89'), 1.5), 'torn_cloth': grey(G('tt130'), 1.2),
+    'broken_twig': grey(G('fa104'), 0.9), 'lost_button': G('td101'), 'torn_cloth': grey(G('tt130'), 1.2),
     'cracked_shell': grey(G('tt93'), 1.1), 'pasture_bell': hue(G('tt94'), 45, 1.0), 'bright_bead': hue(G('td101'), 330, 1.5),
     'fence_peg': G('tt46'), 'warm_grain': G('fa58'), 'worn_charm': hue(G('td129'), 200, 0.8), 'old_sap': hue(G('td125'), 35, 1.3),
     'shiny_stone': hue(G('td102'), 200, 0.5, 1.4), 'old_coin_purse': G('tt107'), 'glass_chip': hue(G('pp67'), 170, 0.3, 1.3),

@@ -8,7 +8,7 @@ import type { WorldScene } from '../WorldScene';
  * No portal ring and no label: only a tiny shimmer and an "E" prompt while the Hero stands at one.
  * Up or E enters (`to`) or inspects (no `to`). The prop itself is drawn by kitProps.
  */
-export interface SecretSpot { id: string; x: number; y: number; to?: string; arriveX?: number; arriveY?: number; glow: Phaser.GameObjects.Arc }
+export interface SecretSpot { id: string; x: number; y: number; to?: string; arriveX?: number; arriveY?: number; glow: Phaser.GameObjects.Arc; quiet?: boolean }
 
 /** How close (world units) the Hero must stand: right at the landmark. */
 const NEAR_X = 40, NEAR_Y = 48;
@@ -24,7 +24,7 @@ export function buildSecrets(scene: WorldScene): void {
       scene.worldLabels.push(scene.add.text(s.x * TILE, y + 4 - 442 * ART - 4, s.label, { fontFamily: 'monospace', fontSize: '11px', color: '#ffd7a0', stroke: '#000', strokeThickness: 3 })
         .setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(4));
     }
-    scene.secrets.push({ id: s.id, x: s.x * TILE, y, to: s.to, arriveX: s.arriveX, arriveY: s.arriveY, glow });
+    scene.secrets.push({ id: s.id, x: s.x * TILE, y, to: s.to, arriveX: s.arriveX, arriveY: s.arriveY, glow, quiet: s.quiet });
   }
 }
 
@@ -36,5 +36,5 @@ export function nearSecret(scene: WorldScene): SecretSpot | undefined {
 /** Show the shimmer only at the spot the Hero is at. */
 export function updateSecrets(scene: WorldScene): void {
   const here = nearSecret(scene);
-  for (const s of scene.secrets) s.glow.setVisible(s === here);
+  for (const s of scene.secrets) s.glow.setVisible(s === here && !s.quiet); // v0.5.49: a quiet secret never shimmers
 }

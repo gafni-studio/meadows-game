@@ -57,7 +57,8 @@ export interface AreaGeometry {
   signs?: { x: number; text: string }[];
   /** v0.5.36: hidden landmarks (x tiles, `y` = ledge height): Up / E at one enters `to`, an `exit` returns, an `inspect` starts a quest. No portal ring. */
   /** v0.5.37: `solhaven_gate` props are sealed spoke arches (`label` over the arch; inspecting shows its lore, see systems/solhaven.ts). */
-  secrets?: { id: string; prop: 'hollow_oak' | 'ruined_arch' | 'lantern_shrine' | 'solhaven_gate' | 'forest_shrine_altar' | 'sun_arch_ruin' | 'grotto_lantern_pool'; label?: string; x: number; y?: number; to?: string; arriveX?: number; arriveY?: number }[];
+  secrets?: { id: string; prop: 'hollow_oak' | 'ruined_arch' | 'lantern_shrine' | 'solhaven_gate' | 'forest_shrine_altar' | 'sun_arch_ruin' | 'grotto_lantern_pool'; label?: string; x: number; y?: number; to?: string; arriveX?: number; arriveY?: number; quiet?: boolean }[];
+  // v0.5.49: `quiet` = no shimmer and no E prompt (Up / E still works): a true secret.
 }
 
 /**
@@ -148,8 +149,8 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 59, y0: 6, y1: 11, kind: 'rope' },
     ],
     decor: [],
-    // v0.5.36: the Hollow Oak (x tiles, on the ground)
-    secrets: [{ id: 'hollow_oak', prop: 'hollow_oak', x: 39, to: 'sunlit_hollow', arriveX: 4 }],
+    // v0.5.49: the Hollow Oak moved to Meadow East's middle
+    secrets: [],
     npcs: [],
     portals: [{ x: 1, dir: 'west', arriveX: 120 }, { x: 90, dir: 'east', arriveX: 3 }],
     spawnZones: {
@@ -174,7 +175,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     platforms: [{ x: 17, y: 6, w: 11.25 }, { x: 42, y: 4, w: 6.25 }],
     climbs: [{ x: 21, y0: 1, y1: 6, kind: 'ladder' }, { x: 25, y0: 1.5, y1: 6, kind: 'ladder' }, { x: 43, y0: 0, y1: 4, kind: 'ladder' }],
     decor: [],
-    secrets: [{ id: 'hollow_oak_exit', prop: 'hollow_oak', x: 4, to: 'meadow_west', arriveX: 39 }],
+    secrets: [{ id: 'hollow_oak_exit', prop: 'hollow_oak', x: 4, to: 'meadow_east', arriveX: 69, arriveY: 1.5, quiet: true }],
     npcs: [],
     portals: [],
     spawnZones: {
@@ -222,6 +223,8 @@ export const AREAS: Record<string, AreaGeometry> = {
       { slot: 'deco.tree_tall', x: 28, y: 6 }, { slot: 'deco.bush', x: 60, y: 6 }, { slot: 'deco.tree_round', x: 98, y: 6 },
       { slot: 'deco.tree_tall', x: 69, y: 11 }, { slot: 'deco.tree_round', x: 78, y: 11 }, { slot: 'deco.tree_tall', x: 86, y: 11 }, { slot: 'deco.sign', x: 89, y: 11 },
     ],
+    // v0.5.49: the Hollow Oak, mid-map on the hill (x tiles, ledge height 1.5): Up / E opens the hidden Sunlit Hollow, no shimmer, no prompt
+    secrets: [{ id: 'hollow_oak', prop: 'hollow_oak', x: 69, y: 1.5, to: 'sunlit_hollow', arriveX: 4, quiet: true }],
     npcs: [],
     portals: [
       { x: 1, dir: 'west', arriveX: 44 }, { x: 138, dir: 'east', arriveX: 3 }, // v0.4.2: Town's east gate is at tile 46

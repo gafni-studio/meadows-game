@@ -1,6 +1,6 @@
 {
   "tab": "skill_costs",
-  "note": "v0.5.39: Ranks 1-5 of the 14 Warrior / Magician skills are the locked recipes (22 materials); ranks 6-10 keep their old recipes with removed materials folded (Bark/Root/Log -> Wood, Wisp/Soul/Holy Dust -> Dust, Earth Crystal -> Earth Shard, Holy Essence -> Soul Shard). v0.5.34: explicit recipes for Soul Drain, Soul Crush, Spirit Flow (Spirit mob drops, no Log). v0.5.31: materials consolidated (Twig/Branch/Log -> Fur/Bark, roots -> Root, Pebble/Clay/Stone Chunk -> Stone, Earth Grit -> Earth Shard, Copper Nail -> Metal Scrap, Toad Gland -> Fiber); Fire Shard -28% on Flame Cleave / Fire Bolt / Rage ranks 3-6; sums clamped to the rank essence. v0.5.21c: no Copper in skill training (copper_coin rows removed). v0.5.3: Power Strike rank 1 is 5 Monster Essence, 2 Training Scroll, 20 Copper (was 16 / 6 / 20) so the first skill is affordable in ~10-15 min. NOTE: Each rank costs the material recipe PLUS the matching essence (the main power gate) PLUS Copper Coin. Rank 1 is listed. For rank r > 1, quantity = round(rank_1_qty × 1.6^(r-1)). Costs scale by power/tier: basic < nature < elemental < spiritual, and within a class the stronger skill costs more (Flame Cleave / Firebolt > Earthbreaker / Thorn Bind; Holy Light is the most expensive). Basic (all): Monster Essence 30, Training Scroll 5, Copper Coin 20. Nature: Thorn Bind is a bit cheaper (NE 35); Earthbreaker and Venom Strike use NE 40 + Nature commons + Holy Dust (cross-category) + Stone Chunk/Branch. Elemental bulk is Earth Grit (not Twig/Wool), plus Soul Dust (cross-category) and a shard; Lightning Dash EE 50, Flame Cleave/Firebolt EE 60. Spiritual: Soul Guard/Shadow Mark SE 65; Holy Light SE 75. Rare drops are milestones at ranks 5 and 10 only (unchanged). Placeholders; to be tuned. v0.1.3: Nature recipes no longer ask for Holy Dust (spirit) or Earth Crystal (elemental) — they use Pebble/Wool/Fur and Log. Elemental recipes no longer ask for Soul Dust or Holy Essence — they use Earth Shard and Fire Crystal / Earth Crystal. Spiritual recipes are unchanged (Holy Dust, Soul Dust, Holy Essence, Soul Shard). Shared materials (copper, bark, grit, stones) still mix across ranks. v0.2.1: Root Lash and Dig In rank-1 recipes (Dry Root, Tough Root, Nature Essence). A row at rank r > 1 is either a milestone rare or a mixed-in material; if it names a rank-1 material it overrides the scaled qty (Earthbreaker r2 Twig 40 instead of 56). Earthbreaker r2 adds Dry Root 20; Flame Cleave r3 adds Tough Root 2. Rank 1 of early skills stays on pasture mats.  v0.2.3: Power Strike rank-1 Monster Essence is 20 (was 30). Further ranks still scale from the rank-1 qty (r2 = 32).  v0.2.6: Power Strike, Rage, Earthbreaker, Root Lash, Flame Cleave and Dig In have an explicit recipe at every rank 1-10 (no 1.6× scaling, amounts 10-40, no Log/Log). Parked skills keep the old scaled rows.  v0.2.8: Magic Bolt, Mana Shield, Fire Bolt, Thorn Volley and Chain Spark have an explicit recipe at every rank 1-10 (existing Meadow and Dirt Banks goods only, 10-40 per material, family essence as the main cost).  v0.3.0: the 11 Path skills' non-essence materials follow the map: ranks 1-2 commons where the skill is learned, 3-4 Dirt Banks and Meadow East goods, 5-10 Whisperwood (Wisp Dust, Fiber, Toad Gland). Earth Crystal at rank 5 and 10; Hollow Antler at rank 10 of Earthbreaker, Flame Cleave, Fire Bolt and Chain Spark. Essence, Training Scroll and Copper unchanged.  v0.5.27: non-Essence material quantities x0.75 (min 1).",
+  "note": "v0.5.49: Training Scroll on every rank of every skill; Rank 1-2 recipe cuts (Power Strike, Rage, Dig In, Magic Bolt, Mana Shield, Thorn Volley, Spirit Flow); rank 5 Feather/Wool swapped to Bone to bridge Lv 3-11. v0.5.39: Ranks 1-5 of the 14 Warrior / Magician skills are the locked recipes (22 materials); ranks 6-10 keep their old recipes with removed materials folded (Bark/Root/Log -> Wood, Wisp/Soul/Holy Dust -> Dust, Earth Crystal -> Earth Shard, Holy Essence -> Soul Shard). v0.5.34: explicit recipes for Soul Drain, Soul Crush, Spirit Flow (Spirit mob drops, no Log). v0.5.31: materials consolidated (Twig/Branch/Log -> Fur/Bark, roots -> Root, Pebble/Clay/Stone Chunk -> Stone, Earth Grit -> Earth Shard, Copper Nail -> Metal Scrap, Toad Gland -> Fiber); Fire Shard -28% on Flame Cleave / Fire Bolt / Rage ranks 3-6; sums clamped to the rank essence. v0.5.21c: no Copper in skill training (copper_coin rows removed). v0.5.3: Power Strike rank 1 is 5 Monster Essence, 2 Training Scroll, 20 Copper (was 16 / 6 / 20) so the first skill is affordable in ~10-15 min. NOTE: Each rank costs the material recipe PLUS the matching essence (the main power gate) PLUS Copper Coin. Rank 1 is listed. For rank r > 1, quantity = round(rank_1_qty × 1.6^(r-1)). Costs scale by power/tier: basic < nature < elemental < spiritual, and within a class the stronger skill costs more (Flame Cleave / Firebolt > Earthbreaker / Thorn Bind; Holy Light is the most expensive). Basic (all): Monster Essence 30, Training Scroll 5, Copper Coin 20. Nature: Thorn Bind is a bit cheaper (NE 35); Earthbreaker and Venom Strike use NE 40 + Nature commons + Holy Dust (cross-category) + Stone Chunk/Branch. Elemental bulk is Earth Grit (not Twig/Wool), plus Soul Dust (cross-category) and a shard; Lightning Dash EE 50, Flame Cleave/Firebolt EE 60. Spiritual: Soul Guard/Shadow Mark SE 65; Holy Light SE 75. Rare drops are milestones at ranks 5 and 10 only (unchanged). Placeholders; to be tuned. v0.1.3: Nature recipes no longer ask for Holy Dust (spirit) or Earth Crystal (elemental) — they use Pebble/Wool/Fur and Log. Elemental recipes no longer ask for Soul Dust or Holy Essence — they use Earth Shard and Fire Crystal / Earth Crystal. Spiritual recipes are unchanged (Holy Dust, Soul Dust, Holy Essence, Soul Shard). Shared materials (copper, bark, grit, stones) still mix across ranks. v0.2.1: Root Lash and Dig In rank-1 recipes (Dry Root, Tough Root, Nature Essence). A row at rank r > 1 is either a milestone rare or a mixed-in material; if it names a rank-1 material it overrides the scaled qty (Earthbreaker r2 Twig 40 instead of 56). Earthbreaker r2 adds Dry Root 20; Flame Cleave r3 adds Tough Root 2. Rank 1 of early skills stays on pasture mats.  v0.2.3: Power Strike rank-1 Monster Essence is 20 (was 30). Further ranks still scale from the rank-1 qty (r2 = 32).  v0.2.6: Power Strike, Rage, Earthbreaker, Root Lash, Flame Cleave and Dig In have an explicit recipe at every rank 1-10 (no 1.6× scaling, amounts 10-40, no Log/Log). Parked skills keep the old scaled rows.  v0.2.8: Magic Bolt, Mana Shield, Fire Bolt, Thorn Volley and Chain Spark have an explicit recipe at every rank 1-10 (existing Meadow and Dirt Banks goods only, 10-40 per material, family essence as the main cost).  v0.3.0: the 11 Path skills' non-essence materials follow the map: ranks 1-2 commons where the skill is learned, 3-4 Dirt Banks and Meadow East goods, 5-10 Whisperwood (Wisp Dust, Fiber, Toad Gland). Earth Crystal at rank 5 and 10; Hollow Antler at rank 10 of Earthbreaker, Flame Cleave, Fire Bolt and Chain Spark. Essence, Training Scroll and Copper unchanged.  v0.5.27: non-Essence material quantities x0.75 (min 1).",
   "columns": [
     "skill_id",
     "rank",
@@ -41,6 +41,12 @@
     {
       "skill_id": "venom_strike",
       "rank": 1,
+      "material_id": "training_scroll",
+      "quantity": 8
+    },
+    {
+      "skill_id": "venom_strike",
+      "rank": 1,
       "material_id": "feather",
       "quantity": 22
     },
@@ -70,15 +76,33 @@
     },
     {
       "skill_id": "venom_strike",
+      "rank": 5,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "venom_strike",
       "rank": 10,
       "material_id": "wood",
       "quantity": 2
+    },
+    {
+      "skill_id": "venom_strike",
+      "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "lightning_dash",
       "rank": 1,
       "material_id": "earth_shard",
       "quantity": 34
+    },
+    {
+      "skill_id": "lightning_dash",
+      "rank": 1,
+      "material_id": "training_scroll",
+      "quantity": 8
     },
     {
       "skill_id": "lightning_dash",
@@ -100,15 +124,33 @@
     },
     {
       "skill_id": "lightning_dash",
+      "rank": 5,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "lightning_dash",
       "rank": 10,
       "material_id": "earth_shard",
       "quantity": 2
+    },
+    {
+      "skill_id": "lightning_dash",
+      "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "holy_light",
       "rank": 1,
       "material_id": "dust",
       "quantity": 40
+    },
+    {
+      "skill_id": "holy_light",
+      "rank": 1,
+      "material_id": "training_scroll",
+      "quantity": 8
     },
     {
       "skill_id": "holy_light",
@@ -142,15 +184,33 @@
     },
     {
       "skill_id": "holy_light",
+      "rank": 5,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "holy_light",
       "rank": 10,
       "material_id": "soul_shard",
       "quantity": 1
+    },
+    {
+      "skill_id": "holy_light",
+      "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "soul_guard",
       "rank": 1,
       "material_id": "dust",
       "quantity": 40
+    },
+    {
+      "skill_id": "soul_guard",
+      "rank": 1,
+      "material_id": "training_scroll",
+      "quantity": 8
     },
     {
       "skill_id": "soul_guard",
@@ -184,15 +244,33 @@
     },
     {
       "skill_id": "soul_guard",
+      "rank": 5,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "soul_guard",
       "rank": 10,
       "material_id": "soul_shard",
       "quantity": 1
+    },
+    {
+      "skill_id": "soul_guard",
+      "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "shadow_mark",
       "rank": 1,
       "material_id": "dust",
       "quantity": 40
+    },
+    {
+      "skill_id": "shadow_mark",
+      "rank": 1,
+      "material_id": "training_scroll",
+      "quantity": 8
     },
     {
       "skill_id": "shadow_mark",
@@ -226,9 +304,21 @@
     },
     {
       "skill_id": "shadow_mark",
+      "rank": 5,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "shadow_mark",
       "rank": 10,
       "material_id": "soul_shard",
       "quantity": 1
+    },
+    {
+      "skill_id": "shadow_mark",
+      "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "power_strike",
@@ -241,12 +331,6 @@
       "rank": 1,
       "material_id": "training_scroll",
       "quantity": 10
-    },
-    {
-      "skill_id": "power_strike",
-      "rank": 1,
-      "material_id": "fur",
-      "quantity": 12
     },
     {
       "skill_id": "power_strike",
@@ -264,7 +348,7 @@
       "skill_id": "power_strike",
       "rank": 2,
       "material_id": "leather_scrap",
-      "quantity": 14
+      "quantity": 10
     },
     {
       "skill_id": "power_strike",
@@ -492,7 +576,7 @@
       "skill_id": "rage",
       "rank": 1,
       "material_id": "wool",
-      "quantity": 12
+      "quantity": 6
     },
     {
       "skill_id": "rage",
@@ -593,12 +677,6 @@
     {
       "skill_id": "rage",
       "rank": 5,
-      "material_id": "feather",
-      "quantity": 24
-    },
-    {
-      "skill_id": "rage",
-      "rank": 5,
       "material_id": "sharp_tooth",
       "quantity": 6
     },
@@ -612,7 +690,7 @@
       "skill_id": "rage",
       "rank": 5,
       "material_id": "bone",
-      "quantity": 2
+      "quantity": 6
     },
     {
       "skill_id": "rage",
@@ -731,6 +809,12 @@
     {
       "skill_id": "earthbreaker",
       "rank": 1,
+      "material_id": "training_scroll",
+      "quantity": 8
+    },
+    {
+      "skill_id": "earthbreaker",
+      "rank": 1,
       "material_id": "stone",
       "quantity": 16
     },
@@ -755,6 +839,12 @@
     {
       "skill_id": "earthbreaker",
       "rank": 2,
+      "material_id": "training_scroll",
+      "quantity": 10
+    },
+    {
+      "skill_id": "earthbreaker",
+      "rank": 2,
       "material_id": "wood",
       "quantity": 18
     },
@@ -775,6 +865,12 @@
       "rank": 3,
       "material_id": "nature_essence",
       "quantity": 44
+    },
+    {
+      "skill_id": "earthbreaker",
+      "rank": 3,
+      "material_id": "training_scroll",
+      "quantity": 12
     },
     {
       "skill_id": "earthbreaker",
@@ -805,6 +901,12 @@
       "rank": 4,
       "material_id": "nature_essence",
       "quantity": 52
+    },
+    {
+      "skill_id": "earthbreaker",
+      "rank": 4,
+      "material_id": "training_scroll",
+      "quantity": 14
     },
     {
       "skill_id": "earthbreaker",
@@ -845,6 +947,12 @@
     {
       "skill_id": "earthbreaker",
       "rank": 5,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "earthbreaker",
+      "rank": 5,
       "material_id": "stone",
       "quantity": 32
     },
@@ -881,6 +989,12 @@
     {
       "skill_id": "earthbreaker",
       "rank": 6,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "earthbreaker",
+      "rank": 6,
       "material_id": "fiber",
       "quantity": 13
     },
@@ -889,6 +1003,12 @@
       "rank": 7,
       "material_id": "nature_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "earthbreaker",
+      "rank": 7,
+      "material_id": "training_scroll",
+      "quantity": 18
     },
     {
       "skill_id": "earthbreaker",
@@ -911,6 +1031,12 @@
     {
       "skill_id": "earthbreaker",
       "rank": 8,
+      "material_id": "training_scroll",
+      "quantity": 18
+    },
+    {
+      "skill_id": "earthbreaker",
+      "rank": 8,
       "material_id": "fiber",
       "quantity": 16
     },
@@ -919,6 +1045,12 @@
       "rank": 9,
       "material_id": "nature_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "earthbreaker",
+      "rank": 9,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "earthbreaker",
@@ -937,6 +1069,12 @@
       "rank": 10,
       "material_id": "nature_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "earthbreaker",
+      "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "earthbreaker",
@@ -965,6 +1103,12 @@
     {
       "skill_id": "root_lash",
       "rank": 1,
+      "material_id": "training_scroll",
+      "quantity": 8
+    },
+    {
+      "skill_id": "root_lash",
+      "rank": 1,
       "material_id": "wood",
       "quantity": 14
     },
@@ -985,6 +1129,12 @@
       "rank": 2,
       "material_id": "nature_essence",
       "quantity": 36
+    },
+    {
+      "skill_id": "root_lash",
+      "rank": 2,
+      "material_id": "training_scroll",
+      "quantity": 10
     },
     {
       "skill_id": "root_lash",
@@ -1019,6 +1169,12 @@
     {
       "skill_id": "root_lash",
       "rank": 3,
+      "material_id": "training_scroll",
+      "quantity": 12
+    },
+    {
+      "skill_id": "root_lash",
+      "rank": 3,
       "material_id": "wood",
       "quantity": 18
     },
@@ -1045,6 +1201,12 @@
       "rank": 4,
       "material_id": "nature_essence",
       "quantity": 60
+    },
+    {
+      "skill_id": "root_lash",
+      "rank": 4,
+      "material_id": "training_scroll",
+      "quantity": 14
     },
     {
       "skill_id": "root_lash",
@@ -1085,14 +1247,20 @@
     {
       "skill_id": "root_lash",
       "rank": 5,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "root_lash",
+      "rank": 5,
       "material_id": "leather_scrap",
       "quantity": 28
     },
     {
       "skill_id": "root_lash",
       "rank": 5,
-      "material_id": "wool",
-      "quantity": 26
+      "material_id": "bone",
+      "quantity": 6
     },
     {
       "skill_id": "root_lash",
@@ -1121,6 +1289,12 @@
     {
       "skill_id": "root_lash",
       "rank": 6,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "root_lash",
+      "rank": 6,
       "material_id": "fiber",
       "quantity": 9
     },
@@ -1139,6 +1313,12 @@
     {
       "skill_id": "root_lash",
       "rank": 7,
+      "material_id": "training_scroll",
+      "quantity": 18
+    },
+    {
+      "skill_id": "root_lash",
+      "rank": 7,
       "material_id": "fiber",
       "quantity": 14
     },
@@ -1147,6 +1327,12 @@
       "rank": 8,
       "material_id": "nature_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "root_lash",
+      "rank": 8,
+      "material_id": "training_scroll",
+      "quantity": 18
     },
     {
       "skill_id": "root_lash",
@@ -1169,6 +1355,12 @@
     {
       "skill_id": "root_lash",
       "rank": 9,
+      "material_id": "training_scroll",
+      "quantity": 20
+    },
+    {
+      "skill_id": "root_lash",
+      "rank": 9,
       "material_id": "fiber",
       "quantity": 18
     },
@@ -1177,6 +1369,12 @@
       "rank": 10,
       "material_id": "nature_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "root_lash",
+      "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "root_lash",
@@ -1195,6 +1393,12 @@
       "rank": 1,
       "material_id": "elemental_essence",
       "quantity": 30
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 1,
+      "material_id": "training_scroll",
+      "quantity": 8
     },
     {
       "skill_id": "flame_cleave",
@@ -1229,6 +1433,12 @@
     {
       "skill_id": "flame_cleave",
       "rank": 2,
+      "material_id": "training_scroll",
+      "quantity": 10
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 2,
       "material_id": "metal_scrap",
       "quantity": 18
     },
@@ -1255,6 +1465,12 @@
       "rank": 3,
       "material_id": "elemental_essence",
       "quantity": 62
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 3,
+      "material_id": "training_scroll",
+      "quantity": 12
     },
     {
       "skill_id": "flame_cleave",
@@ -1295,6 +1511,12 @@
     {
       "skill_id": "flame_cleave",
       "rank": 4,
+      "material_id": "training_scroll",
+      "quantity": 14
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 4,
       "material_id": "metal_scrap",
       "quantity": 26
     },
@@ -1327,6 +1549,12 @@
       "rank": 5,
       "material_id": "elemental_essence",
       "quantity": 100
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 5,
+      "material_id": "training_scroll",
+      "quantity": 16
     },
     {
       "skill_id": "flame_cleave",
@@ -1367,6 +1595,12 @@
     {
       "skill_id": "flame_cleave",
       "rank": 6,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 6,
       "material_id": "fiber",
       "quantity": 6
     },
@@ -1381,6 +1615,12 @@
       "rank": 7,
       "material_id": "elemental_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 7,
+      "material_id": "training_scroll",
+      "quantity": 18
     },
     {
       "skill_id": "flame_cleave",
@@ -1403,6 +1643,12 @@
     {
       "skill_id": "flame_cleave",
       "rank": 8,
+      "material_id": "training_scroll",
+      "quantity": 18
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 8,
       "material_id": "fiber",
       "quantity": 8
     },
@@ -1421,6 +1667,12 @@
     {
       "skill_id": "flame_cleave",
       "rank": 9,
+      "material_id": "training_scroll",
+      "quantity": 20
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 9,
       "material_id": "fiber",
       "quantity": 9
     },
@@ -1435,6 +1687,12 @@
       "rank": 10,
       "material_id": "elemental_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "flame_cleave",
+      "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "flame_cleave",
@@ -1463,20 +1721,32 @@
     {
       "skill_id": "dig_in",
       "rank": 1,
-      "material_id": "feather",
-      "quantity": 12
+      "material_id": "training_scroll",
+      "quantity": 8
     },
     {
       "skill_id": "dig_in",
       "rank": 1,
-      "material_id": "fur",
-      "quantity": 12
+      "material_id": "feather",
+      "quantity": 6
+    },
+    {
+      "skill_id": "dig_in",
+      "rank": 1,
+      "material_id": "wool",
+      "quantity": 6
     },
     {
       "skill_id": "dig_in",
       "rank": 2,
       "material_id": "nature_essence",
       "quantity": 30
+    },
+    {
+      "skill_id": "dig_in",
+      "rank": 2,
+      "material_id": "training_scroll",
+      "quantity": 10
     },
     {
       "skill_id": "dig_in",
@@ -1495,6 +1765,12 @@
       "rank": 3,
       "material_id": "nature_essence",
       "quantity": 38
+    },
+    {
+      "skill_id": "dig_in",
+      "rank": 3,
+      "material_id": "training_scroll",
+      "quantity": 12
     },
     {
       "skill_id": "dig_in",
@@ -1525,6 +1801,12 @@
       "rank": 4,
       "material_id": "nature_essence",
       "quantity": 46
+    },
+    {
+      "skill_id": "dig_in",
+      "rank": 4,
+      "material_id": "training_scroll",
+      "quantity": 14
     },
     {
       "skill_id": "dig_in",
@@ -1565,14 +1847,14 @@
     {
       "skill_id": "dig_in",
       "rank": 5,
-      "material_id": "fiber",
-      "quantity": 28
+      "material_id": "training_scroll",
+      "quantity": 16
     },
     {
       "skill_id": "dig_in",
       "rank": 5,
-      "material_id": "wool",
-      "quantity": 26
+      "material_id": "fiber",
+      "quantity": 28
     },
     {
       "skill_id": "dig_in",
@@ -1590,13 +1872,19 @@
       "skill_id": "dig_in",
       "rank": 5,
       "material_id": "bone",
-      "quantity": 4
+      "quantity": 6
     },
     {
       "skill_id": "dig_in",
       "rank": 6,
       "material_id": "nature_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "dig_in",
+      "rank": 6,
+      "material_id": "training_scroll",
+      "quantity": 16
     },
     {
       "skill_id": "dig_in",
@@ -1609,6 +1897,12 @@
       "rank": 7,
       "material_id": "nature_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "dig_in",
+      "rank": 7,
+      "material_id": "training_scroll",
+      "quantity": 18
     },
     {
       "skill_id": "dig_in",
@@ -1631,6 +1925,12 @@
     {
       "skill_id": "dig_in",
       "rank": 8,
+      "material_id": "training_scroll",
+      "quantity": 18
+    },
+    {
+      "skill_id": "dig_in",
+      "rank": 8,
       "material_id": "fiber",
       "quantity": 16
     },
@@ -1639,6 +1939,12 @@
       "rank": 9,
       "material_id": "nature_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "dig_in",
+      "rank": 9,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "dig_in",
@@ -1657,6 +1963,12 @@
       "rank": 10,
       "material_id": "nature_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "dig_in",
+      "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "dig_in",
@@ -1681,12 +1993,6 @@
       "rank": 1,
       "material_id": "training_scroll",
       "quantity": 8
-    },
-    {
-      "skill_id": "magic_bolt",
-      "rank": 1,
-      "material_id": "wool",
-      "quantity": 12
     },
     {
       "skill_id": "magic_bolt",
@@ -1793,8 +2099,8 @@
     {
       "skill_id": "magic_bolt",
       "rank": 5,
-      "material_id": "feather",
-      "quantity": 24
+      "material_id": "bone",
+      "quantity": 6
     },
     {
       "skill_id": "magic_bolt",
@@ -1949,8 +2255,8 @@
     {
       "skill_id": "mana_shield",
       "rank": 1,
-      "material_id": "fur",
-      "quantity": 12
+      "material_id": "wool",
+      "quantity": 6
     },
     {
       "skill_id": "mana_shield",
@@ -1973,8 +2279,8 @@
     {
       "skill_id": "mana_shield",
       "rank": 2,
-      "material_id": "fur",
-      "quantity": 12
+      "material_id": "stone",
+      "quantity": 10
     },
     {
       "skill_id": "mana_shield",
@@ -2057,8 +2363,8 @@
     {
       "skill_id": "mana_shield",
       "rank": 5,
-      "material_id": "wool",
-      "quantity": 26
+      "material_id": "bone",
+      "quantity": 6
     },
     {
       "skill_id": "mana_shield",
@@ -2207,6 +2513,12 @@
     {
       "skill_id": "fire_bolt",
       "rank": 1,
+      "material_id": "training_scroll",
+      "quantity": 8
+    },
+    {
+      "skill_id": "fire_bolt",
+      "rank": 1,
       "material_id": "dust",
       "quantity": 16
     },
@@ -2237,6 +2549,12 @@
     {
       "skill_id": "fire_bolt",
       "rank": 2,
+      "material_id": "training_scroll",
+      "quantity": 10
+    },
+    {
+      "skill_id": "fire_bolt",
+      "rank": 2,
       "material_id": "dust",
       "quantity": 18
     },
@@ -2263,6 +2581,12 @@
       "rank": 3,
       "material_id": "elemental_essence",
       "quantity": 62
+    },
+    {
+      "skill_id": "fire_bolt",
+      "rank": 3,
+      "material_id": "training_scroll",
+      "quantity": 12
     },
     {
       "skill_id": "fire_bolt",
@@ -2303,6 +2627,12 @@
     {
       "skill_id": "fire_bolt",
       "rank": 4,
+      "material_id": "training_scroll",
+      "quantity": 14
+    },
+    {
+      "skill_id": "fire_bolt",
+      "rank": 4,
       "material_id": "dust",
       "quantity": 26
     },
@@ -2335,6 +2665,12 @@
       "rank": 5,
       "material_id": "elemental_essence",
       "quantity": 100
+    },
+    {
+      "skill_id": "fire_bolt",
+      "rank": 5,
+      "material_id": "training_scroll",
+      "quantity": 16
     },
     {
       "skill_id": "fire_bolt",
@@ -2375,6 +2711,12 @@
     {
       "skill_id": "fire_bolt",
       "rank": 6,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "fire_bolt",
+      "rank": 6,
       "material_id": "fiber",
       "quantity": 6
     },
@@ -2393,6 +2735,12 @@
     {
       "skill_id": "fire_bolt",
       "rank": 7,
+      "material_id": "training_scroll",
+      "quantity": 18
+    },
+    {
+      "skill_id": "fire_bolt",
+      "rank": 7,
       "material_id": "fiber",
       "quantity": 8
     },
@@ -2407,6 +2755,12 @@
       "rank": 8,
       "material_id": "elemental_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "fire_bolt",
+      "rank": 8,
+      "material_id": "training_scroll",
+      "quantity": 18
     },
     {
       "skill_id": "fire_bolt",
@@ -2429,6 +2783,12 @@
     {
       "skill_id": "fire_bolt",
       "rank": 9,
+      "material_id": "training_scroll",
+      "quantity": 20
+    },
+    {
+      "skill_id": "fire_bolt",
+      "rank": 9,
       "material_id": "fiber",
       "quantity": 9
     },
@@ -2443,6 +2803,12 @@
       "rank": 10,
       "material_id": "elemental_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "fire_bolt",
+      "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "fire_bolt",
@@ -2471,14 +2837,20 @@
     {
       "skill_id": "thorn_volley",
       "rank": 1,
+      "material_id": "training_scroll",
+      "quantity": 8
+    },
+    {
+      "skill_id": "thorn_volley",
+      "rank": 1,
       "material_id": "wood",
       "quantity": 12
     },
     {
       "skill_id": "thorn_volley",
       "rank": 1,
-      "material_id": "feather",
-      "quantity": 10
+      "material_id": "leather_scrap",
+      "quantity": 4
     },
     {
       "skill_id": "thorn_volley",
@@ -2491,6 +2863,12 @@
       "rank": 2,
       "material_id": "nature_essence",
       "quantity": 34
+    },
+    {
+      "skill_id": "thorn_volley",
+      "rank": 2,
+      "material_id": "training_scroll",
+      "quantity": 10
     },
     {
       "skill_id": "thorn_volley",
@@ -2519,6 +2897,12 @@
     {
       "skill_id": "thorn_volley",
       "rank": 3,
+      "material_id": "training_scroll",
+      "quantity": 12
+    },
+    {
+      "skill_id": "thorn_volley",
+      "rank": 3,
       "material_id": "wood",
       "quantity": 20
     },
@@ -2545,6 +2929,12 @@
       "rank": 4,
       "material_id": "nature_essence",
       "quantity": 54
+    },
+    {
+      "skill_id": "thorn_volley",
+      "rank": 4,
+      "material_id": "training_scroll",
+      "quantity": 14
     },
     {
       "skill_id": "thorn_volley",
@@ -2585,14 +2975,20 @@
     {
       "skill_id": "thorn_volley",
       "rank": 5,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "thorn_volley",
+      "rank": 5,
       "material_id": "wood",
       "quantity": 30
     },
     {
       "skill_id": "thorn_volley",
       "rank": 5,
-      "material_id": "feather",
-      "quantity": 24
+      "material_id": "bone",
+      "quantity": 6
     },
     {
       "skill_id": "thorn_volley",
@@ -2621,6 +3017,12 @@
     {
       "skill_id": "thorn_volley",
       "rank": 6,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "thorn_volley",
+      "rank": 6,
       "material_id": "fiber",
       "quantity": 9
     },
@@ -2635,6 +3037,12 @@
       "rank": 7,
       "material_id": "nature_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "thorn_volley",
+      "rank": 7,
+      "material_id": "training_scroll",
+      "quantity": 18
     },
     {
       "skill_id": "thorn_volley",
@@ -2657,6 +3065,12 @@
     {
       "skill_id": "thorn_volley",
       "rank": 8,
+      "material_id": "training_scroll",
+      "quantity": 18
+    },
+    {
+      "skill_id": "thorn_volley",
+      "rank": 8,
       "material_id": "fiber",
       "quantity": 14
     },
@@ -2665,6 +3079,12 @@
       "rank": 9,
       "material_id": "nature_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "thorn_volley",
+      "rank": 9,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "thorn_volley",
@@ -2683,6 +3103,12 @@
       "rank": 10,
       "material_id": "nature_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "thorn_volley",
+      "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "thorn_volley",
@@ -2707,6 +3133,12 @@
       "rank": 1,
       "material_id": "elemental_essence",
       "quantity": 34
+    },
+    {
+      "skill_id": "chain_spark",
+      "rank": 1,
+      "material_id": "training_scroll",
+      "quantity": 8
     },
     {
       "skill_id": "chain_spark",
@@ -2741,6 +3173,12 @@
     {
       "skill_id": "chain_spark",
       "rank": 2,
+      "material_id": "training_scroll",
+      "quantity": 10
+    },
+    {
+      "skill_id": "chain_spark",
+      "rank": 2,
       "material_id": "fiber",
       "quantity": 20
     },
@@ -2767,6 +3205,12 @@
       "rank": 3,
       "material_id": "elemental_essence",
       "quantity": 68
+    },
+    {
+      "skill_id": "chain_spark",
+      "rank": 3,
+      "material_id": "training_scroll",
+      "quantity": 12
     },
     {
       "skill_id": "chain_spark",
@@ -2807,6 +3251,12 @@
     {
       "skill_id": "chain_spark",
       "rank": 4,
+      "material_id": "training_scroll",
+      "quantity": 14
+    },
+    {
+      "skill_id": "chain_spark",
+      "rank": 4,
       "material_id": "metal_scrap",
       "quantity": 26
     },
@@ -2843,14 +3293,20 @@
     {
       "skill_id": "chain_spark",
       "rank": 5,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "chain_spark",
+      "rank": 5,
       "material_id": "metal_scrap",
       "quantity": 32
     },
     {
       "skill_id": "chain_spark",
       "rank": 5,
-      "material_id": "wool",
-      "quantity": 28
+      "material_id": "bone",
+      "quantity": 6
     },
     {
       "skill_id": "chain_spark",
@@ -2885,6 +3341,12 @@
     {
       "skill_id": "chain_spark",
       "rank": 6,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "chain_spark",
+      "rank": 6,
       "material_id": "dust",
       "quantity": 8
     },
@@ -2899,6 +3361,12 @@
       "rank": 7,
       "material_id": "elemental_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "chain_spark",
+      "rank": 7,
+      "material_id": "training_scroll",
+      "quantity": 18
     },
     {
       "skill_id": "chain_spark",
@@ -2921,6 +3389,12 @@
     {
       "skill_id": "chain_spark",
       "rank": 8,
+      "material_id": "training_scroll",
+      "quantity": 18
+    },
+    {
+      "skill_id": "chain_spark",
+      "rank": 8,
       "material_id": "dust",
       "quantity": 10
     },
@@ -2939,6 +3413,12 @@
     {
       "skill_id": "chain_spark",
       "rank": 9,
+      "material_id": "training_scroll",
+      "quantity": 20
+    },
+    {
+      "skill_id": "chain_spark",
+      "rank": 9,
       "material_id": "dust",
       "quantity": 12
     },
@@ -2953,6 +3433,12 @@
       "rank": 10,
       "material_id": "elemental_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "chain_spark",
+      "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "chain_spark",
@@ -2981,6 +3467,12 @@
     {
       "skill_id": "soul_drain",
       "rank": 1,
+      "material_id": "training_scroll",
+      "quantity": 8
+    },
+    {
+      "skill_id": "soul_drain",
+      "rank": 1,
       "material_id": "dust",
       "quantity": 16
     },
@@ -3001,6 +3493,12 @@
       "rank": 2,
       "material_id": "spirit_essence",
       "quantity": 45
+    },
+    {
+      "skill_id": "soul_drain",
+      "rank": 2,
+      "material_id": "training_scroll",
+      "quantity": 10
     },
     {
       "skill_id": "soul_drain",
@@ -3031,6 +3529,12 @@
       "rank": 3,
       "material_id": "spirit_essence",
       "quantity": 62
+    },
+    {
+      "skill_id": "soul_drain",
+      "rank": 3,
+      "material_id": "training_scroll",
+      "quantity": 12
     },
     {
       "skill_id": "soul_drain",
@@ -3071,6 +3575,12 @@
     {
       "skill_id": "soul_drain",
       "rank": 4,
+      "material_id": "training_scroll",
+      "quantity": 14
+    },
+    {
+      "skill_id": "soul_drain",
+      "rank": 4,
       "material_id": "fur",
       "quantity": 26
     },
@@ -3103,6 +3613,12 @@
       "rank": 5,
       "material_id": "spirit_essence",
       "quantity": 100
+    },
+    {
+      "skill_id": "soul_drain",
+      "rank": 5,
+      "material_id": "training_scroll",
+      "quantity": 16
     },
     {
       "skill_id": "soul_drain",
@@ -3143,6 +3659,12 @@
     {
       "skill_id": "soul_drain",
       "rank": 6,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "soul_drain",
+      "rank": 6,
       "material_id": "dust",
       "quantity": 27
     },
@@ -3151,6 +3673,12 @@
       "rank": 7,
       "material_id": "spirit_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "soul_drain",
+      "rank": 7,
+      "material_id": "training_scroll",
+      "quantity": 18
     },
     {
       "skill_id": "soul_drain",
@@ -3173,6 +3701,12 @@
     {
       "skill_id": "soul_drain",
       "rank": 8,
+      "material_id": "training_scroll",
+      "quantity": 18
+    },
+    {
+      "skill_id": "soul_drain",
+      "rank": 8,
       "material_id": "dust",
       "quantity": 32
     },
@@ -3181,6 +3715,12 @@
       "rank": 9,
       "material_id": "spirit_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "soul_drain",
+      "rank": 9,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "soul_drain",
@@ -3203,6 +3743,12 @@
     {
       "skill_id": "soul_drain",
       "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
+    },
+    {
+      "skill_id": "soul_drain",
+      "rank": 10,
       "material_id": "dust",
       "quantity": 38
     },
@@ -3217,6 +3763,12 @@
       "rank": 1,
       "material_id": "spirit_essence",
       "quantity": 36
+    },
+    {
+      "skill_id": "soul_crush",
+      "rank": 1,
+      "material_id": "training_scroll",
+      "quantity": 8
     },
     {
       "skill_id": "soul_crush",
@@ -3241,6 +3793,12 @@
       "rank": 2,
       "material_id": "spirit_essence",
       "quantity": 52
+    },
+    {
+      "skill_id": "soul_crush",
+      "rank": 2,
+      "material_id": "training_scroll",
+      "quantity": 10
     },
     {
       "skill_id": "soul_crush",
@@ -3271,6 +3829,12 @@
       "rank": 3,
       "material_id": "spirit_essence",
       "quantity": 70
+    },
+    {
+      "skill_id": "soul_crush",
+      "rank": 3,
+      "material_id": "training_scroll",
+      "quantity": 12
     },
     {
       "skill_id": "soul_crush",
@@ -3311,6 +3875,12 @@
     {
       "skill_id": "soul_crush",
       "rank": 4,
+      "material_id": "training_scroll",
+      "quantity": 14
+    },
+    {
+      "skill_id": "soul_crush",
+      "rank": 4,
       "material_id": "dust",
       "quantity": 26
     },
@@ -3343,6 +3913,12 @@
       "rank": 5,
       "material_id": "spirit_essence",
       "quantity": 110
+    },
+    {
+      "skill_id": "soul_crush",
+      "rank": 5,
+      "material_id": "training_scroll",
+      "quantity": 16
     },
     {
       "skill_id": "soul_crush",
@@ -3389,6 +3965,12 @@
     {
       "skill_id": "soul_crush",
       "rank": 6,
+      "material_id": "training_scroll",
+      "quantity": 16
+    },
+    {
+      "skill_id": "soul_crush",
+      "rank": 6,
       "material_id": "dust",
       "quantity": 20
     },
@@ -3403,6 +3985,12 @@
       "rank": 7,
       "material_id": "spirit_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "soul_crush",
+      "rank": 7,
+      "material_id": "training_scroll",
+      "quantity": 18
     },
     {
       "skill_id": "soul_crush",
@@ -3431,6 +4019,12 @@
     {
       "skill_id": "soul_crush",
       "rank": 8,
+      "material_id": "training_scroll",
+      "quantity": 18
+    },
+    {
+      "skill_id": "soul_crush",
+      "rank": 8,
       "material_id": "dust",
       "quantity": 24
     },
@@ -3445,6 +4039,12 @@
       "rank": 9,
       "material_id": "spirit_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "soul_crush",
+      "rank": 9,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "soul_crush",
@@ -3473,6 +4073,12 @@
     {
       "skill_id": "soul_crush",
       "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
+    },
+    {
+      "skill_id": "soul_crush",
+      "rank": 10,
       "material_id": "dust",
       "quantity": 28
     },
@@ -3497,13 +4103,19 @@
     {
       "skill_id": "spirit_flow",
       "rank": 1,
+      "material_id": "training_scroll",
+      "quantity": 8
+    },
+    {
+      "skill_id": "spirit_flow",
+      "rank": 1,
       "material_id": "dust",
       "quantity": 14
     },
     {
       "skill_id": "spirit_flow",
       "rank": 1,
-      "material_id": "feather",
+      "material_id": "fiber",
       "quantity": 14
     },
     {
@@ -3517,6 +4129,12 @@
       "rank": 2,
       "material_id": "spirit_essence",
       "quantity": 44
+    },
+    {
+      "skill_id": "spirit_flow",
+      "rank": 2,
+      "material_id": "training_scroll",
+      "quantity": 10
     },
     {
       "skill_id": "spirit_flow",
@@ -3551,6 +4169,12 @@
     {
       "skill_id": "spirit_flow",
       "rank": 3,
+      "material_id": "training_scroll",
+      "quantity": 12
+    },
+    {
+      "skill_id": "spirit_flow",
+      "rank": 3,
       "material_id": "dust",
       "quantity": 20
     },
@@ -3577,6 +4201,12 @@
       "rank": 4,
       "material_id": "spirit_essence",
       "quantity": 78
+    },
+    {
+      "skill_id": "spirit_flow",
+      "rank": 4,
+      "material_id": "training_scroll",
+      "quantity": 14
     },
     {
       "skill_id": "spirit_flow",
@@ -3617,13 +4247,13 @@
     {
       "skill_id": "spirit_flow",
       "rank": 5,
-      "material_id": "stone",
-      "quantity": 28
+      "material_id": "training_scroll",
+      "quantity": 16
     },
     {
       "skill_id": "spirit_flow",
       "rank": 5,
-      "material_id": "wool",
+      "material_id": "stone",
       "quantity": 28
     },
     {
@@ -3642,13 +4272,19 @@
       "skill_id": "spirit_flow",
       "rank": 5,
       "material_id": "bone",
-      "quantity": 5
+      "quantity": 8
     },
     {
       "skill_id": "spirit_flow",
       "rank": 6,
       "material_id": "spirit_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "spirit_flow",
+      "rank": 6,
+      "material_id": "training_scroll",
+      "quantity": 16
     },
     {
       "skill_id": "spirit_flow",
@@ -3671,6 +4307,12 @@
     {
       "skill_id": "spirit_flow",
       "rank": 7,
+      "material_id": "training_scroll",
+      "quantity": 18
+    },
+    {
+      "skill_id": "spirit_flow",
+      "rank": 7,
       "material_id": "dust",
       "quantity": 19
     },
@@ -3685,6 +4327,12 @@
       "rank": 8,
       "material_id": "spirit_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "spirit_flow",
+      "rank": 8,
+      "material_id": "training_scroll",
+      "quantity": 18
     },
     {
       "skill_id": "spirit_flow",
@@ -3707,6 +4355,12 @@
     {
       "skill_id": "spirit_flow",
       "rank": 9,
+      "material_id": "training_scroll",
+      "quantity": 20
+    },
+    {
+      "skill_id": "spirit_flow",
+      "rank": 9,
       "material_id": "dust",
       "quantity": 22
     },
@@ -3721,6 +4375,12 @@
       "rank": 10,
       "material_id": "spirit_essence",
       "quantity": 40
+    },
+    {
+      "skill_id": "spirit_flow",
+      "rank": 10,
+      "material_id": "training_scroll",
+      "quantity": 20
     },
     {
       "skill_id": "spirit_flow",
