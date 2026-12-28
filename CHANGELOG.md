@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.46
+- Perf (issue #132, round 3): the Whisperwood / Veil fog, light shafts and glow were world-wide `Graphics` objects that Phaser re-triangulated every frame; they are now baked-ellipse/shaft images (culled off-screen). Meadow grass tufts redraw only on screen. The always-visible HUD no longer carries CSS `drop-shadow` filters or the infinite blended regen animation. See `docs/v0.5.46.md`.
+
 ## v0.5.45
 - Perf (issue #132): puppets no longer rebuild bone order and a part->bone map every frame; mobs far off-screen are not posed or drawn. The 1920x1080 sky/hill backdrops (about half of all GPU texture memory) now load per area instead of all at boot: 91 -> 50 Mpx resident, faster boot. `scripts/perf.mjs` is a headless frame-time harness.
 
