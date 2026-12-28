@@ -1,0 +1,156 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 134,
+    "y": 140,
+    "w": 133,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 133,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 133,
+    "h": 94
+   },
+   "pivot": {
+    "x": 0.5639,
+    "y": 0.7553
+   }
+  },
+  "body_fly_up": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 127,
+    "h": 138
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 127,
+    "h": 138
+   },
+   "sourceSize": {
+    "w": 127,
+    "h": 138
+   },
+   "pivot": {
+    "x": 0.5433,
+    "y": 0.7899
+   }
+  },
+  "body_fly_down": {
+   "frame": {
+    "x": 253,
+    "y": 0,
+    "w": 131,
+    "h": 118
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 131,
+    "h": 118
+   },
+   "sourceSize": {
+    "w": 131,
+    "h": 118
+   },
+   "pivot": {
+    "x": 0.5725,
+    "y": 0.5254
+   }
+  },
+  "body_strike": {
+   "frame": {
+    "x": 0,
+    "y": 140,
+    "w": 132,
+    "h": 118
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 118
+   },
+   "sourceSize": {
+    "w": 132,
+    "h": 118
+   },
+   "pivot": {
+    "x": 0.5379,
+    "y": 0.7373
+   }
+  },
+  "body_hurt": {
+   "frame": {
+    "x": 129,
+    "y": 0,
+    "w": 122,
+    "h": 126
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 122,
+    "h": 126
+   },
+   "sourceSize": {
+    "w": 122,
+    "h": 126
+   },
+   "pivot": {
+    "x": 0.5082,
+    "y": 0.8651
+   }
+  },
+  "body_dead": {
+   "frame": {
+    "x": 269,
+    "y": 140,
+    "w": 126,
+    "h": 69
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 126,
+    "h": 69
+   },
+   "sourceSize": {
+    "w": 126,
+    "h": 69
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6667
+   }
+  }
+ },
+ "meta": {
+  "image": "atlas.png",
+  "size": {
+   "w": 512,
+   "h": 512
+  },
+  "scale": 1
+ }
+}

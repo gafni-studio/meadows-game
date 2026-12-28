@@ -1,0 +1,42 @@
+{
+ "id": "ridge_hawk",
+ "name": "Ridge Hawk",
+ "atlas": "atlas.png",
+ "frames": "atlas.json",
+ "height": 94,
+ "bones": {
+  "root": {
+   "at": [
+    120,
+    155
+   ]
+  },
+  "body": {
+   "parent": "root",
+   "at": [
+    120,
+    132
+   ],
+   "tip": [
+    120,
+    61
+   ],
+   "kind": "move"
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "bone": "body"
+  }
+ ],
+ "swaps": {
+  "body": [
+   "body_fly_up",
+   "body_fly_down",
+   "body_strike",
+   "body_hurt",
+   "body_dead"
+  ]
+ }
+}
