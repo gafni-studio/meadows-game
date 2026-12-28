@@ -28,13 +28,20 @@ try {
     window.__dts = []; let last = performance.now();
     const tick = (t) => { window.__dts.push(t - last); last = t; requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
+    // v0.5.50: JS main-thread time per frame (Phaser step start -> render submitted). GPU-independent, so it is valid in software GL.
+    window.__js = []; let t0 = 0, calls = 0;
+    const ev = window.__game.events;
+    ev.on('prestep', () => { t0 = performance.now(); });
+    ev.on('postrender', () => { window.__js.push(performance.now() - t0); });
   });
-  const mark = () => page.evaluate(() => { const n = window.__dts.length; return n; });
+  const mark = () => page.evaluate(() => [window.__dts.length, window.__js.length]);
   const stats = async (name, from) => {
-    const d = await page.evaluate((f) => window.__dts.slice(f), from);
+    const d = await page.evaluate((f) => window.__dts.slice(f[0]), from);
+    const j = (await page.evaluate((f) => window.__js.slice(f[1]), from)).sort((a, b) => a - b);
+    const jq = (p) => +(j[Math.min(j.length - 1, Math.floor(p * j.length))] ?? 0).toFixed(2);
     const s = [...d].sort((a, b) => a - b), sum = d.reduce((a, b) => a + b, 0);
     const q = (p) => s[Math.min(s.length - 1, Math.floor(p * s.length))] ?? 0;
-    out[name] = { frames: d.length, fps: +(d.length * 1000 / sum).toFixed(1), p50: +q(0.5).toFixed(1), p95: +q(0.95).toFixed(1), max: +Math.max(...d).toFixed(0), over50: d.filter((v) => v > 50).length, over100: d.filter((v) => v > 100).length };
+    out[name] = { frames: d.length, fps: +(d.length * 1000 / sum).toFixed(1), p50: +q(0.5).toFixed(1), p95: +q(0.95).toFixed(1), max: +Math.max(...d).toFixed(0), over50: d.filter((v) => v > 50).length, over100: d.filter((v) => v > 100).length, jsP50: jq(0.5), jsP95: jq(0.95), jsMax: jq(1) };
   };
   let m = await mark();
   const t0 = Date.now();

@@ -1380,7 +1380,9 @@ export class WorldScene extends Phaser.Scene {
     if (!text) return;
     const pooled = this.floatPool.pop();
     const t = pooled
-      ? pooled.setPosition(x, y).setText(text).setColor(color).setFontSize(size).setAlpha(1).setVisible(true)
+      // v0.5.50: setColor / setFontSize / setText each re-rasterised the 3.2x canvas and re-uploaded it (3 per hit); set the style
+      // without an update and let setText do the single one. setText skips an unchanged string, so then the style change must redraw itself.
+      ? (pooled.style.setStyle({ color, fontSize: `${size}px` }, text === pooled.text), pooled.setPosition(x, y).setText(text).setAlpha(1).setVisible(true))
       : this.add.text(x, y, text, { fontFamily: 'monospace', fontSize: `${size}px`, color, stroke: '#000', strokeThickness: 4, fontStyle: 'bold' }).setOrigin(0.5).setDepth(40);
     this.tweens.add({
       targets: t, y: y - 36, alpha: 0, duration: 900, ease: 'Cubic.easeOut',
