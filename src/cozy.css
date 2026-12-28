@@ -79,3 +79,9 @@
 #ui #p-storage .preview { flex: 1 1 260px; min-width: 240px; min-height: 0; align-self: flex-start; }
 /* v0.5.53b: no hover tooltip while a skill or item is being dragged */
 body.dragging #hover-tip { display: none !important; }
+
+/* v0.5.63: shop Buy quantity stepper: -1 [n] +1, the number is a typed field */
+.buy-q .sq-btn { min-width: 40px !important; width: auto; }
+.buy-q .buy-n { width: 52px; text-align: center; font: 700 18px var(--font-body); color: var(--c-ink); background: #fff9e6; border: 2px solid #c9a46a; border-radius: 8px; padding: 4px 6px; font-variant-numeric: tabular-nums; }
+/* v0.5.63: Gear Upgrade equipped badge "(E)" */
+#p-upgrade .tile .qty { font-weight: 700; letter-spacing: .5px; }

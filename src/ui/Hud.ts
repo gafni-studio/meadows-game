@@ -28,6 +28,7 @@ import { dollHtml, coreStatsHtml, derivedHtml } from './panels/charSheet';
 import { paintHeroDoll } from './heroDoll';
 import { menuTabsHtml, isMenuPanel, type MenuPanel } from './menuTabs';
 import { rarityOf, gearChips, wornFor, lockBadge } from './gearDiff';
+import { BUY_MAX, buyMax, clampQty, buyLabel, stepperHtml } from './buyQty';
 import { installListSelect, LIST_PANELS } from './select';
 import { renderJournal, journalKey, journalTab, pinLine } from './panels/journal';
 import type { JTab } from './panels/journalData';
@@ -170,6 +171,7 @@ export class Hud {
       hoverSelect: (panel, el) => { if (panel !== 'journal' && this.sel[panel as Panel] !== el.dataset.key) { this.sel[panel as Panel] = el.dataset.key; this.applySelection(panel as Panel); } },
     });
     window.addEventListener('keydown', (e) => this.onKey(e));
+    this.setupBuyInput();
     this.setupDrag();
     this.setupConsole();
     // v0.5.50: the HUD rebuilt its hotbar/tracker/passive strings and ran ~15 querySelectors on every rAF (60-144 Hz) next to Phaser's
@@ -706,6 +708,7 @@ export class Hud {
   }
   /** v0.5.45: the stack slider's item and chosen quantity. */
   private sellFor = ''; private sellQty = 1;
+  private buyFor = ''; private buyQty = 1;
   /** v0.5.13: true while the Paths window was opened by talking to Calden (shows the Gear Upgrade button). */
   atCalden = false;
   /** `upgradeVendor` names who is at the gear bench. */
@@ -1136,7 +1139,14 @@ export class Hud {
     const usable = it.item_type === 'consumable' && !!(eff.hp || eff.mp || eff.buff || eff.travel || id === C.BOOK_ID);
     const btns: string[] = [];
     let sellSlider = '';
-    if (mode === 'buy' && buy !== null) btns.push(`<button data-buy="${id}">Buy 1 (${buy}c)</button>`);
+    let buyStepper = '';
+    if (mode === 'buy' && buy !== null) {
+      if (this.buyFor !== id) { this.buyFor = id; this.buyQty = 1; } // v0.5.63: switching items resets to 1
+      const max = buyMax(p, id, buy, isGear(id));
+      this.buyQty = clampQty(this.buyQty, max);
+      buyStepper = stepperHtml(id, this.buyQty, buy);
+      btns.push(`<button data-buy="${id}" data-qty="${this.buyQty}"${max < 1 ? ' disabled' : ''}>${buyLabel(this.buyQty, buy)}</button>`);
+    }
     if (mode === 'sell' && vendorBuyPrice(id, piece) !== null) {
       const have = piece ? 1 : (p.inventory[id] ?? 0);
       if (this.sellFor !== id) { this.sellFor = id; this.sellQty = 1; }
@@ -1176,7 +1186,7 @@ export class Hud {
         ${mode === 'sell' && vendorBuyPrice(id, piece) !== null ? `<tr><td>Sells for</td><td>${vendorBuyPrice(id, piece)}c</td></tr>` : ''}
         <tr><td>Owned</td><td>${isGear(id) ? `${ownedGear} piece${ownedGear === 1 ? '' : 's'}${worn ? ' (this one equipped)' : ''}` : `${p.inventory[id] ?? 0}${p.storage[id] ? ` · ${p.storage[id]} in storage` : ''}`}</td></tr>
       </table>
-      ${sellSlider}${btns.length ? `<div class="pv-btns">${btns.join('')}</div>` : ''}
+      ${sellSlider}${buyStepper}${btns.length ? `<div class="pv-btns">${btns.join('')}</div>` : ''}
       <div class="pv-act">${action[mode] ?? ''}</div>`;
   }
 
@@ -1287,7 +1297,35 @@ export class Hud {
     if (selSlot) { const el = document.querySelector<HTMLElement>(`#p-stats [data-dollslot="${selSlot}"]`); if (el) this.renderPreview('stats', el); }
   }
 
+  /** v0.5.63: set the Buy quantity and repaint the stepper + button in place (no re-render, so typing keeps focus). */
+  private setBuyQty(from: HTMLElement, raw: unknown, writeInput: boolean) {
+    const id = from.dataset.buyfor!, price = Number(from.dataset.price), p = Game.player;
+    const max = buyMax(p, id, price, isGear(id));
+    this.buyQty = clampQty(raw, max);
+    const box = from.closest('.preview');
+    const bb = box?.querySelector<HTMLButtonElement>('button[data-buy]');
+    if (bb) { bb.dataset.qty = String(this.buyQty); bb.textContent = buyLabel(this.buyQty, price); bb.disabled = max < 1; }
+    const inp = box?.querySelector<HTMLInputElement>('input.buy-n');
+    if (inp && writeInput) inp.value = String(this.buyQty);
+  }
+
+  /** v0.5.63: the typed quantity. Keys stay in the field (no game hotkeys); Enter / Escape leave it, Escape still reaches the window to close. */
+  private setupBuyInput() {
+    const isBuy = (t: EventTarget | null): t is HTMLInputElement => t instanceof HTMLInputElement && t.classList.contains('buy-n');
+    document.addEventListener('keydown', (e) => {
+      if (!isBuy(e.target)) return;
+      if (e.key === 'Escape') { e.target.blur(); return; }
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); this.setBuyQty(e.target, e.target.value, true); e.target.blur(); }
+    }, true);
+    document.addEventListener('keyup', (e) => { if (isBuy(e.target)) e.stopPropagation(); }, true);
+    document.addEventListener('input', (e) => { if (isBuy(e.target)) this.setBuyQty(e.target, e.target.value || '1', false); });
+    document.addEventListener('focusout', (e) => { if (isBuy(e.target)) this.setBuyQty(e.target, e.target.value, true); });
+  }
+
   private onClick(e: MouseEvent) {
+    const buyStep = (e.target as HTMLElement).closest<HTMLElement>('[data-buystep]');
+    if (buyStep) { this.setBuyQty(buyStep, this.buyQty + Number(buyStep.dataset.buystep), true); playSfx('ui_click'); return; }
     const stepBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-sellstep]');
     if (stepBtn) { // v0.5.53: Sell quantity - / + updates in place (no re-render)
       this.sellQty = Math.max(1, Math.min(Number(stepBtn.dataset.max), this.sellQty + Number(stepBtn.dataset.sellstep)));
@@ -1412,8 +1450,11 @@ export class Hud {
     }
     else if (d.buy) {
       const price = shopPrice(d.buy, this.shopVendor);
-      if (price !== null && !P.canCarry(p, d.buy, isGear(d.buy))) this.toast(`Inventory full (${P.bagUsed(p)}/${P.BAG_CAP})`, 'warn');
-      else if (price !== null && C.pay(p, price)) { if (isGear(d.buy)) P.addGear(p, makeGear(d.buy, { mode: 'typical', magic: false })); else P.addItem(p, d.buy, 1); this.toast(`Bought ${DB.items[d.buy].name}`, 'loot'); playSfx('buy'); Q.onAction(p, 'buy', d.buy); Game.save(); }
+      const gear = isGear(d.buy);
+      const want = clampQty(d.qty ?? this.buyQty, BUY_MAX); // v0.5.63: N units, N * price
+      if (price !== null && !P.canCarry(p, d.buy, gear)) this.toast(`Inventory full (${P.bagUsed(p)}/${P.BAG_CAP})`, 'warn');
+      else if (price !== null && gear && want > P.BAG_CAP - P.bagUsed(p)) this.toast(`Inventory full (${P.bagUsed(p)}/${P.BAG_CAP})`, 'warn');
+      else if (price !== null && C.pay(p, price * want)) { if (gear) for (let i = 0; i < want; i++) P.addGear(p, makeGear(d.buy, { mode: 'typical', magic: false })); else P.addItem(p, d.buy, want); this.toast(`Bought ${want > 1 ? `${want}× ` : ''}${DB.items[d.buy].name}`, 'loot'); playSfx('buy'); for (let i = 0; i < want; i++) Q.onAction(p, 'buy', d.buy); Game.save(); }
       else this.toast('Not enough copper', 'warn');
     } else if (d.sell && isQuestItem(p, d.sell)) {
       this.toast('Quest item: keep it', 'warn'); // v0.5.54

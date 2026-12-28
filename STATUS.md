@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.63** (issue #171): Gear Upgrade `(E)` badge; shop Buy quantity stepper. See `docs/v0.5.63.md`.
 - **v0.5.62** (branch `claude/issue-163-20261228-1924`, issue #163): deep perf pass (bitmap hit numbers, shared mob bars, fog cull, HUD dirty checks, `saveSoon`). Only `npm run verify`; not profiled in a browser. See `docs/v0.5.62.md`.
 - **v0.5.61** (branch `claude/issue-166-20261228-1926`): Silver, Book of a Hero, 35-slot bag. Only `npm run verify`; not checked by eye. See `docs/v0.5.61.md`.
 - **v0.5.60** (branch `claude/issue-164-20261228-1924`, issue #164): playtest fixes (Journal icons, objective hiding, no-unselect, Ember in the Scale, Ila buttons, potion rewards). See `docs/v0.5.60.md`.
