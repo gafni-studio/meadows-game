@@ -908,7 +908,7 @@ export class Hud {
     if (this.stack.includes('keys')) {
       const rows = BIND_ROWS.map((r) => `<div class="aud-row">${r.label}: <button data-nav data-key="bind:${r.action}" data-act="rebind" data-bind="${r.action}">${this.rebinding === r.action ? 'press a key…' : keyLabel(bindOf(r.action))}</button></div>`).join('');
       $('#p-keys').innerHTML = `<h3>Keybindings</h3><p>Move and aim: arrow keys. Pick a row, press Enter, then the new key (letters, 0–9, Shift, Space).</p>
-        <div class="btns col">${rows}<button data-nav data-key="kreset" data-act="resetkeys">Reset defaults</button><button data-nav data-key="kback" data-close="keys">Back</button></div>${hint(this.rebinding ? 'Press the new key · Esc cancel' : '↑↓ select · Enter rebind · Esc close')}`;
+        <div class="btns col">${rows}<button data-nav data-key="kreset" data-act="resetkeys">Reset defaults</button><button data-nav data-key="kback" data-close="keys">Back</button></div>${hint(this.rebinding ? 'Press the new key · Esc cancel' : '')}`;
     }
     if (this.stack.includes('confirm')) {
       $('#p-confirm').innerHTML = `<h3>Erase save?</h3><p>This deletes your character and starts over.</p>
@@ -956,7 +956,7 @@ export class Hud {
       <div class="tabs"><button data-nav data-key="tab:buy" data-tab="buy" class="${this.shopTab === 'buy' ? 'on' : ''}">Buy</button><button data-nav data-key="tab:sell" data-tab="sell" class="${this.shopTab === 'sell' ? 'on' : ''}">Sell</button>${Tr.destinations(p, Game.areaId).length ? '<button data-nav data-key="travel" data-act="opentravel">Travel</button>' : ''}
       <span class="coins"><img src="${iconUrl('copper_coin')}"> ${p.coins}</span></div>
       <div class="split"><div class="grid">${tiles}</div><div class="preview" id="shop-preview"></div></div>
-      ${hint(`←↑↓→ select · Enter ${this.shopTab === 'buy' ? 'buy' : 'sell'} · Tab Buy/Sell · Esc close`)}`;
+`;
   }
 
   private sortedInv(): string[] {
@@ -986,7 +986,7 @@ export class Hud {
         ${tabBtn('all', 'All')}${tabBtn('gear', 'Gear')}${tabBtn('consumable', 'Consumables')}${tabBtn('material', 'Materials')}${tabBtn('misc', 'Junk')}${tabBtn('quest', 'Quest')}
       </div>
       <div class="split"><div class="grid bag">${items}</div><div class="preview" id="inv-preview"></div></div>
-      ${hint(this.held ? 'Moving: ←↑↓→ pick a slot · Enter / M place · Esc cancel' : 'Tab filter · M move · X drop · drag onto a quick slot to bind')}`;
+      ${hint(this.held ? 'Moving: ←↑↓→ pick a slot · Enter / M place · Esc cancel' : '')}`;
   }
 
   /** v0.5.45: the consumable quick slots inside the bag: drop a potion on one (or use the key buttons in its detail pane); click a bound one to empty it. */
@@ -1128,12 +1128,12 @@ export class Hud {
       }
     }
     const action: Record<string, string> = {
-      buy: buy !== null ? (p.coins >= buy ? 'Enter: buy 1' : '<span class="warn">Not enough copper</span>') : '',
+      buy: buy !== null ? (p.coins >= buy ? '' : '<span class="warn">Not enough copper</span>') : '',
       sell: vendorBuyPrice(id, piece) !== null ? '' : `<span class="warn">${this.shopVendor === 'bramble' ? 'Bramble' : this.shopVendor === 'lyra' ? 'Lyra' : 'Mara'} does not buy this</span>`,
-      inv: (usable ? 'Enter: use' : g ? (lock ? '' : 'Enter: equip') : '') + (mode === 'inv' ? '' : ''),
-      equipped: 'Enter: unequip',
-      storage: 'Enter: take the stack · 1: take one',
-      bagstore: 'Enter: store the stack · 1: store one',
+      inv: '',
+      equipped: '',
+      storage: '',
+      bagstore: '',
     };
     const name = piece ? displayName(piece) : it.name;
     const ownedGear = isGear(id) ? P.gearCount(p, id) : 0;

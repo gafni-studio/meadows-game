@@ -5,7 +5,7 @@ import { displayName } from '../../systems/Gear';
 import * as U from '../../systems/Upgrade';
 import * as F from '../../systems/Forge';
 import { iconUrl } from '../../art/sprites';
-import { esc, hint } from '../Hud';
+import { esc } from '../Hud';
 import { reqBox } from '../req';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
@@ -29,8 +29,7 @@ export function renderUpgrade(vendor: 'Calden' | 'Wren' | 'Torin' = 'Calden'): v
   }).join('') : '';
   $('#p-upgrade').innerHTML = `<div class="frame-title">${vendor}'s ${forge ? 'Forge &amp; ' : ''}Gear Upgrade<button class="x" data-close="upgrade">×</button></div>
     <p class="muted">${forge ? 'Forge gear, or ' : ''}Upgrade up to +${U.MAX_UPGRADE}. Always works. Copper: ${p.coins}</p>
-    <div class="split"><div class="grid sk">${forge}${rows || (forge ? '' : '<p class="muted">No gear to improve.</p>')}</div><div class="preview" id="upgrade-preview"></div></div>
-    ${hint('←↑↓→ select · Enter upgrade · Esc close')}`;
+    <div class="split"><div class="grid sk">${forge}${rows || (forge ? '' : '<p class="muted">No gear to improve.</p>')}</div><div class="preview" id="upgrade-preview"></div></div>`;
 }
 
 function renderForgePreview(box: HTMLElement, id: string): void {
@@ -43,7 +42,7 @@ function renderForgePreview(box: HTMLElement, id: string): void {
     <p class="muted">${esc(d.description ?? "")}</p>
     ${reqBox('Needs', [{ ok: plan.levelOk, name: 'Level', have: p.level, need: plan.recipe.level }, { ok: plan.copperOk, name: 'Copper', have: p.coins, need: plan.recipe.copper }, ...plan.needs.map((n) => ({ ok: n.ok, name: n.name, have: n.have, need: n.need }))])}
     ${plan.ok ? `<div class="pv-btns"><button data-forge="${id}">Forge</button></div>` : ''}
-    <div class="pv-act">${plan.ok ? 'Enter: forge' : 'Not enough yet'}</div>`;
+    <div class="pv-act">${plan.ok ? '' : 'Not enough yet'}</div>`;
 }
 
 export function renderUpgradePreview(box: HTMLElement, el: HTMLElement): void {
@@ -65,7 +64,7 @@ export function renderUpgradePreview(box: HTMLElement, el: HTMLElement): void {
     ? `<div class="pv-type">+${U.levelOf(g)} → +${plan.to}: ${esc(gain(plan.to))}</div>
        ${reqBox('Cost', [{ ok: plan.copperOk, name: 'Copper', have: p.coins, need: plan.copper }, ...plan.lines.map((l) => ({ ok: l.ok, name: l.name, have: l.have, need: l.need }))])}
        ${plan.ok ? `<div class="pv-btns"><button data-upg="${g.uid}">Upgrade</button></div>` : ''}
-       <div class="pv-act">${plan.ok ? 'Enter: upgrade' : 'Not enough yet'}</div>`
+       <div class="pv-act">${plan.ok ? '' : 'Not enough yet'}</div>`
     : `<p class="muted">${esc(U.cannotUpgrade(g) ?? '')}</p>`;
   box.innerHTML = `<div class="pv-name">${esc(displayName(g))}</div><div class="pv-type">${esc(fam)} family</div>${cost}`;
 }
