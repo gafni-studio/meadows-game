@@ -637,6 +637,16 @@ export class WorldScene extends Phaser.Scene {
     else Game.toast('Empty slot', 'info');
   }
 
+  /** v0.5.59: key still held: recast a hotbar skill once it is ready and castable (silent: no toasts, no buffering). Potions never repeat. */
+  holdRecast(slot: number): void {
+    const id = Sk.barOf(Game.player)[slot];
+    if (!id || !Sk.isHotbarSkill(id) || Game.dead) return;
+    const s = Sk.skill(id);
+    if (!s || !Sk.known(Game.player, id)) return;
+    if ((Game.cooldowns[id] ?? 0) > Date.now() || Game.now < this.swingReadyAt || Game.player.mp < s.mp_cost) return;
+    this.useSkill(id, true);
+  }
+
   /** v0.5.18: a skill press up to 150 ms early is kept and fires the moment it is ready (`buffered` = this is that retry). */
   useSkill(id: string, buffered = false): boolean {
     const s = Sk.skill(id);

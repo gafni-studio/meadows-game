@@ -3,8 +3,8 @@
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
 ## v0.5.59
-
-- Hit numbers redraw their canvas once per hit instead of three times. See docs/v0.5.59.md.
+- Holding a skill hotkey recasts it the moment it is ready (and castable), like holding F. Potions don't repeat.
+- Console `tp` and `help` list areas as `id (Display Name)` from map_layout; `tp` also takes a display name (`tp dirt cave`, `tp pilgrims road`).
 
 ## v0.5.58
 - Quest items (quest-only items and anything an active step wants) can't be dropped or sold. If Cinderback is down and the Live Ember is gone, Calden hands over a new one.
