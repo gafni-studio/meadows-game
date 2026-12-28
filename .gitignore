@@ -9,5 +9,6 @@ art-src/*/*
 !art-src/*/Tiles/
 !art-src/*/License.txt
 shots/
+balance-out/
 .netlify/
 studio/dist/
