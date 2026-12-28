@@ -41,6 +41,11 @@ export class Puppet {
   private onDone?: () => void;
   private readonly parts = new Map<string, Phaser.GameObjects.Image>();
   private readonly springs: Springs;
+  /** v0.5.45: part -> bone, built once (was a new Map every frame per puppet) */
+  private readonly boneOf = new Map<string, string>();
+  /** v0.5.45: set by the host to skip posing while far off-screen */
+  culled = false;
+  private shown = true;
   private readonly s: number;
   private tint: { color: number; fill: boolean } | null = null;
   private drawnCbs: (() => void)[] = [];
@@ -63,6 +68,7 @@ export class Puppet {
     this.height = screenHeight / ZOOM;
     this.s = this.height / this.rig.height; // world units per rig px
     this.springs = new Springs(this.rig);
+    for (const p of this.rig.parts) this.boneOf.set(p.name, p.bone);
     for (const p of this.rig.parts) this.parts.set(p.name, scene.add.image(0, 0, rigKey(id), p.name).setVisible(false));
   }
 
@@ -106,6 +112,9 @@ export class Puppet {
   update(dtMs: number, x: number, y: number): void {
     const clip = this.clip;
     if (!clip) return;
+    // v0.5.45: far off-screen and not mid-attack: hide and skip the solve (clip time still must not pile up events)
+    if (this.culled && !this.busy) { if (this.shown) { this.parts.forEach((img) => img.setVisible(false)); this.shown = false; } return; }
+    this.shown = true;
     if (this.holdAt == null && !this.done) {
       const prev = this.t;
       this.t += dtMs * this.speed;
@@ -126,7 +135,8 @@ export class Puppet {
     const f = this.flip ? -1 : 1;
     const sx = this.s * this.mulX, sy = this.s * this.mulY;
     this.drawn = { w, x, y, f };
-    const bones = new Map(this.rig.parts.map((p) => [p.name, p.bone]));
+    const bones = this.boneOf;
+    const tex = this.scene.textures.get(rigKey(this.id));
     const show = this.visible && this.alpha > 0;
     this.parts.forEach((img) => img.setVisible(false));
     if (!show) { this.flushDrawn(); return; }
@@ -135,7 +145,6 @@ export class Puppet {
       if (!img) return;
       const t = w[bones.get(name)!];
       if (this.heldWeapon && name === 'sword' && !this.weapon) return; // v0.5.33: bare fists, no held weapon
-      const tex = this.scene.textures.get(rigKey(this.id));
       const want = outfitFrame(name, pose.swap?.[name], this.worn, (f) => tex.has(f));
       let frame = want && tex.has(want) ? want : name;
       let pv = pivotOf(this.id, frame);
