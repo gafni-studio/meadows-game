@@ -175,7 +175,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     platforms: [{ x: 17, y: 6, w: 11.25 }, { x: 42, y: 4, w: 6.25 }],
     climbs: [{ x: 21, y0: 1, y1: 6, kind: 'ladder' }, { x: 25, y0: 1.5, y1: 6, kind: 'ladder' }, { x: 43, y0: 0, y1: 4, kind: 'ladder' }],
     decor: [],
-    secrets: [{ id: 'hollow_oak_exit', prop: 'hollow_oak', x: 4, to: 'meadow_east', arriveX: 69, arriveY: 1.5, quiet: true }],
+    secrets: [{ id: 'hollow_oak_exit', prop: 'hollow_oak', x: 4, to: 'meadow_east', arriveX: 134, quiet: true }],
     npcs: [],
     portals: [],
     spawnZones: {
@@ -223,17 +223,17 @@ export const AREAS: Record<string, AreaGeometry> = {
       { slot: 'deco.tree_tall', x: 28, y: 6 }, { slot: 'deco.bush', x: 60, y: 6 }, { slot: 'deco.tree_round', x: 98, y: 6 },
       { slot: 'deco.tree_tall', x: 69, y: 11 }, { slot: 'deco.tree_round', x: 78, y: 11 }, { slot: 'deco.tree_tall', x: 86, y: 11 }, { slot: 'deco.sign', x: 89, y: 11 },
     ],
-    // v0.5.49: the Hollow Oak, mid-map on the hill (x tiles, ledge height 1.5): Up / E opens the hidden Sunlit Hollow, no shimmer, no prompt
-    secrets: [{ id: 'hollow_oak', prop: 'hollow_oak', x: 69, y: 1.5, to: 'sunlit_hollow', arriveX: 4, quiet: true }],
+    // v0.5.49: the Hollow Oak (v0.5.53: far east end, on the ground): Up / E opens the hidden Sunlit Hollow, no shimmer, no prompt
+    secrets: [{ id: 'hollow_oak', prop: 'hollow_oak', x: 134, to: 'sunlit_hollow', arriveX: 4, quiet: true }],
     npcs: [],
     portals: [
       { x: 1, dir: 'west', arriveX: 44 }, { x: 138, dir: 'east', arriveX: 3 }, // v0.4.2: Town's east gate is at tile 46
       { x: 92, y: 11, dir: 'north', arriveX: 4 },
     ],
     spawnZones: {
-      crow: [{ x: [30, 116] }],
+      crow: [{ x: [30, 116], n: 3 }, { x: [119, 131], n: 1 }], // v0.5.53: one crow and a boar at the empty east end
       wool_sheep: [{ x: [8, 120] }],
-      boar: [{ x: [19, 33], y: 6, n: 1 }, { x: [55, 75], y: 6, n: 2 }, { x: [95, 111], y: 6, n: 1 }],
+      boar: [{ x: [19, 33], y: 6, n: 1 }, { x: [55, 75], y: 6, n: 2 }, { x: [95, 111], y: 6, n: 1 }, { x: [119, 131], n: 1 }],
       angry_bull: [{ x: [74, 90], y: 11 }],
     },
     namedSpawns: [{ id: 'wool_shoulder', x: 128 }],
@@ -252,9 +252,10 @@ export const AREAS: Record<string, AreaGeometry> = {
     kit: 'dirt_banks', // v0.5.5
     safe: false,
     spawnX: 3 * 32,
-    water: [{ x: 7, w: 98, kind: 'river' }],
+    // v0.5.53: 96.875 tiles = the ripple run (19 x 512 kit px) + both 96 px caps exactly, so the last water section ends flush with the bank bed (was 98: it stopped ~36 units short and showed a hard edge)
+    water: [{ x: 7, w: 96.875, kind: 'river' }],
     platforms: [
-      { x: 4, y: 1.5, w: 3 }, { x: 33, y: 1.5, w: 3 }, { x: 67, y: 1.5, w: 3 }, { x: 102, y: 1.5, w: 3 },
+      { x: 4, y: 1.5, w: 3 }, { x: 33, y: 1.5, w: 3 }, { x: 67, y: 1.5, w: 3 }, { x: 101, y: 1.5, w: 3 },
       { x: 8, y: 3, w: 22 }, { x: 37, y: 3, w: 26 }, { x: 71, y: 3, w: 30 },
       { x: 14, y: 8, w: 18 }, { x: 48, y: 8, w: 20 }, { x: 84, y: 8, w: 20 },
     ],
@@ -274,7 +275,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     npcs: [],
     portals: [{ x: 2, dir: 'west', arriveX: 136 }, { x: 110, dir: 'east', arriveX: 3 }],
     spawnZones: {
-      burrow_mole: [{ x: [2, 6], n: 1 }, { x: [106, 110], n: 1 }, { x: [9, 29], y: 3, n: 1 }, { x: [38, 62], y: 3, n: 2 }, { x: [72, 100], y: 3, n: 1 }], // v0.5.35: none in the river span (x 7-105)
+      burrow_mole: [{ x: [2, 6], n: 1 }, { x: [106, 110], n: 1 }, { x: [9, 29], y: 3, n: 1 }, { x: [38, 62], y: 3, n: 2 }, { x: [72, 100], y: 3, n: 1 }], // v0.5.35: none in the river span (x 7-104)
       earth_sprite: [{ x: [9, 29], y: 3, n: 1 }, { x: [72, 100], y: 3, n: 1 }, { x: [15, 31], y: 8, n: 1 }, { x: [49, 67], y: 8, n: 1 }, { x: [85, 103], y: 8, n: 1 }],
     },
   },
@@ -316,7 +317,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     namedSpawns: [{ id: 'bank_cracker', x: 70 }, { id: 'cinderback', x: 100, y: 9 }],
   },
 
-  // v0.5.37: Solhaven, Meadows' first large city (Lv 10+), east of Dirt Banks East. Three tiers of stone terraces (stairs are half-tile steps):
+  // v0.5.37: Solhaven, Meadows' first large city (Lv 10+), east of Dirt Cave. Three tiers of stone terraces (stairs are half-tile steps):
   // the Market & Gate Street (ground), the Spirit Fountain Plaza (3 tiles up) and the Council & Apothecary Terrace (6 up), with a rooftop nook on a
   // ladder. Four sealed spoke arches (Pilgrim's Ascent, Highland Sanctum, Sunken Catacombs, Skybridge Terrace) wait for the Lv 10-15 expansion.
   solhaven: {

@@ -386,7 +386,7 @@ describe('v0.5.14 tuning and console', async () => {
   const { whatDrops, itemsInfo } = await import('../src/systems/consoleInfo');
   const rate = (m: string, i: string) => DB.drops.find((d) => d.monster_id === m && d.item_id === i)?.drop_rate;
   it('Field Mouse hp 25, fur 20%; Wool Sheep wool 50% and no fur', () => {
-    expect(DB.monsters.field_mouse.hp).toBe(25);
+    expect(DB.monsters.field_mouse.hp).toBe(22); // v0.5.53: -12%
     expect(rate('field_mouse', 'fur')).toBe(20);
     expect(rate('wool_sheep', 'wool')).toBe(50);
     expect(rate('wool_sheep', 'fur')).toBeUndefined();
@@ -468,7 +468,7 @@ describe('v0.5.29 Whisperwood Camp, Briar Trail, Shrine Camp', () => {
     for (const [id, lv] of [['moss_wolf', 7], ['soul_silk_widow', 8], ['briar_boar', 9], ['wraith', 10]] as const) {
       const m = DB.monsters[id];
       expect(m.level).toBe(lv);
-      expect(m.hp).toBeGreaterThanOrEqual(40 + 12 * lv);
+      expect(m.hp).toBeGreaterThanOrEqual(Math.floor((40 + 12 * lv) * 0.85)); // v0.5.53: HP -12% across the roster
       expect(m.attack).toBeGreaterThanOrEqual(6 + 4 * lv);
     }
   });
@@ -490,7 +490,7 @@ describe('v0.5.33', () => {
     const rate = (m: string, i: string) => dropTable.find((r) => r.monster_id === m && r.item_id === i)?.drop_rate;
     expect(rate('earth_sprite', 'stone')).toBe(40);
     expect(rate('burrow_mole', 'stone')).toBe(30);
-    expect([DB.monsters.cinderback.level, DB.monsters.cinderback.hp, DB.monsters.cinderback.attack]).toEqual([6, 480, 68]);
+    expect([DB.monsters.cinderback.level, DB.monsters.cinderback.hp, DB.monsters.cinderback.attack]).toEqual([6, 422, 68]);
     expect([DB.skills.flame_cleave.damage_multiplier, DB.skills.flame_cleave.mp_cost, ASSUME.cooldownMs.flame_cleave]).toEqual([1.8, 18, 2600]);
   });
   it('Double Axe is a drop, not in Mara\'s shop; Town Scroll at both vendors', () => {

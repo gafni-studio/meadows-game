@@ -59,7 +59,8 @@ const PANELS: Panel[] = ['inventory', 'stats', 'shop', 'storage', 'skills', 'jou
 const TYPE_ORDER = ['consumable', 'gear', 'currency', 'material', 'misc'];
 /** v0.5.39: 'uncommon' | 'rare' for materials, else ''. Commons stay plain. */
 const matRarity = (it?: { item_type: string; rarity?: string | null } | null): string => (it?.item_type === 'material' && (it.rarity === 'uncommon' || it.rarity === 'rare') ? it.rarity : '');
-const typeLabel = (it: { item_type: string; rarity?: string | null }): string => {
+const typeLabel = (it: { id?: string; item_type: string; rarity?: string | null }): string => {
+  if (it.item_type === 'misc' && it.id && Q.isQuestItem(it.id)) return 'Quest Item';
   const base = TYPE_LABEL[it.item_type] ?? it.item_type;
   return it.item_type === 'material' && it.rarity ? `${it.rarity[0].toUpperCase()}${it.rarity.slice(1)} ${base}` : base;
 };

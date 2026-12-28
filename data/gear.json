@@ -935,7 +935,7 @@
       "weapon_damage_min": 6,
       "weapon_damage_max": 8,
       "desc": "A slim wand of pale oak.",
-      "magic_attack": 12,
+      "magic_attack": 14,
       "family": "nature"
     },
     {

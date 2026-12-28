@@ -233,12 +233,12 @@ describe('skill tree layout (v0.5.39)', () => {
 
 describe('v0.5.49 Bone, recipes, tree', () => {
   const at = (s: string, r: number) => Object.fromEntries(skillCosts.filter((x) => x.skill_id === s && x.rank === r).map((x) => [x.material_id, x.quantity]));
-  it('Old Bone is retired; Bone drops 5-8% from Boar, Angry Bull, Moss Wolf, Briar Boar', () => {
+  it('Old Bone is retired; Bone drops 1-4% from Boar, Angry Bull, Moss Wolf, Briar Boar', () => {
     expect(DB.items.old_bone).toBeUndefined();
     expect(drops.some((d) => d.item_id === 'old_bone')).toBe(false);
     for (const m of ['boar', 'angry_bull', 'moss_wolf', 'briar_boar']) {
       const d = drops.find((x) => x.monster_id === m && x.item_id === 'bone')!;
-      expect(d.drop_rate, m).toBeGreaterThanOrEqual(5); expect(d.drop_rate, m).toBeLessThanOrEqual(8);
+      expect(d.drop_rate, m).toBeGreaterThanOrEqual(1); expect(d.drop_rate, m).toBeLessThanOrEqual(4); // v0.5.53: Uncommon
     }
   });
   it('every rank of every skill asks for Training Scrolls', () => {

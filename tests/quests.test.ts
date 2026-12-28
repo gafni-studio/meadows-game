@@ -459,3 +459,21 @@ describe('v0.5.29 Hunting chain and the Shrine Camp', () => {
     expect(Q.secretOffer(w, 'wren')).toBe('ql_secret_nod');
   });
 });
+
+describe('v0.5.53 Into the Dirt Cave', () => {
+  it('Pell, the cave, five beetles and four bugs, then three husks and three crystals (quest-only items)', () => {
+    const { p } = freshHero();
+    p.level = 5;
+    p.questLog = { ql_dirt_path: { step: 4, done: true } };
+    Q.offerAll(p, true);
+    for (let i = 0; i < 4 && Q.state(p, 'ql_dirt_cave').step < 2; i++) talk(p, 'pell'); // Pell also offers other lines
+    expect(Q.state(p, 'ql_dirt_cave').step).toBe(2);
+    Q.checkPlace(p, 'dirt_banks_east', 10);
+    for (let i = 0; i < 5; i++) Q.onKill(p, 'ember_beetle');
+    for (let i = 0; i < 4; i++) Q.onKill(p, 'spark_bug');
+    P.addItem(p, 'cave_bug_husk', 3);
+    P.addItem(p, 'glowing_cave_crystal', 3);
+    for (let i = 0; i < 4 && !Q.isDone(p, 'ql_dirt_cave'); i++) talk(p, 'pell');
+    expect(Q.isDone(p, 'ql_dirt_cave')).toBe(true);
+  });
+});

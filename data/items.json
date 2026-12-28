@@ -1217,7 +1217,7 @@
       "sellable_only": false,
       "sell_price": 8,
       "description": "A clean, sturdy bone.",
-      "notes": "v0.5.49: Uncommon crafting material; drops 5-8% from Boar, Angry Bull, Moss Wolf, Briar Boar (replaces the retired Old Bone junk). v0.5.39: new crafting material.",
+      "notes": "v0.5.49: Uncommon crafting material; drops 1-4% from Boar, Angry Bull, Moss Wolf, Briar Boar (replaces the retired Old Bone junk). v0.5.39: new crafting material.",
       "desc": "A clean, sturdy bone."
     },
     {
@@ -1537,7 +1537,7 @@
       "native_zone": "meadows",
       "passively_gatherable": false,
       "sellable_only": false,
-      "sell_price": 50,
+      "sell_price": 40,
       "description": "A slim wand of pale oak.",
       "notes": "v0.5.27: new weapon. Stats are rolled per instance (see gear tab ranges). Does not stack.",
       "desc": "A slim wand of pale oak."
@@ -1635,9 +1635,9 @@
       "native_zone": "meadows",
       "passively_gatherable": false,
       "sellable_only": false,
-      "sell_price": 30,
+      "sell_price": 3,
       "description": "A scroll that folds the road back to a safe place.",
-      "notes": "Returns you to the nearest town or camp. Shop 60 Copper (Mara, Bramble). v0.5.33.",
+      "notes": "Returns you to the nearest town or camp. Shop 10 Copper (Mara, Bramble). v0.5.33.",
       "desc": "A scroll that folds the road back to a safe place."
     },
     {
@@ -1961,6 +1961,34 @@
       "description": "An amber charm on a wrist cord. A little light lives in it.",
       "notes": "v0.5.44: forged at Master Torin's forge (Lv 12). Worn in the gloves slot (no charm slot exists yet).",
       "desc": "An amber charm on a wrist cord. A little light lives in it."
+    },
+    {
+      "id": "cave_bug_husk",
+      "name": "Cave Bug Husk",
+      "item_type": "misc",
+      "subtype_id": null,
+      "rarity": null,
+      "native_zone": "meadows",
+      "passively_gatherable": false,
+      "sellable_only": true,
+      "sell_price": 3,
+      "description": "A dry, ticking husk shed by a cave bug.",
+      "notes": "v0.5.53: quest-only item for Into the Dirt Cave (not a crafting or upgrade material). Dropped by Cave Bug.",
+      "desc": "A dry, ticking husk shed by a cave bug."
+    },
+    {
+      "id": "glowing_cave_crystal",
+      "name": "Glowing Cave Crystal",
+      "item_type": "misc",
+      "subtype_id": null,
+      "rarity": null,
+      "native_zone": "meadows",
+      "passively_gatherable": false,
+      "sellable_only": true,
+      "sell_price": 3,
+      "description": "A palm-sized crystal that glows faintly orange.",
+      "notes": "v0.5.53: quest-only item for Into the Dirt Cave (not a crafting or upgrade material). Dropped by Ember Beetle.",
+      "desc": "A palm-sized crystal that glows faintly orange."
     }
   ]
 }

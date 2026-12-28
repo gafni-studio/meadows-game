@@ -770,7 +770,7 @@
       "lines": [
         "Elder Orion should hear this, and I cannot leave the shrine.",
         "Tell him the forest wards are growing quiet. Say it plainly.",
-        "Solhaven is east, past the Dirt Banks. Go carefully."
+        "Solhaven is east, through the Dirt Cave. Go carefully."
       ]
     },
     {
@@ -909,6 +909,26 @@
       "lines": [
         "The pool brightens, warm as a lantern.",
         "Something small and amber rises through the water and settles in your hand."
+      ]
+    },
+    {
+      "key": "ql_dirt_cave:1:ok",
+      "lines": [
+        "You’ve seen the Banks. Past the river there is a cave, and nobody I send in comes out bored.",
+        "Walk in, take on the beetles and the bugs, and bring me what they shed: three husks, three crystals."
+      ]
+    },
+    {
+      "key": "ql_dirt_cave:3:wait",
+      "lines": [
+        "Five beetles, four bugs. Three husks, three crystals. The cave keeps them."
+      ]
+    },
+    {
+      "key": "ql_dirt_cave:3:done",
+      "lines": [
+        "Husks and glow-crystals. The cave is not so quiet after all.",
+        "Take this for the walk. Not every road pays, but this one does."
       ]
     }
   ]

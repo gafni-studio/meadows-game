@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **Unversioned** (branch `claude/issue-144-20261228-1557`, issue #144): Meadow East oak + crow/boar at the east end, Bone 1-4%, Town Scroll 10c / Oak Wand 80c, Earth Sprite Lv 4 / Cave Bug Lv 5, all monster HP -12%, berry/dew drops, Dirt Cave + Dirt Banks rename, quest Into the Dirt Cave, barred Solhaven gate, river end flush. Version bump at merge. Only `npm run verify`; not checked by eye (oak, bars, water end, quest-item icons are copies).
 - **v0.5.52** (branch `claude/issue-136-20261228-1513`): early-game quest, dialogue and lore polish (data + Tamsin greeting + Rage gate). See `docs/v0.5.52.md`.
 - **v0.5.51** (branch `claude/issue-139-20261228-1502`): lag pass 4: MSAA off + high-performance GPU hint, HUD at 20 Hz. Measured in headless software GL only. See `docs/v0.5.51.md`.
 - **v0.5.49** (branch `claude/issue-137-20261228-1305`): Bone replaces Old Bone, skill recipe rebalance + Training Scrolls everywhere, Magician tree order, ranged slowdown, stagger resistance, Accuracy/Evasion +1 per level, smaller Field Mice, Sunlit Hollow oak in Meadow East (quiet), stronger Golden Sheep. Only `npm run verify`; not checked by eye (oak placement under the ledge, mouse size, tree layout). See `docs/v0.5.49.md`.

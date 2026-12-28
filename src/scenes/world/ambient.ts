@@ -3,7 +3,7 @@
  *  - Whisperwood: layered fog in parallax, shafts of light, drifting fireflies, (v0.5.6: the painted bog replaces the stroked ripples).
  *    The Hollow Stag's phase 2 thickens the mist; its death lifts it.
  *  - Meadow East: wind in the hill grass.
- *  - Dirt Banks East: drips and glints in the cave. v0.5.5: the painted river and cave art carry their own
+ *  - Dirt Cave: drips and glints in the cave. v0.5.5: the painted river and cave art carry their own
  *    water and light, so the old glints, ceiling teeth and torches are gone.
  */
 import Phaser from 'phaser';

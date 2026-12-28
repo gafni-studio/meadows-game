@@ -67,7 +67,7 @@ describe("v0.5.44 mobs and drops", () => {
       expect(MOB_RIGS[id].rig).toBe(id);
       expect(existsSync(`rigs/${id}/atlas.png`) && existsSync(`animations/${id}.json`)).toBe(true);
       expect(m.level).toBe(lv);
-      expect(m.hp).toBeGreaterThanOrEqual(40 + 12 * lv);
+      expect(m.hp).toBeGreaterThanOrEqual(Math.floor((40 + 12 * lv) * 0.85)); // v0.5.53: HP -12% across the roster
       expect(m.attack).toBeGreaterThanOrEqual(6 + 4 * lv);
       const drops = DB.drops.filter((d) => d.monster_id === id);
       expect(drops.some((d) => d.item_id === 'training_scroll')).toBe(true);

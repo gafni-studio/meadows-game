@@ -1,6 +1,6 @@
 {
   "tab": "map_layout",
-  "note": "v0.5.44: Pilgrim's Road, Cairn Ridge, Weeping Grotto; Solhaven's east arch is open. v0.5.34: Charred Glade became the Veil Glade (Nature + Spirit, Lv7-10); Ember Hound / Ash Golem / Bark Crawler / Cinder Wisp removed; new Stag's Hollow boss room off Whisperwood Camp; Hollow Stag moved there. DRAFT — Meadows is a set of connected side-scrolling areas, not one long strip. monster_ids must already exist on the monsters tab; spawn_counts are v0 placeholders (on-map at once, not a daily cap). connections are walking paths / portals to adjacent areas. Town is a safe hub with the NPC shop. Names are plain and low-tier. Only Meadows is laid out in v0; later worlds get their own rows. All values are placeholders. v0.2.0: Dirt Banks is playable (portal from the east pasture). Meadow Shrine and further east remain closed.  v0.2.4: Dirt Banks also spawns Spark Bug (3) and Frost Moth (3). Meadow Shrine stays closed.  v0.2.6: Frost Moth leaves the Dirt Banks (Banks 20 regulars: mole 6, sprite 5, beetle 5, spark bug 4).  v0.3.0: Sunny Pasture and Dirt Banks split into Meadow West / Meadow East and Dirt Banks West / East, with vertical levels; Whisperwood branches north from Meadow East. Meadow East adds Meadow Boar 4 (terraces) and the Old Stump (grove).  v0.3.1: Sunny Pasture (3-5) returns far west; Meadow West moves west of town (mirrored); Meadow East: crow 4, wool_sheep 4, boar 4, angry_bull 1, no Old Stump.  v0.5.32: Charred Glade (8-10) branches north from Whisperwood Camp.  v0.5.36: hidden zones Sunlit Hollow and Canopy Sanctum (no connections; entered from landmarks).  v0.5.37: Solhaven (Lv 10+) east of Dirt Banks East; the town shows as Sunfield (id meadow_town).",
+  "note": "v0.5.44: Pilgrim's Road, Cairn Ridge, Weeping Grotto; Solhaven's east arch is open. v0.5.53: names are now Dirt Banks (was West) and Dirt Cave (was East). v0.5.34: Charred Glade became the Veil Glade (Nature + Spirit, Lv7-10); Ember Hound / Ash Golem / Bark Crawler / Cinder Wisp removed; new Stag's Hollow boss room off Whisperwood Camp; Hollow Stag moved there. DRAFT — Meadows is a set of connected side-scrolling areas, not one long strip. monster_ids must already exist on the monsters tab; spawn_counts are v0 placeholders (on-map at once, not a daily cap). connections are walking paths / portals to adjacent areas. Town is a safe hub with the NPC shop. Names are plain and low-tier. Only Meadows is laid out in v0; later worlds get their own rows. All values are placeholders. v0.2.0: Dirt Banks is playable (portal from the east pasture). Meadow Shrine and further east remain closed.  v0.2.4: Dirt Banks also spawns Spark Bug (3) and Frost Moth (3). Meadow Shrine stays closed.  v0.2.6: Frost Moth leaves the Dirt Banks (Banks 20 regulars: mole 6, sprite 5, beetle 5, spark bug 4).  v0.3.0: Sunny Pasture and Dirt Banks split into Meadow West / Meadow East and Dirt Banks / East, with vertical levels; Whisperwood branches north from Meadow East. Meadow East adds Meadow Boar 4 (terraces) and the Old Stump (grove).  v0.3.1: Sunny Pasture (3-5) returns far west; Meadow West moves west of town (mirrored); Meadow East: crow 4, wool_sheep 4, boar 5, angry_bull 1, no Old Stump.  v0.5.32: Charred Glade (8-10) branches north from Whisperwood Camp.  v0.5.36: hidden zones Sunlit Hollow and Canopy Sanctum (no connections; entered from landmarks).  v0.5.37: Solhaven (Lv 10+) east of Dirt Cave; the town shows as Sunfield (id meadow_town).",
   "columns": [
     "id",
     "name",
@@ -53,13 +53,13 @@
       "order": 3,
       "level_range": "3-7",
       "monster_ids": "crow, wool_sheep, boar, angry_bull",
-      "spawn_counts": "crow 4, wool_sheep 4, boar 4, angry_bull 1",
+      "spawn_counts": "crow 4, wool_sheep 4, boar 5, angry_bull 1",
       "connections": "west: meadow_town; east: dirt_banks_west; north: whisperwood",
       "notes": "v0.3.0: hilly. v0.3.1: Crows and Wool Sheep on the ground (Wool-Shoulder on the far ground), Boars on the terraces, one Angry Bull in the raised grove where the Old Stump was. The Whisperwood road starts behind the grove."
     },
     {
       "id": "dirt_banks_west",
-      "name": "Dirt Banks West",
+      "name": "Dirt Banks",
       "zone_id": "meadows",
       "order": 4,
       "level_range": "4-5",
@@ -70,7 +70,7 @@
     },
     {
       "id": "dirt_banks_east",
-      "name": "Dirt Banks East",
+      "name": "Dirt Cave",
       "zone_id": "meadows",
       "order": 5,
       "level_range": "4-6",
@@ -88,7 +88,7 @@
       "monster_ids": "(none)",
       "spawn_counts": "—",
       "connections": "west: dirt_banks_east; east: pilgrims_road",
-      "notes": "v0.5.37: Meadows' first large city, east of Dirt Banks East; the gate opens at Level 10. Three tiers of stone terraces: Market & Gate Street (Kestrel, Torin, Stash), the Spirit Fountain Plaza, and the Council & Apothecary Terrace (Orion, Lyra) with a rooftop nook. Four sealed spoke arches for the Lv 10-15 expansion: Pilgrim's Ascent (east, open since v0.5.38), Highland Sanctum (north), Sunken Catacombs (lower vault), Skybridge Terrace (far upper terrace). A fast travel stop."
+      "notes": "v0.5.37: Meadows' first large city, east of Dirt Cave; the gate opens at Level 10. Three tiers of stone terraces: Market & Gate Street (Kestrel, Torin, Stash), the Spirit Fountain Plaza, and the Council & Apothecary Terrace (Orion, Lyra) with a rooftop nook. Four sealed spoke arches for the Lv 10-15 expansion: Pilgrim's Ascent (east, open since v0.5.38), Highland Sanctum (north), Sunken Catacombs (lower vault), Skybridge Terrace (far upper terrace). A fast travel stop."
     },
     {
       "id": "whisperwood",

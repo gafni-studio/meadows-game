@@ -1302,7 +1302,7 @@ export class WorldScene extends Phaser.Scene {
     else if (this.nearNpc()) text = `E: talk to ${this.nearNpc()!.name.split(' (')[0]}`;
     else if (this.nearChest()) text = 'E: open storage';
     else if (nearSecret(this) && !nearSecret(this)!.quiet) text = nearSecret(this)!.to ? 'E: enter' : 'E: inspect';
-    else if (this.nearPortal()) text = !this.nearPortal()!.target ? 'Closed (later)' : this.nearPortal()!.target === 'whisperwood' && !Q.roadOpen(Game.player) ? 'Too misty' : this.nearPortal()!.target === 'solhaven' && !gateOpen(Game.player.level) ? 'Opens at Lv 10' : 'E: enter';
+    else if (this.nearPortal()) text = !this.nearPortal()!.target ? 'Closed (later)' : this.nearPortal()!.target === 'whisperwood' && !Q.roadOpen(Game.player) ? 'Too misty' : this.nearPortal()!.target === 'solhaven' && !gateOpen(Game.player.level) ? '' : 'E: enter';
     const keyed = text.startsWith('E: ');
     const show = !!text && !Game.dead && !Game.menuOpen;
     // v0.5.21d: setText redraws the canvas + re-uploads the texture, so only on change; nothing to place while hidden
