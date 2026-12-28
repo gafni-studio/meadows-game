@@ -31,7 +31,6 @@ import { renderJournal, journalKey, journalTab, pinLine } from './panels/journal
 import type { JTab } from './panels/journalData';
 import { trackerHtml } from './panels/tracker';
 import * as Farm from '../systems/Farm';
-import { reqBox } from './req';
 import { initStreakBadge } from './streakBadge';
 
 /**
@@ -54,8 +53,8 @@ const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySe
 export const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 /** The rewards screen: a quest's name, one flavor line and the rows. `final` = the quest is complete (banner first). */
 interface RewardPayload { line?: string; name: string; flavor: string; rows: string[]; cards?: Q.RewardIcon[]; title?: string; final?: boolean }
-type Panel = 'inventory' | 'stats' | 'shop' | 'storage' | 'skills' | 'journal' | 'passives' | 'exchange' | 'upgrade' | 'dialog' | 'rewards' | 'pause' | 'keys' | 'confirm' | 'drop' | 'welcome';
-const PANELS: Panel[] = ['inventory', 'stats', 'shop', 'storage', 'skills', 'journal', 'passives', 'exchange', 'upgrade', 'dialog', 'rewards', 'pause', 'keys', 'confirm', 'drop', 'welcome'];
+type Panel = 'inventory' | 'stats' | 'shop' | 'storage' | 'skills' | 'journal' | 'exchange' | 'upgrade' | 'dialog' | 'rewards' | 'pause' | 'keys' | 'confirm' | 'drop' | 'welcome';
+const PANELS: Panel[] = ['inventory', 'stats', 'shop', 'storage', 'skills', 'journal', 'exchange', 'upgrade', 'dialog', 'rewards', 'pause', 'keys', 'confirm', 'drop', 'welcome'];
 const TYPE_ORDER = ['consumable', 'gear', 'currency', 'material', 'misc'];
 /** v0.5.39: 'uncommon' | 'rare' for materials, else ''. Commons stay plain. */
 const matRarity = (it?: { item_type: string; rarity?: string | null } | null): string => (it?.item_type === 'material' && (it.rarity === 'uncommon' || it.rarity === 'rare') ? it.rarity : '');
@@ -74,7 +73,7 @@ export class Hud {
   shopTab: 'buy' | 'sell' = 'buy';
   /** v0.5.29: whose stall the shop window shows (Mara in town, Bramble at the camp). */
   shopVendor = 'mara';
-  private treeTab: Pa.Feature = 'meditation';
+  private exGive: string | undefined;
   pathTab = 'warrior';
   /** v0.3.1: the skill pulsing in the Paths window after its Path quest (cleared on the first click or close). */
   highlightSkill: string | null = null;
@@ -192,7 +191,7 @@ export class Hud {
     const atk = [1, 2, 3].map((n) => b(`skill${n}` as BindAction)).join('/');
     const move = classicCombat() ? '↑ jump · ↑↓ climb ladders · ↓+Space drop' : `←→ move · ${b('jump')} jump · ↑↓ climb · ↓+${b('jump')} drop`;
     const fight = classicCombat() ? `${b('attack')} attack` : `${b('attack')} attack (↑ up, air ↓ down-strike; ↑↓ aim spells) · ${b('dash')} dash`;
-    $('#help').innerHTML = `${move} · ${fight} · ${atk} attacks · ${b('skill4')}/${b('skill5')} buffs · ${b('skill6')}/${b('skill7')} consumables · E talk · I bag · C hero · K paths · J journal · L objectives · T Meditation/Hunting · H close help · Esc menu${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}`;
+    $('#help').innerHTML = `${move} · ${fight} · ${atk} attacks · ${b('skill4')}/${b('skill5')} buffs · ${b('skill6')}/${b('skill7')} consumables · E talk · I bag · C hero · K paths · J journal · L objectives · H close help · Esc menu${DEV_CONSOLE ? ' · `' : ''} · v${__APP_VERSION__}`;
   }
 
   /** The key the Keybindings window is waiting for (Esc cancels). */
@@ -264,7 +263,6 @@ export class Hud {
       if (k === 'c' || k === 'C') { this.menuKey('stats'); return; }
       if (k === 'k' || k === 'K') { this.menuKey('skills'); return; }
       if (k === 'j' || k === 'J') { this.menuKey('journal'); return; }
-      if (k === 't' || k === 'T') { this.toggle('passives'); return; }
       if (k === 'l' || k === 'L') {
         e.preventDefault();
         this.trackHidden = !this.trackHidden;
@@ -328,14 +326,14 @@ export class Hud {
     if (k === 'Tab' && top === 'shop') { e.preventDefault(); this.shopTab = this.shopTab === 'buy' ? 'sell' : 'buy'; this.sel.shop = this.shopTab === 'sell' ? 'none' : undefined; this.renderPanels(); }
     if (k === 'Tab' && top === 'skills') {
       e.preventDefault();
-      const ids = Sk.PATHS.filter((x) => Q.pathRevealed(Game.player, x.id) && !(this.atCalden && x.id === 'magician')).map((x) => x.id);
+      const ids = Sk.PATHS.filter((x) => Q.pathRevealed(Game.player, x.id) && !(this.atCalden && x.id === 'magician')).map((x) => x.id as string);
+      if (Pa.hunterUnlocked(Game.player) && !this.atCalden) ids.push('hunter'); // v0.5.53: the Hunter tree is the last tab
       if (ids.length < 2) return;
       this.pathTab = ids[(ids.indexOf(this.pathTab) + 1) % ids.length];
       this.sel.skills = undefined;
       this.renderPanels();
       return;
     }
-    if (k === 'Tab' && top === 'passives') { e.preventDefault(); if (!Pa.featureUnlocked(Game.player, 'hunting')) return; this.treeTab = this.treeTab === 'meditation' ? 'hunting' : 'meditation'; this.sel.passives = undefined; this.renderPanels(); }
   }
 
   private navEls(panel: Panel): HTMLElement[] {
@@ -387,7 +385,7 @@ export class Hud {
       this.renderPanels();
       return;
     }
-    if (cur && (panel === 'shop' || panel === 'inventory' || panel === 'storage' || panel === 'skills' || panel === 'passives' || panel === 'exchange' || panel === 'upgrade')) this.renderPreview(panel, cur);
+    if (cur && (panel === 'shop' || panel === 'inventory' || panel === 'storage' || panel === 'skills' || panel === 'exchange' || panel === 'upgrade')) this.renderPreview(panel, cur);
   }
 
   // ───────────────────────── HUD ─────────────────────────
@@ -448,12 +446,9 @@ export class Hud {
       p.passiveReport = undefined;
       this.toast(msg, 'rare');
     }
-    const prodBits = Pa.liveNodes().filter((n) => n.effect_type === 'production' && Pa.rankOf(p, n.id) >= 1)
-      .map((n) => `${n.name.replace(' Essence', '')} ${Pa.rateAt(Pa.rankOf(p, n.id))}/h`);
-    let prodHtml = prodBits.length ? `<div id="prod-track">${prodBits.join(' · ')}</div>` : '';
-    for (const up of [p.passiveUpgrade, p.huntUpgrade]) {
-      if (up) prodHtml += `<div id="prod-track">Training ${esc(Pa.node(up.nodeId)?.name ?? '')} ${Pa.formatDur(Math.max(0, up.doneAt - wall))}</div>`;
-    }
+    // v0.5.53: the HUD line shows the Hunter training in progress (Meditation's essence rates are gone)
+    const hup = p.huntUpgrade;
+    const prodHtml = hup ? `<div id="prod-track">Training ${esc(Pa.node(hup.nodeId)?.name ?? '')} ${Pa.formatDur(Math.max(0, hup.doneAt - wall))}</div>` : '';
     if (c.prod !== prodHtml) { c.prod = prodHtml; const line = $('#prod-line'); if (line) line.innerHTML = prodHtml; }
 
     const cd = (id: string) => Math.max(0, (Game.cooldowns[id] ?? 0) - now);
@@ -687,12 +682,10 @@ export class Hud {
   private sellFor = ''; private sellQty = 1;
   /** v0.5.13: true while the Paths window was opened by talking to Calden (shows the Gear Upgrade button). */
   atCalden = false;
-  /** v0.5.34: Wren (Whisperwood Camp) also upgrades gear: true while her Hunting window was opened by talking to him; `upgradeVendor` names who is at the bench. */
-  atWren = false;
+  /** `upgradeVendor` names who is at the gear bench. */
   upgradeVendor: 'Calden' | 'Wren' | 'Torin' = 'Calden';
   private close(p: Panel) {
     if (p === 'skills') this.atCalden = false;
-    if (p === 'passives') this.atWren = false;
     if (p === 'welcome' && !Game.player.welcomed) { Game.player.welcomed = true; Game.save(); } // v0.5.15
     if (p === 'dialog') { this.tw.stop(); this.dialogTalk = null; this.dlgMode = 'info'; this.enterGuardUntil = performance.now() + 350; }
     if (p === 'skills') this.highlightSkill = null;
@@ -725,7 +718,6 @@ export class Hud {
     if (this.stack.includes(p)) { this.close(p); return; }
     if (this.openMenu() && this.stack[this.stack.length - 1] === this.openMenu()) this.switchMenu(p); else this.open(p);
   }
-  private toggle(p: Panel) { if (this.stack.includes(p)) this.close(p); else this.open(p); }
 
   /** Open a multi-page talk. Enter, E, Space or click advances once the line has typed out; the last page runs onFinish (after the Offer card, for a quest offer). Esc closes without finishing. */
   openTalk(talk: Q.TalkResult | null): void {
@@ -847,7 +839,6 @@ export class Hud {
     if (this.stack.includes('shop')) this.renderShop();
     if (this.stack.includes('skills')) renderSkills(this);
     if (this.stack.includes('journal')) this.sel.journal = renderJournal(this.sel.journal);
-    if (this.stack.includes('passives')) this.renderPassives();
     if (this.stack.includes('exchange')) this.renderExchange();
     if (this.stack.includes('upgrade')) renderUpgrade(this.upgradeVendor);
     if (this.stack.includes('storage')) this.renderStorage();
@@ -1069,7 +1060,6 @@ export class Hud {
     const box = into ?? $(`#${panel === 'inventory' ? 'inv' : panel}-preview`);
     if (!box) return;
     if (panel === 'skills') { renderSkillPreview(this, box, el); return; }
-    if (panel === 'passives') { this.renderPassivePreview(box, el); return; }
     if (panel === 'exchange') { this.renderExchangePreview(box, el); return; }
     if (panel === 'upgrade') { renderUpgradePreview(box, el); return; }
     const id = el.dataset.item;
@@ -1192,121 +1182,45 @@ export class Hud {
     this.open('dialog');
   }
 
-  /** Open the Meditation / Hunting window on a tab (Wren and Ila point here). */
-  openPassives(tab: Pa.Feature) {
-    this.treeTab = tab;
-    this.sel.passives = undefined;
-    this.open('passives');
-  }
-
-  private renderPassives() {
-    const p = Game.player;
-    Pa.settle(p, Date.now(), true);
-    // v0.5.29: Hunting stays off the screen until Wren has taught it (no locked tab)
-    if (this.treeTab === 'hunting' && !Pa.featureUnlocked(p, 'hunting')) this.treeTab = 'meditation';
-    const tree = this.treeTab;
-    const info = Pa.FEATURE_INFO[tree];
-    const busy = Pa.upgradeOf(p, tree);
-    const tiles = Pa.nodesOf(tree).map((n) => {
-      const r = Pa.rankOf(p, n.id);
-      const max = n.max_rank ?? 10;
-      const open = Pa.nodeUnlocked(p, n.id);
-      const up = busy?.nodeId === n.id;
-      const costs = r < max ? Pa.nextCost(n.id, r + 1) : [];
-      const afford = open && costs.length > 0 && costs.every((c) => (c.itemId === 'copper_coin' ? p.coins : (p.inventory[c.itemId] ?? 0)) >= c.qty);
-      const dim = !open || (!afford && r < max && !up) || (!!busy && !up);
-      const qty = !open ? '🔒' : r < 1 ? 'r0' : n.effect_type === 'production' ? `${Pa.rateAt(r)}/h` : `+${Math.round((n.effect_type === 'luck' ? Pa.LUCK_PER_RANK : Pa.TRACKING_PER_RANK) * 100 * r)}%`;
-      return `<button class="tile${dim ? ' dim' : ''} t-${n.effect_type}${up ? ' t-upgrading' : ''}" data-nav data-key="pn:${n.id}" data-node="${n.id}" data-mode="passive"${!busy && afford && r < max ? ` data-upgrade="${n.id}"` : ''}>
-        <img src="art/skills-chibi/${n.id}.png" alt="">
-        <span class="qty">${up ? '…' : qty}</span><span class="price">${esc(n.name)}</span></button>`;
-    }).join('');
-    // v0.5.35: a compact name + rank list under the icons
-    const list = Pa.nodesOf(tree).filter((n) => Pa.nodeUnlocked(p, n.id)).map((n) => `<li><img src="art/skills-chibi/${n.id}.png" alt=""><span>${esc(n.name)}</span><b>Rank ${Pa.rankOf(p, n.id)}/${n.max_rank ?? 10}</b></li>`).join('');
-    let lead: string;
-    if (tree === 'meditation') {
-      const rates = Pa.nodesOf(tree).filter((n) => Pa.nodeUnlocked(p, n.id)).map((n) => {
-        const r = Pa.rankOf(p, n.id);
-        const eta = Pa.etaNextEssence(p, n.id);
-        return r >= 1 ? `${n.name}: ${Pa.rateAt(r)}/h${eta ? ` · next in ${eta}` : ''}` : `${n.name}: none at rank 0`;
-      }).join(' · ');
-      lead = (rates ? rates + '. ' : '') + 'Essence accrues while you play and while you are away.';
-    } else {
-      const luck = Math.round(Pa.luckChance(p) * 100);
-      lead = Pa.featureUnlocked(p, 'hunting')
-        ? `Tracking raises category drop rates; Hunter's Luck is ${luck}% for a bonus roll on every kill.`
-        : Pa.lockReason(p, 'hunters_luck') ?? '';
-    }
-    const tab = (f: Pa.Feature) => `<button data-nav data-key="tab:${f}" data-tree="${f}" class="${tree === f ? 'on' : ''}">${Pa.FEATURE_INFO[f].name}${Pa.featureUnlocked(p, f) ? '' : ' 🔒'}</button>`;
-    $('#p-passives').innerHTML = `<div class="frame-title">${info.name} <small>(T) · taught by ${info.npcName}</small><button class="x" data-close="passives">×</button></div>
-      <div class="tabs">${tab('meditation')}${Pa.featureUnlocked(p, 'hunting') ? tab('hunting') : ''}${this.atWren ? '<button data-nav data-key="gearup" data-act="openupgrade">Gear Upgrade</button>' : ''}</div>
-      <p class="muted">${esc(lead)}</p>
-      <div class="split"><div class="grid sk">${tiles}</div><div class="preview" id="passives-preview"></div></div>
-      <ul class="pass-list">${list}</ul>
-      ${hint('Enter train · Tab switch')}`;
-  }
-
-  private renderPassivePreview(box: HTMLElement, el: HTMLElement) {
-    const id = el.dataset.node ?? el.dataset.tree;
-    if (el.dataset.tree && !el.dataset.node) {
-      const f = el.dataset.tree as Pa.Feature;
-      box.innerHTML = `<p class="muted">${esc(Pa.FEATURE_INFO[f].name)}, taught by ${esc(Pa.FEATURE_INFO[f].npcName)}.${Pa.featureUnlocked(Game.player, f) ? '' : ' Not unlocked yet.'}</p>`;
-      return;
-    }
-    const n = id ? Pa.node(id) : undefined;
-    if (!n) { box.innerHTML = '<p class="muted">Select a node.</p>'; return; }
-    const p = Game.player;
-    const r = Pa.rankOf(p, n.id);
-    const max = n.max_rank ?? 10;
-    const costs = r < max ? Pa.nextCost(n.id, r + 1) : [];
-    const costRows = costs.map((c) => {
-      const have = c.itemId === 'copper_coin' ? p.coins : (p.inventory[c.itemId] ?? 0);
-      const ok = have >= c.qty;
-      const name = c.itemId === 'copper_coin' ? 'Copper' : DB.items[c.itemId]?.name ?? c.itemId;
-      return { ok, name, have, need: c.qty, icon: iconUrl(c.itemId === 'copper_coin' ? 'copper_coin' : c.itemId) || undefined };
-    });
-    const mins = Pa.upgradeMinutes(r + 1, n.id);
-    const f = Pa.featureOf(n.id)!;
-    const up = Pa.upgradeOf(p, f);
-    const lock = Pa.lockReason(p, n.id);
-    const act = lock ?? (r >= max ? 'Max rank' : (up ? (up.nodeId === n.id ? `Training — ${Pa.formatDur(Pa.remainingMs(p, Date.now(), f))}` : `${Pa.FEATURE_INFO[f].name} is already training`) : 'Enter: start training'));
-    box.innerHTML = `<div class="pv-name">${esc(n.name)}</div>
-      <div class="pv-type">${Pa.FEATURE_INFO[f].name} · rank ${r}/${max}</div>
-      <p>${esc(Pa.flavor(n))}</p>
-      <div class="pv-eff">${esc(Pa.preview(p, n.id))}</div>
-      ${r < max && !lock ? `${reqBox(`Cost for rank ${r + 1} · ${Pa.formatDur(mins * 60000)} to finish`, costRows)}` : ''}
-      ${r < max && !lock && !up && costRows.every((c) => c.ok) ? `<div class="pv-btns"><button data-upgrade="${n.id}">Train</button></div>` : ''}
-      <div class="pv-act">${act}</div>`;
-  }
-
+  /** v0.5.53: Ila's bench. Pick a common material to give (10 of it), then the common material you want (1 of it). */
   private renderExchange() {
     const p = Game.player;
-    const recs = Ex.recipes();
-    const tiles = recs.map((r) => {
-      const have = p.inventory[r.input_item_id] ?? 0;
-      const n = Ex.maxBatches(p, r);
-      const dim = n <= 0;
-      return `<button class="tile${dim ? ' dim' : ''} t-material" data-nav data-key="ex:${r.id}" data-ex="${r.id}" data-mode="exchange"${n > 0 ? ` data-trade="${r.id}"` : ''}>
-        <img src="${iconUrl(r.input_item_id)}" alt="">
-        <span class="qty">${have}</span><span class="price">${esc(DB.items[r.input_item_id].name)}</span></button>`;
+    const mats = Ex.commonMaterials();
+    const give = this.exGive && Ex.maxBatches(p, this.exGive) > 0 ? this.exGive : undefined;
+    this.exGive = give;
+    const giveTiles = mats.map((id) => {
+      const have = p.inventory[id] ?? 0;
+      const ok = have >= Ex.SWAP_IN;
+      return `<button class="tile${ok ? '' : ' dim'}${give === id ? ' on' : ''} t-material" data-nav data-key="exg:${id}" data-exgive="${id}" data-mode="exchange">
+        <img src="${iconUrl(id)}" alt=""><span class="qty">${have}</span><span class="price">${esc(DB.items[id].name)}</span></button>`;
     }).join('');
+    const getTiles = give ? mats.filter((id) => id !== give).map((id) =>
+      `<button class="tile t-material" data-nav data-key="exr:${id}" data-exget="${id}" data-mode="exchange">
+        <img src="${iconUrl(id)}" alt=""><span class="qty">${p.inventory[id] ?? 0}</span><span class="price">${esc(DB.items[id].name)}</span></button>`).join('') : '';
     $('#p-exchange').innerHTML = `<div class="frame-title">Ila's Exchange<button class="x" data-close="exchange">×</button></div>
-      <p class="muted">Ten common materials (or listed shards) for one matching essence. Steep, by design.${Pa.featureUnlocked(p, 'meditation') ? ' Meditation lessons: T.' : ''}</p>
-      <div class="split"><div class="grid sk">${tiles}</div><div class="preview" id="exchange-preview"></div></div>
-      ${hint('Enter exchange 1')}`;
+      <p class="muted">Ten of one common material for one of any other common material. Common materials only.</p>
+      <div class="split"><div><p class="muted">1. Give ${Ex.SWAP_IN} of:</p><div class="grid sk">${giveTiles}</div>
+        ${give ? `<p class="muted">2. Take 1 of:</p><div class="grid sk">${getTiles}</div>` : ''}</div><div class="preview" id="exchange-preview"></div></div>
+      ${hint(give ? 'Enter swap 10 for 1' : 'Enter pick what to give')}`;
   }
 
   private renderExchangePreview(box: HTMLElement, el: HTMLElement) {
-    const id = el.dataset.ex;
-    const r = id ? Ex.recipe(id) : undefined;
-    if (!r) { box.innerHTML = '<p class="muted">Select a material.</p>'; return; }
     const p = Game.player;
-    const have = p.inventory[r.input_item_id] ?? 0;
-    const n = Ex.maxBatches(p, r);
-    box.innerHTML = `<div class="pv-name">${esc(DB.items[r.input_item_id].name)} → ${esc(DB.items[r.output_item_id].name)}</div>
-      <div class="pv-type">${r.input_qty} : ${r.output_qty}</div>
-      <p>You have ${have}. ${n ? `Enter exchanges one batch (${r.input_qty} for ${r.output_qty}). You can make ${n}.` : `Need ${r.input_qty} to exchange.`}</p>
-      ${n ? `<div class="pv-btns"><button data-trade="${r.id}">Exchange 1</button></div>` : ''}
-      <div class="pv-act">${n ? 'Enter: exchange 1' : 'Not enough'}</div>`;
+    const gid = el.dataset.exgive, rid = el.dataset.exget;
+    const id = gid ?? rid;
+    if (!id || !DB.items[id]) { box.innerHTML = '<p class="muted">Select a material.</p>'; return; }
+    const it = DB.items[id];
+    const have = p.inventory[id] ?? 0;
+    if (gid) {
+      const n = Ex.maxBatches(p, gid);
+      box.innerHTML = `<div class="pv-name">${esc(it.name)}</div><div class="pv-type">give ${Ex.SWAP_IN}</div>
+        <p>You have ${have}. ${n ? `You can make ${n} swap${n > 1 ? 's' : ''}.` : `Need ${Ex.SWAP_IN} to swap.`}</p>
+        <div class="pv-act">${n ? 'Enter: choose this to give' : 'Not enough'}</div>`;
+    } else {
+      box.innerHTML = `<div class="pv-name">${esc(it.name)}</div><div class="pv-type">take ${Ex.SWAP_OUT}</div>
+        <p>${this.exGive ? `${Ex.SWAP_IN} ${esc(DB.items[this.exGive].name)} for 1 ${esc(it.name)}. You have ${have}.` : ''}</p>
+        <div class="pv-act">Enter: swap</div>`;
+    }
   }
 
   private renderStats() {
@@ -1401,19 +1315,15 @@ export class Hud {
       if (err) this.toast(err, 'warn');
       else { this.toast(`Forged ${DB.items[F.RECIPES.find((r) => r.id === d.forge)!.itemId].name}`, 'rare'); playSfx('upgrade_success'); Game.changed(); Game.save(); }
     }
-    else if (d.act === 'openupgrade') { this.upgradeVendor = this.atWren ? 'Wren' : 'Calden'; this.open('upgrade'); }
     else if (d.act === 'opentravel') { this.close('shop'); this.openTravel(); }
     else if (d.act === 'travel' && d.to) { const dest = Tr.destinations(p, Game.areaId).find((x) => x.id === d.to); if (dest) Game.scene?.travel(dest.id, dest.x); }
     else if (d.act === 'openkeys') { this.rebinding = null; this.open('keys'); }
     else if (d.act === 'rebind' && d.bind) { this.rebinding = d.bind as BindAction; this.renderPanels(); }
     else if (d.act === 'resetkeys') { resetBinds(); this.toast('Keybindings reset', 'info'); }
-    else if (d.trade) {
-      const err = Ex.trade(p, d.trade, 1);
+    else if (d.exgive) { if (Ex.maxBatches(p, d.exgive) > 0) this.exGive = d.exgive; else this.toast(`Need ${Ex.SWAP_IN} to swap`, 'warn'); }
+    else if (d.exget && this.exGive) {
+      const err = Ex.swap(p, this.exGive, d.exget, 1);
       if (err) this.toast(err, 'warn');
-    }
-    else if (d.tree) {
-      this.treeTab = d.tree as Pa.Feature;
-      this.sel.passives = undefined;
     }
     else if (d.act === 'drop1' || d.act === 'dropall') {
       const id = this.dropItem;
@@ -1515,6 +1425,6 @@ export class Hud {
 }
 
 /** v0.5.16: arrow runs get their own bold span so the glyphs stay solid and readable. */
-const SELECT_ONLY = new Set(['shop', 'skills', 'passives', 'exchange', 'upgrade', 'storage', 'inventory']);
+const SELECT_ONLY = new Set(['shop', 'skills', 'exchange', 'upgrade', 'storage', 'inventory']);
 
 export const hint = (s: string) => !s ? '' : `<div class="hint">${s.replace(/[←↑↓→]+/g, (m) => `<b class="ar">${m}</b>`)}</div>`;

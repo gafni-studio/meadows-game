@@ -6,39 +6,39 @@ import type * as P from '../Player';
 import { isDone } from './state';
 import { SOLHAVEN_LEVEL } from '../solhaven';
 
-/** Materials turned in (consumed) at this step. Keyed by line+step. */
+/** Items turned in (consumed) at this step. v0.5.53: only quest-only items (see items.ts), never crafting materials. Keyed by line+step. */
 export const COLLECT: Record<string, Record<string, number>> = {
-  'ql_warrior:5': { fur: 10 },
-  'ql_magician:3': { wool: 6, feather: 4 },
-  'ql_crack:3': { stone: 8, earth_shard: 6 },
+  'ql_warrior:5': { mouse_pelt: 10 },
+  'ql_magician:3': { clean_wool: 6, crow_quill: 4 },
+  'ql_crack:3': { bank_flint: 10 },
   'ql_hot:2': { warm_grain: 6 },
   'ql_hot:3': { live_ember: 1 },
-  'ql_warm_coat:2': { wool: 12 },
-  'ql_dirt_keeps:2': { earth_shard: 8, stone: 4 },
+  'ql_warm_coat:2': { clean_wool: 12 },
+  'ql_dirt_keeps:2': { polished_stone: 10 },
   // v0.3.0 Whisperwood chain
-  'ql_lanterns:2': { dust: 4 },
-  'ql_branches:2': { fiber: 4 },
-  'ql_hollow:4': { fiber: 3 },
-  'ql_antlers:2': { hollow_antler: 1 },
-  'ql_secret_shrine:1': { dust: 3 }, // v0.5.36: offered at the Lantern Shrine (INSPECT), no NPC
+  'ql_lanterns:2': { wisp_glimmer: 4 },
+  'ql_branches:2': { canopy_tendril: 4 },
+  'ql_hollow:4': { bog_reed: 3 },
+  'ql_antlers:2': { stag_tine: 1 },
+  'ql_secret_shrine:1': { wisp_glimmer: 3 }, // v0.5.36: offered at the Lantern Shrine (INSPECT), no NPC
   // v0.5.37: Solhaven
-  'ql_sol_forge:2': { metal_scrap: 6, stone: 8 },
-  'ql_sol_reagent:2': { dust: 6, spirit_essence: 3 },
-  'ql_sol_nook:1': { fiber: 2, dust: 2 }, // the rooftop nook shrine (INSPECT), no NPC
+  'ql_sol_forge:2': { rough_scrap: 6, forge_stone: 8 },
+  'ql_sol_reagent:2': { spirit_mote: 6, bottled_spirit: 3 },
+  'ql_sol_nook:1': { canopy_tendril: 2, wisp_glimmer: 2 }, // the rooftop nook shrine (INSPECT), no NPC
   // v0.5.43: Whisperwood and Solhaven side quests
   'ql_silk_veil:2': { wrapped_silk_parcel: 2 },
-  'ql_sol_cloaks:2': { wool: 8, fur: 8, thick_hide: 2 },
-  'ql_sol_lamps:2': { stone: 8, earth_shard: 4 }, // Metal Scrap has no source yet; Iron Ore is too rare (2.5%)
+  'ql_sol_cloaks:2': { clean_wool: 8, boar_pelt: 8, tough_hide: 2 },
+  'ql_sol_lamps:2': { forge_stone: 8, lamp_flint: 4 },
   // v0.5.44: Pilgrim's Ascent
-  'ql_pa_hides:2': { wool: 12, leather_scrap: 8 },
-  'ql_pa_relic:1': { soul_shard: 1 }, // the Weeping Grotto lantern pool (INSPECT), no NPC
+  'ql_pa_hides:2': { clean_wool: 12, tanning_scrap: 8 },
+  'ql_pa_relic:1': { grotto_wick: 1 }, // the Weeping Grotto lantern pool (INSPECT), no NPC
 };
 /** Items shown as progress on a step before they are turned in (not consumed there). */
 export const PREVIEW: Record<string, Record<string, number>> = {
-  'ql_warrior:4': { fur: 10 },
-  'ql_magician:2': { wool: 6, feather: 4 },
-  'ql_hollow:2': { fiber: 3 },
-  'ql_hollow:3': { fiber: 3 },
+  'ql_warrior:4': { mouse_pelt: 10 },
+  'ql_magician:2': { clean_wool: 6, crow_quill: 4 },
+  'ql_hollow:2': { bog_reed: 3 },
+  'ql_hollow:3': { bog_reed: 3 },
 };
 /** Steps that finish by themselves once their PREVIEW items are in the bag (toast shown). */
 export const BAG_ADVANCE: Record<string, string> = {
@@ -139,8 +139,8 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   ql_blood: (p) => p.level >= 4 && isDone(p, 'ql_warrior') && (p.skillRanks.power_strike ?? 0) >= 1, // v0.5.48: Rage waits for Power Strike rank 1
   ql_quiet_work: (p) => p.level >= 5 && isDone(p, 'ql_dirt_path'),
   ql_dirt_keeps: (p) => p.level >= 5 && isDone(p, 'ql_dirt_path'),
-  // v0.3.0 Whisperwood chain: Pell opens it at level 5, Wren gives the rest by level.
-  ql_mist: (p) => p.level >= 5 && isDone(p, 'ql_dirt_path'),
+  // v0.3.0 Whisperwood chain: Pell opens it at level 6, Wren gives the rest by level.
+  ql_mist: (p) => p.level >= 6 && isDone(p, 'ql_dirt_path'),
   ql_lanterns: (p) => isDone(p, 'ql_mist'),
   ql_branches: (p) => p.level >= 7 && isDone(p, 'ql_lanterns'),
   ql_hollow: (p) => p.level >= 8 && isDone(p, 'ql_branches'),
@@ -199,8 +199,8 @@ export const INSPECT_STEP: Record<string, string> = { cold_altar: 'ql_cold_shrin
 export const INSPECT_LEVEL: Record<string, number> = { ql_pa_relic: 11 };
 /** A second NPC who takes a step (the step's `giver` is the first). */
 export const ALT_GIVER: Record<string, string[]> = { 'ql_secret_lantern:1': ['tamsin'], 'ql_secret_nod:1': ['ila'] };
-/** Passive nodes of Meditation (Ila) and Hunting (Wren); the secret nod wants any at rank 2+. */
-const TRAINED_NODES = ['nature_prod', 'elemental_prod', 'nature_eff_drops', 'elemental_eff_drops', 'hunters_luck'];
+/** Hunter passives (Wren); the secret nod wants any at rank 2+. v0.5.53: Meditation is gone. */
+const TRAINED_NODES = ['nature_eff_drops', 'elemental_eff_drops', 'hunters_luck'];
 export const TRAIN_RANK = 2;
 /** Lines started by talking to one of `npcs` once `ok` holds. */
 export const SECRET_TALK: Record<string, { npcs: string[]; ok: (p: P.PlayerData, wornHead: string | undefined) => boolean }> = {

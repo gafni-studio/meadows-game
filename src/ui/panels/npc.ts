@@ -17,7 +17,7 @@ function service(hud: Hud, id: string, role: string): { label: string; run: () =
   if (role === 'path') return Q.pathRevealed(p, 'magician') ? { label: 'Train', run: () => { hud.pathTab = 'magician'; hud.open('skills'); } } : null; // v0.2.8 Tamsin
   if (id === 'wren') {
     // v0.5.11: Wren teaches Hunting once met; v0.5.34: before that, his bench is the gear upgrade
-    if (Pa.featureUnlocked(p, 'hunting')) return { label: 'Hunting', run: () => { hud.atWren = true; hud.openPassives('hunting'); } };
+    if (Pa.hunterUnlocked(p)) return { label: 'Hunter', run: () => { hud.pathTab = 'hunter'; hud.open('skills'); } }; // v0.5.53: the Hunter tree lives in Skills (K)
     return { label: 'Forge', run: () => { hud.upgradeVendor = 'Wren'; hud.open('upgrade'); } };
   }
   return null;
@@ -44,6 +44,7 @@ export function routeNpc(hud: Hud, id: string, role: string, _name: string): voi
   if (svc) opts.push({ label: svc.label, primary: !t && !chat, run: svc.run });
   // v0.5.45: Calden's gear upgrade is its own menu option, out of the Skills window
   if (role === 'trainer') opts.push({ label: 'Upgrade Gear', run: () => { hud.upgradeVendor = 'Calden'; hud.open('upgrade'); } });
+  if (id === 'wren' && Pa.hunterUnlocked(p)) opts.push({ label: 'Upgrade Gear', run: () => { hud.upgradeVendor = 'Wren'; hud.open('upgrade'); } }); // v0.5.53: was a button inside the old T window
   if (opts.length === 0) { hud.openTalk({ speaker: id, npc: id, pages: ['...'] }); return; }
   if (opts.length === 1) { opts[0].run(); return; }
   // ready turn-ins first, then quests, chat, service (the order above); the first option is selected

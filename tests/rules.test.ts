@@ -117,11 +117,8 @@ describe('Paths', () => {
   });
   it('recipes are explicit per rank (no 1.6× scaling)', () => {
     expect(Sk.nextCost('power_strike', 2)).toEqual(expect.arrayContaining([{ itemId: 'monster_essence', qty: 32 }, { itemId: 'leather_scrap', qty: 10 }])); // v0.5.39 locked recipe
-    expect(Pa.nextCost('nature_prod', 1)).toEqual(expect.arrayContaining([{ itemId: 'nature_essence', qty: 5 }, { itemId: 'stone', qty: 10 }]));
   });
-  it('passive production is a whole-number table', () => {
-    expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(Pa.rateAt)).toEqual([0, 1, 2, 3, 5, 7, 10, 14, 19, 25, 32]);
-  });
+
 });
 
 describe('combat', () => {
@@ -297,48 +294,49 @@ describe('kill streak (v0.5.10)', () => {
   });
 });
 
-describe('v0.5.11 Meditation and Hunting', () => {
+describe('v0.5.53 Hunter tree (was Meditation and Hunting)', () => {
   const hero = () => { const p = P.newPlayer(); p.passiveRanks = {}; return p; };
-  it('rank 1 costs at most 5 essence; timers grow; Hunting has its own slot', () => {
-    for (const id of ['nature_prod', 'elemental_prod']) {
-      const ess = Pa.nextCost(id, 1).filter((c) => c.itemId.endsWith('_essence')).reduce((n, c) => n + c.qty, 0);
-      expect(ess).toBeLessThanOrEqual(5);
-    }
-    expect(Pa.upgradeMinutes(1, 'nature_prod')).toBe(5);
-    expect(Pa.upgradeMinutes(10, 'nature_prod')).toBeGreaterThan(Pa.upgradeMinutes(2, 'nature_prod'));
+  it('Hunter nodes train one at a time; timers grow', () => {
+    expect(Pa.upgradeMinutes(10)).toBeGreaterThan(Pa.upgradeMinutes(2));
     const p = hero();
-    p.passiveUnlock = { meditation: true, elemental: true, hunting: true };
+    p.passiveUnlock = { hunting: true };
     p.coins = 9999;
-    for (const [id, n] of Object.entries({ stone: 99, bark: 99, nature_essence: 99, fur: 99, feather: 99, fiber: 99 })) p.inventory[id] = n;
-    expect(Pa.startUpgrade(p, 'nature_prod')).toBeNull();
-    expect(Pa.startUpgrade(p, 'nature_eff_drops')).toBeNull(); // not blocked by Meditation
+    for (const [id, n] of Object.entries({ stone: 99, wood: 99, nature_essence: 99, elemental_essence: 99, fur: 99, feather: 99, fiber: 99 })) p.inventory[id] = n;
+    expect(Pa.startUpgrade(p, 'nature_eff_drops')).toBeNull();
     expect(Pa.startUpgrade(p, 'hunters_luck')).toMatch(/Already training/);
+    expect(Pa.liveNodes().map((n) => n.id)).toEqual(['nature_eff_drops', 'elemental_eff_drops', 'hunters_luck']);
   });
-  it('locks: Hunting needs ql_hunt_3, Elemental needs the lesson done; the bonuses are +4% and +2% per rank', () => {
+  it('locks: the Hunter tree needs ql_hunt_3; the bonuses are +4% and +2% per rank', () => {
     const p = hero();
-    expect(Pa.nodeUnlocked(p, 'nature_prod')).toBe(false);
     expect(Pa.nodeUnlocked(p, 'hunters_luck')).toBe(false);
-    p.questLog = { ql_quiet_work: { step: 2, done: false } };
-    expect(Pa.nodeUnlocked(p, 'nature_prod')).toBe(true);
-    expect(Pa.nodeUnlocked(p, 'elemental_prod')).toBe(false);
-    p.questLog = { ql_quiet_work: { step: 3, done: true }, ql_mist: { step: 3, done: true } };
-    expect(Pa.nodeUnlocked(p, 'elemental_prod')).toBe(true);
+    p.questLog = { ql_mist: { step: 3, done: true } };
     expect(Pa.nodeUnlocked(p, 'hunters_luck')).toBe(false); // v0.5.29: Wren's hunt, not ql_mist, opens Hunting
     p.questLog.ql_hunt_3 = { step: 2, done: true };
     expect(Pa.nodeUnlocked(p, 'hunters_luck')).toBe(true);
+    expect(Pa.nodeUnlocked(p, 'nature_prod')).toBe(false); // Meditation is gone
     p.passiveRanks = { nature_eff_drops: 10, hunters_luck: 10 };
     expect(Pa.dropMulFor(p, 'nature_essence')).toBeCloseTo(1.4);
     expect(Pa.dropMulFor(p, 'elemental_essence')).toBe(1);
     expect(Pa.luckChance(p)).toBeCloseTo(0.2);
   });
-  it('old saves: any rank opens Meditation, elemental ranks Elemental; a held Hunting upgrade moves slot', () => {
+  it('old saves: Meditation ranks and clock are dropped, a running Meditation upgrade is refunded, Hunting keeps its ranks', () => {
     const p = hero();
-    p.passiveRanks = { nature_prod: 2, elemental_eff_drops: 1 };
-    p.passiveUpgrade = { nodeId: 'nature_eff_drops', targetRank: 1, startedAt: 0, doneAt: 1 };
+    p.passiveRanks = { nature_prod: 2, elemental_prod: 1, elemental_eff_drops: 1 };
+    p.passiveFrac = { nature_prod: 0.5 };
+    p.passiveUpgrade = { nodeId: 'nature_prod', targetRank: 3, startedAt: 0, doneAt: 1 };
+    const stone = p.inventory.stone ?? 0;
     Pa.migratePassives(p);
-    expect(p.passiveUnlock).toMatchObject({ meditation: true, elemental: true });
-    expect(p.huntUpgrade?.nodeId).toBe('nature_eff_drops');
+    expect(p.passiveRanks).toEqual({ elemental_eff_drops: 1 });
     expect(p.passiveUpgrade).toBeUndefined();
+    expect(p.inventory.stone ?? 0).toBeGreaterThanOrEqual(stone);
+    expect(p.passiveUnlock).toEqual({ hunting: true });
+    Pa.migratePassives(p); // idempotent
+    expect(p.passiveRanks).toEqual({ elemental_eff_drops: 1 });
+    const q = hero();
+    q.passiveUpgrade = { nodeId: 'nature_eff_drops', targetRank: 1, startedAt: 0, doneAt: 1 };
+    Pa.migratePassives(q);
+    expect(q.huntUpgrade?.nodeId).toBe('nature_eff_drops');
+    expect(q.passiveUpgrade).toBeUndefined();
   });
   it("Hunter's Luck at rank 10 gives about 20% bonus rolls", () => {
     const p = hero();

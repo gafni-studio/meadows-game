@@ -1,6 +1,6 @@
 {
   "tab": "exchange",
-  "note": "v0.5.31: Twig, Pebble, Clay, Earth Grit, Dry Root, Toad Gland rows gone; Stone added. Nature: Wood, Stone, Wool, Feather, Fur, Fiber. Elemental: Earth Shard and the shards. DRAFT — Convert common (and listed uncommon shard) materials into the matching category essence at a steep 10:1 rate. Nature: Wood, Stone, Wool, Feather, Fur, Fiber → Nature Essence. Elemental: Earth Grit and Fire/Ice/Lightning/Earth Shards → Elemental Essence. Spiritual: Dust → Spirit Essence. Rare items (crystals, Log, Holy Essence, Soul Shard, etc.) are not exchanged; they are milestone costs. The steep rate makes category essence desirable — having a lot of it is a lot of power. Placeholders. v0.2.0: Dry Root also exchanges 10:1 for Nature Essence (same sell and essence value as Twig/Bark).  v0.3.0: Fiber and Toad Gland → Nature Essence, Wisp Dust → Spirit Essence (10:1).",
+  "note": "v0.5.53: no recipes. Ila's bench is a flat 10-for-1 swap between any two common materials (src/systems/Exchange.ts); the family-to-essence rows are gone.",
   "columns": [
     "id",
     "input_item_id",
@@ -9,86 +9,5 @@
     "output_qty",
     "notes"
   ],
-  "rows": [
-    {
-      "id": "ex_wood",
-      "input_item_id": "wood",
-      "input_qty": 10,
-      "output_item_id": "nature_essence",
-      "output_qty": 1,
-      "notes": "10 common Nature materials = 1 Nature Essence. Steep, by design."
-    },
-    {
-      "id": "ex_wool",
-      "input_item_id": "wool",
-      "input_qty": 10,
-      "output_item_id": "nature_essence",
-      "output_qty": 1,
-      "notes": "10 common Nature materials = 1 Nature Essence. Steep, by design."
-    },
-    {
-      "id": "ex_feather",
-      "input_item_id": "feather",
-      "input_qty": 10,
-      "output_item_id": "nature_essence",
-      "output_qty": 1,
-      "notes": "10 common Nature materials = 1 Nature Essence. Steep, by design."
-    },
-    {
-      "id": "ex_fur",
-      "input_item_id": "fur",
-      "input_qty": 10,
-      "output_item_id": "nature_essence",
-      "output_qty": 1,
-      "notes": "10 common Nature materials = 1 Nature Essence. Steep, by design."
-    },
-    {
-      "id": "ex_earth_shard",
-      "input_item_id": "earth_shard",
-      "input_qty": 10,
-      "output_item_id": "elemental_essence",
-      "output_qty": 1,
-      "notes": "10 shards = 1 Elemental Essence. Same steep rate as commons (placeholder; may tune)."
-    },
-    {
-      "id": "ex_fire_shard",
-      "input_item_id": "fire_shard",
-      "input_qty": 10,
-      "output_item_id": "elemental_essence",
-      "output_qty": 1,
-      "notes": "10 shards = 1 Elemental Essence. Same steep rate as commons (placeholder; may tune)."
-    },
-    {
-      "id": "ex_lightning_shard",
-      "input_item_id": "lightning_shard",
-      "input_qty": 10,
-      "output_item_id": "elemental_essence",
-      "output_qty": 1,
-      "notes": "10 shards = 1 Elemental Essence. Same steep rate as commons (placeholder; may tune)."
-    },
-    {
-      "id": "ex_moss_fiber",
-      "input_item_id": "fiber",
-      "input_qty": 10,
-      "output_item_id": "nature_essence",
-      "output_qty": 1,
-      "notes": "v0.3.0: Whisperwood material, same steep 10:1 rate."
-    },
-    {
-      "id": "ex_dust",
-      "input_item_id": "dust",
-      "input_qty": 10,
-      "output_item_id": "spirit_essence",
-      "output_qty": 1,
-      "notes": "v0.5.39: 10 Dust = 1 Spirit Essence (merges Wisp, Soul and Holy Dust)."
-    },
-    {
-      "id": "ex_stone",
-      "input_item_id": "stone",
-      "input_qty": 10,
-      "output_item_id": "nature_essence",
-      "output_qty": 1,
-      "notes": "v0.5.31: 10 Stone = 1 Nature Essence (merges Pebble, Clay, Stone Chunk)."
-    }
-  ]
+  "rows": []
 }

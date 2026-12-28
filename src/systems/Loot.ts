@@ -3,6 +3,7 @@ import { LOOT } from '../data/assumptions';
 import { isGear, makeGear, GearInstance } from './Gear';
 import { dropMulFor, luckChance } from './Passives';
 import * as P from './Player';
+import { questDropsFor } from './quests/items';
 
 /** v0.2.9: the most of any one item (Copper excepted) a single kill can drop. */
 export const MAX_STACK_PER_KILL = 3;
@@ -62,6 +63,11 @@ function rollOnce(monsterId: string, rateMul: number, player?: P.PlayerData): Ro
     // v0.2.9: nothing but Copper drops more than 3 from one kill (the console's droprate bonus is exempt).
     if (row.item_id !== 'copper_coin' && rateMul <= 1) qty = Math.min(qty, MAX_STACK_PER_KILL);
     out.push({ itemId: row.item_id, qty, rare: row.drop_rate < 1 });
+  }
+  // v0.5.53: quest-only items drop while their quest step is active
+  if (player) for (const [item, rate, lo, hi] of questDropsFor(player, monsterId)) {
+    if (!DB.items[item] || Math.random() * 100 >= rate) continue;
+    out.push({ itemId: item, qty: rollQty(lo, hi), rare: false });
   }
   return out;
 }

@@ -59,19 +59,19 @@
       "lines": [
         "Better than I feared.",
         "Now — the mice outside the west gate are in the grain again. Clear five of them.",
-        "And bring me ten Fur while you’re out. The post needs mending, and so do my manners."
+        "And bring me ten Mouse Pelts while you’re out. The post needs mending, and so do my manners."
       ]
     },
     {
       "key": "ql_warrior:4:wait",
       "lines": [
-        "Five mice. Ten Fur. I can count, Hero."
+        "Five mice. Ten Mouse Pelts. I can count, Hero."
       ]
     },
     {
       "key": "ql_warrior:5:wait",
       "lines": [
-        "Five mice. Ten Fur. I can count, Hero."
+        "Five mice. Ten Mouse Pelts. I can count, Hero."
       ]
     },
     {
@@ -87,7 +87,7 @@
       "lines": [
         "You hit things well. One, two, three — very loud.",
         "There’s another Path. It asks more of your mana and less of your arm.",
-        "I need six Wool and four Feathers to make you a focus. Sheep and crows. Gently, if you can."
+        "I need six Clean Wool and four Crow Quills to make you a focus. Sheep and crows. Gently, if you can."
       ]
     },
     {
@@ -99,7 +99,7 @@
     {
       "key": "ql_magician:3:done",
       "lines": [
-        "Soft wool, sharp feathers. A good focus.",
+        "Clean wool, sharp quills. A good focus.",
         "Magic Bolt first. Watch your mana — it runs out before your courage does.",
         "The Magician’s Path is open to you now."
       ]
@@ -108,14 +108,14 @@
       "key": "ql_warm_coat:1:ok",
       "lines": [
         "Winter’s three months off and my stock is thin. Wool is what I’m short of.",
-        "Twelve Wool from the sheep. I don’t need a flock. A coat’s worth.",
+        "Twelve Clean Wool from the sheep. I don’t need a flock. A coat’s worth.",
         "You’ll be paid in more than Copper. I count, but I’m not cruel."
       ]
     },
     {
       "key": "ql_warm_coat:2:wait",
       "lines": [
-        "Twelve Wool, Hero. I counted the sheep myself."
+        "Twelve Clean Wool, Hero. I counted the sheep myself."
       ]
     },
     {
@@ -176,23 +176,23 @@
       "key": "ql_quiet_work:1:ok",
       "lines": [
         "You have a swing now. That’s the loud work.",
-        "There is slower work: roots, underfoot, that grow while you walk and while you sleep.",
-        "Gather what one root costs: ten stone, eight feather, five Nature Essence and twelve copper.",
-        "Then start Nature Meditation (T). I’ll be here, watching the dirt."
+        "There is quieter work: swapping. The land gives you plenty of some things and none of others.",
+        "Bring ten of any one common material to my bench and I will trade you one of any other common material. Ten for one.",
+        "Try it once. Open my Exchange and make a swap."
       ]
     },
     {
       "key": "ql_quiet_work:2:wait",
       "lines": [
-        "Stone, feather, a little Nature Essence, some copper. A root costs what it costs.",
-        "Gather it, plant it, then come and tell me."
+        "Ten of one common thing for one of another. Wool, fur, stone, feather, fiber, wood, dust, leather, scrap. Nothing rarer.",
+        "Make the swap at my bench, then come and tell me."
       ]
     },
     {
       "key": "ql_quiet_work:3:done",
       "lines": [
-        "There. A root is in the dirt.",
-        "It will yield while you hunt, and while you’re away. Elemental Meditation is open to you now. T, Meditation tab.",
+        "There. Ten became one, and one is what you were short of.",
+        "That is all my bench does: common things only. The rare ones you have to earn.",
         "When you want a path to walk, Pell has one. He always does."
       ]
     },
@@ -200,14 +200,14 @@
       "key": "ql_dirt_keeps:1:ok",
       "lines": [
         "You’ve walked the Banks once. They keep things under the loose earth.",
-        "Eight pinches of Earth Shard and four honest Stones. I want to feel what the place is holding.",
+        "Ten Polished Stones. I want to feel what the place is holding.",
         "Then I’ve something for your hand."
       ]
     },
     {
       "key": "ql_dirt_keeps:2:wait",
       "lines": [
-        "Eight shards, four stone. The Banks will give them up, if you ask with a blade."
+        "Ten Polished Stones. The Banks will give them up, if you ask with a blade."
       ]
     },
     {
@@ -250,7 +250,7 @@
     {
       "key": "ql_crack:3:ok",
       "lines": [
-        "Stone and shards. The Banks gave them up.",
+        "Bank flint. The Banks gave it up.",
         "Now the named one. Bank-Cracker. It dens in the lower pit of the cave. Drop down to it.",
         "Put it down, and come back to me."
       ]
@@ -258,7 +258,7 @@
     {
       "key": "ql_crack:3:wait",
       "lines": [
-        "Eight stone, six shards. The moles and the sprites keep them."
+        "Ten Bank Flints. The moles and the sprites keep them."
       ]
     },
     {
@@ -357,7 +357,7 @@
       "lines": [
         "See the lights between the trees? Pretty. They lead people into the bog.",
         "They didn’t used to come this close.",
-        "Thin them out. Six should do. Bring me four pinches of their dust, so I can see what they’re made of."
+        "Thin them out. Six should do. Bring me four Wisp Glimmers, so I can see what they’re made of."
       ]
     },
     {
@@ -379,7 +379,7 @@
       "lines": [
         "My rope lines keep coming down. Cut clean.",
         "Up in the branches there’s moss that breathes. And thornlings throwing barbs at anything that climbs.",
-        "Five lurkers, three thornlings. And bring me fiber. I’ll need new rope."
+        "Five lurkers, three thornlings. And bring me four Canopy Tendrils. I’ll need new rope."
       ]
     },
     {
@@ -391,7 +391,7 @@
     {
       "key": "ql_branches:2:done",
       "lines": [
-        "Good fiber. Strong.",
+        "Good tendrils. Strong.",
         "They were guarding something, up there. Or someone told them to.",
         "There are tracks below. Big ones."
       ]
@@ -401,25 +401,25 @@
       "lines": [
         "Hoofprints. Bigger than any deer’s.",
         "They go through the bog, where the toads sit. I don’t walk there.",
-        "Bring me three bundles of fiber. Then follow the tracks. Don’t go into the clearing. Just look."
+        "Bring me three Bog Reed Bundles. Then follow the tracks. Don’t go into the clearing. Just look."
       ]
     },
     {
       "key": "ql_hollow:2:wait",
       "lines": [
-        "The fiber first. Then the tracks. Then you come back and tell me."
+        "The reeds first. Then the tracks. Then you come back and tell me."
       ]
     },
     {
       "key": "ql_hollow:3:wait",
       "lines": [
-        "The fiber first. Then the tracks. Then you come back and tell me."
+        "The reeds first. Then the tracks. Then you come back and tell me."
       ]
     },
     {
       "key": "ql_hollow:4:wait",
       "lines": [
-        "The fiber first. Then the tracks. Then you come back and tell me."
+        "The reeds first. Then the tracks. Then you come back and tell me."
       ]
     },
     {
@@ -436,7 +436,7 @@
         "Everything here started when the Keeper woke.",
         "I won’t ask you to hate it. Just to end it.",
         "It charges. It sweeps. When it rears, get off the ground.",
-        "Bring me an antler. I’ll keep it at the camp, so the wood remembers."
+        "Bring me a Stag’s Tine. I’ll keep it at the camp, so the wood remembers."
       ]
     },
     {
@@ -654,14 +654,14 @@
       "key": "ql_sol_forge:1:ok",
       "lines": [
         "Hot iron waits for nobody.",
-        "I need Metal Scrap and Stone for the forge. Six scrap, eight stone.",
+        "I need Rough Scrap and Forge Stone. Six scrap, eight stone.",
         "Bring them and I will show you what my anvil can do for your gear."
       ]
     },
     {
       "key": "ql_sol_forge:2:wait",
       "lines": [
-        "Six Metal Scrap, eight Stone. The anvil is cold until then."
+        "Six Rough Scrap, eight Forge Stone. The anvil is cold until then."
       ]
     },
     {
@@ -676,14 +676,14 @@
       "key": "ql_sol_reagent:1:ok",
       "lines": [
         "Oh, good, a pair of hands.",
-        "My shelf is bare. Dust, six pinches. Spirit Essence, three.",
+        "My shelf is bare. Spirit Motes, six. Bottled Spirit, three.",
         "The wisps of the road carry both."
       ]
     },
     {
       "key": "ql_sol_reagent:2:wait",
       "lines": [
-        "Six Dust and three Spirit Essence. The kettle is waiting."
+        "Six Spirit Motes and three Bottled Spirit. The kettle is waiting."
       ]
     },
     {
@@ -785,13 +785,13 @@
       "key": "ql_sol_cloaks:1:ok",
       "lines": [
         "Travelers go up into the highland pass in thin coats. They come back in worse.",
-        "Bring me eight Wool, eight Fur and two Thick Hide. Boars and bulls carry the hide."
+        "Bring me eight Clean Wool, eight Boar Pelts and two Tough Hide Panels. Boars and bulls carry the hide."
       ]
     },
     {
       "key": "ql_sol_cloaks:2:wait",
       "lines": [
-        "Eight Wool, eight Fur, two Thick Hide. The pass is cold."
+        "Eight Clean Wool, eight Boar Pelts, two Tough Hide Panels. The pass is cold."
       ]
     },
     {
@@ -805,19 +805,19 @@
       "key": "ql_sol_lamps:1:ok",
       "lines": [
         "The eastern lamps flicker every night. It is the old fittings.",
-        "Eight Stone and four Earth Shards, and I will mend them."
+        "Eight Forge Stone and four Lamp Flints, and I will mend them."
       ]
     },
     {
       "key": "ql_sol_lamps:2:wait",
       "lines": [
-        "Eight Stone, four Earth Shards. The lamps will keep."
+        "Eight Forge Stone, four Lamp Flints. The lamps will keep."
       ]
     },
     {
       "key": "ql_sol_lamps:2:done",
       "lines": [
-        "Good stone, clean shards. The lamps will burn steady now.",
+        "Good stone, clean flint. The lamps will burn steady now.",
         "Take these. Thirsty work, mending."
       ]
     },
@@ -866,14 +866,14 @@
       "key": "ql_pa_hides:1:ok",
       "lines": [
         "The pilgrim rams grow good wool and good hide.",
-        "Bring me twelve Wool and eight Leather Scrap.",
+        "Bring me twelve Clean Wool and eight Tanning Scraps.",
         "Then I will show you what my anvil can make."
       ]
     },
     {
       "key": "ql_pa_hides:2:wait",
       "lines": [
-        "Twelve Wool and eight Leather Scrap. The anvil is ready when you are."
+        "Twelve Clean Wool and eight Tanning Scraps. The anvil is ready when you are."
       ]
     },
     {

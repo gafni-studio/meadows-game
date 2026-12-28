@@ -192,25 +192,21 @@ export const COMMANDS: Record<string, Cmd> = {
     run: ([m]) => { const v = Math.max(0, num(m, 'multiplier')); Game.player.cheats.dropMul = v; return `Drop rate ×${v}`; },
   },
   passive: {
-    usage: 'passive [list|rank|unlock|finish|wait] [id|hours]', help: 'List or drive Meditation and Hunting (unlock meditation|hunting|all, rank, finish training, wait hours)', cheat: true,
+    usage: 'passive [list|rank|unlock|finish|wait] [id|hours]', help: 'List or drive the Hunter tree (unlock, rank <id> [n], finish training, wait hours)', cheat: true,
     run: ([op, a, b]) => {
       const p = Game.player;
       Pa.settle(p, Date.now(), true);
       if (!op || op === 'list') {
-        return Pa.liveNodes().map((n) => {
-          const r = Pa.rankOf(p, n.id);
-          const extra = n.effect_type === 'production' ? `  ${Pa.rateAt(r).toFixed(2)}/h  frac=${(Pa.fracToward(p, n.id)).toFixed(3)}` : '';
-          return `${n.id}  ${n.name}  r${r}${extra}`;
-        }).join('\n') + [p.passiveUpgrade, p.huntUpgrade].filter((u) => !!u).map((u) => `\ntraining ${u!.nodeId} → r${u!.targetRank} in ${Pa.formatDur(Math.max(0, u!.doneAt - Date.now()))}`).join('');
+        const up = p.huntUpgrade;
+        return Pa.liveNodes().map((n) => `${n.id}  ${n.name}  r${Pa.rankOf(p, n.id)}`).join('\n')
+          + (up ? `\ntraining ${up.nodeId} → r${up.targetRank} in ${Pa.formatDur(Math.max(0, up.doneAt - Date.now()))}` : '');
       }
-      if (op === 'unlock') return Pa.unlock(p, a ?? 'all');
+      if (op === 'unlock') return Pa.unlock(p);
       if (op === 'finish') return Pa.finishUpgrade(p);
       if (op === 'wait') return Pa.waitHours(p, Number(a));
       if (op === 'rank') {
-        const id = a;
-        const n = Number(b ?? 1);
-        if (!id) throw new Error('Usage: passive rank <nodeId> [n]');
-        return Pa.setRank(p, id, n);
+        if (!a) throw new Error('Usage: passive rank <nodeId> [n]');
+        return Pa.setRank(p, a, Number(b ?? 1));
       }
       throw new Error('Usage: passive [list|rank|unlock|finish|wait] …');
     },
