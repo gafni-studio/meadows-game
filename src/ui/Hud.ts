@@ -578,8 +578,9 @@ export class Hud {
     const h = this.held;
     this.held = null;
     if (h && target?.dataset.idx !== undefined && target.dataset.c) {
-      P.moveSlot(Game.player, h.c, h.idx, target.dataset.c as P.Container, Number(target.dataset.idx));
-      if (h.c !== target.dataset.c) Q.onAction(Game.player, target.dataset.c === 'storage' ? 'chest_put' : 'chest_take');
+      const moved = P.moveSlot(Game.player, h.c, h.idx, target.dataset.c as P.Container, Number(target.dataset.idx));
+      if (!moved && h.c !== target.dataset.c && target.dataset.c === 'bag') this.toast(`Inventory full (${P.bagUsed(Game.player)}/${P.BAG_CAP})`, 'warn');
+      if (h.c !== target.dataset.c && moved) Q.onAction(Game.player, target.dataset.c === 'storage' ? 'chest_put' : 'chest_take');
       Game.save();
       const panel = this.stack[this.stack.length - 1];
       if (panel) this.keepSel(panel, target.dataset.c as P.Container, Number(target.dataset.idx));
@@ -591,7 +592,7 @@ export class Hud {
   private transfer(el: HTMLElement, qty?: number) {
     const from = el.dataset.c as P.Container;
     const to: P.Container = from === 'bag' ? 'storage' : 'bag';
-    if (!P.moveSlot(Game.player, from, Number(el.dataset.idx), to, -1, qty)) { this.toast(`${to === 'bag' ? 'Bag' : 'Storage'} is full`, 'warn'); return; }
+    if (!P.moveSlot(Game.player, from, Number(el.dataset.idx), to, -1, qty)) { this.toast(to === 'bag' ? `Inventory full (${P.bagUsed(Game.player)}/${P.BAG_CAP})` : 'Storage is full', 'warn'); return; }
     if (from !== to) Q.onAction(Game.player, to === 'storage' ? 'chest_put' : 'chest_take');
     Game.save();
     this.keepSel('storage', from, Number(el.dataset.idx));
@@ -1005,7 +1006,7 @@ export class Hud {
     const items = this.bagTiles();
     const tabBtn = (id: typeof this.invTab, label: string) =>
       `<button data-nav data-key="tab:${id}" data-invtab="${id}" class="${this.invTab === id ? 'on' : ''}">${label}</button>`;
-    $('#p-inventory').innerHTML = `<div class="frame-title">Inventory<button class="x" data-close="inventory">×</button></div>${menuTabsHtml('inventory')}
+    $('#p-inventory').innerHTML = `<div class="frame-title">Inventory <span class="slotcount">${P.bagUsed(p)}/${P.BAG_CAP}</span><button class="x" data-close="inventory">×</button></div>${menuTabsHtml('inventory')}
       <div class="tabs"><span class="label">Equipped</span><span class="coins">${C.walletHtml(p, iconUrl)}</span></div>
       <div class="eqrow"><div class="grid eq">${eq}</div>${this.quickSlotsHtml()}</div>
       <div class="tabs bagtabs">

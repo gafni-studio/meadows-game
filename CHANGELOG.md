@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.68
+- 35-slot bag cap, pickup slot reservation and Stash -> Bag guard; shop multi-buy verified to respect the cap (gear and new stacks). See docs/v0.5.68.md.
+
 ## v0.5.67
 - World rework #174: Stag's Hollow at the end of the Briar Trail; Shrine Camp between Veil Glade and Forest Shrine; Veil Glade = Wolves / Wisps / Mire Toads with the bog (lower water); Briar Trail = Spiders / Boars / Wraiths; Forest Shrine without Old Stumps, 2 Wraiths; Whisperwood Thornling / Wisp splits and a middle rope; quest text follows the moved mobs (Silk on the Briar, Drowned Hollow in the Veil Glade). See docs/v0.5.67.md.
 
@@ -11,6 +14,9 @@ One section per release, newest first. The full write-up of each release is `doc
 ## v0.5.65
 - Gear Upgrade: equipped pieces show a compact `(E)` badge instead of `worn`.
 - Shop Buy: `-1 [n] +1` quantity stepper (typed field, 1-99, capped by wallet and bag space); the button shows `Buy N (total c)`; resets to 1 on item change. Shop & Stash currency exchange is icon-only (`1000 [copper] → 1 [silver]` and back). See docs/v0.5.65.md.
+
+## v0.5.64
+- Bag is a fixed 35-slot grid with a used/35 counter; simultaneous pick-ups reserve slots so the bag can't pass 35; Stash -> Bag blocks at 35/35. See docs/v0.5.64.md.
 
 ## v0.5.63
 - Mire Toad tongue is now a tapered, curved lash with outline, gloss and a droplet splash (cleans up if the toad dies). A hit while climbing now detaches the Hero with gravity and a small sideways nudge: no upward launch. See docs/v0.5.63.md.
