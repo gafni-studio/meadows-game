@@ -66,6 +66,8 @@ export interface PlayerData {
   pins?: string[];
   pinSeen?: string[];
   /** v0.5.19: an open quest reward card, kept until claimed so a reload brings it back. */
+  /** v0.5.54: { monsterId: wall-clock ms of the kill } for slow-respawn bosses / named mobs, so leaving the area or reloading cannot skip the timer. */
+  respawns?: Record<string, number>;
   pendingReward?: { line?: string; name: string; flavor: string; rows: string[]; title?: string; final?: boolean } | null;
 }
 
@@ -97,8 +99,8 @@ export function giveStarterGear(p: PlayerData): void {
   if (p.starterGear) return;
   p.starterGear = true;
   for (const id of STARTER_GEAR) {
-    const slot = DB.gear[id].slot as EquipSlot;
-    if (p.equipment[slot]) continue;
+    const slot = DB.gear[id]?.slot as EquipSlot | undefined;
+    if (!slot || p.equipment[slot]) continue;
     const g = makeGear(id, { mode: 'mid', magic: false });
     p.gearItems[g.uid] = g;
     p.equipment[slot] = g.uid;
@@ -197,6 +199,7 @@ export function canCarry(p: PlayerData, id: string, isInst = false): boolean {
 }
 
 export function addItem(p: PlayerData, id: string, qty: number, opts?: { magic?: boolean }): void {
+  if (!Number.isFinite(qty) || qty <= 0) return; // v0.5.54: a zero / negative / NaN grant never touches the bag
   if (id === 'copper_coin') { p.coins += qty; return; }
   if (isGear(id)) {
     for (let i = 0; i < Math.max(1, qty); i++) addGear(p, makeGear(id, { mode: 'random', magic: opts?.magic === true ? true : opts?.magic === false ? false : undefined }));
@@ -259,7 +262,8 @@ export function equip(p: PlayerData, uid: string): string | null {
   }
   const chk = canEquip(p, piece.itemId);
   if (!chk.ok) return chk.reason ?? 'Cannot equip';
-  const slot = DB.gear[piece.itemId].slot as EquipSlot;
+  const slot = DB.gear[piece.itemId]?.slot as EquipSlot | undefined;
+  if (!slot) return 'Cannot equip';
   const prev = p.equipment[slot];
   if (prev && prev !== uid) {
     const prevG = inst(p, prev);

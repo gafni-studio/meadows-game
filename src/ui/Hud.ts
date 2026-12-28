@@ -4,7 +4,7 @@ import { DB, xpToNext, shopPrice, vendorBuyPrice, consumableEffect, descOf } fro
 import { ASSUME } from '../data/assumptions';
 import { DEV_CONSOLE } from '../config';
 import { Game } from '../systems/GameState';
-import { resetAndReload, exportSave } from '../systems/Save';
+import { resetAndReload, exportSave, importSave } from '../systems/Save';
 import { runCommand } from '../systems/Cheats';
 import * as P from '../systems/Player';
 import { iconUrl, skillIconUrl } from '../art/sprites';
@@ -14,6 +14,7 @@ import * as Sk from '../systems/Skills';
 import { GROUP_SLOTS } from '../systems/Bar';
 import { slotKey, bindOf, keyLabel, keyNameOf, isReserved, setBind, resetBinds, onBindsChange, slotOfKey, BIND_ROWS, type BindAction } from '../systems/Keybinds';
 import * as Q from '../systems/Quests';
+import { isQuestItem } from '../systems/quests/wants';
 import * as Pa from '../systems/Passives';
 import * as Ex from '../systems/Exchange';
 import * as U from '../systems/Upgrade';
@@ -604,6 +605,7 @@ export class Hud {
   /** Drop to the ground; confirm first for stacks, valuables, and every gear instance. */
   private requestDrop(id: string, uid?: string) {
     if (!Game.scene || Game.dead) return;
+    if (isQuestItem(Game.player, id)) { this.toast('Quest item: keep it', 'warn'); return; } // v0.5.54
     if (uid && Game.player.gearItems[uid]) {
       this.dropItem = id; this.dropUid = uid; this.sel.drop = 'dropall'; this.open('drop'); return;
     }
@@ -614,6 +616,7 @@ export class Hud {
     this.doDrop(id, 1);
   }
   private doDrop(id: string, qty: number, uid?: string | null) {
+    if (isQuestItem(Game.player, id)) return; // v0.5.54: also guards the confirm window and hotbar paths
     const g = uid ? Game.player.gearItems[uid] : undefined;
     const label = g ? displayName(g) : `${DB.items[id].name} ×${qty}`;
     if (Game.scene?.dropFromBag(id, qty, uid ?? undefined)) this.toast(`Dropped ${label}`, 'info', id);
@@ -903,7 +906,7 @@ export class Hud {
         <div class="set-row"><span class="sr-l">Effects</span><button class="step" data-nav data-key="sdn" data-aud="sfx" data-step="-0.05">−</button><span class="sr-v">${Math.round(au.sfx * 100)}%</span><button class="step" data-nav data-key="sup" data-aud="sfx" data-step="0.05">+</button></div></section>
         <section><h4>Keys</h4><div class="kquick">${quick}</div><div class="set-row"><button data-nav data-key="keys" data-act="openkeys" class="sr-wide">Rebind keys</button></div></section>
         <section><h4>Save</h4><p class="muted">Last saved: ${saved}${p.cheated ? ' · <span class="warn">test console used</span>' : ''}</p>
-        <div class="aud-row"><button data-nav data-key="save" data-act="save">Save now</button><button data-nav data-key="export" data-act="export">Export save</button></div>
+        <div class="aud-row"><button data-nav data-key="save" data-act="save">Save now</button><button data-nav data-key="export" data-act="export">Export save</button><button data-nav data-key="import" data-act="import">Import save</button></div>
         <div class="aud-row"><button data-nav data-key="reset" data-act="reset" class="danger">New game (erase save)</button></div></section></div>
         <div class="btns"><button data-nav data-key="resume" data-close="pause">Resume</button></div>`;
     }
@@ -1379,6 +1382,8 @@ export class Hud {
       const price = shopPrice(d.buy, this.shopVendor);
       if (price !== null && p.coins >= price) { p.coins -= price; if (isGear(d.buy)) P.addGear(p, makeGear(d.buy, { mode: 'typical', magic: false })); else P.addItem(p, d.buy, 1); this.toast(`Bought ${DB.items[d.buy].name}`, 'loot'); playSfx('buy'); Q.onAction(p, 'buy', d.buy); Game.save(); }
       else this.toast('Not enough copper', 'warn');
+    } else if (d.sell && isQuestItem(p, d.sell)) {
+      this.toast('Quest item: keep it', 'warn'); // v0.5.54
     } else if (d.sell) {
       const uid = d.uid;
       const unit = vendorBuyPrice(d.sell, uid ? P.inst(p, uid) : undefined);
@@ -1390,6 +1395,17 @@ export class Hud {
         if (uid || !(p.inventory[d.sell] > 0)) this.sel.shop = 'none'; else this.sellQty = 1;
       }
     } else if (d.act === 'save') { Game.save(); this.toast('Saved', 'info'); }
+    else if (d.act === 'import') {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'application/json,.json';
+      inp.onchange = async () => {
+        const f = inp.files?.[0]; if (!f) return;
+        let err: string | null;
+        try { err = importSave(await f.text()); } catch { err = 'Could not read that file'; }
+        if (err) this.toast(err, 'warn');
+      };
+      inp.click();
+    }
     else if (d.act === 'export') { Game.save(); exportSave(p); this.toast('Save exported', 'info'); }
     else if (d.act === 'objectives') this.showTracker();
     else if (d.act === 'reset') { this.sel.confirm = 'no'; this.open('confirm'); }

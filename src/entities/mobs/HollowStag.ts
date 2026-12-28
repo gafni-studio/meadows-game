@@ -274,6 +274,13 @@ export class HollowStag extends Monster {
     stagDeath(this);
   }
 
+  restDead(remainMs: number) {
+    this.spikes = [];
+    this.heart.setVisible(false);
+    super.restDead(remainMs);
+    this.alert.setVisible(false);
+  }
+
   respawn() {
     super.respawn();
     this.phase2 = false;
