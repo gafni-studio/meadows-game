@@ -159,6 +159,9 @@ function vendorBuyPrice0(itemId: string): number | null {
 export function xpToNext(level: number): number {
   const row = DB.formulas[`xp_to_next_${level}`];
   if (row?.num) return row.num;
+  // v0.5.64: past the last sheet row keep climbing (x1.3 per level) so Lv 15+ never drops below Lv 14's cost.
+  const top = DB.formulas['xp_to_next_14']?.num;
+  if (level > 14 && top) return Math.round(top * Math.pow(1.3, level - 14));
   // combat_formulas.xp_formula (v0.2.6): levels 1-3 as before; from level 4 twice as many kills.
   return level <= 3 ? Math.round(40 * Math.pow(level, 1.5) + 30 * level) : Math.round(2.5 * (52 * Math.pow(level, 1.5) + 40 * level)); // v0.5.12: x2.5 from Lv4
 }

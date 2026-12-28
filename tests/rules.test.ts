@@ -29,6 +29,7 @@ describe('Hero stats', () => {
   it('XP: levels 1-3 unchanged, x2.5 from level 4 (v0.5.12)', () => {
     expect([1, 2, 3, 4, 5, 10].map(xpToNext)).toEqual([70, 173, 298, 600, 1000, 19000]);
     expect([7, 8, 9, 11, 12, 13, 14].map(xpToNext)).toEqual([4500, 7000, 12000, 29000, 43000, 62000, 88000]); // v0.5.63
+    expect(xpToNext(15)).toBeGreaterThan(xpToNext(14)); expect(xpToNext(30)).toBeGreaterThan(xpToNext(15)); // v0.5.64: no drop after Lv 14
   });
   it('magic attack scales with INT, attack with STR, and never the other way (v0.2.9)', () => {
     const { p } = freshHero();
