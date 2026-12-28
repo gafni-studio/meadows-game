@@ -264,7 +264,7 @@ describe('the Whisperwood chain (v0.3.0)', () => {
     expect(step(p, 'ql_hollow').step).toBe(3);
     Q.checkPlace(p, 'whisperwood', 120);
     expect(step(p, 'ql_hollow').step).toBe(3);
-    Q.checkPlace(p, 'whisperwood', 150);
+    Q.checkPlace(p, 'stag_hollow', 6);
     expect(Q.markerFor(p, 'wren')).toBe('?');
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_hollow')).toBe(true);

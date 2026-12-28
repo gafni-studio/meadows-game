@@ -346,7 +346,7 @@
     {
       "key": "ql_lanterns:1:ok",
       "lines": [
-        "See the lights between the trees? Pretty. They lead people into the bog.",
+        "See the lights between the trees? Pretty. They lead people off the road.",
         "They didn’t used to come this close.",
         "Thin them out. Six should do. Bring me four Wisp Glimmers, so I can see what they’re made of."
       ]
@@ -391,8 +391,8 @@
       "key": "ql_hollow:1:ok",
       "lines": [
         "Hoofprints. Bigger than any deer’s.",
-        "They go through the bog, where the toads sit. I don’t walk there.",
-        "Bring me three Bog Reed Bundles. Then follow the tracks. Don’t go into the clearing. Just look."
+        "They come out of the bog in the Veil Glade, where the toads sit, then run east along the Briar Trail. I don’t walk there.",
+        "Bring me three Bog Reed Bundles from the toads. Then follow the tracks to Stag’s Hollow. Don’t go into the clearing. Just look."
       ]
     },
     {
@@ -433,7 +433,7 @@
     {
       "key": "ql_antlers:2:wait",
       "lines": [
-        "Its Hollow is the path south of this camp. Rest first. It won’t."
+        "Its Hollow lies at the far end of the Briar Trail. Rest first. It won’t."
       ]
     },
     {
@@ -514,7 +514,7 @@
       "lines": [
         "You came the long way. Good. Most do not.",
         "The wisps by the shrine have been restless, and the wolves on the trail have started coming too close.",
-        "Eight Shrine Wisps. Six Moss Wolves. The trail is east of here, back the way you came."
+        "Eight Shrine Wisps. Six Moss Wolves. The wisps keep to the Canopy Sanctum, off the Briar Trail; the wolves are in the Veil Glade."
       ]
     },
     {
@@ -690,7 +690,7 @@
       "lines": [
         "Past my gate is a lot of road.",
         "Before I wave anyone on, I want to know they can hold it.",
-        "Six Briar Boars, six Moss Wolves. The Briar Trail has plenty."
+        "Six Briar Boars on the Briar Trail, six Moss Wolves in the Veil Glade."
       ]
     },
     {
@@ -718,7 +718,7 @@
     {
       "key": "ql_silk_veil:1:ok",
       "lines": [
-        "The Veil Glade is full of silk, and the widows that spin it are not shy.",
+        "The Briar Trail is hung with silk, and the widows that spin it are not shy.",
         "Clear six of them. Bring me two wrapped parcels of their silk and I will pay for the trouble."
       ]
     },
@@ -732,7 +732,7 @@
       "key": "ql_silk_veil:2:done",
       "lines": [
         "Good silk. Tight and clean.",
-        "The glade will be quieter now. Here, for your trouble."
+        "The trail will be quieter now. Here, for your trouble."
       ]
     },
     {

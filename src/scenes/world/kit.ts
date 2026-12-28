@@ -4,7 +4,7 @@ import { ART, OFFX, OFFY, VIEW_W, restScrollY } from '../../view';
 import type { WorldScene } from '../WorldScene';
 import { caveTint, preloadBanks, riverSpans, riverBed, riverFront } from './banks';
 import { deferBackdrop } from './backdrops';
-import { preloadWood, bogSpans, bogBed, bogFront, vineClimb } from './wood';
+import { preloadWood, bogSpans, bogLifts, bogBed, bogFront, vineClimb } from './wood';
 
 /**
  * v0.3.2: Meadow East built from the painted tile kit (art-direction/chibi/env/meadow-east, KIT.md).
@@ -146,7 +146,7 @@ export function kitTerrain(scene: WorldScene, kit: KitId, W: number, H: number, 
   ground(scene, p, 0, W, line0, H, DEPTH.base, visible(0, W, [...hillCovers, ...river, ...bog]), 'ground', [...river, ...bog]);
   if (bog.length) {
     bogBed((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d) => img(scene, k, x, y, d), bog, line0, DEPTH.base + 0.01);
-    bogFront((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d) => img(scene, k, x, y, d), bog, line0, DEPTH.front);
+    bogFront((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d) => img(scene, k, x, y, d), bog, line0, DEPTH.front, bogLifts(scene));
   }
   if (river.length) {
     const r = (key: string, x: number, y: number, w: number, h: number, d: number, ph = x) => run(scene, key, x, y, w, h, d, ph);
