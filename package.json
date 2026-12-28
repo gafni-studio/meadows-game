@@ -13,6 +13,7 @@
     "smoke": "node scripts/smoke.mjs",
     "verify": "npm run check && vite build && node scripts/smoke.mjs",
     "shots": "node scripts/shots.mjs",
+    "balance": "vite-node scripts/balance-sim.ts",
     "sheet:export": "node scripts/json-to-sheet.mjs",
     "sheet:import": "node scripts/export-sheet.mjs",
     "studio": "vite --config studio/vite.config.ts",
