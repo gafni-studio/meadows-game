@@ -18,7 +18,7 @@ const LIVE_NODES = ['nature_prod', 'nature_eff_drops', 'elemental_prod', 'elemen
 
 describe('recipes (v0.2.6 rules)', () => {
   const check = (rows: { rank: number; material_id: string; quantity: number }[], id: string) => {
-    for (let rk = 1; rk <= 10; rk++) {
+    for (let rk = 1; rk <= 5; rk++) { // v0.5.75: max rank 5
       const r = rows.filter((x) => x.rank === rk);
       expect(r.length > 0, `${id} rank ${rk} has a recipe`).toBe(true);
       for (const x of r) {
@@ -28,7 +28,7 @@ describe('recipes (v0.2.6 rules)', () => {
       }
     }
   };
-  it('every live path skill has an explicit recipe at ranks 1-10, 10-40 per material', () => {
+  it('every live path skill has an explicit recipe at ranks 1-5, 10-40 per material', () => {
     for (const id of LIVE_SKILLS) check(skillCosts.filter((r) => r.skill_id === id), id);
   });
   it('every live passive node too', () => {
@@ -38,21 +38,17 @@ describe('recipes (v0.2.6 rules)', () => {
 
 describe('recipes follow the map (v0.3.0 rules)', () => {
   const ESS = ['monster_essence', 'nature_essence', 'elemental_essence', 'spirit_essence']; // v0.5.34: + the Spirit skills
-  const WOOD = ['dust', 'fiber'];
   const rank = (id: string, rk: number) => skillCosts.filter((r) => r.skill_id === id && r.rank === rk);
   it('v0.5.39: from rank 6 up no recipe uses Fur, Wool or Feather; Wool and Feather appear only on ranks 1 and 5', () => {
     const bad = skillCosts.filter((r) => LIVE_SKILLS.includes(r.skill_id) && ((r.rank >= 6 && ['fur', 'wool', 'feather'].includes(r.material_id)) || ([2, 3, 4].includes(r.rank) && ['wool', 'feather'].includes(r.material_id))));
     expect(bad.map((r) => `${r.skill_id} r${r.rank} ${r.material_id}`)).toEqual([]);
   });
-  it('every rank from 6 up uses a Whisperwood material', () => {
-    for (const id of LIVE_SKILLS) for (let rk = 6; rk <= 10; rk++) expect(rank(id, rk).some((r) => WOOD.includes(r.material_id)), `${id} r${rk}`).toBe(true);
-  });
-  it('exactly four recipes use the Hollow Antler: rank 10 of Earthbreaker, Flame Cleave, Fire Bolt, Chain Spark', () => {
+  it('exactly four recipes use the Hollow Antler: rank 5 of Earthbreaker, Flame Cleave, Fire Bolt, Chain Spark', () => {
     expect(skillCosts.filter((r) => r.material_id === 'hollow_antler').map((r) => `${r.skill_id}:${r.rank}`).sort())
-      .toEqual(['chain_spark:10', 'earthbreaker:10', 'fire_bolt:10', 'flame_cleave:10']);
+      .toEqual(['chain_spark:5', 'earthbreaker:5', 'fire_bolt:5', 'flame_cleave:5']);
   });
   it('essence stays the main cost: no other material (but Copper) asks for more', () => {
-    for (const id of LIVE_SKILLS) for (let rk = 1; rk <= 10; rk++) {
+    for (const id of LIVE_SKILLS) for (let rk = 1; rk <= 5; rk++) {
       const rows = rank(id, rk);
       const ess = rows.find((r) => ESS.includes(r.material_id))!.quantity;
       for (const r of rows) if (!ESS.includes(r.material_id) && r.material_id !== 'copper_coin') expect(r.quantity, `${id} r${rk} ${r.material_id}`).toBeLessThanOrEqual(ess);
@@ -207,8 +203,8 @@ describe('22 materials and the drop rules (v0.5.39)', () => {
   it('locked recipes: spot checks on the first and last ranks', () => {
     const at = (s: string, r: number) => Object.fromEntries(skillCosts.filter((x) => x.skill_id === s && x.rank === r).map((x) => [x.material_id, x.quantity]));
     expect(at('rage', 1)).toEqual({ monster_essence: 22, training_scroll: 6, wool: 6 });
-    expect(at('soul_crush', 5)).toEqual({ spirit_essence: 110, stone: 32, feather: 28, training_scroll: 16, soul_shard: 15, bone: 9, rune_stone: 7, ancient_relic: 1 });
-    expect(at('chain_spark', 5)).toEqual({ elemental_essence: 108, metal_scrap: 32, training_scroll: 16, bone: 6, lightning_shard: 15, iron_ore: 8, rune_stone: 6, diamond: 1 });
+    expect(at('soul_crush', 5)).toEqual({ spirit_essence: 110, stone: 32, feather: 28, training_scroll: 16, soul_shard: 16, bone: 9, rune_stone: 7, ancient_relic: 1 });
+    expect(at('chain_spark', 5)).toEqual({ elemental_essence: 108, metal_scrap: 32, training_scroll: 16, bone: 6, lightning_shard: 29, iron_ore: 8, rune_stone: 6, diamond: 1, hollow_antler: 1 });
     expect(at('spirit_flow', 3)).toEqual({ spirit_essence: 60, dust: 20, fiber: 18, training_scroll: 12, soul_shard: 8, rune_stone: 4 });
   });
 });

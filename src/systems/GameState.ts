@@ -35,6 +35,8 @@ export const Game = {
   regenActive: false,
   /** Remaining Soul Guard HP (0 = none). */
   shield: 0,
+  /** v0.5.75: remaining Mana Shield (0 = none). */
+  manaShield: 0,
   storageOpen: false,
   scene: null as WorldScene | null,
   now: 0,

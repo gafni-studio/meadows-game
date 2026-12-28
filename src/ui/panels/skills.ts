@@ -91,7 +91,7 @@ export function renderSkills(hud: Hud) {
       if (!pos) continue;
       const r = Sk.rankOf(p, sk.id);
       const st = Sk.nodeState(p, sk);
-      const max = sk.max_rank ?? 10;
+      const max = sk.max_rank ?? 5;
       const costs = r < max ? Sk.nextCost(sk.id, r + 1) : [];
       const afford = costs.length > 0 && Sk.canAfford(p, costs);
       const un = Sk.unlockStatus(p, sk);
@@ -130,7 +130,7 @@ export function renderSkillPreview(hud: Hud, box: HTMLElement, el: HTMLElement) 
   const r = Sk.rankOf(p, id);
   const known = Sk.known(p, id);
   const un = Sk.unlockStatus(p, sk);
-  const max = sk.max_rank ?? 10;
+  const max = sk.max_rank ?? 5;
   const costs = r < max ? Sk.nextCost(id, r + 1) : [];
   const costRows = costs.map((c) => {
     const have = c.itemId === 'copper_coin' ? p.coins : owned(p, c.itemId);

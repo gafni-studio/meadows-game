@@ -26,7 +26,7 @@ export function toggle(p: PlayerData, skill: string): boolean {
   if (has(p, skill)) { p.farm = p.farm.filter((f) => f.skill !== skill); return false; }
   const sk = DB.skills[skill];
   const r = Sk.rankOf(p, skill);
-  if (!sk || r >= (sk.max_rank ?? 10)) return false;
+  if (!sk || r >= (sk.max_rank ?? 5)) return false;
   p.farm.push({ skill, rank: r + 1 });
   return true;
 }
@@ -51,7 +51,7 @@ export function readyToTrain(p: PlayerData, skill: string): boolean {
   const sk = DB.skills[skill];
   if (!sk) return false;
   const r = Sk.rankOf(p, skill);
-  if (r >= (sk.max_rank ?? 10) || !Sk.unlockStatus(p, sk).ok) return false;
+  if (r >= (sk.max_rank ?? 5) || !Sk.unlockStatus(p, sk).ok) return false;
   const costs = Sk.nextCost(skill, r + 1);
   return costs.length > 0 && Sk.canAfford(p, costs);
 }
