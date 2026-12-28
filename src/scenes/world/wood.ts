@@ -25,6 +25,10 @@ export function preloadWood(scene: Phaser.Scene): void {
 export const bogSpans = (scene: WorldScene): [number, number][] =>
   (scene.geo.water ?? []).filter((w) => w.kind === 'bog').map((w): [number, number] => [w.x * TILE, (w.x + w.w) * TILE]);
 
+/** v0.5.63: per-span surface lift (kit px above the walking line); a lower value wades the Hero ankle-deep. */
+export const bogLifts = (scene: WorldScene): number[] =>
+  (scene.geo.water ?? []).filter((w) => w.kind === 'bog').map((w) => w.lift ?? 28);
+
 type Run = (key: string, x: number, y: number, w: number, h: number, depth: number, phaseX?: number) => Phaser.GameObjects.TileSprite;
 type Img = (key: string, x: number, y: number, depth: number) => Phaser.GameObjects.Image;
 
@@ -38,13 +42,13 @@ export function bogBed(run: Run, img: Img, spans: [number, number][], line: numb
 }
 
 /** Murky water in front of characters, top 28 kit px above the walking line. No moss tips over it. */
-export function bogFront(run: Run, img: Img, spans: [number, number][], line: number, depth: number): void {
-  for (const [a, b] of spans) {
-    const y = line - 28 * S;
+export function bogFront(run: Run, img: Img, spans: [number, number][], line: number, depth: number, lifts: number[] = []): void {
+  spans.forEach(([a, b], i) => {
+    const y = line - (lifts[i] ?? 28) * S;
     img('wood.bog_front_cap_left', a, y, depth);
     run('wood.bog_front', a + 96 * S, y, b - a - 192 * S, 80 * S, depth, 0);
     img('wood.bog_front_cap_right', b - 96 * S, y, depth);
-  }
+  });
 }
 
 /** Vine: knot 20 kit px above the upper walking line, tiled middle, foot ~19 px under the lower line. */

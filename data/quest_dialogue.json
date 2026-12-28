@@ -433,7 +433,7 @@
     {
       "key": "ql_antlers:2:wait",
       "lines": [
-        "Its Hollow is the path south of this camp. Rest first. It won’t."
+        "Its Hollow lies at the far end of the Briar Trail. Rest first. It won’t."
       ]
     },
     {
@@ -514,7 +514,7 @@
       "lines": [
         "You came the long way. Good. Most do not.",
         "The wisps by the shrine have been restless, and the wolves on the trail have started coming too close.",
-        "Eight Shrine Wisps. Six Moss Wolves. The trail is east of here, back the way you came."
+        "Eight Shrine Wisps. Six Moss Wolves. The wisps keep to the Canopy Sanctum, off the Briar Trail; the wolves are in the Veil Glade."
       ]
     },
     {
@@ -690,7 +690,7 @@
       "lines": [
         "Past my gate is a lot of road.",
         "Before I wave anyone on, I want to know they can hold it.",
-        "Six Briar Boars, six Moss Wolves. The Briar Trail has plenty."
+        "Six Briar Boars on the Briar Trail, six Moss Wolves in the Veil Glade."
       ]
     },
     {
