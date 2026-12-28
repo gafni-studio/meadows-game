@@ -36,7 +36,7 @@ export const QUEST_DROPS: QuestDrop[] = [
   { item: 'grotto_wick', line: 'ql_pa_relic', steps: [1, 1], need: 1, mobs: { ridge_hawk: 15 }, qty: [1, 1] },
 ];
 
-export const QUEST_ITEM_IDS = new Set(QUEST_DROPS.map((d) => d.item).concat(['stag_tine', 'cracked_bank_stone', 'smoldering_scale', 'live_ember', 'cracked_lantern']));
+export const QUEST_ITEM_IDS = new Set(QUEST_DROPS.map((d) => d.item).concat(['stag_tine', 'cave_bug_husk', 'glowing_cave_crystal', 'cracked_bank_stone', 'smoldering_scale', 'live_ember', 'cracked_lantern']));
 export const isQuestItem = (id: string): boolean => QUEST_ITEM_IDS.has(id);
 
 /** What this mob can drop for the Hero's active quest steps: [item, percent, lo, hi]. Stops once the bag holds what the quests want. */

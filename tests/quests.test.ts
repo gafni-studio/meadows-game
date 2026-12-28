@@ -491,7 +491,7 @@ describe('v0.5.53 quest-only items', () => {
       const it = DB.items[id];
       expect(it, id).toBeTruthy();
       expect(it.item_type === 'material' || it.id === 'spirit_essence', `${key} consumes the material ${id}`).toBe(false);
-      if (it.id !== 'warm_grain' && it.id !== 'live_ember' && it.id !== 'stag_tine' && it.id !== 'wrapped_silk_parcel') expect(QUEST_DROPS.some((d) => d.item === id && `${d.line}:${d.steps[1]}` === key || d.item === id), `${id} has no drop`).toBe(true);
+      if (it.id !== 'warm_grain' && it.id !== 'live_ember' && it.id !== 'stag_tine' && it.id !== 'cave_bug_husk' && it.id !== 'glowing_cave_crystal' && it.id !== 'wrapped_silk_parcel') expect(QUEST_DROPS.some((d) => d.item === id && `${d.line}:${d.steps[1]}` === key || d.item === id), `${id} has no drop`).toBe(true);
     }
   });
   it('a quest item drops only while its step is active', async () => {
