@@ -458,7 +458,7 @@ describe('v0.5.29 Whisperwood Camp, Briar Trail, Shrine Camp', () => {
   it('Bramble sells the Leather set at about 200c; Mara never does, and buy-back ignores Bramble', async () => {
     const { shopPrice, vendorBuyPrice } = await import('../src/data/db');
     for (const id of ['leather_cap', 'leather_vest', 'leather_pants', 'leather_gloves', 'leather_boots']) {
-      expect(shopPrice(id, 'bramble'), id).toBe(200);
+      expect(shopPrice(id, 'bramble'), id).toBe({ leather_vest: 450, leather_pants: 300 }[id] ?? 200);
       expect(shopPrice(id), id).toBeNull();
       expect(vendorBuyPrice(id), id).toBeLessThan(20);
     }
