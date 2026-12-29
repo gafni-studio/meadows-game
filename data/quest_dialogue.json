@@ -1,6 +1,6 @@
 {
   "tab": "quest_dialogue",
-  "note": "v0.5.92: Solhaven pages rewritten for local Crag Rams and Ridge Hawks; Orion's first meeting is whichever of Carry the Warning East / Welcome to Solhaven comes first (`:met` pages when he already knows the Hero); repeated stock lines varied. Issue #234: A Quiet Nod pages tell of the choking Briar Trail, no counts. v0.5.78: The Cold Altar pages carry the Alder Chapel lore (woodcutters, ring and wax, wisp candles, warm floor, records that never name the guardian). NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.  v0.5.43: pages for Silk in the Veil, The Cold Shrine, Carry the Warning East and the four Solhaven side quests.  v0.5.76: no key prompts in dialogue (Cold Shrine altar pages, Hunter Path turn-in); pages stay story-only.",
+  "note": "v0.5.100: Keeper Tomas pages for the Windcrest arc. v0.5.92: Solhaven pages rewritten for local Crag Rams and Ridge Hawks; Orion's first meeting is whichever of Carry the Warning East / Welcome to Solhaven comes first (`:met` pages when he already knows the Hero); repeated stock lines varied. Issue #234: A Quiet Nod pages tell of the choking Briar Trail, no counts. v0.5.78: The Cold Altar pages carry the Alder Chapel lore (woodcutters, ring and wax, wisp candles, warm floor, records that never name the guardian). NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.  v0.5.43: pages for Silk in the Veil, The Cold Shrine, Carry the Warning East and the four Solhaven side quests.  v0.5.76: no key prompts in dialogue (Cold Shrine altar pages, Hunter Path turn-in); pages stay story-only.",
   "columns": [
     "key",
     "lines"
@@ -992,6 +992,96 @@
       "lines": [
         "Husks and glow-crystals. The cave is not so quiet after all.",
         "Something for the walk. Not every road pays, but this one does."
+      ]
+    },
+    {
+      "key": "ql_wc_watch:1:ok",
+      "lines": [
+        "You've the boots of someone who climbs. Good.",
+        "Past Cairn Ridge, on the summit, there is a beacon. Windcrest. It has been dark thirty years.",
+        "[worried] And lately the stones up there have begun to stir.",
+        "There is an old watch shelter at the top of the path. The last watchman kept a journal. Read it for me, and clear the lynxes so an old man can follow."
+      ]
+    },
+    {
+      "key": "ql_wc_watch:2:wait",
+      "lines": [
+        "The journal should still be in the shelter, if the wind hasn't had it."
+      ]
+    },
+    {
+      "key": "ql_wc_watch:3:wait",
+      "lines": [
+        "Lynxes don't fear a cold fire. They fear a blade. Thin them out, and I'll come up."
+      ]
+    },
+    {
+      "key": "ql_wc_watch:3:done",
+      "lines": [
+        "[happy] So this is where the watch slept. I had forgotten how loud the wind is.",
+        "I will keep the shelter now. Someone should.",
+        "Here. For the climb."
+      ]
+    },
+    {
+      "key": "ql_wc_stones:1:ok",
+      "lines": [
+        "Those stone walkers round the tower are not new. They are the old boundary cairns that marked the summit road.",
+        "[worried] Each one carries a sliver of something warm. Shards of the Hearth-Rune that fed the beacon.",
+        "Bring me the fragments. I think I can bind them back together."
+      ]
+    },
+    {
+      "key": "ql_wc_stones:2:wait",
+      "lines": [
+        "Still too few. The stones will not give them up gently."
+      ]
+    },
+    {
+      "key": "ql_wc_stones:2:ok",
+      "lines": [
+        "[happy] That is enough. Give me a moment.",
+        "There. Whole, more or less. Set it in the summit brazier, and see if it remembers."
+      ]
+    },
+    {
+      "key": "ql_wc_stones:3:wait",
+      "lines": [
+        "The brazier stands at the top of the summit. Set the core in it."
+      ]
+    },
+    {
+      "key": "ql_wc_stones:3:done",
+      "lines": [
+        "A pale ember wakes in the brazier. The old stones remember the fire they held."
+      ]
+    },
+    {
+      "key": "ql_wc_elder:1:ok",
+      "lines": [
+        "[worried] I felt the ground shift when the ember woke. Something big turned over on the summit.",
+        "The Elder Cairn. The oldest stone of them all, crowned with the old lantern ring.",
+        "It thinks we have come to steal the last fire. Get past it, and light the beacon."
+      ]
+    },
+    {
+      "key": "ql_wc_elder:2:wait",
+      "lines": [
+        "It will not let the fire go. Not to anyone."
+      ]
+    },
+    {
+      "key": "ql_wc_elder:3:wait",
+      "lines": [
+        "Go on. Light it. I want to see it from here."
+      ]
+    },
+    {
+      "key": "ql_wc_elder:4:done",
+      "lines": [
+        "[happy] I saw it. All the way from the shelter.",
+        "It was never stealing the fire, that old stone. It was keeping it.",
+        "This charm was made for whoever lit the beacon next. That is you."
       ]
     }
   ]

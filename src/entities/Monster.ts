@@ -92,6 +92,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   wasAir = false;
   /** Hit the player for `mult` of a swing from x (set by the scene; bosses use it for their own moves). */
   strikePlayer?: (mult: number, fromX: number) => void;
+  /** v0.5.100: a non-attack clip a boss plays for one of its moves (the Elder Cairn's `wave`), left to play out like the attack. */
+  holdClip?: string;
 
   constructor(scene: Phaser.Scene, def: MonsterDef, x: number, groundY: number, patrol?: [number, number], opts: MobOpts = {}) {
     const slot = monsterSlot(def.id);
@@ -409,6 +411,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
             if (swing) this.stuckMs = 0;
             this.meleeNext = false;
             body.setVelocityX(toward * (this.kind.lungeVx ?? 90));
+            if (this.kind.pounceVy && body.blocked.down) body.setVelocityY(-this.kind.pounceVy); // v0.5.100: the lynx leaps
             Looks.strike(this);
             this.set('recover', timed(AI.recoverMs));
           }
@@ -495,7 +498,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     mirror(p, this);
     if (this.alive) {
       if (this.state === 'hitstun') p.play(c.hurt, { once: true });
-      else if (p.busy && p.name === c.attack) { /* v0.4.3: let a started attack clip play out (the Stag winds up outside the windup state) */ }
+      else if (p.busy && (p.name === c.attack || p.name === this.holdClip)) { /* v0.4.3: let a started attack clip play out (the Stag winds up outside the windup state); v0.5.100: or a boss's own move clip */ }
       else if (this.state !== 'windup' && this.state !== 'recover') {
         const vx = Math.abs(this.body2.velocity.x);
         if (vx > 5 && c.move) p.play(c.move, { speed: Math.min(1.6, Math.max(0.5, vx / (ASSUME.monsterSpeed[this.def.id] ?? ASSUME.monsterSpeed.default))) });

@@ -17,7 +17,7 @@ import { clampVitals } from '../systems/Player';
 
 type Tab = 'areas' | 'mobs' | 'quests' | 'clips';
 const TABS: [Tab, string][] = [['areas', 'Areas'], ['mobs', 'Mobs'], ['quests', 'Quests'], ['clips', 'Clips']];
-const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'sunlit_hollow', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'solhaven', 'pilgrims_road', 'sunlit_ridge', 'weeping_grotto', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'canopy_sanctum', 'shrine_camp', 'veil_glade', 'forest_shrine', 'stag_hollow'];
+const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'sunlit_hollow', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'solhaven', 'pilgrims_road', 'sunlit_ridge', 'weeping_grotto', 'windcrest_ruins', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'canopy_sanctum', 'shrine_camp', 'veil_glade', 'forest_shrine', 'stag_hollow'];
 
 /** Characters the viewer can show: rig id and display name. */
 export function viewerCharacters(): { id: string; name: string }[] {

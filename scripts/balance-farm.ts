@@ -69,7 +69,7 @@ export function holdUntil(o: { t: number; mp: number; maxMp: number; regenMs: nu
 
 // ───────────── farm config ─────────────
 /** issue #253: the Lv 10-12 zones (was Meadow East / Briar Trail / Veil Glade, issue #242); ZONE=<id> runs one. */
-export const FARM_ZONES = ['pilgrims_road', 'sunlit_ridge', 'weeping_grotto'];
+export const FARM_ZONES = ['pilgrims_road', 'sunlit_ridge', 'weeping_grotto', 'windcrest_ruins']; // v0.5.100: + Windcrest Ruins (bosses stay out)
 const PULL_SIZE = 3; // issue #253: every pull is 3 consecutive route mobs
 const CLIMB_SPEED = 120; // px/s, scenes/world/player.ts CLIMB.speed (not exported: that module loads Phaser)
 const REST = { hpBelow: 0.5, hpTo: 0.9, mpBelow: 0.3, mpTo: 0.9 };

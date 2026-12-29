@@ -51,6 +51,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/systems/fxChibi.ts` | painted FX sheets (arcs, hit spark, level-up burst): frame table + `playSheet` |
 | `src/scenes/WorldScene.ts` | scene shell, combat resolution, drops |
 | `src/scenes/world/secrets.ts` | v0.5.36 hidden landmarks (`AreaGeometry.secrets`: Hollow Oak, Ruined Arch, Lantern Shrine): shimmer, `E` / Up prompt; secret-quest data lives in `quests/maps.ts` (`INSPECT`, `ALT_GIVER`, `SECRET_TALK`) |
+| `src/systems/windcrest.ts`, `scenes/world/windcrest.ts`, `windcrestFx.ts`, `distantBeacon.ts`, `entities/mobs/ElderCairn.ts` | v0.5.100 Windcrest Ruins: arc rules (Tomas's place, shelter / ember / beacon state, journal + brazier inspects, Elder gating); props, flame, gloom lift, Elder wake; effect strips; the far tower on Pilgrim's Road / Cairn Ridge; the Elder Cairn's slam + ground wave |
 | `src/scenes/world/coldAltar.ts` | v0.5.74 The Cold Altar: no Forest Shrine Wraiths until the altar is relit (`skipSpawn`), the relight pulse + 3 ambush Wraiths; quest steps in `Quests.ts` `inspectAltar` |
 | `src/scenes/world/chapel.ts` | v0.5.78 Alder Chapel (area id `shrine_camp`): chapel, lantern, votive shelf, flagstones, offering table, candle/bell overlays; numbers mirror `public/art/chapel/layout.json`; loads only there |
 | `src/scenes/world/chains.ts` | v0.5.81 code-drawn iron chain textures (`chain.mid`, `chain.top`) for shrine / ruin climbs; `kitClimbs` in `kit.ts` picks rope / vine / chain |

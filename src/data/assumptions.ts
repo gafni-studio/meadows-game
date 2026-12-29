@@ -35,6 +35,8 @@ export const ASSUME = {
     // v0.5.34: the mouse scurries, the lantern wisp and the wraith drift, the widow skitters
     // v0.5.44: Pilgrim's Ascent: the ram plods, the hawk glides
     sun_ram: 38, ridge_hawk: 46,
+    // v0.5.100: Windcrest Ruins: the lynx is quick, the golems trudge, the Elder Cairn barely hurries
+    wild_lynx: 66, cairn_golem: 24, elder_cairn: 28,
     soul_silk_widow: 46, wraith: 40, default: 36 } as Record<string, number>,
   // Player movement (px/s, px/s², px/s). v0.1.3: 148 (was 190, ≈−22%).
   playerSpeed: 111, // v0.5.0: 25% slower (was 148)
@@ -82,6 +84,7 @@ export const MONSTER_SCALE = { accPerLevel: 1, evaBaseMul: 0.5, evaPerLevel: 2 }
 export const STAGGER_RES: Record<string, number> = {
   boar: 0.1, briar_boar: 0.15, angry_bull: 0.25, sun_ram: 0.2, mire_toad: 0.1, moss_lurker: 0.2, wool_shoulder: 0.2, golden_sheep: 0.2,
   bank_cracker: 0.3, cinderback: 0.3, old_stump: 0.4, hollow_stag: 0.4,
+  cairn_golem: 0.55, elder_cairn: 0.6, // v0.5.100: stone is hard to stagger
 };
 
 /**
@@ -118,6 +121,10 @@ export const MONSTER_FEEL: Record<string, MonsterFeel> = {
   // v0.5.44: the Crag Ram lowers its head (long tell, sturdy); the hawk is light and quick to stoop
   sun_ram: { acc: 13, eva: 8, kbRes: 0.5, range: 40, windupMs: [440, 560] },
   ridge_hawk: { acc: 14, eva: 14, kbRes: 0.2, range: 28, windupMs: [380, 540] },
+  // v0.5.100: the lynx crouches (short tell) and pounces from a little further off; the golem winds a long, readable slam
+  wild_lynx: { acc: 15, eva: 15, kbRes: 0.25, range: 54, windupMs: [420, 560] },
+  cairn_golem: { acc: 14, eva: 6, kbRes: 0.85, range: 42, windupMs: [820, 1000] },
+  elder_cairn: { acc: 15, eva: 8, kbRes: 0.98, range: 70, windupMs: [800, 950] },
   // v0.3.0 Whisperwood. Lurker: short pause, then a heavy lunge-bite (range ~30). Toad: tongue lash (range ~44).
   wisp: { acc: 11, eva: 12, kbRes: 0.1, range: 18, windupMs: [420, 620] },
   thornling: { acc: 12, eva: 12, kbRes: 0.2, range: 22, windupMs: [300, 480] },
@@ -158,7 +165,7 @@ export const SHOT_KIND: Record<string, { speed: number; tex: string; spin: numbe
  *  meleePx: a ranged mob that scratches instead when the player is this close (edge to edge).
  *  lungeVx: forward speed of the strike lunge (default 90).
  */
-export interface MobKind { fly?: boolean; dip?: { tiles: number; periodMs: number }; hop?: { vy: number; vxMul: number; everyMs: [number, number] }; ambushTiles?: number; meleePx?: number; lungeVx?: number }
+export interface MobKind { fly?: boolean; dip?: { tiles: number; periodMs: number }; hop?: { vy: number; vxMul: number; everyMs: [number, number] }; ambushTiles?: number; meleePx?: number; lungeVx?: number; /** v0.5.100: the strike lunge leaves the ground (the lynx's pounce), px/s up */ pounceVy?: number }
 export const MOB_KIND: Record<string, MobKind> = {
   wisp: { fly: true },
   thornling: { hop: { vy: 210, vxMul: 2.2, everyMs: [260, 520] }, meleePx: 26 },
@@ -172,6 +179,8 @@ export const MOB_KIND: Record<string, MobKind> = {
   sun_ram: { lungeVx: 240 },
   briar_boar: { lungeVx: 250 },
   angry_bull: { lungeVx: 260 },
+  wild_lynx: { lungeVx: 300, pounceVy: 220 }, // v0.5.100: crouch, then a low leap
+  cairn_golem: { lungeVx: 40 }, // v0.5.100: the slam lands where it stands
 };
 
 /**

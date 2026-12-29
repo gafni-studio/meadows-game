@@ -51,10 +51,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 // ───────────────────────────── CONFIG: extend these arrays ─────────────────────────────
-const LEVEL = 10;
+const LEVEL = Number(process.env.LEVEL ?? 10); // v0.5.100: LEVEL=13 BOSS=elder_cairn npm run balance (Windcrest Ruins)
 /** Every skill and passive trained to this rank (issue #226: RANK=5 npm run balance / SWEEP=1 RANK=5 npm run balance). */
 const RANK_CAP = Number(process.env.RANK ?? 2);
-const BOSS_ID = 'hollow_stag';
+const BOSS_ID = process.env.BOSS ?? 'hollow_stag';
 const HP_CASES = [{ name: 'normal', mul: 1 }, { name: 'half', mul: 0.5 }]; // 0.5 = Quests.STAG_QUEST_HP_MUL
 const GRID = 48; // quadrature points over the hit-variance roll
 const STAG_SWING_MS = 1500; // sweep wind-up ~650 ms + rest 700-1100 ms (HollowStag.ts)
@@ -475,6 +475,15 @@ if (process.env.SWEEP === '1') {
   process.exit(0);
 }
 const rows: Row[] = [];
+// v0.5.100: at another LEVEL the Lv 10 spreads are scaled to that level's points (same shares; the rounding goes to the biggest stat)
+for (const v of [...BUILDS.flatMap((b) => b.variants), ...KNIFE_SPREADS]) {
+  const sum = Object.values(v.stats).reduce((a, n) => a + (n ?? 0), 0);
+  if (!sum || sum === pts) continue;
+  const ks = Object.keys(v.stats) as StatKey[];
+  for (const k of ks) v.stats[k] = Math.floor((v.stats[k] ?? 0) * pts / sum);
+  const top = ks.reduce((a, k) => ((v.stats[k] ?? 0) > (v.stats[a] ?? 0) ? k : a), ks[0]);
+  v.stats[top] = (v.stats[top] ?? 0) + pts - Object.values(v.stats).reduce((a, n) => a + (n ?? 0), 0);
+}
 for (const b of BUILDS) {
   for (const v of b.variants) {
     const spent = Object.values(v.stats).reduce((a, n) => a + (n ?? 0), 0);

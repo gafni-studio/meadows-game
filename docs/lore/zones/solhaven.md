@@ -21,7 +21,7 @@ The first large city, reached east through the [Dirt Cave](dirt-cave.md) once th
 - [Master Torin](../npcs/master-torin.md): master smith.
 - [Lyra](../npcs/lyra.md): apothecary and arcane merchant.
 - [Captain Kestrel](../npcs/captain-kestrel.md): gatewarden, bounty captain, travel contact.
-- [Keeper Tomas](../npcs/keeper-tomas.md) (approved, not yet built): retired beacon watchman.
+- [Keeper Tomas](../npcs/keeper-tomas.md): retired beacon watchman; waits at the foot of the east stairs until he goes back up to the Watchman's Shelter.
 - Billy's cousin (approved, not yet built). **Open:** which resident.
 - No creatures.
 

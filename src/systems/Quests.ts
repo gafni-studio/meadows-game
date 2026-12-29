@@ -26,6 +26,7 @@ import {
   INSPECT, INSPECT_LEVEL, HUNT_AREA, ALT_GIVER, SECRET_TALK, PAGE_VARIANT,
 } from './quests/maps';
 import { GREETINGS } from './quests/greetings';
+import { inspectWindcrest, KILL_ADVANCE } from './windcrest';
 
 export { state, isDone, isActive };
 
@@ -368,7 +369,9 @@ export function onKill(p: P.PlayerData, monsterId: string): string[] {
         Game.toast('Stag’s Tine — take it to Wren', 'rare', 'stag_tine');
       }
       const giver = npcName(row(k.line, k.step)?.giver);
-      if (s.step === k.step) Game.toast(`${DB.monsters[monsterId]?.name ?? monsterId} falls. Return to ${giver}.`, 'info');
+      const next = KILL_ADVANCE[`${k.line}:${s.step}`]; // v0.5.100: the Elder Cairn's kill goes straight on to the beacon
+      if (next) advance(p, k.line, next);
+      else if (s.step === k.step) Game.toast(`${DB.monsters[monsterId]?.name ?? monsterId} falls. Return to ${giver}.`, 'info');
       else Game.toast(`${DB.monsters[monsterId]?.name ?? monsterId} falls. ${giver} will want to hear it.`, 'info');
       Game.changed();
       Game.saveSoon();
@@ -881,6 +884,8 @@ export function onInspect(p: P.PlayerData, id: string): void {
   const spoke = SPOKES[id]; // v0.5.37: a sealed Solhaven spoke arch
   if (spoke) { Game.toast(spoke.lore, 'info'); return; }
   if (id === 'cold_altar') { inspectAltar(p); return; }
+  // v0.5.100: the Watchman's Journal and the Windcrest brazier (systems/windcrest.ts)
+  if (inspectWindcrest(p, id, { advance: (l, m) => advance(p, l, m), complete: (l) => complete(p, l), toast: (m, k) => Game.toast(m, k), emit: (e) => Game.events.emit(e) })) return;
   const line = INSPECT[id];
   if (!line) return;
   const need = COLLECT[`${line}:1`];

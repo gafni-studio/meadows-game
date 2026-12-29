@@ -9,12 +9,18 @@ import * as Q from '../../systems/Quests';
 import { zoneBounds, groundAt } from '../../world/surface';
 import { NAME_K, ZOOM } from '../../view';
 import type { WorldScene } from '../WorldScene';
+import type { AreaGeometry } from '../../world/areas';
+import { npcHere } from '../../systems/windcrest';
 
 /** NPC sprites, names and quest markers (moved out of WorldScene). */
 export function buildNpcs(scene: WorldScene, groundY: number): void {
+  for (const n of scene.geo.npcs) if (npcHere(Game.player, scene.areaId, n.id)) buildNpc(scene, n, groundY); // v0.5.100: Keeper Tomas moves
+}
+
+/** One NPC (v0.5.100: also called later, when Keeper Tomas arrives at the Watchman's Shelter). */
+export function buildNpc(scene: WorldScene, n: AreaGeometry['npcs'][number], groundY: number): void {
   const W = scene.geo.widthTiles * TILE;
-  // NPCs.
-  for (const n of scene.geo.npcs) {
+  {
     // v0.4.0: town NPCs with a rig are drawn by it (idle, blink, talk); the rest keep their sprite.
     const spec = NPC_RIGS[n.id];
     const flip = n.face ? n.face === 'west' : n.x * TILE > W / 2; // rigs are drawn facing east; flipped = facing west

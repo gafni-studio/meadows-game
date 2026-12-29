@@ -50,7 +50,7 @@ describe('v0.5.37 Solhaven gate and city', () => {
   });
   it('NPCs, arches and the nook stand on solid ground; ladders reach the nook', () => {
     const s = AREAS.solhaven;
-    const want: Record<string, number> = { kestrel: 0, torin: 0, orion: 6, lyra: 6 };
+    const want: Record<string, number> = { kestrel: 0, torin: 0, orion: 6, lyra: 6, keeper_tomas: 0 }; // v0.5.100: Tomas by the east stairs
     for (const n of s.npcs) expect(groundAt(s, n.x), n.id).toBe(want[n.id]);
     for (const a of s.secrets!.filter((x) => x.prop === 'solhaven_gate')) expect(groundAt(s, a.x), a.id).toBe(a.y ?? 0);
     const nook = s.secrets!.find((x) => x.id === 'solhaven_nook')!;

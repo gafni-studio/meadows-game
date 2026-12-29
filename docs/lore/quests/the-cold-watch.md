@@ -1,9 +1,9 @@
 # The Cold Watch
 
-**Approved, not yet built.** Giver: [Keeper Tomas](../npcs/keeper-tomas.md) · [Windcrest Ruins](../zones/windcrest-ruins.md). Arc 1 of 3. See [world.md](../world.md).
+`ql_wc_watch` · Giver: [Keeper Tomas](../npcs/keeper-tomas.md) · [Windcrest Ruins](../zones/windcrest-ruins.md). Arc 1 of 3 · after Welcome to Solhaven. Built in v0.5.100. See [world.md](../world.md).
 
 ## Story
-Tomas explains that the Windcrest beacon has been dark for thirty years and the stones have recently begun to stir. The Hero inspects the **Watchman's Journal** at the abandoned shelter and clears Wild Lynxes. Tomas then moves up to the shelter.
+Tomas explains that the Windcrest beacon has been dark for thirty years and the stones have recently begun to stir. The Hero inspects the **Watchman's Journal** at the abandoned shelter and clears 30 Wild Lynxes. Tomas then moves up to the shelter.
 
 ## What it reveals
 The beacon has been dark thirty years; the stones are stirring.

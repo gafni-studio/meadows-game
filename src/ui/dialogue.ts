@@ -10,7 +10,7 @@ import * as Q from '../systems/Quests';
 export type Expr = 'neutral' | 'happy' | 'worried';
 const EXPRS: Expr[] = ['neutral', 'happy', 'worried'];
 /** NPCs with painted portraits (public/art/portraits/<id>_<expr>.png). */
-const PORTRAITS = new Set(['pell', 'mara', 'calden', 'wren', 'ila', 'tamsin', 'bramble', 'shrine_keeper', 'orion', 'torin', 'lyra', 'kestrel']);
+const PORTRAITS = new Set(['pell', 'mara', 'calden', 'wren', 'ila', 'tamsin', 'bramble', 'shrine_keeper', 'orion', 'torin', 'lyra', 'kestrel', 'keeper_tomas']);
 const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 export const ROLE_LABEL: Record<string, string> = { shop: 'Merchant', hint: 'Villager', trainer: 'Trainer', exchange: 'Exchange', path: 'Path guide', travel: 'Traveller\'s aid', smith: 'Smith' };
 

@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.100
+- Windcrest Ruins (issue #279): a new Lv 12-14 zone east of Cairn Ridge, climbing to a summit beacon. Wild Lynx (Lv 13, crouch then pounce), Cairn Golem (Lv 14, slow, hard to stagger, telegraphed slam) and the Elder Cairn mini-boss (Lv 15: slam and a slow ground wave to jump; no screen shake). Rare Lynxpaw Boots, Cairnstone Gauntlet and Mossbound Circlet. Keeper Tomas's arc: The Cold Watch (journal + 30 lynxes; Tomas moves to the lit shelter), Stones That Remember (20 Hearth-Rune Fragments, pale ember), The Elder Cairn (defeat, relight, the gloom lifts; reward the unique Beacon Charm). Afterwards the beacon burns far off behind Pilgrim's Road and Cairn Ridge. See docs/v0.5.100.md.
+
 ## v0.5.96
 - Hunter tree and small UI fixes (issue #273): Spot Weakness and Hunter's Spirit are standalone nodes (no prerequisite, no lines in; old ranks kept). No key prompts in starter quest text. No "Root" label on Hunter's Luck. One "Needs X" line for an unlearned prerequisite (no second "Learn X first"). Upgrade coin rows show only the icon and amount. Hide Boots no longer draws slow Leather Scrap as its first common (~90 -> ~49 kills to +3). See docs/v0.5.96.md.
 

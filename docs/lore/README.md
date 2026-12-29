@@ -33,7 +33,7 @@ Start with **[world.md](world.md)**: the history, the forces at work, the map an
 | --- | --- |
 | Meadows | [Sunfield](zones/sunfield.md), [Meadow West](zones/meadow-west.md), [Sunny Pasture](zones/sunny-pasture.md), [Meadow East](zones/meadow-east.md), [Sunlit Hollow](zones/sunlit-hollow.md), [Dirt Banks](zones/dirt-banks.md), [Dirt Cave](zones/dirt-cave.md) |
 | Whisperwood | [Whisperwood](zones/whisperwood.md), [Whisperwood Camp](zones/whisperwood-camp.md), [Veil Glade](zones/veil-glade.md), [Alder Chapel](zones/alder-chapel.md), [Forest Shrine](zones/forest-shrine.md), [Briar Trail](zones/briar-trail.md), [Canopy Sanctum](zones/canopy-sanctum.md), [Stag's Hollow](zones/stags-hollow.md) |
-| Solhaven | [Solhaven](zones/solhaven.md), [Pilgrim's Road](zones/pilgrims-road.md), [Cairn Ridge](zones/cairn-ridge.md), [Weeping Grotto](zones/weeping-grotto.md), [Highland Sanctum](zones/highland-sanctum.md)\*, [Sunken Catacombs](zones/sunken-catacombs.md)\*, [Skybridge Terrace](zones/skybridge-terrace.md)\*, [Windcrest Ruins](zones/windcrest-ruins.md)\* |
+| Solhaven | [Solhaven](zones/solhaven.md), [Pilgrim's Road](zones/pilgrims-road.md), [Cairn Ridge](zones/cairn-ridge.md), [Weeping Grotto](zones/weeping-grotto.md), [Highland Sanctum](zones/highland-sanctum.md)\*, [Sunken Catacombs](zones/sunken-catacombs.md)\*, [Skybridge Terrace](zones/skybridge-terrace.md)\*, [Windcrest Ruins](zones/windcrest-ruins.md) |
 | West of the Meadows | [Billy's Homestead](zones/billys-homestead.md)\*, [Old Quarry](zones/old-quarry.md)\* |
 
 \* sealed, or approved and not yet built.
@@ -42,7 +42,7 @@ Start with **[world.md](world.md)**: the history, the forces at work, the map an
 
 - **Sunfield:** [Pell](npcs/pell.md), [Mara](npcs/mara.md), [Calden](npcs/calden.md), [Ila](npcs/ila.md), [Tamsin](npcs/tamsin.md)
 - **Whisperwood:** [Wren](npcs/wren.md), [Bramble](npcs/bramble.md), [Shrine Keeper](npcs/shrine-keeper.md)
-- **Solhaven:** [Elder Orion](npcs/elder-orion.md), [Master Torin](npcs/master-torin.md), [Lyra](npcs/lyra.md), [Captain Kestrel](npcs/captain-kestrel.md), [Keeper Tomas](npcs/keeper-tomas.md)\*
+- **Solhaven:** [Elder Orion](npcs/elder-orion.md), [Master Torin](npcs/master-torin.md), [Lyra](npcs/lyra.md), [Captain Kestrel](npcs/captain-kestrel.md), [Keeper Tomas](npcs/keeper-tomas.md)
 - **Elsewhere:** [Billy](npcs/billy.md)\*
 - **Guardian:** [the Hollow Stag](npcs/hollow-stag.md)
 - **Creatures and named beasts:** [creatures.md](creatures.md)
@@ -56,7 +56,7 @@ Start with **[world.md](world.md)**: the history, the forces at work, the map an
 - **Solhaven:** [Welcome to Solhaven](quests/welcome-to-solhaven.md), [Torin's Forge Order](quests/torins-forge-order.md), [Burrs in the Fleece](quests/burrs-in-the-fleece.md), [Gate-Ready](quests/gate-ready.md), [Cloaks for the Pass](quests/cloaks-for-the-pass.md), [Straps for the Bellows](quests/straps-for-the-bellows.md), [The Herb Ledges](quests/the-herb-ledges.md), [Quiet the Catacombs](quests/quiet-the-catacombs.md)\*
 - **Pilgrim's Ascent:** [Clear the Pilgrim's Road](quests/clear-the-pilgrims-road.md), [Hides for the Forge](quests/hides-for-the-forge.md), [Hawks over the Ridge](quests/hawks-over-the-ridge.md)
 - **Billy's arc\*:** [Rescue Billy](quests/rescue-billy.md), [Billy's Revenge](quests/billys-revenge.md), [Billy's Final Wish](quests/billys-final-wish.md)
-- **Windcrest arc\*:** [The Cold Watch](quests/the-cold-watch.md), [Stones That Remember](quests/stones-that-remember.md), [The Elder Cairn](quests/the-elder-cairn.md)
+- **Windcrest arc (Keeper Tomas):** [The Cold Watch](quests/the-cold-watch.md), [Stones That Remember](quests/stones-that-remember.md), [The Elder Cairn](quests/the-elder-cairn.md)
 
 ## Open threads
 

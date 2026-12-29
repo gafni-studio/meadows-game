@@ -6,6 +6,9 @@ import { caveTint, preloadBanks, riverSpans, riverBed, riverFront } from './bank
 import { deferBackdrop, trimmedFrame } from './backdrops';
 import { preloadWood, bogSpans, bogLifts, bogBed, bogFront, vineClimb } from './wood';
 import { ensureChainTextures, CHAIN_MID, CHAIN_TOP, CHAIN_TOP_H, CHAIN_W } from './chains';
+import { Game } from '../../systems/GameState';
+import { beaconLit } from '../../systems/windcrest';
+import { distantBeacon } from './distantBeacon';
 
 /**
  * v0.3.2: Meadow East built from the painted tile kit (art-direction/chibi/env/meadow-east, KIT.md).
@@ -17,11 +20,11 @@ import { ensureChainTextures, CHAIN_MID, CHAIN_TOP, CHAIN_TOP_H, CHAIN_W } from 
  * characters, then `grass_front` over their feet.
  */
 /** Kit id -> asset folder and texture prefix (v0.4.2: West and Town use the same renderer as East). */
-export type KitId = 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood' | 'solhaven' | 'sunlit_ridge' | 'weeping_grotto';
+export type KitId = 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood' | 'solhaven' | 'sunlit_ridge' | 'weeping_grotto' | 'windcrest';
 /** v0.5.6: Sunny Pasture draws with Meadow West's tiles (its own near hills); Whisperwood has `wood`. */
-const PREFIX: Record<KitId, string> = { meadow_east: 'east', meadow_west: 'west', meadow_town: 'town', dirt_banks: 'banks', sunny_pasture: 'west', whisperwood: 'wood', solhaven: 'solhaven', sunlit_ridge: 'ridge', weeping_grotto: 'grotto' }; // v0.5.37b: Solhaven has its own painted kit (art/solhaven_kit/), drawn untinted
+const PREFIX: Record<KitId, string> = { meadow_east: 'east', meadow_west: 'west', meadow_town: 'town', dirt_banks: 'banks', sunny_pasture: 'west', whisperwood: 'wood', solhaven: 'solhaven', sunlit_ridge: 'ridge', weeping_grotto: 'grotto', windcrest: 'windcrest' }; // v0.5.37b: Solhaven has its own painted kit (art/solhaven_kit/), drawn untinted
 /** Kits with their own preload (the rest load the common piece list below). */
-const OWN_PRELOAD = new Set<KitId>(['dirt_banks', 'sunny_pasture', 'whisperwood', 'solhaven', 'sunlit_ridge', 'weeping_grotto']);
+const OWN_PRELOAD = new Set<KitId>(['dirt_banks', 'sunny_pasture', 'whisperwood', 'solhaven', 'sunlit_ridge', 'weeping_grotto', 'windcrest']);
 /** Town is flat: its kit has no platform or rope pieces. */
 const FLAT = new Set(['platform_mid', 'platform_left', 'platform_right', 'platform_under_mid', 'platform_under_left', 'platform_under_right', 'rope_top', 'rope_mid', 'rope_bottom']);
 const TILES = ['ground_top', 'ground_top_256', 'ground_fill', 'ground_fill_256', 'ground_cap_left', 'ground_cap_right', 'ground_fill_cap_left', 'ground_fill_cap_right',
@@ -34,6 +37,10 @@ const SOL_TILES = TILES.filter((n) => !/^(grass_front|rope_|portal)/.test(n)).co
 /** v0.5.38: Pilgrim's Ascent. Pilgrim's Road draws with the Solhaven kit itself. Cairn Ridge has its own ground, platforms and near hills (art/sunlit_ridge_kit) over Solhaven's sky
  *  and far hills; the Weeping Grotto has a full kit of its own (sky, far, near). Climbs there are chains (kitClimbs). */
 const RIDGE_TILES = SOL_TILES.filter((n) => !/^(sky$|far$)/.test(n));
+/** v0.5.100: Windcrest Ruins has the grotto's piece list plus its own `grass_front` and a gloomy sky for before the beacon is lit. */
+const WINDCREST_TILES = RIDGE_TILES.concat(['sky', 'far', 'grass_front']);
+/** v0.5.100: the cool dim wash on Windcrest's far / near hills while the beacon is dark. */
+export const GLOOM_TINT = 0x8e99b6;
 /** Kits with no grass_front strip over the characters' feet. */
 const NO_FRONT = new Set(['solhaven', 'ridge', 'grotto']);
 
@@ -50,6 +57,8 @@ export function preloadKits(scene: Phaser.Scene): void {
   for (const n of SOL_TILES) bd(`solhaven.${n}`, `art/solhaven_kit/${n}.png`); // v0.5.37b: no grass_front, rope or portal pieces
   for (const n of RIDGE_TILES) bd(`ridge.${n}`, `art/sunlit_ridge_kit/${n}.png`); // v0.5.38
   for (const n of RIDGE_TILES.concat(['sky', 'far'])) bd(`grotto.${n}`, `art/weeping_grotto_kit/${n}.png`);
+  for (const n of WINDCREST_TILES) bd(`windcrest.${n}`, `art/windcrest_kit/${n}.png`); // v0.5.100
+  deferBackdrop('windcrest.sky_gloom', 'art/windcrest_kit/sky_gloom.png');
   deferBackdrop('pasture.near', 'art/pasture/near-hills.png');
   for (const id of (Object.keys(PREFIX) as KitId[]).filter((k) => !OWN_PRELOAD.has(k))) {
     const p = PREFIX[id];
@@ -62,12 +71,13 @@ export function preloadKits(scene: Phaser.Scene): void {
 }
 /** v0.5.5: Dirt Banks has no portal piece of its own: West uses Meadow West's, the cave Meadow East's. */
 /** v0.5.6: Pasture and Whisperwood use Meadow West's portal too. */
-export const kitPortalKey = (kit: KitId, cave = false) => (kit === 'dirt_banks' ? (cave ? 'east.portal' : 'west.portal') : kit === 'whisperwood' ? 'west.portal' : kit === 'solhaven' || kit === 'sunlit_ridge' || kit === 'weeping_grotto' ? 'east.portal' : `${PREFIX[kit]}.portal`); // v0.5.37b: Solhaven borrows East's portal ring
+export const kitPortalKey = (kit: KitId, cave = false) => (kit === 'dirt_banks' ? (cave ? 'east.portal' : 'west.portal') : kit === 'whisperwood' ? 'west.portal' : kit === 'solhaven' || kit === 'sunlit_ridge' || kit === 'weeping_grotto' || kit === 'windcrest' ? 'east.portal' : `${PREFIX[kit]}.portal`); // v0.5.37b: Solhaven borrows East's portal ring
 /** Sky, far and near picture keys of a kit. */
 const backdrop = (kit: KitId): [string, string, string] => {
   if (kit === 'dirt_banks') return ['west.sky', 'banks.far', 'banks.near'];
   if (kit === 'sunny_pasture') return ['west.sky', 'west.far', 'pasture.near'];
   if (kit === 'sunlit_ridge') return ['solhaven.sky', 'solhaven.far', 'ridge.near']; // v0.5.38
+  if (kit === 'windcrest') return [Game.player && beaconLit(Game.player) ? 'windcrest.sky' : 'windcrest.sky_gloom', 'windcrest.far', 'windcrest.near']; // v0.5.100
   const p = PREFIX[kit];
   return [`${p}.sky`, `${p}.far`, `${p}.near`];
 };
@@ -96,14 +106,19 @@ export function kitParallax(scene: WorldScene, kit: KitId, W: number, H: number)
     return;
   }
   const [skyKey, farKey, nearKey] = backdrop(kit);
-  scene.add.image(OFFX, OFFY, skyKey).setOrigin(0, 0).setScale(S).setScrollFactor(0).setDepth(DEPTH.sky); // 1920x1080 = exactly the view
+  scene.add.image(OFFX, OFFY, skyKey).setOrigin(0, 0).setScale(S).setScrollFactor(0).setDepth(DEPTH.sky).setName('kit.sky'); // 1920x1080 = exactly the view
+  const gloom = kit === 'windcrest' && skyKey.endsWith('_gloom'); // v0.5.100: the hills are washed cool and dim until the beacon burns
   const iw = 1920 * S; // 600 world units per hill picture
   for (const [key, sf, depth] of [[farKey, 0.2, DEPTH.far], [nearKey, 0.45, DEPTH.near]] as const) {
     const y = restScrollY(H) * sf + OFFY; // at rest on the base ground the layer's top is the screen's top
     const n = Math.ceil((W * sf + OFFX * 2 + VIEW_W) / iw) + 1;
     const { frame, top } = trimmedFrame(scene, key); // v0.5.77: skip the picture's empty rows (overdraw)
-    for (let i = 0; i < n; i++) scene.add.image(i * iw, y + top * S, key, frame).setOrigin(0, 0).setScale(S).setScrollFactor(sf, sf).setDepth(depth);
+    for (let i = 0; i < n; i++) {
+      const im = scene.add.image(i * iw, y + top * S, key, frame).setOrigin(0, 0).setScale(S).setScrollFactor(sf, sf).setDepth(depth).setName('kit.hills');
+      if (gloom) im.setTint(GLOOM_TINT);
+    }
   }
+  distantBeacon(scene, W, H); // v0.5.100: the relit Windcrest Beacon, far off behind Pilgrim's Road and Cairn Ridge
 }
 
 /** A run of top tiles: left cap, long mid, right cap, with dirt fill below down to `bottom` and grass tips in front. */
@@ -177,7 +192,7 @@ export function kitTerrain(scene: WorldScene, kit: KitId, W: number, H: number, 
 }
 
 /** v0.5.54: iron chains hang in shrines and ruins (Solhaven's stone, Pilgrim's Ascent, the shrine rooms). */
-const CHAIN_AREAS = new Set(['solhaven', 'pilgrims_road', 'sunlit_ridge', 'weeping_grotto', 'forest_shrine', 'canopy_sanctum', 'shrine_camp']);
+const CHAIN_AREAS = new Set(['solhaven', 'pilgrims_road', 'sunlit_ridge', 'weeping_grotto', 'windcrest_ruins', 'forest_shrine', 'canopy_sanctum', 'shrine_camp']);
 
 /** v0.5.54: every climb is a rope (default), a hanging vine (Whisperwood kit) or an iron chain (shrines / ruins); no runged ladders.
  *  Gameplay (`kind`) is unchanged: only the drawing is chosen here. Rope pieces come from Meadow East's kit, loaded everywhere. */
