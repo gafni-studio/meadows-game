@@ -41,7 +41,7 @@ The setting's main motif. What is settled and good holds a little warmth: beetle
 The clearest example is the [Forest Shrine](zones/forest-shrine.md): its altar warmed the fog, and its roots once carried that warmth under the [Alder Chapel](zones/alder-chapel.md) floor. A frost-cracked ward stone lies in its roots. Relighting it did not heal the ward; it drew darker magic to the shrine. Lanterns are the visible sign of the old care: Solhaven was "built in terraces so that every lantern could see the next", and small lantern shrines with old offerings hide in the [Canopy Sanctum](zones/canopy-sanctum.md), on a [Solhaven](zones/solhaven.md) rooftop and in the [Weeping Grotto](zones/weeping-grotto.md).
 
 ### Old guardians
-Some places had a guardian bound to them. The **[Hollow Stag](npcs/hollow-stag.md)** was the Forest Shrine's guardian; the old stories call it "the Keeper" and say it sleeps. It has woken, unusually strong. At Windcrest, the **Elder Cairn** (approved, not yet built) wakes to defend the beacon's last fire. **Open:** whether other places have guardians.
+Some places had a guardian bound to them. The **[Hollow Stag](npcs/hollow-stag.md)** was the Forest Shrine's guardian; the old stories call it "the Keeper" and say it sleeps. It has woken, unusually strong. At Windcrest, the **Elder Cairn** wakes to defend the beacon's last fire. **Open:** whether other places have guardians.
 
 ## Peoples and factions
 
@@ -63,7 +63,7 @@ The Meadows, west to east:
   Billy's Homestead* ─(outer gate)─ Sunny Pasture ── Meadow West ── SUNFIELD ── Meadow East ── Dirt Banks ── Dirt Cave ── SOLHAVEN
         └─ Old Quarry*                                                            └─ (Hollow Oak) Sunlit Hollow
 Out of Solhaven:
-  east arch:  Pilgrim's Road ── Cairn Ridge ── Windcrest Ruins*
+  east arch:  Pilgrim's Road ── Cairn Ridge ── Windcrest Ruins
                                   └─ (Overlook Arch) Weeping Grotto
   north arch: Highland Sanctum*     lower vault: Sunken Catacombs*     sky arch: Skybridge Terrace*
 ```

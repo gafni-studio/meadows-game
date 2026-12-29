@@ -28,6 +28,8 @@ export const GREETINGS: Record<string, string[]> = {
   orion: ['Solhaven was built in terraces so that every lantern could see the next.', 'Four old arches ring the city. The east one stands open again; the roads behind the other three stay sealed, for now.'],
   torin: ['Gear tells the truth about its owner. Bring me what you carry and I will make it stronger.'],
   lyra: ['Draughts for the road, scrolls for the way home. Have a look, have a sniff.', 'Embers still drift down from the northern ruins now and then. I keep a wet cloth on the top shelf.'],
+  // v0.5.104: Keeper Tomas (Solhaven, then the Watchman's Shelter)
+  keeper_tomas: ['The wind never stops up there. You learn to listen to it.', 'A watchman keeps his igniter even when there is nothing left to light. Habit.'],
   kestrel: ['The gate is open, the road is long. Walk it well.', 'Been somewhere before? I can have you back there. My gate charges no fee.'],
   calden: [
     'A swing is a conversation. The post doesn’t lie, and neither do I.',

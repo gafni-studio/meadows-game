@@ -7,6 +7,9 @@ import type { Puppet } from '../anim/Puppet';
 import { HERO_MORE, type ClipSet } from '../anim/clipMap';
 import { wobblePost, preloadSolhaven } from './world/kitProps';
 import { preloadChapel } from './world/chapel';
+import { preloadWindcrest, initWindcrest } from './world/windcrest';
+import { preloadDistantBeacon } from './world/distantBeacon';
+import { skipWindcrestSpawn, firstWinRelic } from '../systems/windcrest';
 import { gateOpen, GATE_CLOSED_MSG } from '../systems/solhaven';
 import { buildHero, updatePuppets, heroAttack, heroCast, heroSwordTip, heroHurt, newHeroState, type HeroState } from './world/puppets';
 import { queueRigs, ensureRigs } from '../anim/assets';
@@ -187,6 +190,7 @@ export class WorldScene extends Phaser.Scene {
     evictBackdrops(this, keepBackdrops(this.areaId));
     queueBackdrops(this, areaBackdrops(this.areaId));
     queueRigs(this, rigsForArea(this.areaId)); preloadSolhaven(this, this.areaId); preloadChapel(this, this.areaId);
+    preloadWindcrest(this, this.areaId); preloadDistantBeacon(this, this.areaId); // v0.5.104
   }
 
   create() {
@@ -246,7 +250,7 @@ export class WorldScene extends Phaser.Scene {
       // v0.3.0: each zone sits on one level; its mobs patrol that surface only.
       for (const [mid, count] of Object.entries(area.spawns)) {
         const zones = this.geo.spawnZones[mid];
-        if (!zones || skipSpawn(this.areaId, mid)) continue; // v0.5.74: no Forest Shrine Wraiths before the altar is relit
+        if (!zones || skipSpawn(this.areaId, mid) || skipWindcrestSpawn(Game.player, this.areaId, mid)) continue; // v0.5.74: no Forest Shrine Wraiths before the altar is relit; v0.5.104: the Elder Cairn sleeps until its quest
         const counts = splitCount(zones, count);
         zones.forEach((z, zi) => {
           const b = zoneBounds(this.geo, z);
@@ -268,6 +272,7 @@ export class WorldScene extends Phaser.Scene {
     buildAmbient(this);
     buildSecrets(this);
     initColdAltar(this); // v0.5.74: after buildSecrets, so the altar spot exists when the lit state is drawn
+    initWindcrest(this, groundY); // v0.5.104: Tomas arrives, the shelter lights, the Elder Cairn wakes, the beacon
 
     // v0.5.9: small dark rounded tag (drawn by drawPromptTag) with bold cream text at name-label size and an "E" key-cap.
     this.promptBg = this.add.graphics().setDepth(29).setVisible(false);
@@ -1099,6 +1104,7 @@ export class WorldScene extends Phaser.Scene {
     // v0.5.3: fur errand: each mouse gives a Fur while the bag is short of 10
     if (rolled.some((d) => d.bonus)) Game.toast("Hunter's Luck: a bonus roll", 'info');
     for (const id of questDrops) rolled.push({ itemId: id, qty: 1, rare: false });
+    if (firstWinRelic(p, m.def.id)) rolled.push({ itemId: 'ancient_relic', qty: 1, rare: true }); // v0.5.104: the Elder Cairn's first win
     for (const d of rolled) this.spawnDrop(m.x, m.y - 20, d.itemId, d.qty, d.rare, d.inst);
     Game.changed();
   }

@@ -27,6 +27,7 @@ export const QUEST_DROPS: QuestDrop[] = [
   { item: 'heavy_fleece', line: 'ql_sol_cloaks', steps: [2, 2], need: 30, mobs: { sun_ram: 80 }, qty: [1, 1] },
   { item: 'shrine_wax_seal', line: 'ql_cold_shrine', steps: [4, 5], need: 3, mobs: { frost_moth: 100 }, qty: [1, 1] }, // v0.5.74; issue #230: every Frost Moth, so the source is unmistakable
   { item: 'grotto_wick', line: 'ql_pa_relic', steps: [1, 1], need: 1, mobs: { ridge_hawk: 15 }, qty: [1, 1] },
+  { item: 'hearth_rune_fragment', line: 'ql_wc_stones', steps: [2, 2], need: 20, mobs: { cairn_golem: 67 }, qty: [1, 1] }, // v0.5.104: ~30 golems
 ];
 
 /**
@@ -39,6 +40,7 @@ export const GATHER_AREA: Record<string, Array<[item: string, area: string]>> = 
   'ql_sol_reagent:2': [['burr_sprig', 'pilgrims_road']],
   'ql_sol_cloaks:2': [['heavy_fleece', 'pilgrims_road']],
   'ql_sol_nook:1': [['burr_sprig', 'pilgrims_road']],
+  'ql_wc_stones:2': [['hearth_rune_fragment', 'windcrest_ruins']], // v0.5.104
 };
 export function gatherArea(p: P.PlayerData, key: string, need: Record<string, number> | undefined): string | undefined {
   for (const [item, area] of GATHER_AREA[key] ?? []) if ((p.inventory[item] ?? 0) < (need?.[item] ?? 1)) return area;

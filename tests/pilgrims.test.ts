@@ -21,7 +21,8 @@ describe("v0.5.44 Pilgrim's Ascent zones", () => {
     expect(DB.areas.solhaven.links.east).toBe('pilgrims_road');
     expect(DB.areas.pilgrims_road.links).toEqual({ west: 'solhaven', east: 'sunlit_ridge' });
     expect(AREAS.pilgrims_road.portals.map((p) => p.dir).sort()).toEqual(['east', 'west']);
-    expect(AREAS.sunlit_ridge.portals.map((p) => p.dir)).toEqual(['west']);
+    expect(AREAS.sunlit_ridge.portals.map((p) => p.dir)).toEqual(['west', 'east']); // v0.5.104: + the east exit to Windcrest Ruins
+    expect(DB.areas.sunlit_ridge.links).toEqual({ west: 'pilgrims_road', east: 'windcrest_ruins' });
     const door = AREAS.sunlit_ridge.secrets!.find((s) => s.to === 'weeping_grotto')!;
     const back = AREAS.weeping_grotto.secrets!.find((s) => s.to === 'sunlit_ridge')!;
     expect(door.prop).toBe('sun_arch_ruin');

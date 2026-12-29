@@ -1,0 +1,846 @@
+{
+ "asset": "elder_cairn",
+ "version": 1,
+ "clips": {
+  "idle": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 1100,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "body": 0,
+       "head": 0,
+       "arm_n": 0,
+       "arm_f": 0,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 1100,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "body": 0,
+       "head": 3,
+       "arm_n": 3,
+       "arm_f": -3,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        0,
+        4
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "move": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 260,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "body": 3,
+       "head": 0,
+       "arm_n": -12,
+       "arm_f": 10,
+       "leg_n": -8,
+       "leg_f": 5
+      },
+      "x": {
+       "body": [
+        0,
+        -2
+       ],
+       "leg_n": [
+        8,
+        -14
+       ],
+       "leg_f": [
+        -6,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 260,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "body": 2,
+       "head": 0,
+       "arm_n": 0,
+       "arm_f": 0,
+       "leg_n": -3,
+       "leg_f": 3
+      },
+      "x": {
+       "body": [
+        0,
+        5
+       ],
+       "leg_n": [
+        6,
+        0
+       ],
+       "leg_f": [
+        -4,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 260,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "body": 0,
+       "head": 0,
+       "arm_n": 10,
+       "arm_f": -12,
+       "leg_n": 5,
+       "leg_f": -8
+      },
+      "x": {
+       "body": [
+        0,
+        -2
+       ],
+       "leg_n": [
+        -6,
+        0
+       ],
+       "leg_f": [
+        8,
+        -14
+       ]
+      }
+     }
+    },
+    {
+     "ms": 260,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "body": 2,
+       "head": 0,
+       "arm_n": 0,
+       "arm_f": 0,
+       "leg_n": 3,
+       "leg_f": -3
+      },
+      "x": {
+       "body": [
+        0,
+        5
+       ],
+       "leg_n": [
+        -4,
+        0
+       ],
+       "leg_f": [
+        6,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "attack": {
+   "loop": false,
+   "keys": [
+    {
+     "ms": 120,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0,
+       "head": 0,
+       "arm_n": 0,
+       "arm_f": 0,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 240,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": -5,
+       "head": -5,
+       "arm_n": -30,
+       "arm_f": -30,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        -8,
+        -3
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_hot",
+       "head": "head_hot"
+      }
+     }
+    },
+    {
+     "ms": 440,
+     "ease": "easeIn",
+     "pose": {
+      "a": {
+       "body": -9,
+       "head": -8,
+       "arm_n": -65,
+       "arm_f": -60,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        -12,
+        -6
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_hot",
+       "head": "head_hot"
+      }
+     }
+    },
+    {
+     "ms": 90,
+     "ease": "easeIn",
+     "pose": {
+      "a": {
+       "body": 2,
+       "head": 2,
+       "arm_n": -55,
+       "arm_f": -45,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        6,
+        2
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_hot",
+       "head": "head_hot"
+      }
+     }
+    },
+    {
+     "ms": 380,
+     "ease": "easeOut",
+     "pose": {
+      "a": {
+       "body": 14,
+       "head": 8,
+       "arm_n": -40,
+       "arm_f": -25,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        22,
+        20
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_hot",
+       "head": "head_hot"
+      }
+     },
+     "event": "hit"
+    },
+    {
+     "ms": 300,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 5,
+       "head": 3,
+       "arm_n": -12,
+       "arm_f": -8,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        8,
+        6
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 1,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0,
+       "head": 0,
+       "arm_n": 0,
+       "arm_f": 0,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "wave": {
+   "loop": false,
+   "keys": [
+    {
+     "ms": 150,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0,
+       "head": 0,
+       "arm_n": 0,
+       "arm_f": 0,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 300,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": -5,
+       "head": -6,
+       "arm_n": 18,
+       "arm_f": -22,
+       "leg_n": 0,
+       "leg_f": -10
+      },
+      "x": {
+       "body": [
+        0,
+        -6
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        6,
+        -22
+       ]
+      },
+      "swap": {
+       "body": "body_hot",
+       "head": "head_hot"
+      }
+     }
+    },
+    {
+     "ms": 500,
+     "ease": "easeIn",
+     "pose": {
+      "a": {
+       "body": -8,
+       "head": -9,
+       "arm_n": 26,
+       "arm_f": -32,
+       "leg_n": 0,
+       "leg_f": -14
+      },
+      "x": {
+       "body": [
+        0,
+        -8
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        8,
+        -30
+       ]
+      },
+      "swap": {
+       "body": "body_hot",
+       "head": "head_hot"
+      }
+     }
+    },
+    {
+     "ms": 450,
+     "ease": "easeOut",
+     "pose": {
+      "a": {
+       "body": 7,
+       "head": 8,
+       "arm_n": 12,
+       "arm_f": -12,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        0,
+        18
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        10,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_hot",
+       "head": "head_hot"
+      }
+     },
+     "event": "hit"
+    },
+    {
+     "ms": 300,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 3,
+       "head": 0,
+       "arm_n": 0,
+       "arm_f": 0,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        0,
+        6
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 1,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0,
+       "head": 0,
+       "arm_n": 0,
+       "arm_f": 0,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "hit": {
+   "loop": false,
+   "keys": [
+    {
+     "ms": 120,
+     "ease": "easeOut",
+     "pose": {
+      "a": {
+       "body": -6,
+       "head": -10,
+       "arm_n": 12,
+       "arm_f": 10,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        -12,
+        0
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 180,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": -2,
+       "head": -3,
+       "arm_n": 4,
+       "arm_f": 0,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        -5,
+        0
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 1,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0,
+       "head": 0,
+       "arm_n": 0,
+       "arm_f": 0,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "death": {
+   "loop": false,
+   "keys": [
+    {
+     "ms": 220,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": -8,
+       "head": -12,
+       "arm_n": 20,
+       "arm_f": -15,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        -10,
+        0
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 260,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 5,
+       "head": 12,
+       "arm_n": 8,
+       "arm_f": -8,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        0,
+        18
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_dim",
+       "head": "head_dim"
+      }
+     }
+    },
+    {
+     "ms": 240,
+     "ease": "easeIn",
+     "pose": {
+      "a": {
+       "body": 10,
+       "head": 20,
+       "arm_n": 16,
+       "arm_f": -16,
+       "leg_n": 6,
+       "leg_f": -6
+      },
+      "x": {
+       "body": [
+        0,
+        40
+       ],
+       "leg_n": [
+        -6,
+        0
+       ],
+       "leg_f": [
+        6,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_dim",
+       "head": "head_dim"
+      }
+     }
+    },
+    {
+     "ms": 700,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0,
+       "head": 0,
+       "arm_n": 0,
+       "arm_f": 0,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "leg_f": "none",
+       "arm_f": "none",
+       "leg_n": "none",
+       "body": "rubble",
+       "head": "none",
+       "arm_n": "none"
+      }
+     }
+    },
+    {
+     "ms": 1,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0,
+       "head": 0,
+       "arm_n": 0,
+       "arm_f": 0,
+       "leg_n": 0,
+       "leg_f": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ],
+       "leg_n": [
+        0,
+        0
+       ],
+       "leg_f": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "leg_f": "none",
+       "arm_f": "none",
+       "leg_n": "none",
+       "body": "rubble",
+       "head": "none",
+       "arm_n": "none"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

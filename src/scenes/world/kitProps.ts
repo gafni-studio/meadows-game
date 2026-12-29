@@ -125,7 +125,7 @@ export const GROUND_SINK = 4;
 const SHADOWED = new Set(['pilgrim_waystone', 'solhaven_hall', 'solhaven_forge', 'solhaven_apothecary', 'solhaven_house_a', 'solhaven_house_b', 'solhaven_fountain', 'solhaven_tree', 'solhaven_bench', 'solhaven_planter', 'camp_tent', 'campfire', 'tree_blossom', 'tree_round', 'tree_tall', 'oak_old', 'oak_dark', 'dead_tree', 'hollow_oak', 'ruined_arch', 'rock_large', 'bank_rock', 'haystack', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'well', 'shop_goods', 'shop_market']);
 
 /** Place a decor prop with its base at (x, baseY): bottom-centre, painted scale, per-prop offset, optional soft shadow. */
-function put(scene: WorldScene, name: string, x: number, baseY: number, depth = 1.6, sink = GROUND_SINK): Phaser.GameObjects.Image {
+export function put(scene: WorldScene, name: string, x: number, baseY: number, depth = 1.6, sink = GROUND_SINK): Phaser.GameObjects.Image {
   const y = baseY + sink + (sink === GROUND_SINK ? (Y_OFF[name] ?? 0) : 0);
   const img = scene.add.image(x, y, `decor.${name}`).setOrigin(0.5, 1).setScale(ART * (SOL_SCALE[name] ?? 1)).setDepth(depth);
   if (SHADOWED.has(name)) scene.add.ellipse(x, y - 3, img.displayWidth * 0.62, Math.max(4, img.displayHeight * 0.045), 0x000000, 0.14).setDepth(Math.min(depth - 0.05, 1.55));
@@ -195,6 +195,7 @@ export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
   // v0.5.36: hidden landmarks stand on their ground, hill or ledge (same sink as the area's other props)
   for (const sc of scene.geo.secrets ?? []) {
     if (secretGone(sc.id)) continue; // v0.5.101: Torin's cart went home
+    if (sc.own) continue; // v0.5.104: drawn by its area's module (Windcrest's journal and brazier)
     const y = sc.y ?? groundAt(scene.geo, sc.x), ledge = scene.geo.platforms.some((p) => p.y === y && sc.x >= p.x && sc.x <= p.x + p.w);
     put(scene, sc.prop, sc.x * TILE, physTop - y * TILE, 1.55, ledge && kit === 'whisperwood' ? 2 : GROUND_SINK);
   }

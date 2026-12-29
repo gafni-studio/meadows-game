@@ -2,6 +2,10 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.104
+- Windcrest Ruins (issue #279): a new Lv 12-14 zone east of Cairn Ridge, climbing to a summit beacon. Wild Lynx (Lv 13, crouch then pounce), Cairn Golem (Lv 14, slow, hard to stagger, telegraphed slam) and the Elder Cairn mini-boss (Lv 15: slam and a slow ground wave to jump; no screen shake). Rare Lynxpaw Boots, Cairnstone Gauntlet and Mossbound Circlet. Keeper Tomas's arc: The Cold Watch (journal + 30 lynxes; Tomas moves to the lit shelter), Stones That Remember (20 Hearth-Rune Fragments, pale ember), The Elder Cairn (defeat, relight, the gloom lifts; reward the unique Beacon Charm). Afterwards the beacon burns far off behind Pilgrim's Road and Cairn Ridge. See docs/v0.5.104.md.
+- Review round: merged with main (v0.5.95 perf, v0.5.102 ground; Cairn Ridge keeps the shared Solhaven kit). Windcrest's hill pictures lose their empty top rows like the others. The distant beacon's skyline spots follow the hill picture drawn, not the area. The Cairn Golem no longer hops over the Hero. The Wild Lynx is tawny. The Elder Cairn opens at Lv 12. The Beacon Charm is worn at the brow. Renumbered from v0.5.100.
+
 ## v0.5.103
 - Map polish (issue #277): Pilgrim's Road 120 -> 104 tiles with 12 rams (some on the big mound), a tree and a planter. Sunny Pasture 124 -> 116, Meadow East 140 -> 128, both with a few more sheep and crows. Dirt Banks gets 3 more mobs and rock dressing on the shelves, and the Dirt Cave gets rocks and a beetle in the pit. The head-high slabs in Meadow West / Pasture are low mounds. Trees are out from under ledges, and the waystones, benches, lamps, banners and signposts in Solhaven, Cairn Ridge and Pilgrim's Road sit on flat steps clear of climbs and arches. The Sunlit Hollow nook is thinned. Arrivals and the Blood Meadow reach point follow the new widths. See docs/v0.5.103.md.
 

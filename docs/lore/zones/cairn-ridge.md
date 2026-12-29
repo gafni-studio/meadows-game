@@ -3,7 +3,7 @@
 Region: Pilgrim's Ascent. Lv 10–12. See [world.md](../world.md).
 
 ## What it is
-A breezy limestone ridge east of Pilgrim's Road, the pilgrims' high path, with cairns and ruins on the overlooks. A hidden **Overlook Arch** on the high overlook opens the [Weeping Grotto](weeping-grotto.md). The way up to [Windcrest Ruins](windcrest-ruins.md) lies beyond (not yet built).
+A breezy limestone ridge east of Pilgrim's Road, the pilgrims' high path, with cairns and ruins on the overlooks. A hidden **Overlook Arch** on the high overlook opens the [Weeping Grotto](weeping-grotto.md). The way up to [Windcrest Ruins](windcrest-ruins.md) leaves from its east end.
 
 ## History
 Old cairns line the ridge. At Windcrest, ancient boundary cairns have woken (see Windcrest Ruins). **Open:** whether the ridge cairns are the same kind.

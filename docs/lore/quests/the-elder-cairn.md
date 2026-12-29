@@ -1,9 +1,9 @@
 # The Elder Cairn
 
-**Approved, not yet built.** Giver: [Keeper Tomas](../npcs/keeper-tomas.md) · [Windcrest Ruins](../zones/windcrest-ruins.md) summit. Arc 3 of 3. See [world.md](../world.md).
+`ql_wc_elder` · Giver: [Keeper Tomas](../npcs/keeper-tomas.md) · [Windcrest Ruins](../zones/windcrest-ruins.md) summit. Arc 3 of 3. Built in v0.5.104. See [world.md](../world.md).
 
 ## Story
-The **Elder Cairn**, a towering mossy stone colossus crowned with a cracked lantern ring, wakes because it thinks the Hero is stealing the last fire. Defeating it lets the Hero relight the **Windcrest Beacon**. The gloom lifts into clear twilight, and the beacon can be seen in the distance from Pilgrim's Ascent. Reward: XP, copper, and a Beacon Charm or Ancient Relic.
+The **Elder Cairn**, a towering mossy stone colossus crowned with a cracked lantern ring, wakes because it thinks the Hero is stealing the last fire. Defeating it lets the Hero relight the **Windcrest Beacon**. The gloom lifts into clear twilight, and the beacon can be seen in the distance from Pilgrim's Road and Cairn Ridge. Reward: XP, copper and the **Beacon Charm** (unique). The Elder Cairn's first fall also leaves one Ancient Relic.
 
 ## What it reveals
 A guardian of stone, defending fire, not stealing it.

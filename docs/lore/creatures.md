@@ -36,20 +36,20 @@ Why each creature lives where it does. Back to the [index](README.md) · [world.
 | Frost Moth | Forest Shrine | Elemental | Came out of the trees when the altar went cold. |
 | Crag Ram | Pilgrim's Road, Cairn Ridge | Nature | Has claimed the pilgrim road. |
 | Ridge Hawk | Cairn Ridge, Weeping Grotto | Nature | Ordinary mountain birds that hunt walkers. |
+| Wild Lynx | Windcrest Ruins | Nature | Roams the ruins. |
+| Cairn Golem | Windcrest Ruins | Elemental | Ancient boundary cairns holding Hearth-Rune shards, waking as wild magic leaks upward. |
 
 ## Named creatures
 - **Wool-Shoulder** (Meadow East): a stubborn sheep that "wears the fleece of three". Ends [The Bargain of Rage](quests/the-bargain-of-rage.md).
 - **Bank-Cracker** (Dirt Cave, lower pit): a heavy mole "the color of cracked stone" that splits the earth. Ends [The Cracked Stone](quests/the-cracked-stone.md).
 - **Cinderback** (Dirt Cave, upper gallery): an ember beetle whose shell still glows. Ends [Ember in the Scale](quests/ember-in-the-scale.md).
 - **The Hollow Stag**: see [its file](npcs/hollow-stag.md).
+- **The Elder Cairn** (Windcrest summit): a mossy stone colossus crowned with a cracked lantern ring; defends the last fire. Ends [The Elder Cairn](quests/the-elder-cairn.md).
 
 ## Approved, not yet built
 | Creature | Where | Why |
 | --- | --- | --- |
 | Stone Sentinel, Fire Imp | Highland Sanctum | Drawn toward the bell towers. |
 | Higher Wraith, Skeleton | Sunken Catacombs | The vault's dead and its spirits. |
-| Wild Lynx | Windcrest Ruins | Roams the ruins. |
-| Cairn Golem | Windcrest Ruins | Ancient boundary cairns holding Hearth-Rune shards, waking as wild magic leaks upward. |
-| Elder Cairn (boss) | Windcrest summit | A mossy stone colossus crowned with a cracked lantern ring; defends the last fire. |
 | Goblin, Goblin Shaman (lightning), Goblin Brute | Billy's Homestead, Old Quarry | Pushed up out of the quarry's depths by leaking wild magic. |
 | Goblin Chieftain (boss) | Old Quarry, deepest level | Leads the goblins. |

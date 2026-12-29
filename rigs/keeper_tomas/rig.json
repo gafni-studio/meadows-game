@@ -1,0 +1,58 @@
+{
+ "id": "keeper_tomas",
+ "name": "Keeper Tomas",
+ "atlas": "atlas.png",
+ "frames": "atlas.json",
+ "height": 240,
+ "bones": {
+  "root": {
+   "at": [
+    69.9,
+    240.0
+   ]
+  },
+  "body": {
+   "parent": "root",
+   "at": [
+    69.9,
+    192.0
+   ],
+   "tip": [
+    69.9,
+    96.0
+   ],
+   "kind": "move"
+  },
+  "head": {
+   "parent": "body",
+   "at": [
+    69.9,
+    86.4
+   ],
+   "tip": [
+    69.9,
+    4.8
+   ]
+  }
+ },
+ "parts": [
+  {
+   "name": "legs",
+   "bone": "root"
+  },
+  {
+   "name": "body",
+   "bone": "body"
+  },
+  {
+   "name": "head",
+   "bone": "head"
+  }
+ ],
+ "swaps": {
+  "head": [
+   "head_blink",
+   "head_talk"
+  ]
+ }
+}

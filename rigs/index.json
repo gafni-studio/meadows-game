@@ -443,5 +443,54 @@
       "hit",
       "death"
     ]
+  },
+  {
+    "id": "keeper_tomas",
+    "name": "Keeper Tomas (NPC)",
+    "clips": [
+      "idle",
+      "talk"
+    ]
+  },
+  {
+    "id": "wild_lynx",
+    "name": "Wild Lynx (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death",
+      "walk",
+      "hurt",
+      "pounce",
+      "prowl"
+    ]
+  },
+  {
+    "id": "cairn_golem",
+    "name": "Cairn Golem (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "hit",
+      "death",
+      "walk",
+      "hurt",
+      "slam"
+    ]
+  },
+  {
+    "id": "elder_cairn",
+    "name": "Elder Cairn (mob)",
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "wave",
+      "hit",
+      "death"
+    ]
   }
 ]

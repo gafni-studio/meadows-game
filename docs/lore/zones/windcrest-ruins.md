@@ -1,6 +1,6 @@
 # Windcrest Ruins
 
-Region: past Pilgrim's Ascent. Lv 12–14. **Approved, not yet built.** See [world.md](../world.md).
+Region: past Pilgrim's Ascent, east of [Cairn Ridge](cairn-ridge.md). Lv 12–14. Built in v0.5.104. See [world.md](../world.md).
 
 ## What it is
 Windswept, shadowy ruins at the summit around the **Windcrest Beacon**, the highest signal beacon above the valley, with a broken tower, a summit brazier and the abandoned **Watchman's Shelter**.
@@ -15,6 +15,9 @@ Windswept, shadowy ruins at the summit around the **Windcrest Beacon**, the high
 - **Wild Lynxes** roam the ruins.
 - **Cairn Golems** have taken over the broken tower.
 - The Elder Cairn, which wakes because it thinks the Hero is stealing the last fire.
+
+## Layout (west to east, climbing)
+The Watchman's Shelter and its journal at the quiet entrance; Wild Lynxes in the fallen walls; Cairn Golems around the broken tower; a flat summit arena with the beacon brazier, where the Elder Cairn wakes. Gloomy and cold-lit until the beacon is relit.
 
 ## What the player learns vs. the hidden truth
 | Player learns | Hidden truth |

@@ -1,0 +1,137 @@
+{
+ "id": "elder_cairn",
+ "name": "Elder Cairn",
+ "atlas": "atlas.png",
+ "frames": "atlas.json",
+ "height": 300,
+ "bones": {
+  "root": {
+   "at": [
+    123.4,
+    300.0
+   ]
+  },
+  "body": {
+   "parent": "root",
+   "at": [
+    125.8,
+    198.0
+   ],
+   "tip": [
+    125.8,
+    90.0
+   ],
+   "kind": "move"
+  },
+  "head": {
+   "parent": "body",
+   "at": [
+    137.6,
+    93.0
+   ],
+   "tip": [
+    132.9,
+    15.0
+   ]
+  },
+  "arm_n": {
+   "parent": "body",
+   "at": [
+    59.3,
+    108.0
+   ],
+   "tip": [
+    38.0,
+    216.0
+   ],
+   "kind": "move"
+  },
+  "arm_f": {
+   "parent": "body",
+   "at": [
+    189.8,
+    111.0
+   ],
+   "tip": [
+    213.6,
+    216.0
+   ],
+   "kind": "move"
+  },
+  "leg_n": {
+   "parent": "root",
+   "at": [
+    94.9,
+    198.0
+   ],
+   "tip": [
+    80.7,
+    294.0
+   ],
+   "kind": "move"
+  },
+  "leg_f": {
+   "parent": "root",
+   "at": [
+    159.0,
+    195.0
+   ],
+   "tip": [
+    166.1,
+    288.0
+   ],
+   "kind": "move"
+  }
+ },
+ "parts": [
+  {
+   "name": "leg_f",
+   "bone": "leg_f"
+  },
+  {
+   "name": "arm_f",
+   "bone": "arm_f"
+  },
+  {
+   "name": "leg_n",
+   "bone": "leg_n"
+  },
+  {
+   "name": "body",
+   "bone": "body"
+  },
+  {
+   "name": "head",
+   "bone": "head"
+  },
+  {
+   "name": "arm_n",
+   "bone": "arm_n"
+  }
+ ],
+ "swaps": {
+  "leg_f": [
+   "none"
+  ],
+  "arm_f": [
+   "none"
+  ],
+  "leg_n": [
+   "none"
+  ],
+  "body": [
+   "none",
+   "body_hot",
+   "body_dim",
+   "rubble"
+  ],
+  "head": [
+   "none",
+   "head_hot",
+   "head_dim"
+  ],
+  "arm_n": [
+   "none"
+  ]
+ }
+}
