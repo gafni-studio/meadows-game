@@ -12,13 +12,12 @@
  * exactly PULL_SIZE (3) consecutive mobs on that route, whatever their type or tier (the last pull takes what is left). The
  * Hero walks to the pull's first mob, gathers the rest along the route and fights the pack at the last one's spot. Travel =
  * horizontal distance at ASSUME.playerSpeed + vertical distance at the climb speed (scenes/world/player.ts CLIMB.speed).
- * Pull fight: event-driven, like the boss `fight`. Single-target actions (basics, Power Strike, Magic / Fire Bolt) hit the
- * front mob; Thorn Volley's 3 thorns each hit the front mob still alive (a thorn that kills passes the rest on); Chain
- * Spark hits the front mob, then jumps to up to BOLT.chainJumps others at BOLT.chainFalloff per jump; Earthbreaker, Root
- * Lash, Soul Drain and Soul Crush hit every mob in the pull (castStrike `aoe` / `wide`; the pack stands within their 80-110 px
- * reach). Flame Cleave joins them only while its skills.json effect still says wide / AoE (Searing Slash, PR #252, is
- * single-target): `hitsPull`.
- * Burns (Fire Bolt, Flame Cleave) go on every mob hit that survives; Soul Drain siphons from every target.
+ * Pull fight: event-driven, like the boss `fight`. Single-target actions (basics, Power Strike, Magic / Fire Bolt, v0.5.90
+ * Searing Slash) hit the front mob; Thorn Volley's 3 thorns each hit the front mob still alive (a thorn that kills passes the rest on); Chain
+ * Spark hits the front mob, then jumps to up to BOLT.chainJumps others at BOLT.chainFalloff per jump; Earthbreaker,
+ * Root Lash, Soul Drain and Soul Crush hit every mob in the pull (castStrike `aoe` / `wide`; the pack stands within their
+ * 80-110 px reach). The list is fixed by id (`hitsPull`), never read from skill text: Searing Slash's notes still say "wide".
+ * Burns (Fire Bolt, Searing Slash) go on every mob hit that survives; Soul Drain siphons from every target.
  * Mob attacks: each alive mob swings on its expected AI cycle (Monster.ts state machine with AI / RANGED timings and the
  * mob's wind-up; feints land nothing), expected damage per swing = hit chance x (1 - dodge) x avg hit (real incomingDamage,
  * level defense). Melee mobs reach a ranged Hero only RANGED_HIT_FRACTION of the time (the boss rule); ranged mobs always.
@@ -78,14 +77,11 @@ const PULL_CAP_S = 120;
 const NEAR_DEATH = 0.2; // a pull whose lowest HP is under this share of max HP (and no death) is a near-death
 const FEINT_SPLIT = { hit: 1 - AI.feintChance, feint: AI.feintChance };
 /** Spells whose hit lands on every mob in the pull (castStrike `aoe` / `wide`). */
-const AOE = ['earthbreaker', 'root_lash', 'soul_drain', 'soul_crush'];
-/**
- * issue #253: does `id` hit the whole pull? Flame Cleave's wide swing follows its skills.json effect, so the sim turns it
- * single-target by itself when PR #252 (Searing Slash) rewrites that row.
- */
-export const hitsPull = (Sk: FarmCtx['Sk'], id: string) => AOE.includes(id) || (id === 'flame_cleave' && /wide|aoe/i.test(Sk.skill(id)?.effect ?? ''));
+const AOE = ['earthbreaker', 'root_lash', 'soul_drain', 'soul_crush']; // v0.5.90: Searing Slash (flame_cleave) is single-target
+/** Does `id` hit the whole pull? By id only (AOE), so skill text such as Searing Slash's "wide" notes can't make it AoE. */
+export const hitsPull = (id: string) => AOE.includes(id);
 /** Skills that hit more than one mob of a pull (whole pull, Chain Spark's jumps, Thorn Volley's passed-on thorns). */
-export const multiHit = (Sk: FarmCtx['Sk'], id: string) => hitsPull(Sk, id) || id === 'chain_spark' || id === 'thorn_volley';
+export const multiHit = (id: string) => hitsPull(id) || id === 'chain_spark' || id === 'thorn_volley';
 const BUFF_IDS = ['rage', 'dig_in', 'mana_shield', 'spirit_flow'];
 // ────────────────────────────────────────
 
@@ -251,7 +247,7 @@ export function makeFarm(c: FarmCtx) {
         const prioIds = order.filter((id) => mobs[0].acts.has(id));
         const actOf = (id: string) => mobs[0].acts.get(id)!; // MP / cooldown / kind are the same on every target
         const prioActs = prioIds.map(actOf);
-        const wide = new Set(prioIds.filter((id) => hitsPull(Sk, id)));
+        const wide = new Set(prioIds.filter((id) => hitsPull(id)));
         const wanted = () => prioIds.find((id) => (ready.get(id) ?? 0) <= t) ?? [...prioIds].sort((a, b) => (ready.get(a) ?? 0) - (ready.get(b) ?? 0))[0];
         const hpLow = () => hpDews > 0 && hp <= Math.min(maxHp - c.DEW.hp, (maxHp * c.DEWS.hpBelowPct) / 100);
         const mpShort = () => { if (mpDews <= 0) return false; const w = wanted(); return !!w && mp < actOf(w).mp && mp < maxMp; };
@@ -351,8 +347,7 @@ export function makeFarm(c: FarmCtx) {
     }
     const mobsSeen = [...new Set(zoneIds.flatMap((id) => layoutOf(DB, id).pulls.flatMap((q) => q.mobs.map((m) => m.id))))];
     lines.push(`  mob swing cycles (expected, Monster.ts AI): ${mobsSeen.map((m) => `${m} ${num(swingCycleMs(m, DB.monsters[m].attack_type === 'ranged') / 1000, 2)} s`).join(', ')}`);
-    const whole = ['earthbreaker', 'flame_cleave', 'root_lash', 'soul_drain', 'soul_crush'].filter((id) => hitsPull(Sk, id));
-    lines.push(`  travel ${ASSUME.playerSpeed} px/s, climbs ${CLIMB_SPEED} px/s; pulls = ${PULL_SIZE} consecutive route mobs (any type / tier, gathered along the route, fought at the last one; a zone whose count is not a multiple of ${PULL_SIZE} ends on a smaller pull); AoE = ${whole.join(', ')} hit the whole pull, Chain Spark jumps, Thorn Volley thorns pass on, the rest hit one mob`);
+    lines.push(`  travel ${ASSUME.playerSpeed} px/s, climbs ${CLIMB_SPEED} px/s; pulls = ${PULL_SIZE} consecutive route mobs (any type / tier, gathered along the route, fought at the last one; a zone whose count is not a multiple of ${PULL_SIZE} ends on a smaller pull); AoE = ${AOE.join(', ')} hit the whole pull, Chain Spark jumps, Thorn Volley thorns pass on, the rest hit one mob`);
     lines.push(`  between pulls, under HP ${REST.hpBelow * 100}% / MP ${REST.mpBelow * 100}% drink Dews first, then rest when HP < ${REST.hpBelow * 100}% (to ${REST.hpTo * 100}%, HP regen ${REGEN.delayMs} ms after combat) or MP < ${REST.mpBelow * 100}% (to ${REST.mpTo * 100}%, only if the rotation / buffs cost MP); near-death = a pull under ${NEAR_DEATH * 100}% HP`);
     return lines.join('\n');
   };
