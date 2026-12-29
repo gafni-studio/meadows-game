@@ -180,6 +180,7 @@ const { makeGear } = await import('../src/systems/Gear');
 const { ASSUME, HIT, HIT_MONSTER, MONSTER_FEEL, MONSTER_SCALE, SKILL_SCHOOL, AFFINITY, BOLT } = await import('../src/data/assumptions');
 const { isTwoHanded, TWO_HAND_CD_MUL, attackRateOf, weaponClassOf } = await import('../src/systems/weaponClass');
 const { nextChainStep, chainRecoveryMs, COMBAT } = await import('../src/systems/combatFeel');
+const { holdUntil } = await import('./balance-farm');
 type PlayerData = import('../src/systems/Player').PlayerData;
 type EquipSlot = import('../src/systems/Player').EquipSlot;
 
@@ -295,7 +296,9 @@ function actions(p: PlayerData, rage: boolean, flow: boolean, key: string, targe
     const aff = C.affinityOf(target, (id ? SKILL_SCHOOL[id] : undefined) as never);
     const bonus = 1 + (id && id !== 'power_strike' ? Sk.skillDamagePct(p, id, flow) : 0) / 100;
     return hitP * quad(() => {
-      let d = C.computeHit(atk + (withRage ? rageAtk(atk) : 0), mul, mob.defense, 0, 0, p.level, mob.level).dmg; // crit weighted by quad()
+      // issue #245: quad() forces the crit draw (0 = crit, 0.999999 = no crit) and weights the two by `crit`; a chance
+      // strictly between the forced values lets that draw decide (chance 0 never crit, so crits were missing).
+      let d = C.computeHit(atk + (withRage ? rageAtk(atk) : 0), mul, mob.defense, 50, 0, p.level, mob.level).dmg;
       if (aff === 'weak') d = C.weakDamage(d);
       if (aff === 'immune') d = 0;
       return Math.round(d * bonus);
@@ -362,8 +365,9 @@ function fight(p: PlayerData, key: string, buffs: string[], order: string[], bos
   const ready = new Map<string, number>();
   const capMs = (Number.isFinite(bossHp) ? MAX_FIGHT_S : SURVIVE_CAP_S) * 1000;
   const dead = () => Number.isFinite(res.deathS);
+  let dealt = 0; // issue #245: for holdUntil's rate (left is Infinity in survival runs)
   const add = (id: string, d: number, rageD: number) => {
-    left -= d; res.dmgBy[id] = (res.dmgBy[id] ?? 0) + d;
+    left -= d; dealt += d; res.dmgBy[id] = (res.dmgBy[id] ?? 0) + d;
     if (rageD) res.rageBy[id] = (res.rageBy[id] ?? 0) + rageD;
   };
   // The skill the rotation wants next: the first ready one, else the one that comes off cooldown first.
@@ -394,6 +398,11 @@ function fight(p: PlayerData, key: string, buffs: string[], order: string[], bos
     }
     if (nextAct <= t && left > 0) {
       const a = prio.find((x) => (ready.get(x.id) ?? 0) <= t && mp >= x.mp) ?? basic;
+      // issue #245: no forced basic filler; wait for the next skill when that beats swinging (holdUntil)
+      const hold = a !== basic ? undefined : holdUntil({ t, mp, maxMp, regenMs: regen, skills: prio, readyAt: (id) => ready.get(id) ?? 0,
+        basicDmg: basic.dmg, basicRecMs: chainRecoveryMs(nextChainStep(chainStep, t - lastBasic, intervalMs), intervalMs),
+        rate: t > 0 ? dealt / t : 0, potAt: () => (mpShort() ? potReady : undefined) });
+      if (hold !== undefined) { nextAct = hold; continue; }
       mp -= a.mp;
       add(a.id, a.dmg, a.rageDmg);
       res.casts[a.id] = (res.casts[a.id] ?? 0) + 1;
