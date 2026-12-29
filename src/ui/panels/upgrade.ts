@@ -1,4 +1,5 @@
-/** v0.5.13: Calden's Gear Upgrade window (opened from his training window; v0.5.34: Wren's too). Lists owned gear, next cost, have / need. */
+/** v0.5.13: Calden's Gear Upgrade window (opened from his training window; v0.5.34: Wren's too). Lists owned gear, next cost, have / need.
+ *  v0.5.94: show, don't tell: every cost row has its icon, currency is coins only (wallet and cost), no filler lines. */
 import { DB } from '../../data/db';
 import { Game } from '../../systems/GameState';
 import { displayName } from '../../systems/Gear';
@@ -6,9 +7,21 @@ import * as U from '../../systems/Upgrade';
 import * as F from '../../systems/Forge';
 import { iconUrl } from '../../art/sprites';
 import { esc } from '../Hud';
-import { reqBox } from '../req';
+import { reqRow, type Req } from '../req';
+import { COPPER_PER_SILVER, priceHtml, walletHtml } from '../../systems/currency';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
+
+/** A material row: icon, name, have / need. */
+const matRow = (r: { id: string; name: string; have: number; need: number; ok: boolean }): Req => ({ ok: r.ok, name: r.name, have: r.have, need: r.need, icon: iconUrl(r.id) || undefined });
+/** The Copper row, laid out like the material rows: coin in the icon column, the amount on the right where the counts
+ *  sit (Silver and Copper coins only for a price of a Silver or more). The wallet sits in the header. */
+const coinRow = (ok: boolean, copper: number): string =>
+  `<div class="req coin ${ok ? 'ok' : 'miss'}"><span class="req-mark">${ok ? '✓' : '✗'}</span>`
+  + `<img class="req-ico" src="${iconUrl('copper_coin')}" alt=""><span class="req-name">Copper</span>`
+  + `<span class="req-n">${copper >= COPPER_PER_SILVER ? priceHtml(copper, iconUrl) : copper}</span></div>`;
+/** One cost box: no title (the box is the cost), the coin row first, then one row per material. */
+const costBox = (head: string, rows: Req[]): string => `<div class="req-box cost">${head}${rows.map((r) => reqRow(r)).join('')}</div>`;
 
 export function renderUpgrade(vendor: 'Calden' | 'Wren' | 'Torin' = 'Calden'): void {
   const p = Game.player;
@@ -25,10 +38,10 @@ export function renderUpgrade(vendor: 'Calden' | 'Wren' | 'Torin' = 'Calden'): v
   const forge = vendor === 'Torin' && F.forgeOpen(p) ? F.RECIPES.map((r) => {
     const plan = F.planFor(p, r.id)!;
     return `<button class="tile t-gear${plan.ok ? '' : ' dim'}" data-nav data-key="fg:${r.id}" data-forge="${r.id}">
-      <img src="${iconUrl(r.itemId)}" alt=""><span class="qty">forge</span><span class="price">${r.copper}c</span></button>`;
+      <img src="${iconUrl(r.itemId)}" alt=""><span class="qty">forge</span><span class="price">${priceHtml(r.copper, iconUrl)}</span></button>`;
   }).join('') : '';
   $('#p-upgrade').innerHTML = `<div class="frame-title">${vendor}'s ${forge ? 'Forge &amp; ' : ''}Gear Upgrade<button class="x" data-close="upgrade">×</button></div>
-    <p class="muted">${forge ? 'Forge gear, or ' : ''}Upgrade up to +${U.MAX_UPGRADE}. Always works. Copper: ${p.coins}</p>
+    <div class="tabs"><span class="label">Up to +${U.MAX_UPGRADE}</span><span class="coins">${walletHtml(p, iconUrl)}</span></div>
     <div class="split"><div class="grid sk">${forge}${rows || (forge ? '' : '<p class="muted">No gear to improve.</p>')}</div><div class="preview" id="upgrade-preview"></div></div>`;
 }
 
@@ -40,7 +53,7 @@ function renderForgePreview(box: HTMLElement, id: string): void {
   const stat = d.weapon_damage ? `Weapon damage ${d.weapon_damage_min}-${d.weapon_damage_max}` : `Defense ${d.defense_min}-${d.defense_max}`;
   box.innerHTML = `<div class="pv-name">${esc(DB.items[plan.recipe.itemId].name)}</div><div class="pv-type">Forge · ${esc(stat)}${d.slot === 'gloves' ? ' (gloves slot)' : ''}</div>
     <p class="muted">${esc(d.description ?? "")}</p>
-    ${reqBox('Needs', [{ ok: plan.levelOk, name: 'Level', have: p.level, need: plan.recipe.level }, { ok: plan.copperOk, name: 'Copper', have: p.coins, need: plan.recipe.copper }, ...plan.needs.map((n) => ({ ok: n.ok, name: n.name, have: n.have, need: n.need }))])}
+    ${costBox(reqRow({ ok: plan.levelOk, name: 'Level', have: p.level, need: plan.recipe.level }) + coinRow(plan.copperOk, plan.recipe.copper), plan.needs.map(matRow))}
     ${plan.ok ? `<div class="pv-btns"><button data-forge="${id}">Forge</button></div>` : ''}
     <div class="pv-act">${plan.ok ? '' : 'Not enough yet'}</div>`;
 }
@@ -51,20 +64,20 @@ export function renderUpgradePreview(box: HTMLElement, el: HTMLElement): void {
   const g = el.dataset.upg ? p.gearItems[el.dataset.upg] : undefined;
   if (!g) { box.innerHTML = '<p class="muted">Select a piece.</p>'; return; }
   const d = DB.gear[g.itemId];
-  const fam = d.family ? U.FAMILY_NAME[d.family] : 'General';
   const plan = U.planFor(p, g);
   const gain = (to: number) => {
     const s = U.stepTo(to)!;
     const bits: string[] = [];
     if (d.slot === 'weapon' && s.weapon_damage) bits.push(`+${s.weapon_damage} weapon damage${d.magic_attack ? ' and magic attack' : ''}`);
     if (d.slot !== 'weapon' && s.defense) bits.push(`+${s.defense} defense`);
-    return bits.join(', ') || 'no new stat (materials only)';
+    return bits.join(', ');
   };
   const cost = plan
-    ? `<div class="pv-type">+${U.levelOf(g)} → +${plan.to}: ${esc(gain(plan.to))}</div>
-       ${reqBox('Cost', [{ ok: plan.copperOk, name: 'Copper', have: p.coins, need: plan.copper }, ...plan.lines.map((l) => ({ ok: l.ok, name: l.name, have: l.have, need: l.need }))])}
+    ? `<div class="pv-type">+${U.levelOf(g)} → +${plan.to}${gain(plan.to) ? `: ${esc(gain(plan.to))}` : ''}</div>
+       ${costBox(coinRow(plan.copperOk, plan.copper), plan.lines.map(matRow))}
        ${plan.ok ? `<div class="pv-btns"><button data-upg="${g.uid}">Upgrade</button></div>` : ''}
        <div class="pv-act">${plan.ok ? '' : 'Not enough yet'}</div>`
     : `<p class="muted">${esc(U.cannotUpgrade(g) ?? '')}</p>`;
-  box.innerHTML = `<div class="pv-name">${esc(displayName(g))}</div><div class="pv-type">${esc(fam)} family</div>${cost}`;
+  const fam = d.family ? `<div class="pv-type">${esc(U.FAMILY_NAME[d.family])}</div>` : '';
+  box.innerHTML = `<div class="pv-name">${esc(displayName(g))}</div>${fam}${cost}`;
 }

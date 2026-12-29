@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.94
+- Gear level and generated upgrade recipes (issue #258): every gear piece has an internal gear level (1-12). Upgrade costs are generated per piece from it: Copper, two commons, an uncommon from +3 on Lv 4+ gear, and Essence. Materials are hash-picked from monster drops at or below the gear level, and quantities follow a kill budget and real drop rates. Metal Scrap is never asked for, and the eight pieces that had no material row now need materials. Gear buy and sell prices come from the gear level (sell = half), with level-scaled magic, Unique and upgrade premiums; Briar Staff stays 1 Silver. Eleven low gear drops on Lv 5-8 mobs were swapped for fitting pieces at the same rate. Upgrade and forge windows show material icons and coins only. Review fixes: forged gear sells for at most half its forge Copper (no money loop), early upgrade costs at or above the old counts, capped lines scale down so they rise every step, armor uncommons vary (Earth Shard, Bone, Soul Shard, Thick Hide), aligned coin row, clean shop prices. See docs/v0.5.94.md.
+
 ## v0.5.93
 - UI and skills batch (issues #259-#264): Soul Crush no longer shakes the screen. The Skills tab reads "Hunter Path". Spot Weakness / Hunter's Spirit say "Adds 30% → 40% of your INT / SPI modifier to melee attack", with the current bonus in small text. The Hunter tree has a gold root and solid, cased links that fork into the two branches. Conversations no longer move the camera; the dialogue box opens high on the screen when it would cover the speaker or the Hero. The Cold Altar tracker shows "Relight the altar in the Forest Shrine." once the seals and candle are in hand, and no objective names a key any more. No skill numbers changed. First written as v0.5.91; renumbered after main's v0.5.91 (#271). See docs/v0.5.93.md.
 
