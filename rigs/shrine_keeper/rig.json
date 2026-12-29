@@ -3,40 +3,129 @@
  "name": "Shrine Keeper",
  "atlas": "atlas.png",
  "frames": "atlas.json",
- "height": 232,
+ "height": 238.5,
  "bones": {
   "root": {
    "at": [
-    71.5,
-    232.0
+    58.0,
+    238.5
    ]
   },
   "body": {
    "parent": "root",
    "at": [
-    71.5,
-    127.6
+    58.0,
+    238.5
+   ]
+  },
+  "head": {
+   "parent": "body",
+   "at": [
+    67.0,
+    93.0
    ],
    "tip": [
-    71.5,
-    8.0
+    65.5,
+    5.0
+   ]
+  },
+  "shoulder_n": {
+   "parent": "body",
+   "at": [
+    16.5,
+    125.0
    ],
-   "kind": "move"
+   "tip": [
+    15.0,
+    143.0
+   ]
+  },
+  "elbow_n": {
+   "parent": "shoulder_n",
+   "at": [
+    15.0,
+    143.0
+   ],
+   "tip": [
+    15.5,
+    160.0
+   ]
+  },
+  "shoulder_f": {
+   "parent": "body",
+   "at": [
+    98.0,
+    128.5
+   ],
+   "tip": [
+    99.5,
+    149.0
+   ]
+  },
+  "elbow_f": {
+   "parent": "shoulder_f",
+   "at": [
+    99.5,
+    149.0
+   ],
+   "tip": [
+    100.5,
+    172.5
+   ]
   }
  },
  "parts": [
   {
+   "name": "hand_f",
+   "bone": "elbow_f"
+  },
+  {
+   "name": "upperarm_f",
+   "bone": "shoulder_f"
+  },
+  {
    "name": "body",
    "bone": "body"
+  },
+  {
+   "name": "hand_n",
+   "bone": "elbow_n"
+  },
+  {
+   "name": "upperarm_n",
+   "bone": "shoulder_n"
+  },
+  {
+   "name": "head",
+   "bone": "head"
   }
  ],
+ "ik": [
+  {
+   "upper": "shoulder_n",
+   "lower": "elbow_n",
+   "bend": -1
+  },
+  {
+   "upper": "shoulder_f",
+   "lower": "elbow_f",
+   "bend": -1
+  }
+ ],
+ "mirror": [
+  [
+   "shoulder_n",
+   "shoulder_f"
+  ],
+  [
+   "elbow_n",
+   "elbow_f"
+  ]
+ ],
  "swaps": {
-  "body": [
-   "body_blink",
-   "body_hips",
-   "body_talk",
-   "body_wave",
-   "body_think"
+  "head": [
+   "head_blink",
+   "head_talk"
   ]
  }
 }

@@ -17,7 +17,7 @@ export function buildNpcs(scene: WorldScene, groundY: number): void {
   for (const n of scene.geo.npcs) {
     // v0.4.0: town NPCs with a rig are drawn by it (idle, blink, talk); the rest keep their sprite.
     const spec = NPC_RIGS[n.id];
-    const flip = n.x * TILE > W / 2;
+    const flip = n.face ? n.face === 'west' : n.x * TILE > W / 2; // rigs are drawn facing east; flipped = facing west
     // v0.5.6: stand on the surface under x (the Whisperwood camp floor is a raised block), not the base ground.
     const lift = groundAt(scene.geo, n.x) * TILE;
     const gy = groundY - lift;

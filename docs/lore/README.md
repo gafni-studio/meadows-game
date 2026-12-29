@@ -32,7 +32,7 @@ Start with **[world.md](world.md)**: the history, the forces at work, the map an
 | Region | Zones |
 | --- | --- |
 | Meadows | [Sunfield](zones/sunfield.md), [Meadow West](zones/meadow-west.md), [Sunny Pasture](zones/sunny-pasture.md), [Meadow East](zones/meadow-east.md), [Sunlit Hollow](zones/sunlit-hollow.md), [Dirt Banks](zones/dirt-banks.md), [Dirt Cave](zones/dirt-cave.md) |
-| Whisperwood | [Whisperwood](zones/whisperwood.md), [Whisperwood Camp](zones/whisperwood-camp.md), [Veil Glade](zones/veil-glade.md), [Alder Chapel](zones/alder-chapel.md) (now Shrine Camp), [Forest Shrine](zones/forest-shrine.md), [Briar Trail](zones/briar-trail.md), [Canopy Sanctum](zones/canopy-sanctum.md), [Stag's Hollow](zones/stags-hollow.md) |
+| Whisperwood | [Whisperwood](zones/whisperwood.md), [Whisperwood Camp](zones/whisperwood-camp.md), [Veil Glade](zones/veil-glade.md), [Alder Chapel](zones/alder-chapel.md), [Forest Shrine](zones/forest-shrine.md), [Briar Trail](zones/briar-trail.md), [Canopy Sanctum](zones/canopy-sanctum.md), [Stag's Hollow](zones/stags-hollow.md) |
 | Solhaven | [Solhaven](zones/solhaven.md), [Pilgrim's Road](zones/pilgrims-road.md), [Cairn Ridge](zones/cairn-ridge.md), [Weeping Grotto](zones/weeping-grotto.md), [Highland Sanctum](zones/highland-sanctum.md)\*, [Sunken Catacombs](zones/sunken-catacombs.md)\*, [Skybridge Terrace](zones/skybridge-terrace.md)\*, [Windcrest Ruins](zones/windcrest-ruins.md)\* |
 | West of the Meadows | [Billy's Homestead](zones/billys-homestead.md)\*, [Old Quarry](zones/old-quarry.md)\* |
 
