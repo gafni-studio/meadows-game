@@ -171,5 +171,7 @@ canvas.doll-cv { width: 240px; height: 300px; max-width: 100%; background: trans
 #ui #p-shop .split .grid .tile img:not(.pc), #ui #p-shop .split .grid .tile .empty { width: 46px; height: 46px; }
 #ui #p-shop .tile .price { font-size: 14px; display: flex; justify-content: center; align-items: center; gap: 2px; flex-wrap: wrap; line-height: 16px; }
 .pc { width: 14px; height: 14px; vertical-align: -2px; margin-left: 2px; }
+/* v0.5.76: coins on shop tiles were drawn at the generic `.tile img` size (36px beats `.pc`); small coins, the number stays the focus */
+#ui #p-shop .tile .price img.pc { width: 12px; height: 12px; margin: 0 0 0 1px; }
 .set-line { display: block; font-size: 14px; line-height: 1.35; }
 .set-line .set-on { color: var(--good); font-weight: bold; } .set-line .set-off { opacity: .7; }

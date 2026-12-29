@@ -7,7 +7,9 @@
 import Phaser from 'phaser';
 import type { Monster } from '../Monster';
 
-interface Extra { glow?: Phaser.GameObjects.Arc; throat?: Phaser.GameObjects.Ellipse; nextMote?: number; phase: number }
+// v0.5.76: no `throat` overlay any more. Over the rigged Toad it was a big pale ellipse off its feet that was never hidden
+// on a rig death (the puppet death path skips `death()`) and stayed where the Toad died; the rig's windup clip shows the puff.
+interface Extra { glow?: Phaser.GameObjects.Arc; nextMote?: number; phase: number }
 const EXTRA = new WeakMap<Monster, Extra>();
 const ex = (m: Monster): Extra => {
   let e = EXTRA.get(m);
@@ -37,9 +39,6 @@ export function init(m: Monster): void {
   if (m.def.id === 'wisp') {
     e.glow = m.scene.add.circle(m.x, m.y, 20, 0xbfefff, 0.35).setDepth(7).setBlendMode(Phaser.BlendModes.ADD);
   }
-  if (m.def.id === 'mire_toad') {
-    e.throat = m.scene.add.ellipse(m.x, m.y, 14, 9, 0xe8d890, 0.9).setDepth(8.5);
-  }
   if (m.def.id === 'moss_lurker' && m.dormant) m.setFrame(3);
 }
 
@@ -61,11 +60,6 @@ export function idle(m: Monster, now: number): void {
       e.nextMote = now + 300 + Math.random() * 300;
       burst(m.scene, m.x + (Math.random() - 0.5) * 12, m.y - m.displayHeight * 0.5, 1, 0xbfd8f0, { size: 1.6, spread: 6, up: 12, ms: 800, add: true, depth: 7 });
     }
-  }
-  if (id === 'mire_toad' && e.throat) {
-    const puff = m.state === 'windup' ? 1.6 : 1 + 0.25 * Math.max(0, Math.sin(now / 260 + e.phase));
-    const fx = m.flipX ? -1 : 1;
-    e.throat.setPosition(m.x + fx * m.displayWidth * 0.22, m.y - m.displayHeight * 0.22).setScale(puff, puff * 0.9);
   }
   if (id === 'moss_lurker' && m.dormant) {
     m.setScale(m.baseSX * (1 + 0.03 * Math.sin(now / 700 + e.phase)), m.baseSY * (1 + 0.06 * Math.sin(now / 700 + e.phase)));
@@ -223,7 +217,6 @@ export function death(m: Monster): boolean {
       sc.tweens.add({ targets: m, alpha: 0, delay: 500, duration: 500, onComplete: done });
       return true;
     case 'mire_toad': // belly-flop with a big splash
-      e?.throat?.setVisible(false);
       sc.tweens.add({
         targets: m, y: m.y - 26, duration: 180, yoyo: true, ease: 'Quad.easeOut',
         onYoyo: () => m.setFlipY(true),
@@ -236,6 +229,15 @@ export function death(m: Monster): boolean {
       return true;
   }
   return false;
+}
+
+/**
+ * v0.5.76: a rigged mob's death plays its clip instead of `death()`, so its overlays are put away here: the Wisp's glow
+ * fades out with it (it was left glowing where the mob fell). Shown again on `respawn`.
+ */
+export function rigDeath(m: Monster): void {
+  const g = EXTRA.get(m)?.glow;
+  if (g) m.scene.tweens.add({ targets: g, alpha: 0, duration: 300, onComplete: () => g.setVisible(false) });
 }
 
 /** Toad lands from a hop with a splash. */
@@ -267,8 +269,7 @@ export function sleep(m: Monster): void {
 
 export function respawn(m: Monster): void {
   const e = EXTRA.get(m);
-  e?.throat?.setVisible(true);
-  if (e?.glow) e.glow.setAlpha(0.3).setRadius(20);
+  if (e?.glow) e.glow.setVisible(true).setAlpha(0.3).setRadius(20);
   m.setFlipY(false);
   if (m.def.id === 'moss_lurker' && m.dormant) m.setFrame(3);
 }
@@ -276,6 +277,5 @@ export function respawn(m: Monster): void {
 export function destroy(m: Monster): void {
   const e = EXTRA.get(m);
   e?.glow?.destroy();
-  e?.throat?.destroy();
   EXTRA.delete(m);
 }
