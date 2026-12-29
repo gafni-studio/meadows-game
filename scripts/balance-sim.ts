@@ -43,7 +43,7 @@
  * passives whose gates it meets, including the gates of every prerequisite up the tree (`usable`); every passive it
  * qualifies for is trained to RANK_CAP. Scenarios with a gated-out skill or buff are skipped.
  * Sweep (issue #226): SWEEP=1 npm run balance runs scripts/balance-sweep.ts instead of the report (see there).
- * Farm (issue #242): FARM=1 (with or without SWEEP=1) also clears Meadow East, Briar Trail and Veil Glade with the same
+ * Farm (issue #242): FARM=1 (with or without SWEEP=1) also clears Pilgrim's Road, Cairn Ridge and Weeping Grotto (#253) with the same
  * builds (scripts/balance-farm.ts); ZONE=<area id> runs one zone. `actions` takes the target monster for it.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';

@@ -22,7 +22,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { FarmCtx, Farm, makeFarm } from './balance-farm';
-import { farmDews, zoneTxt } from './balance-farm';
+import { farmDews, zoneTxt, multiHit } from './balance-farm';
 
 type Stat = 'STR' | 'INT' | 'AGI' | 'SPI';
 type PlayerData = import('../src/systems/Player').PlayerData;
@@ -295,9 +295,9 @@ export function runSweep<I>(c: Ctx<I>): void {
     console.log(`${pad('#', 4)} ${pad('split', 30)} ${pad('weapon', 15)} ${pad('farm rotation', 38)} ${pad('farm buffs', 22)} ${pad('k/min', 6)} ${pad('active', 7)} ${pad('clear s', 8)} ${pad('d/near', 7)} ${pad('down%', 6)} ${pad('Dews', 16)} ${pad('boss dps', 9)} ${pad('score', 6)} per zone`);
     fr.slice(0, TOP_FARM_PRINT).forEach(({ x, fm }, i) => console.log(`${pad(i + 1, 4)} ${pad(x.split, 30)} ${pad(x.weapon, 15)} ${pad(fm.order.join('>') || 'basic only', 38)} ${pad(fm.buffs.join('+') || 'none', 22)} ${pad(num(fm.f.kpm, 2), 6)} ${pad(num(fm.f.activeKpm, 1), 7)} ${pad(num(fm.f.clearS, 0), 8)} ${pad(`${fm.f.deaths}/${fm.f.near}`, 7)} ${pad(num(fm.f.downPct, 1), 6)} ${pad(farmDews(fm.f, c.DEWS, nz), 16)} ${pad(num(x.dps, 1), 9)} ${pad(num(x.score, 3), 6)} ${zoneTxt(fm.f)}`));
     // sanity: AoE in the farm rotation vs not, and how often a farm build rests
-    const AOE_IDS = ['earthbreaker', 'flame_cleave', 'root_lash', 'soul_drain', 'soul_crush', 'chain_spark', 'thorn_volley'];
-    const aoe = fr.filter((v) => v.fm.order.some((id) => AOE_IDS.includes(id))), single = fr.filter((v) => !v.fm.order.some((id) => AOE_IDS.includes(id)));
-    console.log(`Farm rotations with an AoE / multi-hit skill: ${aoe.length} of ${fr.length} builds, median ${num(median(aoe.map((v) => v.fm.f.kpm)), 2)} k/min (boss dps ${num(median(aoe.map((v) => v.x.dps)), 1)}); single-target: ${single.length}, median ${num(median(single.map((v) => v.fm.f.kpm)), 2)} k/min (boss dps ${num(median(single.map((v) => v.x.dps)), 1)}); top ${TOP_FARM_PRINT} by farm: ${fr.slice(0, TOP_FARM_PRINT).filter((v) => v.fm.order.some((id) => AOE_IDS.includes(id))).length} AoE`);
+    const isAoe = (id: string) => multiHit(c.farm!.ctx.Sk, id); // issue #253: follows skill data (Flame Cleave / Searing Slash)
+    const aoe = fr.filter((v) => v.fm.order.some(isAoe)), single = fr.filter((v) => !v.fm.order.some(isAoe));
+    console.log(`Farm rotations with an AoE / multi-hit skill: ${aoe.length} of ${fr.length} builds, median ${num(median(aoe.map((v) => v.fm.f.kpm)), 2)} k/min (boss dps ${num(median(aoe.map((v) => v.x.dps)), 1)}); single-target: ${single.length}, median ${num(median(single.map((v) => v.fm.f.kpm)), 2)} k/min (boss dps ${num(median(single.map((v) => v.x.dps)), 1)}); top ${TOP_FARM_PRINT} by farm: ${fr.slice(0, TOP_FARM_PRINT).filter((v) => v.fm.order.some(isAoe)).length} AoE`);
     console.log(`Best farm per weapon: ${WEAPONS.concat(FALLBACK_WEAPONS).map((w) => fr.find((v) => v.x.weapon === w)).filter((v) => v).map((v) => `${v!.x.weapon} ${num(v!.fm.f.kpm, 2)} k/min (${v!.x.split}, ${v!.fm.order.join('>') || 'basic only'}, ${v!.fm.buffs.join('+') || 'none'}, down ${num(v!.fm.f.downPct, 1)}%)`).join('; ')}`);
     console.log(`Downtime: median ${num(median(fr.map((v) => v.fm.f.downPct)), 1)}%, ${fr.filter((v) => v.fm.f.downPct > 10).length} builds over 10% (briar_staff median ${num(median(fr.filter((v) => v.x.weapon === 'briar_staff').map((v) => v.fm.f.downPct)), 1)}%); deaths in ${fr.filter((v) => v.fm.f.deaths > 0).length} builds, near-deaths in ${fr.filter((v) => v.fm.f.near > 0).length}`);
   }
