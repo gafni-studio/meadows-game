@@ -20,19 +20,15 @@ export const QUEST_DROPS: QuestDrop[] = [
   { item: 'canopy_tendril', line: 'ql_branches', steps: [2, 2], need: 4, mobs: { moss_lurker: 35, thornling: 30 }, qty: [1, 2] },
   { item: 'bog_reed', line: 'ql_hollow', steps: [2, 4], need: 3, mobs: { mire_toad: 40 }, qty: [1, 2] },
   { item: 'wisp_glimmer', line: 'ql_secret_shrine', steps: [1, 1], need: 3, mobs: { wisp: 40, lantern_wisp: 40 }, qty: [1, 2] },
-  { item: 'rough_scrap', line: 'ql_sol_forge', steps: [2, 2], need: 6, mobs: { briar_boar: 35, moss_wolf: 35, ember_beetle: 35 }, qty: [1, 2] },
-  { item: 'forge_stone', line: 'ql_sol_forge', steps: [2, 2], need: 8, mobs: { briar_boar: 35, moss_wolf: 35, ember_beetle: 35 }, qty: [1, 2] },
-  { item: 'spirit_mote', line: 'ql_sol_reagent', steps: [2, 2], need: 6, mobs: { wraith: 40, wisp: 35, shrine_wisp: 35 }, qty: [1, 2] },
-  { item: 'bottled_spirit', line: 'ql_sol_reagent', steps: [2, 2], need: 3, mobs: { wraith: 20, soul_silk_widow: 20 }, qty: [1, 1] },
-  { item: 'canopy_tendril', line: 'ql_sol_nook', steps: [1, 1], need: 2, mobs: { moss_lurker: 35, thornling: 30 }, qty: [1, 2] },
-  { item: 'wisp_glimmer', line: 'ql_sol_nook', steps: [1, 1], need: 2, mobs: { wisp: 40, lantern_wisp: 40 }, qty: [1, 2] },
-  { item: 'clean_wool', line: 'ql_sol_cloaks', steps: [2, 2], need: 8, mobs: { sun_ram: 55, wool_sheep: 40 }, qty: [1, 2] },
-  { item: 'boar_pelt', line: 'ql_sol_cloaks', steps: [2, 2], need: 8, mobs: { briar_boar: 40, moss_wolf: 40, angry_bull: 40 }, qty: [1, 2] },
-  { item: 'tough_hide', line: 'ql_sol_cloaks', steps: [2, 2], need: 2, mobs: { briar_boar: 12, angry_bull: 12 }, qty: [1, 1] },
-  { item: 'forge_stone', line: 'ql_sol_lamps', steps: [2, 2], need: 8, mobs: { briar_boar: 35, moss_wolf: 35, ember_beetle: 35 }, qty: [1, 2] },
-  { item: 'lamp_flint', line: 'ql_sol_lamps', steps: [2, 2], need: 4, mobs: { ember_beetle: 25, sun_ram: 25 }, qty: [1, 2] },
-  { item: 'clean_wool', line: 'ql_pa_hides', steps: [2, 2], need: 12, mobs: { sun_ram: 55 }, qty: [1, 2] },
-  { item: 'tanning_scrap', line: 'ql_pa_hides', steps: [2, 2], need: 8, mobs: { sun_ram: 40, ridge_hawk: 35 }, qty: [1, 2] },
+  // v0.5.92: Solhaven's gathers all come from its own Crag Rams (wool, hide and the burrs caught in their fleece; nothing from hawks).
+  // Rates aim at about 8-14 kills per gather.
+  { item: 'tough_hide', line: 'ql_sol_forge', steps: [2, 2], need: 6, mobs: { sun_ram: 55 }, qty: [1, 1] },
+  { item: 'burr_sprig', line: 'ql_sol_reagent', steps: [2, 2], need: 6, mobs: { sun_ram: 55 }, qty: [1, 1] },
+  { item: 'burr_sprig', line: 'ql_sol_nook', steps: [1, 1], need: 3, mobs: { sun_ram: 30 }, qty: [1, 1] },
+  { item: 'clean_wool', line: 'ql_sol_cloaks', steps: [2, 2], need: 8, mobs: { sun_ram: 60 }, qty: [1, 2] },
+  { item: 'supple_ramhide', line: 'ql_sol_lamps', steps: [2, 2], need: 4, mobs: { sun_ram: 35 }, qty: [1, 1] },
+  { item: 'clean_wool', line: 'ql_pa_hides', steps: [2, 2], need: 10, mobs: { sun_ram: 60 }, qty: [1, 2] },
+  { item: 'tanning_scrap', line: 'ql_pa_hides', steps: [2, 2], need: 6, mobs: { sun_ram: 50 }, qty: [1, 1] },
   { item: 'shrine_wax_seal', line: 'ql_cold_shrine', steps: [4, 5], need: 3, mobs: { frost_moth: 100 }, qty: [1, 1] }, // v0.5.74; issue #230: every Frost Moth, so the source is unmistakable
   { item: 'grotto_wick', line: 'ql_pa_relic', steps: [1, 1], need: 1, mobs: { ridge_hawk: 15 }, qty: [1, 1] },
 ];
@@ -43,13 +39,22 @@ export const QUEST_DROPS: QuestDrop[] = [
  */
 export const GATHER_AREA: Record<string, Array<[item: string, area: string]>> = {
   'ql_cold_shrine:4': [['shrine_wax_seal', 'forest_shrine'], ['prayer_candle_stub', 'veil_glade']],
+  // v0.5.92: the Solhaven gathers point at the area each was planned for
+  'ql_sol_forge:2': [['tough_hide', 'pilgrims_road']],
+  'ql_sol_reagent:2': [['burr_sprig', 'pilgrims_road']],
+  'ql_sol_cloaks:2': [['clean_wool', 'pilgrims_road']],
+  'ql_sol_nook:1': [['burr_sprig', 'pilgrims_road']],
+  'ql_pa_hides:2': [['clean_wool', 'sunlit_ridge'], ['tanning_scrap', 'sunlit_ridge']],
+  'ql_sol_lamps:2': [['supple_ramhide', 'sunlit_ridge']],
 };
 export function gatherArea(p: P.PlayerData, key: string, need: Record<string, number> | undefined): string | undefined {
   for (const [item, area] of GATHER_AREA[key] ?? []) if ((p.inventory[item] ?? 0) < (need?.[item] ?? 1)) return area;
   return undefined;
 }
 
-export const QUEST_ITEM_IDS = new Set(QUEST_DROPS.map((d) => d.item).concat(['stag_tine', 'cave_bug_husk', 'glowing_cave_crystal', 'cracked_bank_stone', 'smoldering_scale', 'live_ember', 'cracked_lantern']));
+/** v0.5.92: quest items no quest drops any more (old Solhaven turn-ins); old saves may still hold them, so they stay quest items. */
+const RETIRED = ['rough_scrap', 'forge_stone', 'spirit_mote', 'bottled_spirit', 'boar_pelt', 'lamp_flint'];
+export const QUEST_ITEM_IDS = new Set(QUEST_DROPS.map((d) => d.item).concat(RETIRED, ['stag_tine', 'cave_bug_husk', 'glowing_cave_crystal', 'cracked_bank_stone', 'smoldering_scale', 'live_ember', 'cracked_lantern']));
 export const isQuestItem = (id: string): boolean => QUEST_ITEM_IDS.has(id);
 
 /** What this mob can drop for the Hero's active quest steps: [item, percent, lo, hi]. Stops once the bag holds what the quests want. */

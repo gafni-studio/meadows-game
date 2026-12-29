@@ -3,7 +3,7 @@
 [Alder Chapel](../zones/alder-chapel.md). See [world.md](../world.md).
 
 ## Who she is
-A woman known only as **the Shrine Keeper**. Keep this name; she has no other. Her family has tended the Alder Chapel and the older Forest Shrine altar for generations. She tends the candles and sees travelers safely on their way, which is why she sends travelers back along roads they have walked, free of charge. She cannot leave the chapel.
+A woman known only as **the Shrine Keeper**. Keep this name; she has no other. Her family has tended the Alder Chapel and the older Forest Shrine altar for generations. She tends the candles and sees travelers safely on their way, which is why she sends travelers back along roads they have walked: "The chapel asks nothing for it." She cannot leave the chapel.
 
 Look (redrawn in v0.5.78): an old woman in a cream headscarf and an ochre robe, with a lantern, keys and a small bell at her belt, matching the other NPCs. She stands by the chapel door, facing west.
 

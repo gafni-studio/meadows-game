@@ -84,7 +84,8 @@ export function newPlayer(): PlayerData {
     stats: { STR: 0, INT: 0, AGI: 0, SPI: 0 }, hp: 1, mp: 1, coins: 0, silver: 0,
     inventory: {}, bagSlots: [], storage: {}, storageSlots: [], gearItems: {}, equipment: {}, area: 'meadow_town', x: 200,
     skillRanks: {}, skillBar: [null, null, null, null, null, null, null],
-    questFlags: { hunt_gate: true }, questLog: {}, // v0.5.29: a new game earns Hunting from Wren's hunt
+    // v0.5.29: a new game earns Hunting from Wren's hunt. v0.5.92: a new game is past the Solhaven quest reset (`migrateQuests`)
+    questFlags: { hunt_gate: true, solhaven_v0591: true }, questLog: {},
     passiveRanks: {}, passiveFrac: {},
     cheats: { atk: 0, def: 0, maxHp: 0, dropMul: 1, god: false },
     cheated: false, welcomed: false,

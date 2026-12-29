@@ -9,7 +9,7 @@ The road east of the Pilgrim's Ascent arch: ancient steps over three stone mound
 An old pilgrim route. **Open:** where the pilgrims go and why.
 
 ## Who and what is here and why
-- **Crag Rams**: broad rams "of the pilgrim road". They have claimed it and charge anyone who walks by. Their wool and hide are good. Bolder beasts.
+- **Crag Rams**: broad rams "of the pilgrim road". They have claimed it and charge anyone who walks by. Their wool and hide are good, and burrs catch in their fleece. Bolder beasts. All of Solhaven's first errands (Lv 10) send the Hero here.
 
 ## What the player learns vs. the hidden truth
 | Player learns | Hidden truth |
@@ -18,4 +18,4 @@ An old pilgrim route. **Open:** where the pilgrims go and why.
 | (after Windcrest, not yet built) a beacon is visible in the distance. | The relit Windcrest Beacon. |
 
 ## Related
-[Solhaven](solhaven.md) · [Cairn Ridge](cairn-ridge.md) · [Windcrest Ruins](windcrest-ruins.md) · [Clear the Pilgrim's Road](../quests/clear-the-pilgrims-road.md) · [Hides for the Forge](../quests/hides-for-the-forge.md)
+[Solhaven](solhaven.md) · [Cairn Ridge](cairn-ridge.md) · [Windcrest Ruins](windcrest-ruins.md) · [Gate-Ready](../quests/gate-ready.md) · [Clear the Pilgrim's Road](../quests/clear-the-pilgrims-road.md) · [Torin's Forge Order](../quests/torins-forge-order.md) · [Burrs in the Fleece](../quests/burrs-in-the-fleece.md) · [Cloaks for the Pass](../quests/cloaks-for-the-pass.md) · [The Nook Above the Roofs](../quests/the-nook-above-the-roofs.md)
