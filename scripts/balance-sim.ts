@@ -373,6 +373,10 @@ const survN = (x: number) => (Number.isFinite(x) ? x : SURVIVE_CAP_S); // "survi
 const survTxt = (x: number) => (Number.isFinite(x) ? num(x, 0) : `>${SURVIVE_CAP_S}`);
 const livesTxt = (r: Row) => (r.deathS > r.ttkNormal ? 'yes' : `dies ${num(r.deathS, 0)}s`);
 const expTxt = (x: number) => `${num(x * 100, 0)}%`;
+/** DPS = Stag HP / kill time (normal HP), so it reads straight against the kill-time columns. */
+const dpsOf = (r: Row) => (Number.isFinite(r.ttkNormal) && r.ttkNormal > 0 ? stag.hp / r.ttkNormal : NaN);
+/** Dews used in the kill fight, out of the DEWS allowance: "H 3/15 M 0/15". */
+const dewTxt = (h: number, m: number) => `H ${h}/${DEWS.hp} M ${m}/${DEWS.mp}`;
 console.log('Assumptions:');
 console.log(`  Dews      ${DEWS.hp} Meadow Dews (+${DEW.hp} HP) and ${DEWS.mp} Clear Dews (+${DEW.mp} MP) per fight (consumableEffect, data/items.json);`);
 console.log(`            shared cooldown ${POTION_CD_MS} ms (ASSUME.potionCooldownMs), no action cost; HP Dew first, when HP <= min(max - ${DEW.hp}, ${DEWS.hpBelowPct}%),`);
@@ -392,10 +396,10 @@ const bests = [...best.values()];
 const medK = median(bests.map((r) => r.ttkNormal)), bestK = Math.min(...bests.map((r) => r.ttkNormal));
 const medS = median(bests.map((r) => survN(r.surviveS)));
 console.log('=== 1. Builds and spreads (each at its fastest buffs + rotation; kill = normal-HP Stag; all with the Dews) ===');
-console.log(`${pad('build | spread', 42)} ${pad('kill s', 7)} ${pad('vs med', 8)} ${pad('vs best', 8)} ${pad('half s', 7)} ${pad('expo', 5)} ${pad('taken/s', 8)} ${pad('lives?', 9)} ${pad('Dews H/M', 9)} ${pad('die s', 6)} ${pad('vs med', 8)} ${pad('Dews H/M', 9)} ${pad('no-dew s', 9)} buffs, rotation`);
-console.log(`${pad('', 42)} ${pad('', 7)} ${pad('', 8)} ${pad('', 8)} ${pad('', 7)} ${pad('', 5)} ${pad('', 8)} ${pad('(kill fight)', 19)} ${pad('(survival run)', 24)}`);
+console.log(`${pad('build | spread', 42)} ${pad('kill s', 7)} ${pad('dps', 6)} ${pad('vs med', 8)} ${pad('vs best', 8)} ${pad('half s', 7)} ${pad('expo', 5)} ${pad('taken/s', 8)} ${pad('lives?', 9)} ${pad('Dews used', 15)} ${pad('die s', 6)} ${pad('vs med', 8)} ${pad('Dews H/M', 9)} ${pad('no-dew s', 9)} buffs, rotation`);
+console.log(`${pad('', 42)} ${pad('', 7)} ${pad('', 6)} ${pad('', 8)} ${pad('', 8)} ${pad('', 7)} ${pad('', 5)} ${pad('', 8)} ${pad('(kill fight)', 25)} ${pad('(survival run)', 24)}`);
 for (const r of bests) {
-  console.log(`${pad(bkey(r), 42)} ${pad(num(r.ttkNormal), 7)} ${pad(rel(r.ttkNormal, medK), 8)} ${pad(rel(r.ttkNormal, bestK), 8)} ${pad(num(r.ttkHalf), 7)} ${pad(expTxt(r.exposure), 5)} ${pad(num(r.takenPerS), 8)} ${pad(livesTxt(r), 9)} ${pad(`${r.hpPots}/${r.mpPots}`, 9)} ${pad(survTxt(r.surviveS), 6)} ${pad(rel(survN(r.surviveS), medS), 8)} ${pad(`${r.surviveHpPots}/${r.surviveMpPots}`, 9)} ${pad(survTxt(r.surviveNoPotS), 9)} ${r.buffs.join('+') || 'none'}, ${r.rotation}`);
+  console.log(`${pad(bkey(r), 42)} ${pad(num(r.ttkNormal), 7)} ${pad(num(dpsOf(r), 0), 6)} ${pad(rel(r.ttkNormal, medK), 8)} ${pad(rel(r.ttkNormal, bestK), 8)} ${pad(num(r.ttkHalf), 7)} ${pad(expTxt(r.exposure), 5)} ${pad(num(r.takenPerS), 8)} ${pad(livesTxt(r), 9)} ${pad(dewTxt(r.hpPots, r.mpPots), 15)} ${pad(survTxt(r.surviveS), 6)} ${pad(rel(survN(r.surviveS), medS), 8)} ${pad(`${r.surviveHpPots}/${r.surviveMpPots}`, 9)} ${pad(survTxt(r.surviveNoPotS), 9)} ${r.buffs.join('+') || 'none'}, ${r.rotation}`);
 }
 // Spreads are judged against the other spreads of the same build; builds against each other.
 for (const b of BUILDS) {
@@ -469,6 +473,28 @@ for (const name of ['Warrior', 'Magician', 'Hybrid']) {
   else console.log(`${pad('rage (buff)', 16)} not in this rotation's best buff set`);
   if (r.buffs.includes('dig_in')) console.log(`${pad('dig_in (buff)', 16)} ${pad('0%', 7)} ${pad('0', 6)} ${pad('-', 6)} defensive only: +${Sk.digInNumbers(p).defPct}% defense`);
   console.log(`Shares are of the ${num(tot, 0)} total damage dealt; skill rows exclude Rage's part, the rage row is Rage's part of every hit.`);
+}
+
+// ── 1d. rotations side by side: DPS and Dews per build ──
+{
+  // Each build at its fastest spread + buffs (from section 1); every rotation replayed there, so Warrior rotations read
+  // directly against the Magician's best.
+  const tops = BUILDS.map((b) => bests.filter((r) => r.build === b.name).sort(byTtk)[0]);
+  const mage = tops[BUILDS.findIndex((b) => b.name === 'Magician')];
+  const mageDps = dpsOf(mage);
+  console.log(`\n=== 1d. Rotations side by side: DPS and Dews used (each build at its best spread + buffs; Magician's best = ${num(mageDps, 0)} dps, ${num(mage.ttkNormal)} s) ===`);
+  for (const r0 of tops) {
+    console.log(`\n${r0.build}  [${r0.spread}, buffs ${r0.buffs.join('+') || 'none'}]`);
+    console.log(`  ${pad('rotation', 45)} ${pad('kill s', 7)} ${pad('dps', 6)} ${pad('vs Mage best', 13)} ${pad('Dews used', 15)} lives?`);
+    const same = rows.filter((r) => bkey(r) === bkey(r0) && r.buffs.join() === r0.buffs.join()).sort(byTtk);
+    for (const r of same.filter((x) => Number.isFinite(x.ttkNormal))) {
+      console.log(`  ${pad(r.rotation, 45)} ${pad(num(r.ttkNormal), 7)} ${pad(num(dpsOf(r), 0), 6)} ${pad(rel(dpsOf(r), mageDps), 13)} ${pad(dewTxt(r.hpPots, r.mpPots), 15)} ${livesTxt(r)}`);
+    }
+    // Rotations that cannot kill the Stag inside MAX_FIGHT_S on this build: one line instead of a table of dashes.
+    const none = same.filter((x) => !Number.isFinite(x.ttkNormal)).map((x) => x.rotation);
+    if (none.length) console.log(`  no kill in ${MAX_FIGHT_S} s: ${none.join(', ')}`);
+  }
+  console.log(`\n'vs Mage best' = DPS relative to the Magician's fastest scenario (+ = more DPS). Dews used = kill fight, out of ${DEWS.hp} HP + ${DEWS.mp} MP.`);
 }
 
 // ── 2. +1 point of each attribute ──
@@ -559,10 +585,10 @@ if (!flags.length) console.log('  none');
 
 // ── CSV of every scenario ──
 const q = (s: string | number) => `"${String(s).replace(/"/g, '""')}"`;
-const header = 'build,spread,kind,stance,buffs,rotation,max_hp,max_mp,defense,hits_survived,exposure,taken_per_s,ttk_normal_s,ttk_half_s,death_s,lives_normal,hp_dews,mp_dews,survive_dews_s,survive_hp_dews,survive_mp_dews,survive_nodew_s';
+const header = 'build,spread,kind,stance,buffs,rotation,max_hp,max_mp,defense,hits_survived,exposure,taken_per_s,ttk_normal_s,dps,ttk_half_s,death_s,lives_normal,hp_dews,mp_dews,survive_dews_s,survive_hp_dews,survive_mp_dews,survive_nodew_s';
 const stanceOf = (name: string) => BUILDS.find((b) => b.name === name)!.stance;
 const csv = [header, ...rows.map((r) => [q(r.build), q(r.spread), r.kind, stanceOf(r.build), r.buffs.join('+') || 'none', q(r.rotation), r.hp, r.mp, r.def, num(r.hitsSurvived, 2),
-  num(r.exposure, 3), num(r.takenPerS, 2), Number.isFinite(r.ttkNormal) ? num(r.ttkNormal, 1) : '', Number.isFinite(r.ttkHalf) ? num(r.ttkHalf, 1) : '',
+  num(r.exposure, 3), num(r.takenPerS, 2), Number.isFinite(r.ttkNormal) ? num(r.ttkNormal, 1) : '', Number.isFinite(dpsOf(r)) ? num(dpsOf(r), 1) : '', Number.isFinite(r.ttkHalf) ? num(r.ttkHalf, 1) : '',
   Number.isFinite(r.deathS) ? num(r.deathS, 1) : '', r.deathS > r.ttkNormal, r.hpPots, r.mpPots,
   Number.isFinite(r.surviveS) ? num(r.surviveS, 1) : '', r.surviveHpPots, r.surviveMpPots, Number.isFinite(r.surviveNoPotS) ? num(r.surviveNoPotS, 1) : ''].join(','))].join('\n');
 mkdirSync('balance-out', { recursive: true });
