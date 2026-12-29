@@ -1,6 +1,6 @@
 {
   "tab": "forge_recipes",
-  "note": "v0.5.96 (#274): Ramshorn Staff (Lv 11, INT). The first piece forged after Hides for the Forge is free (once, `forge_free` flag). v0.5.44: Master Torin's forge (Solhaven). Craft Pilgrim's gear for copper and ridge materials once Hides for the Forge is done. materials = item:qty list.",
+  "note": "v0.5.101 (#274): Ramshorn Staff (Lv 11, INT). The first piece forged after Hides for the Forge is free (once, `forge_free` flag). v0.5.44: Master Torin's forge (Solhaven). Craft Pilgrim's gear for copper and ridge materials once Hides for the Forge is done. materials = item:qty list.",
   "columns": [
     "id",
     "item_id",
@@ -24,7 +24,7 @@
       "level": 11,
       "copper": 180,
       "materials": "wood:10, bone:6, thick_hide:2",
-      "notes": "v0.5.96 (#274): the caster's staff. Magic attack 24, weapon damage 8-10."
+      "notes": "v0.5.101 (#274): the caster's staff. Magic attack 24, weapon damage 8-10."
     },
     {
       "id": "forge_sunstone_vest",

@@ -21,7 +21,7 @@ export const QUEST_DROPS: QuestDrop[] = [
   { item: 'bog_reed', line: 'ql_hollow', steps: [2, 4], need: 3, mobs: { mire_toad: 40 }, qty: [1, 2] },
   { item: 'wisp_glimmer', line: 'ql_secret_shrine', steps: [1, 1], need: 3, mobs: { wisp: 40, lantern_wisp: 40 }, qty: [1, 2] },
   // v0.5.92: Solhaven's gathers all come from its own Crag Rams (wool, hide and the burrs caught in their fleece; nothing from hawks).
-  // v0.5.96 (#274): two bigger gathers instead of many small ones: 30 fleece in ~38 kills, 15 burrs in ~23.
+  // v0.5.101 (#274): two bigger gathers instead of many small ones: 30 fleece in ~38 kills, 15 burrs in ~23.
   { item: 'burr_sprig', line: 'ql_sol_reagent', steps: [2, 2], need: 15, mobs: { sun_ram: 65 }, qty: [1, 1] },
   { item: 'burr_sprig', line: 'ql_sol_nook', steps: [1, 1], need: 3, mobs: { sun_ram: 30 }, qty: [1, 1] },
   { item: 'heavy_fleece', line: 'ql_sol_cloaks', steps: [2, 2], need: 30, mobs: { sun_ram: 80 }, qty: [1, 1] },
@@ -46,7 +46,7 @@ export function gatherArea(p: P.PlayerData, key: string, need: Record<string, nu
 }
 
 /** v0.5.92: quest items no quest drops any more (old Solhaven turn-ins); old saves may still hold them, so they stay quest items.
- *  v0.5.96: + the cut quests' hide and the old Hides for the Forge scraps. */
+ *  v0.5.101: + the cut quests' hide and the old Hides for the Forge scraps. */
 const RETIRED = ['rough_scrap', 'forge_stone', 'spirit_mote', 'bottled_spirit', 'boar_pelt', 'lamp_flint', 'tough_hide', 'supple_ramhide', 'tanning_scrap'];
 export const QUEST_ITEM_IDS = new Set(QUEST_DROPS.map((d) => d.item).concat(RETIRED, ['stag_tine', 'cave_bug_husk', 'glowing_cave_crystal', 'cracked_bank_stone', 'smoldering_scale', 'live_ember', 'cracked_lantern']));
 export const isQuestItem = (id: string): boolean => QUEST_ITEM_IDS.has(id);

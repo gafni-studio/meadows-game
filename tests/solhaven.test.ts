@@ -113,7 +113,7 @@ describe('v0.5.37 Solhaven quests', () => {
     for (const npc of ['orion', 'lyra', 'kestrel', 'orion']) talk(p, npc);
     expect(Q.isDone(p, 'ql_sol_welcome')).toBe(true);
     Q.offerAll(p, true);
-    for (const l of ['ql_sol_reagent', 'ql_sol_cloaks']) expect(Q.state(p, l).step, l).toBe(1); // v0.5.96: Torin's quest waits for Lv 11
+    for (const l of ['ql_sol_reagent', 'ql_sol_cloaks']) expect(Q.state(p, l).step, l).toBe(1); // v0.5.101: Torin's quest waits for Lv 11
     expect(Q.state(p, 'ql_pa_hides').step).toBe(0);
     talk(p, 'lyra'); P.addItem(p, 'burr_sprig', 15);
     expect(Q.markerFor(p, 'lyra')).toBe('?');
@@ -134,7 +134,7 @@ describe('v0.5.37 Solhaven quests', () => {
 });
 
 describe('v0.5.92 Solhaven quests are local', () => {
-  const SOL = ['ql_sol_reagent:2', 'ql_sol_cloaks:2', 'ql_pa_hides:2', 'ql_pa_hawks:2', 'ql_sol_nook:1']; // v0.5.96: nine became four
+  const SOL = ['ql_sol_reagent:2', 'ql_sol_cloaks:2', 'ql_pa_hides:2', 'ql_pa_hawks:2', 'ql_sol_nook:1']; // v0.5.101: nine became four
   it('every Solhaven target lives in the area the tracker points at, and every gather item drops there', () => {
     for (const key of SOL) {
       const hunt = HUNT[key];
@@ -162,7 +162,7 @@ describe('v0.5.92 Solhaven quests are local', () => {
     expect(talk(p, 'orion')).not.toMatch(/I am Orion/);
     expect(Q.state(p, 'ql_sol_welcome').step).toBe(2);
   });
-  it('old saves (v0.5.92 + v0.5.96): a cut quest in progress disappears, a changed one is offered again, finished ones and the forge stay', () => {
+  it('old saves (v0.5.92 + v0.5.101): a cut quest in progress disappears, a changed one is offered again, finished ones and the forge stay', () => {
     const { p } = freshHero();
     p.level = 11;
     delete p.questFlags.solhaven_v0591; delete p.questFlags.ridge_v0596; // an old save never had the flags

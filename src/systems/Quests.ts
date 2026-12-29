@@ -168,7 +168,7 @@ function complete(p: P.PlayerData, line: string): void {
   const last = rowsOf(line).slice(-1)[0];
   setState(p, line, { ...s, done: true });
   if (last?.unlock_skill && GRANT_RANK.has(line)) grantSkill(p, last.unlock_skill);
-  if (line === FORGE_LINE) grantFreeForge(p); // v0.5.96 (#274): the first piece Torin forges is on him
+  if (line === FORGE_LINE) grantFreeForge(p); // v0.5.101 (#274): the first piece Torin forges is on him
   const xp = last?.reward_xp ?? 0;
   const coins = last?.reward_coins ?? 0;
   if (xp) {
@@ -705,7 +705,7 @@ export function countsOf(p: P.PlayerData, line: string, step: number): CountLine
     out.push({ label: DB.monsters[id]?.name ?? id, have, need: n, done: have >= n });
   }
   if (key === 'ql_cold_shrine:2') out.push({ label: 'Inspect the altar', have: 0, need: 1, done: false }); // v0.5.74
-  if (LANDMARK_STEP[key]) out.push({ label: LANDMARK_STEP[key].label, have: 0, need: 1, done: false }); // v0.5.96: Torin's cart
+  if (LANDMARK_STEP[key]) out.push({ label: LANDMARK_STEP[key].label, have: 0, need: 1, done: false }); // v0.5.101: Torin's cart
   return out;
 }
 
@@ -727,7 +727,7 @@ function huntHint(p: P.PlayerData, line: string, step: number): string | undefin
   const key = `${line}:${step}`;
   const gather = gatherArea(p, key, COLLECT[key] ?? PREVIEW[key]); // issue #230: gathering steps point at the map that drops the item
   if (gather) return `Hunt in ${DB.areas[gather]?.name ?? gather}`;
-  const mark = LANDMARK_STEP[key]; // v0.5.96 (#274): a landmark step points at its area
+  const mark = LANDMARK_STEP[key]; // v0.5.101 (#274): a landmark step points at its area
   if (mark) return `On ${DB.areas[mark.area]?.name ?? mark.area}`;
   const hunt = HUNT[key];
   if (!hunt) return undefined;
@@ -836,7 +836,7 @@ export function migrateQuests(p: P.PlayerData): void {
     if (log.ql_cold_shrine && !log.ql_cold_shrine.done) delete log.ql_cold_shrine;
     p.questFlags.cold_altar_v0574 = true;
   }
-  migrateSolhaven(p); // v0.5.92 / v0.5.96: the reworked Solhaven quests (quests/migrate.ts)
+  migrateSolhaven(p); // v0.5.92 / v0.5.101: the reworked Solhaven quests (quests/migrate.ts)
   offerAll(p, true);
   // Already-held quest items start their line, where that line is open.
   for (const [id, n] of Object.entries(p.inventory ?? {})) if ((n ?? 0) > 0) onItem(p, id, true);
@@ -896,7 +896,7 @@ export function onInspect(p: P.PlayerData, id: string): void {
   complete(p, line);
 }
 
-/** v0.5.96 (#274): Torin's stranded supply cart on Cairn Ridge (Hides for the Forge step 3): the pattern book is under the sacks. */
+/** v0.5.101 (#274): Torin's stranded supply cart on Cairn Ridge (Hides for the Forge step 3): the pattern book is under the sacks. */
 function searchCart(p: P.PlayerData): void {
   const line = 'ql_pa_hides', s = state(p, line);
   if (isActive(p, line) && !s.pending && LANDMARK_STEP[`${line}:${s.step}`]?.secret === 'supply_cart') {

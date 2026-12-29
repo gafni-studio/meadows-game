@@ -25,7 +25,11 @@ const ALL_SPOTS = {
   meadow_east: [[24, 1.5], [60, 6], [80, 11], [100, 1.5], [126, 0]],
   dirt_banks_west: [[20, 0], [50, 4], [56, 8]],
   dirt_banks_east: [[20, 4], [70, 0], [96, 9]],
-  whisperwood: [[8, 1], [44, 9], [60, 13], [130, 0], [166, 0]],
+  whisperwood: [[8, 1], [44, 9], [60, 13], [91, 1], [123.5, 1], [146, 1]], // v0.5.99: 153 tiles wide
+  whisperwood_camp: [[8, 0], [36, 0]],
+  veil_glade: [[36, 0], [77, 0], [95, 9]],
+  briar_trail: [[18, 6], [100, 6]],
+  forest_shrine: [[8, 0], [35, 0], [55.5, 0], [66, 0]],
 };
 const PORT = 4211;
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });

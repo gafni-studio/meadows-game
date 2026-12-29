@@ -92,7 +92,7 @@ describe("v0.5.44 quests and forge", () => {
       p.questLog = { ...p.questLog, [l]: { step: 9, done: true } };
     return p;
   };
-  it('v0.5.96: Torin and Lyra open at Lv 11 after the welcome; Hides for the Forge clears the ridge, finds the cart, opens the forge', () => {
+  it('v0.5.101: Torin and Lyra open at Lv 11 after the welcome; Hides for the Forge clears the ridge, finds the cart, opens the forge', () => {
     const p = welcomed();
     p.level = 10;
     Q.offerAll(p, true);
@@ -143,7 +143,7 @@ describe("v0.5.44 quests and forge", () => {
     expect(p.coins).toBe(500 - F.RECIPES[0].copper);
     p.level = 11;
     expect(F.craft(p, 'forge_amber_charm')).toMatch(/level 12/);
-    F.grantFreeForge(p); p.coins = 0; // v0.5.96: the first piece after Hides for the Forge is free, once
+    F.grantFreeForge(p); p.coins = 0; // v0.5.101: the first piece after Hides for the Forge is free, once
     expect(F.craft(p, 'forge_amber_charm')).toMatch(/level 12/);
     expect(F.craft(p, 'forge_ramshorn_staff')).toBeNull();
     expect(F.freeForge(p)).toBe(false);
@@ -154,6 +154,6 @@ describe("v0.5.44 quests and forge", () => {
     expect(DB.gear.sunstone_blade.weapon_damage).toBeLessThanOrEqual(DB.gear.staghorn_blade.weapon_damage + 2);
     expect(DB.gear.sunstone_vest.defense).toBeGreaterThan(DB.gear.moss_woven_mantle.defense);
     expect(DB.gear.sunstone_vest.defense).toBeLessThanOrEqual(7);
-    expect(DB.gear.ramshorn_staff.magic_attack ?? 0).toBeGreaterThan(DB.gear.briar_staff.magic_attack ?? 0); // v0.5.96
+    expect(DB.gear.ramshorn_staff.magic_attack ?? 0).toBeGreaterThan(DB.gear.briar_staff.magic_attack ?? 0); // v0.5.101
   });
 });

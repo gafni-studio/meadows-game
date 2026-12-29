@@ -27,11 +27,14 @@ export const HUNTER_NODES = ['hunters_luck', 'nature_eff_drops', 'elemental_eff_
 /**
  * v0.5.89: the Hunter tree. Hunter's Luck is the root; two paths branch from it (the Tracking line and the hybrid passives).
  * A node needs the previous node on its path at rank 1+ to train. Ranks already learned keep working without it (old saves).
+ * v0.5.96: Spot Weakness and Hunter's Spirit are standalone (`HUNTER_STANDALONE`); they keep their spots on the bottom row.
  */
 export const HUNTER_PREV: Record<string, string> = {
   nature_eff_drops: 'hunters_luck', elemental_eff_drops: 'nature_eff_drops', spiritual_eff_drops: 'elemental_eff_drops',
-  light_footed: 'hunters_luck', spot_weakness: 'light_footed', hunters_spirit: 'spot_weakness',
+  light_footed: 'hunters_luck',
 };
+/** v0.5.96 (#273): standalone nodes: no previous node, no line in; trainable from rank 0 with the tree open and the level gate met. */
+export const HUNTER_STANDALONE = ['spot_weakness', 'hunters_spirit'];
 /** v0.5.89: the two paths from the root, in order (the panel draws one row each). */
 export const HUNTER_PATHS: string[][] = [
   ['nature_eff_drops', 'elemental_eff_drops', 'spiritual_eff_drops'],

@@ -413,12 +413,12 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 108, y0: 1, y1: 6, kind: 'ladder' },
     ],
     decor: [],
-    // v0.5.96 (#274): Torin's stranded supply cart on the flat ground mid-ridge (Hides for the Forge; gone once the quest is done)
+    // v0.5.101 (#274): Torin's stranded supply cart on the flat ground mid-ridge (Hides for the Forge; gone once the quest is done)
     secrets: [{ id: 'sun_arch', prop: 'sun_arch_ruin', x: 75, y: 15, to: 'weeping_grotto', arriveX: 4 }, { id: 'supply_cart', prop: 'supply_cart_stranded', x: 48 }],
     npcs: [],
     portals: [{ x: 1, dir: 'west', arriveX: 116.5 }],
     spawnZones: {
-      // v0.5.96 (#274): +3 rams and +3 hawks (8 each) for the bigger Hides for the Forge and Hawks over the Ridge hunts
+      // v0.5.101 (#274): +3 rams and +3 hawks (8 each) for the bigger Hides for the Forge and Hawks over the Ridge hunts
       sun_ram: [{ x: [6, 50], n: 2 }, { x: [84, 125], n: 2 }, { x: [13, 27], y: 6, n: 1 }, { x: [61, 80], y: 6, n: 2 }, { x: [107, 119], y: 6, n: 1 }],
       ridge_hawk: [
         { x: [14, 27], y: 6, n: 1, fly: 0.35 }, { x: [21, 30], y: 11, n: 1, fly: 0.35 }, { x: [62, 80], y: 6, n: 1, fly: 0.35 },
@@ -460,7 +460,7 @@ export const AREAS: Record<string, AreaGeometry> = {
   // v0.3.0: the misty forest north of Meadow East. Wren's camp at the west edge; the forest floor (a raised
   // mossy bank) runs east into the lower bog; the Hollow is past the bog. The canopy is three tiers of branches.
   whisperwood: {
-    widthTiles: 182,
+    widthTiles: 153, // v0.5.99: was 182; the 30-tile dead end past the east portal (the old Hollow arena) is cut
     heightTiles: 24,
     sky: 0x5f7f78,
     ground: 'moss',
@@ -470,7 +470,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     safe: false,
     spawnX: 4 * 32,
     camp: [0, 15],
-    blocks: [{ x: 0, w: 182, h: 1 }], // v0.5.63: the bog moved to the Veil Glade, so the raised mossy floor runs the whole map
+    blocks: [{ x: 0, w: 153, h: 1 }], // v0.5.63: the bog moved to the Veil Glade, so the raised mossy floor runs the whole map
     // v0.5.36: bough ledge widths snap to the kit rule 128 + 256n px (1.25 + 2.5n tiles)
     platforms: [
       { x: 20, y: 5, w: 16.25 }, { x: 38, y: 5, w: 16.25 }, { x: 56, y: 5, w: 16.25 }, { x: 74, y: 5, w: 16.25 }, { x: 92, y: 5, w: 11.25 },
@@ -483,11 +483,12 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 46, y0: 9, y1: 13, kind: 'vine' }, { x: 74, y0: 9, y1: 13, kind: 'rope' },
     ],
     decor: [
-      { slot: 'deco.sign', x: 15, y: 1 },
-      { slot: 'deco.old_tree', x: 30, y: 1 }, { slot: 'deco.fern', x: 36, y: 1 }, { slot: 'deco.mushroom', x: 48, y: 1 }, { slot: 'deco.old_tree', x: 64, y: 1 },
-      { slot: 'deco.fern', x: 72, y: 1 }, { slot: 'deco.mushroom', x: 86, y: 1 }, { slot: 'deco.old_tree', x: 96, y: 1 }, { slot: 'deco.fern', x: 106, y: 1 },
-      { slot: 'deco.fern', x: 116 }, { slot: 'deco.mushroom', x: 128 }, { slot: 'deco.dead_tree', x: 138 }, { slot: 'deco.fern', x: 146 },
-      { slot: 'deco.dead_tree', x: 153 }, { slot: 'deco.dead_tree', x: 160 }, { slot: 'deco.dead_tree', x: 172 }, { slot: 'deco.dead_tree', x: 179 },
+      // v0.5.99: the oaks stood under the y 5 boughs (crowns cut): one oak in the camp, two in the open east stretch; low props under the boughs
+      { slot: 'deco.old_tree', x: 9, y: 1 }, { slot: 'deco.sign', x: 15, y: 1 },
+      { slot: 'deco.rocks', x: 30, y: 1 }, { slot: 'deco.fern', x: 36, y: 1 }, { slot: 'deco.mushroom', x: 48, y: 1 }, { slot: 'deco.dead_tree', x: 65, y: 1 },
+      { slot: 'deco.fern', x: 72, y: 1 }, { slot: 'deco.mushroom', x: 86, y: 1 }, { slot: 'deco.rock', x: 96, y: 1 }, { slot: 'deco.fern', x: 106, y: 1 },
+      { slot: 'deco.old_tree', x: 112 }, { slot: 'deco.mushroom', x: 118 }, { slot: 'deco.dead_tree', x: 124 }, { slot: 'deco.fern', x: 129 },
+      { slot: 'deco.old_tree', x: 135 }, { slot: 'deco.rocks', x: 141 }, { slot: 'deco.fern', x: 146 },
       { slot: 'deco.mushroom', x: 30, y: 9 }, { slot: 'deco.fern', x: 66, y: 9 }, { slot: 'deco.mushroom', x: 58, y: 13 },
     ],
     npcs: [], // v0.5.29: Wren moved to Whisperwood Camp
@@ -495,10 +496,11 @@ export const AREAS: Record<string, AreaGeometry> = {
     portals: [{ x: 1, y: 1, dir: 'south', arriveX: 90, arriveY: 11 }, { x: 150.5, dir: 'east', arriveX: 3 }],
     spawnZones: {
       // v0.5.69: spread over the whole floor (was bunched west of tile ~90, nothing from the middle to the east end); same counts
-      wisp: [{ x: [18, 150], n: 6, fly: 0.6 }, { x: [45, 59], y: 9, n: 1, fly: 0.6 }, { x: [37, 49], y: 13, n: 1, fly: 0.6 }, { x: [71, 83], y: 13, n: 1, fly: 0.6 },
+      // v0.5.99: one floor Wisp moved onto the empty y 5 bough at 56; a sixth Moss Lurker on the empty y 9 bough at 80
+      wisp: [{ x: [18, 150], n: 5, fly: 0.6 }, { x: [57, 71], y: 5, n: 1, fly: 0.6 }, { x: [45, 59], y: 9, n: 1, fly: 0.6 }, { x: [37, 49], y: 13, n: 1, fly: 0.6 }, { x: [71, 83], y: 13, n: 1, fly: 0.6 },
         { x: [5, 16], n: 1, fly: 0.6 }, { x: [90, 150], n: 2, fly: 0.6 }],
       thornling: [{ x: [6, 16], y: 1, n: 1 }, { x: [40, 52], y: 5, n: 1 }, { x: [76, 88], y: 5, n: 1 }, { x: [96, 118], y: 1, n: 1 }, { x: [120, 134], y: 1, n: 1 }, { x: [136, 150], y: 1, n: 1 }],
-      moss_lurker: [{ x: [27, 41], y: 9, n: 1 }, { x: [53, 67], y: 13, n: 1 }, { x: [63, 77], y: 9, n: 1 }, { x: [75, 89], y: 5, n: 1 }, { x: [93, 102], y: 5, n: 1 }],
+      moss_lurker: [{ x: [27, 41], y: 9, n: 1 }, { x: [53, 67], y: 13, n: 1 }, { x: [63, 77], y: 9, n: 1 }, { x: [75, 89], y: 5, n: 1 }, { x: [93, 102], y: 5, n: 1 }, { x: [81, 92], y: 9, n: 1 }],
     },
   },
 
@@ -516,8 +518,9 @@ export const AREAS: Record<string, AreaGeometry> = {
     // v0.5.76: the "Briar Trail / Stag's Hollow beyond" signpost at x 32 is gone (caption and post)
     platforms: [],
     decor: [
-      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 6 }, { slot: 'deco.tent', x: 9 }, { slot: 'deco.fern', x: 13 }, { slot: 'deco.campfire', x: 16.5 },
-      { slot: 'deco.mushroom', x: 19 }, { slot: 'deco.market', x: 26.5 }, { slot: 'deco.old_tree', x: 37 }, { slot: 'deco.mushroom', x: 39 }, { slot: 'deco.sign', x: 41 },
+      // v0.5.99: tidied: the west oak (it sat in the tent) moved east past the Stash, the tent and fern stand clear of Wren, no mushroom in the oak
+      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.fern', x: 5.5 }, { slot: 'deco.tent', x: 8.5 }, { slot: 'deco.fern', x: 14 }, { slot: 'deco.campfire', x: 16.5 },
+      { slot: 'deco.mushroom', x: 19 }, { slot: 'deco.market', x: 26.5 }, { slot: 'deco.old_tree', x: 34.5 }, { slot: 'deco.mushroom', x: 38.5 }, { slot: 'deco.sign', x: 40.5 },
     ],
     npcs: [
       { id: 'wren', name: 'Wren (Woodwarden)', x: 12, role: 'hint' },
@@ -558,9 +561,10 @@ export const AREAS: Record<string, AreaGeometry> = {
     ],
     decor: [
       { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 8 }, { slot: 'deco.fern', x: 36 }, { slot: 'deco.mushroom', x: 42 }, { slot: 'deco.old_tree', x: 46 },
-      { slot: 'deco.fern', x: 78 }, { slot: 'deco.old_tree', x: 84 }, { slot: 'deco.mushroom', x: 90 }, { slot: 'deco.dead_tree', x: 120 }, { slot: 'deco.sign', x: 126 },
-      { slot: 'deco.old_tree', x: 16, y: 6 }, { slot: 'deco.lamp', x: 25, y: 6 }, { slot: 'deco.fern', x: 28, y: 6 },
-      { slot: 'deco.mushroom', x: 56, y: 6 }, { slot: 'deco.lamp', x: 66, y: 6 }, { slot: 'deco.old_tree', x: 98, y: 6 }, { slot: 'deco.lamp', x: 110, y: 6 },
+      { slot: 'deco.fern', x: 79.5 }, { slot: 'deco.old_tree', x: 84 }, { slot: 'deco.mushroom', x: 90 }, { slot: 'deco.dead_tree', x: 120 }, { slot: 'deco.sign', x: 126 },
+      // v0.5.99: small growth instead of the full oaks on the y 6 boughs (16, 98)
+      { slot: 'deco.fern', x: 16.5, y: 6 }, { slot: 'deco.lamp', x: 25, y: 6 }, { slot: 'deco.fern', x: 28, y: 6 },
+      { slot: 'deco.mushroom', x: 56, y: 6 }, { slot: 'deco.lamp', x: 66, y: 6 }, { slot: 'deco.mushroom', x: 98.5, y: 6 }, { slot: 'deco.lamp', x: 110, y: 6 },
       { slot: 'deco.fern', x: 59, y: 11 }, { slot: 'deco.lamp', x: 72.5, y: 11 }, { slot: 'deco.mushroom', x: 102, y: 11 }, { slot: 'deco.lamp', x: 110, y: 11 },
     ],
     secrets: [{ id: 'ruined_arch', prop: 'ruined_arch', x: 65, y: 11, to: 'canopy_sanctum', arriveX: 4 }],
@@ -589,8 +593,8 @@ export const AREAS: Record<string, AreaGeometry> = {
     safe: false,
     spawnX: 4 * 32,
     water: [{ x: 40, w: 21, kind: 'bog', lift: 5 }], // v0.5.69: lift 12 -> 5 (ankle height). v0.5.63: the bog from Whisperwood, with a low surface (wading, toads on top)
+    // v0.5.99: the three low stepping boughs (y 1.5 at 28 / 70 / 100) are gone: they sliced through the oaks, the Hero and the wolves
     platforms: [
-      { x: 28, y: 1.5, w: 11.25 }, { x: 70, y: 1.5, w: 11.25 }, { x: 100, y: 1.5, w: 11.25 },
       { x: 12, y: 5, w: 16.25 }, { x: 46, y: 5, w: 18.75 }, { x: 84, y: 5, w: 16.25 },
       { x: 50, y: 9, w: 21.25 }, { x: 88, y: 9, w: 13.75 },
     ],
@@ -602,7 +606,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     decor: [
       { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 10 }, { slot: 'deco.mushroom', x: 22 }, { slot: 'deco.old_tree', x: 36 }, { slot: 'deco.reeds', x: 44 }, { slot: 'deco.reeds', x: 58 }, { slot: 'deco.fern', x: 66 },
       { slot: 'deco.old_tree', x: 76 }, { slot: 'deco.mushroom', x: 94 }, { slot: 'deco.dead_tree', x: 112 },
-      { slot: 'deco.fern', x: 20, y: 5 }, { slot: 'deco.mushroom', x: 56, y: 5 }, { slot: 'deco.fern', x: 60, y: 9 }, { slot: 'deco.old_tree', x: 92, y: 9 },
+      { slot: 'deco.fern', x: 20, y: 5 }, { slot: 'deco.mushroom', x: 56, y: 5 }, { slot: 'deco.fern', x: 60, y: 9 }, { slot: 'deco.mushroom', x: 93, y: 9 }, { slot: 'deco.fern', x: 98, y: 9 }, // v0.5.99: no oak on the thin y 9 bough
     ],
     npcs: [],
     portals: [{ x: 1, dir: 'south', arriveX: 21.5 }, { x: 118, dir: 'east', arriveX: 3 }], // v0.5.63: east gate to the Shrine Camp (then the Forest Shrine)
@@ -619,7 +623,8 @@ export const AREAS: Record<string, AreaGeometry> = {
   // v0.5.39: the Forest Shrine (was the unbuilt Meadow Shrine), east of the Veil Glade. A mossy clearing with an old shrine: Frost Moths on the floor
   // and low boughs, Wraiths by the shrine steps, one or two Old Stumps in the clearing. Two bough tiers (5, 9) by vine / rope.
   forest_shrine: {
-    widthTiles: 96,
+    // v0.5.99: 96 -> 72 tiles. The far east bough (70-86) and the empty floor past it are cut; the east end is a small clearing under an oak.
+    widthTiles: 72,
     heightTiles: 14,
     sky: 0x587a78,
     ground: 'moss',
@@ -628,26 +633,29 @@ export const AREAS: Record<string, AreaGeometry> = {
     kit: 'whisperwood',
     safe: false,
     spawnX: 4 * 32,
-    platforms: [{ x: 10, y: 5, w: 16.25 }, { x: 40, y: 5, w: 18.75 }, { x: 70, y: 5, w: 16.25 }, { x: 46, y: 9, w: 13.75 }],
+    platforms: [{ x: 10, y: 5, w: 16.25 }, { x: 40, y: 5, w: 18.75 }, { x: 46, y: 9, w: 13.75 }],
     climbs: [
-      { x: 12, y0: 0, y1: 5, kind: 'vine' }, { x: 42, y0: 0, y1: 5, kind: 'vine' }, { x: 84, y0: 0, y1: 5, kind: 'rope' },
+      { x: 12, y0: 0, y1: 5, kind: 'vine' }, { x: 42, y0: 0, y1: 5, kind: 'vine' },
       { x: 50, y0: 5, y1: 9, kind: 'rope' },
       // v0.5.39: second climb at the far end of each long platform (two-sided access)
-      { x: 24, y0: 0, y1: 5, kind: 'rope' }, { x: 56, y0: 0, y1: 5, kind: 'rope' }, { x: 72, y0: 0, y1: 5, kind: 'vine' },
-      { x: 56, y0: 5, y1: 9, kind: 'vine' },
+      { x: 24, y0: 0, y1: 5, kind: 'rope' }, { x: 56, y0: 0, y1: 5, kind: 'rope' },
+      // v0.5.99: the 5 -> 9 chain at x 56 is gone: it hung straight on from the ground chain below it and read as one doubled chain
     ],
     decor: [
-      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 9 }, { slot: 'deco.fern', x: 20 }, { slot: 'deco.mushroom', x: 30 }, { slot: 'deco.lamp', x: 47 },
-      { slot: 'deco.old_tree', x: 64 }, { slot: 'deco.fern', x: 76 }, { slot: 'deco.mushroom', x: 90 },
-      { slot: 'deco.fern', x: 18, y: 5 }, { slot: 'deco.lamp', x: 44, y: 5 }, { slot: 'deco.mushroom', x: 54, y: 5 }, { slot: 'deco.fern', x: 78, y: 5 }, { slot: 'deco.lamp', x: 55, y: 9 },
+      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 7 }, { slot: 'deco.fern', x: 20 }, { slot: 'deco.mushroom', x: 27.5 },
+      // v0.5.99: the altar's setting: a lamp on each side, ferns and stones at its foot (the lamp from x 47 moved here)
+      { slot: 'deco.fern', x: 30.5 }, { slot: 'deco.lamp', x: 32.3 }, { slot: 'deco.lamp', x: 37.7 }, { slot: 'deco.rocks', x: 39.2 },
+      { slot: 'deco.fern', x: 48 }, { slot: 'deco.old_tree', x: 64 }, { slot: 'deco.mushroom', x: 68.5 },
+      { slot: 'deco.fern', x: 18, y: 5 }, { slot: 'deco.lamp', x: 44, y: 5 }, { slot: 'deco.mushroom', x: 54, y: 5 }, { slot: 'deco.lamp', x: 55, y: 9 },
     ],
-    // v0.5.43: the mossy altar, inspected for The Cold Shrine (E / Up); clear of the ladders (12/24/42/56/72/84), lamp (47) and mushroom (30)
+    // v0.5.43: the mossy altar, inspected for The Cold Shrine (E / Up); clear of the ladders (12/24/42/56) and its two lamps
     secrets: [{ id: 'cold_altar', prop: 'forest_shrine_altar', x: 35 }],
     npcs: [],
     portals: [{ x: 1, dir: 'west', arriveX: 36.5 }], // v0.5.63: back to the Shrine Camp
     spawnZones: {
-      frost_moth: [{ x: [12, 26], y: 5, n: 1 }, { x: [72, 86], y: 5, n: 1 }, { x: [8, 90], n: 4 }],
-      wraith: [{ x: [42, 58], y: 5, n: 1 }, { x: [30, 80], n: 1 }], // v0.5.63: fewer Wraiths, no Old Stump. v0.5.74: none until the altar is relit (see shrine.ts)
+      // v0.5.99: 6 -> 9 Frost Moths on the smaller map (one more on the west bough, one on the high bough, one more on the floor)
+      frost_moth: [{ x: [12, 26], y: 5, n: 2 }, { x: [42, 58], y: 5, n: 1 }, { x: [47, 59], y: 9, n: 1 }, { x: [8, 70], n: 5 }],
+      wraith: [{ x: [42, 58], y: 5, n: 1 }, { x: [30, 68], n: 1 }], // v0.5.63: fewer Wraiths, no Old Stump. v0.5.74: none until the altar is relit (see shrine.ts)
     },
   },
 

@@ -23,7 +23,7 @@ export const RECIPES: Recipe[] = tab<Row>('forge_recipes').map((r) => ({
 /** Torin shows his forge recipes only after the Hides for the Forge quest. */
 export const forgeOpen = (p: PlayerData): boolean => isDone(p, FORGE_LINE);
 
-/** v0.5.96 (#274): finishing Hides for the Forge makes the next piece free (once): no Copper, no materials; the level still counts. */
+/** v0.5.101 (#274): finishing Hides for the Forge makes the next piece free (once): no Copper, no materials; the level still counts. */
 export const FREE_FLAG = 'forge_free';
 export const freeForge = (p: PlayerData): boolean => !!p.questFlags?.[FREE_FLAG];
 export function grantFreeForge(p: PlayerData): void { p.questFlags ??= {}; p.questFlags[FREE_FLAG] = true; }
@@ -44,7 +44,7 @@ export function craft(p: PlayerData, id: string): string | null {
   const plan = planFor(p, id);
   if (!plan) return 'No such recipe';
   if (!plan.levelOk) return `Needs level ${plan.recipe.level}`;
-  if (plan.free) { // v0.5.96: Torin's thanks for the pattern book
+  if (plan.free) { // v0.5.101: Torin's thanks for the pattern book
     if (!canCarry(p, plan.recipe.itemId, true)) return 'Your bag is full';
     p.questFlags[FREE_FLAG] = false;
     addGear(p, makeGear(plan.recipe.itemId, { mode: 'random' }));

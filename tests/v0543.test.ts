@@ -96,7 +96,7 @@ describe('v0.5.43 quests', () => {
     talk(p, 'orion');
     expect(Q.isDone(p, 'ql_warning_east')).toBe(true);
   });
-  it('v0.5.96: Cloaks for the Pass opens at Lv 10 and pays the Wayfarer\'s Coat, made from the fleece the Hero brings', () => {
+  it('v0.5.101: Cloaks for the Pass opens at Lv 10 and pays the Wayfarer\'s Coat, made from the fleece the Hero brings', () => {
     const { p } = freshHero();
     p.level = 10;
     p.questLog = { ql_sol_welcome: { step: 4, done: true } };
