@@ -5,6 +5,9 @@ One section per release, newest first. The full write-up of each release is `doc
 ## v0.5.77
 - Alder Chapel (issue #203): Shrine Camp shows as the Alder Chapel (id `shrine_camp` kept). Chapel, lantern post, votive shelf, flagstones and offering table replace the tent and campfire, with flickering candles and a swaying bell. The art loads only in this area. Redrawn Shrine Keeper rig and portraits; she stands by the chapel door facing west. The Cold Altar pages tell the chapel's lore with no key prompts. Lore docs added. See docs/v0.5.77.md.
 
+## v0.5.76
+- Small fixes (issue #198): camp "Briar Trail" signpost removed; Frost Moth no longer drops Dust; Mire Toad throat overlay removed (it was left behind on death) and Wisp glow fades on rig deaths; no key prompts in dialogue; smaller coins on shop tiles; Cracked Bank Stone / Smoldering Scale are plain junk that sells for 5c at any vendor once their line has started or finished (old saves included); Briar Staff 1 Silver, Book of a Hero 2 Silver and one per shop, ever; three more Shrine Wisps on the Veil Glade's top boughs; Shrine Wisp Prayer Candle 10% -> 25%. See docs/v0.5.76.md.
+
 ## v0.5.75
 - Rage, Dig In, Mana Shield redesign (issue #193): Rage +15/20/24/27/30% ATK and -10% DEF; Dig In +15/20/24/27/30% DEF and 30-70% less knockback; Mana Shield is a shield of 25/30/35/42/50% of max MP (30s). Max rank 5 for every skill (ranks 6-10 recipes removed, rank-10 rares moved to rank 5, old saves clamped). Dig In and Soul Drain now follow Rage. See docs/v0.5.75.md.
 

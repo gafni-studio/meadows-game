@@ -1,6 +1,6 @@
 {
   "tab": "quest_dialogue",
-  "note": "v0.5.77: The Cold Altar pages carry the Alder Chapel lore (woodcutters, ring and wax, wisp candles, warm floor, records that never name the guardian); no key prompts. NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.  v0.5.43: pages for Silk in the Veil, The Cold Shrine, Carry the Warning East and the four Solhaven side quests.",
+  "note": "v0.5.77: The Cold Altar pages carry the Alder Chapel lore (woodcutters, ring and wax, wisp candles, warm floor, records that never name the guardian). NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.  v0.5.43: pages for Silk in the Veil, The Cold Shrine, Carry the Warning East and the four Solhaven side quests.  v0.5.76: no key prompts in dialogue (Cold Shrine altar pages, Hunter Path turn-in); pages stay story-only.",
   "columns": [
     "key",
     "lines"
@@ -506,7 +506,7 @@
         "Ten. That is a hunter's count.",
         "This is the Hunter Path. I am teaching it to you now: how to find more of what the wood gives.",
         "Tracking reads the signs of Nature, Elemental and Spiritual things, and raises their drop rates. Hunter's Luck gives every kill a second chance at a drop.",
-        "Open Skills (K) and spend copper and materials. Each rank is trained at once."
+        "Train it whenever you like with copper and materials. Each rank comes to you at once."
       ]
     },
     {
