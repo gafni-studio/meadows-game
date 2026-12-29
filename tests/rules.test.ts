@@ -442,15 +442,17 @@ describe('v0.5.21c economy', () => {
   it('skill training never costs copper_coin', () => {
     for (const id of Object.keys(DB.skills)) for (let r = 1; r <= 10; r++) expect(Sk.nextCost(id, r).some((c) => c.itemId === 'copper_coin')).toBe(false);
   });
-  it('gear sell price: +30c per upgrade, magic and unique tiers', async () => {
-    const { vendorBuyPrice } = await import('../src/data/db');
+  it('v0.5.91: gear sells for half its gear-level value; upgrade, magic and unique premiums scale with level', async () => {
+    const { vendorBuyPrice, gearValue } = await import('../src/data/db');
+    const V = await import('../src/data/gearValue');
     const base = vendorBuyPrice('meadow_blade')!;
     const mk = (o: object) => ({ upgrade: 0, magic: false, affixes: [] as unknown[], ...o });
-    expect(vendorBuyPrice('meadow_blade')).toBe(base);
-    expect(vendorBuyPrice('meadow_blade', mk({ upgrade: 3 }))).toBe(base + 90);
-    expect(vendorBuyPrice('meadow_blade', mk({ magic: true, affixes: [1] }))).toBe(Math.max(base, 120));
-    expect(vendorBuyPrice('meadow_blade', mk({ magic: true, affixes: [1, 2], upgrade: 1 }))).toBe(Math.max(base, 200) + 30);
-    expect(vendorBuyPrice('moss_woven_mantle', mk({}))).toBe(800);
+    expect(base).toBe(Math.floor(gearValue('meadow_blade')! / 2));
+    expect(vendorBuyPrice('meadow_blade', mk({ upgrade: 3 }))).toBe(base + 3 * V.upgradeBonus(3));
+    expect(V.upgradeBonus(1)).toBeLessThan(20); // below the Copper the step cost
+    expect(vendorBuyPrice('meadow_blade', mk({ magic: true, affixes: [1, 2] }))).toBe(base + V.magicPremium(3, 2));
+    expect(vendorBuyPrice('moss_woven_mantle', mk({}))).toBe(Math.floor(gearValue('moss_woven_mantle')! / 2) + V.uniquePremium(7));
+    expect(vendorBuyPrice('starter_vest')).toBe(1); // token price
   });
   it('v0.5.75: Rage is +15/20/24/27/30% attack and a fixed -10% defense', () => {
     expect(Sk.RAGE_ATK_PCT).toEqual([10, 12, 14, 16, 18]);
@@ -481,7 +483,7 @@ describe('v0.5.29 Whisperwood Camp, Briar Trail, Shrine Camp', () => {
   it('Bramble sells the Leather set at about 200c; Mara never does; any vendor buys it back at half (issue #237)', async () => {
     const { shopPrice, vendorBuyPrice } = await import('../src/data/db');
     for (const id of ['leather_cap', 'leather_vest', 'leather_pants', 'leather_gloves', 'leather_boots']) {
-      expect(shopPrice(id, 'bramble'), id).toBe({ leather_vest: 450, leather_pants: 300 }[id] ?? 200);
+      expect(shopPrice(id, 'bramble'), id).toBe({ leather_vest: 380, leather_pants: 280, leather_cap: 220 }[id] ?? 200); // v0.5.91: gear-level value
       expect(shopPrice(id), id).toBeNull();
       expect(vendorBuyPrice(id), id).toBe(shopPrice(id, 'bramble')! / 2);
     }

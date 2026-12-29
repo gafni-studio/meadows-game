@@ -1,12 +1,11 @@
 {
   "tab": "gear_upgrades",
-  "note": "v0.5.45: Calden's upgrade costs smoothed (copper 20 / 45 / 90 / 160 / 260, Essence 2-12, second material from +3); gains unchanged. v0.5.27: each step needs Copper, mat_a / mat_b (the piece's own two materials, gear_upgrade_mats) and Essence (Nature / Elemental / Spirit for family pieces and Uniques, Monster Essence otherwise). Gains: weapon +1 damage per level; armor +1 defense at +2 and +5. Always succeeds.",
+  "note": "v0.5.91: recipes are generated per piece from its gear level (systems/upgradeRecipe.ts); gear_upgrade_mats is gone. copper and essence are the Lv 1 numbers, x(1 + 0.15 x (level - 1)); effort is the kill budget per step at Lv 1, x(1 + 0.25 x (level - 1)), armor 75%. v0.5.45: Calden's upgrade costs smoothed (copper 20 / 45 / 90 / 160 / 260, Essence 2-12, second material from +3); gains unchanged. v0.5.27: each step needs Copper, mat_a / mat_b (the piece's own two materials, gear_upgrade_mats) and Essence (Nature / Elemental / Spirit for family pieces and Uniques, Monster Essence otherwise). Gains: weapon +1 damage per level; armor +1 defense at +2 and +5. Always succeeds.",
   "columns": [
     "to_level",
     "copper",
-    "mat_a",
-    "mat_b",
     "essence",
+    "effort",
     "weapon_damage",
     "defense"
   ],
@@ -14,45 +13,40 @@
     {
       "to_level": 1,
       "copper": 20,
-      "mat_a": 3,
-      "mat_b": 0,
       "essence": 2,
+      "effort": 6,
       "weapon_damage": 1,
       "defense": 0
     },
     {
       "to_level": 2,
       "copper": 45,
-      "mat_a": 4,
-      "mat_b": 0,
       "essence": 3,
+      "effort": 9,
       "weapon_damage": 1,
       "defense": 1
     },
     {
       "to_level": 3,
       "copper": 90,
-      "mat_a": 6,
-      "mat_b": 3,
       "essence": 5,
+      "effort": 12,
       "weapon_damage": 1,
       "defense": 0
     },
     {
       "to_level": 4,
       "copper": 160,
-      "mat_a": 8,
-      "mat_b": 4,
       "essence": 8,
+      "effort": 16,
       "weapon_damage": 1,
       "defense": 0
     },
     {
       "to_level": 5,
       "copper": 260,
-      "mat_a": 10,
-      "mat_b": 6,
       "essence": 12,
+      "effort": 22,
       "weapon_damage": 1,
       "defense": 1
     }

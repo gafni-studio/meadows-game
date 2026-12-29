@@ -147,7 +147,6 @@ describe('material families (v0.5.31)', () => {
     for (const id of old) expect(DB.items[id], id).toBeUndefined();
     const used = [...drops.map((d) => d.item_id), ...skillCosts.map((r) => r.material_id), ...passiveCosts.map((r) => r.material_id),
       ...tab<{ input_item_id: string }>('exchange').map((r) => r.input_item_id),
-      ...tab<{ mat_a: string; mat_b: string }>('gear_upgrade_mats').flatMap((r) => [r.mat_a, r.mat_b]),
       ...tab<{ item_id: string }>('gear_materials').map((r) => r.item_id)];
     expect(used.filter((id) => !DB.items[id])).toEqual([]);
   });

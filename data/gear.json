@@ -1,8 +1,9 @@
 {
   "tab": "gear",
-  "note": "v0.5.44: Pilgrim's Blade (23), Pilgrim's Vest (6), Amber Charm (3, gloves slot). v0.5.34: Antler Crown, Staghorn Blade (uniques); Magic Sword and Quarterstaff (hybrid: weapon damage + magic attack). v0.5.21: class_id is \"any\" on every row (no class locks). NOTE: item_id is a foreign key to items.id (item_type = gear). v0.1.2-gear: defense and weapon_damage are the typical (mid) values; defense_min/max and weapon_damage_min/max are rolled per dropped or bought instance and stored on the item (gear does not stack). A magic roll (~1/12 of gear drops) adds a prefix and 1-2 extra bonuses — see assumptions.MAGIC. Category infusion is later (Pitch Book B-003). Balance: at level 1 with 0 points, a mid-roll Meadows drop set (Meadow Blade 14×1.15 + Hide armor def 10) is about +45% attack and ~55% less damage taken from a Crow vs basic (Wooden Sword, no armor). Cloth is a weaker shop stepping-stone (mid def 6). Skill training remains the main power-up. Steel is ultra-rare. v0.1.2-descs: `desc` is player-facing flavor (no rolled ranges — those are shown as stats).  v0.2.6: shop gear is fixed (min = max): full cloth set is Defense 6, Short Sword weapon damage 13.  v0.4.9: Starter set (defense 0, any class).  v0.5.12: ten Unique gear rows (class_id any, unique: true, bonuses: {crit, hp, mp, mpRegen, def, nature, elemental}); no magic rolls.  v0.5.13: optional `family` (nature / elemental / spiritual) drives synergies and upgrade materials.  v0.5.27: magic_attack (fixed, spells only; absent = 0). Wands/staffs: low weapon_damage (~40% of the old value), old value moved to magic_attack. v0.5.33: Briar Staff (INT 7). v0.5.36: three quest-reward uniques (no drop row).",
+  "note": "v0.5.91: `level` = internal gear level (the player level the piece is meant for, never shown); drives upgrade recipes (systems/upgradeRecipe.ts), buy / sell value (data/gearValue.ts) and the drop pass. v0.5.44: Pilgrim's Blade (23), Pilgrim's Vest (6), Amber Charm (3, gloves slot). v0.5.34: Antler Crown, Staghorn Blade (uniques); Magic Sword and Quarterstaff (hybrid: weapon damage + magic attack). v0.5.21: class_id is \"any\" on every row (no class locks). NOTE: item_id is a foreign key to items.id (item_type = gear). v0.1.2-gear: defense and weapon_damage are the typical (mid) values; defense_min/max and weapon_damage_min/max are rolled per dropped or bought instance and stored on the item (gear does not stack). A magic roll (~1/12 of gear drops) adds a prefix and 1-2 extra bonuses — see assumptions.MAGIC. Category infusion is later (Pitch Book B-003). Balance: at level 1 with 0 points, a mid-roll Meadows drop set (Meadow Blade 14×1.15 + Hide armor def 10) is about +45% attack and ~55% less damage taken from a Crow vs basic (Wooden Sword, no armor). Cloth is a weaker shop stepping-stone (mid def 6). Skill training remains the main power-up. Steel is ultra-rare. v0.1.2-descs: `desc` is player-facing flavor (no rolled ranges — those are shown as stats).  v0.2.6: shop gear is fixed (min = max): full cloth set is Defense 6, Short Sword weapon damage 13.  v0.4.9: Starter set (defense 0, any class).  v0.5.12: ten Unique gear rows (class_id any, unique: true, bonuses: {crit, hp, mp, mpRegen, def, nature, elemental}); no magic rolls.  v0.5.13: optional `family` (nature / elemental / spiritual) drives synergies and upgrade materials.  v0.5.27: magic_attack (fixed, spells only; absent = 0). Wands/staffs: low weapon_damage (~40% of the old value), old value moved to magic_attack. v0.5.33: Briar Staff (INT 7). v0.5.36: three quest-reward uniques (no drop row).",
   "columns": [
     "item_id",
+    "level",
     "slot",
     "class_id",
     "required_stat",
@@ -24,6 +25,7 @@
   "rows": [
     {
       "item_id": "wooden_sword",
+      "level": 1,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "STR",
@@ -40,6 +42,7 @@
     },
     {
       "item_id": "worn_staff",
+      "level": 1,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "INT",
@@ -57,6 +60,7 @@
     },
     {
       "item_id": "rusty_dagger",
+      "level": 1,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "AGI",
@@ -73,6 +77,7 @@
     },
     {
       "item_id": "cloth_cap",
+      "level": 1,
       "slot": "head",
       "class_id": "any",
       "required_stat": null,
@@ -89,6 +94,7 @@
     },
     {
       "item_id": "cloth_tunic",
+      "level": 1,
       "slot": "torso",
       "class_id": "any",
       "required_stat": null,
@@ -105,6 +111,7 @@
     },
     {
       "item_id": "cloth_pants",
+      "level": 1,
       "slot": "legs",
       "class_id": "any",
       "required_stat": null,
@@ -121,6 +128,7 @@
     },
     {
       "item_id": "cloth_shoes",
+      "level": 1,
       "slot": "boots",
       "class_id": "any",
       "required_stat": null,
@@ -137,6 +145,7 @@
     },
     {
       "item_id": "cloth_gloves",
+      "level": 1,
       "slot": "gloves",
       "class_id": "any",
       "required_stat": null,
@@ -153,6 +162,7 @@
     },
     {
       "item_id": "leather_cap",
+      "level": 6,
       "slot": "head",
       "class_id": "any",
       "required_stat": "STR",
@@ -169,6 +179,7 @@
     },
     {
       "item_id": "leather_vest",
+      "level": 6,
       "slot": "torso",
       "class_id": "any",
       "required_stat": "STR",
@@ -185,6 +196,7 @@
     },
     {
       "item_id": "leather_pants",
+      "level": 6,
       "slot": "legs",
       "class_id": "any",
       "required_stat": "STR",
@@ -201,6 +213,7 @@
     },
     {
       "item_id": "leather_boots",
+      "level": 6,
       "slot": "boots",
       "class_id": "any",
       "required_stat": "STR",
@@ -217,6 +230,7 @@
     },
     {
       "item_id": "leather_gloves",
+      "level": 6,
       "slot": "gloves",
       "class_id": "any",
       "required_stat": "STR",
@@ -233,6 +247,7 @@
     },
     {
       "item_id": "steel_sword",
+      "level": 7,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "STR",
@@ -249,6 +264,7 @@
     },
     {
       "item_id": "steel_staff",
+      "level": 8,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "INT",
@@ -266,6 +282,7 @@
     },
     {
       "item_id": "steel_dagger",
+      "level": 7,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "AGI",
@@ -282,6 +299,7 @@
     },
     {
       "item_id": "meadow_blade",
+      "level": 3,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "STR",
@@ -299,6 +317,7 @@
     },
     {
       "item_id": "grove_staff",
+      "level": 3,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "INT",
@@ -316,6 +335,7 @@
     },
     {
       "item_id": "bone_knife",
+      "level": 3,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "AGI",
@@ -332,6 +352,7 @@
     },
     {
       "item_id": "hide_cap",
+      "level": 3,
       "slot": "head",
       "class_id": "any",
       "required_stat": "STR",
@@ -349,6 +370,7 @@
     },
     {
       "item_id": "hide_vest",
+      "level": 3,
       "slot": "torso",
       "class_id": "any",
       "required_stat": "STR",
@@ -366,6 +388,7 @@
     },
     {
       "item_id": "hide_pants",
+      "level": 3,
       "slot": "legs",
       "class_id": "any",
       "required_stat": "STR",
@@ -383,6 +406,7 @@
     },
     {
       "item_id": "hide_boots",
+      "level": 3,
       "slot": "boots",
       "class_id": "any",
       "required_stat": "STR",
@@ -400,6 +424,7 @@
     },
     {
       "item_id": "hide_gloves",
+      "level": 3,
       "slot": "gloves",
       "class_id": "any",
       "required_stat": "STR",
@@ -417,6 +442,7 @@
     },
     {
       "item_id": "linen_cap",
+      "level": 3,
       "slot": "head",
       "class_id": "any",
       "required_stat": "INT",
@@ -433,6 +459,7 @@
     },
     {
       "item_id": "linen_vest",
+      "level": 3,
       "slot": "torso",
       "class_id": "any",
       "required_stat": "INT",
@@ -449,6 +476,7 @@
     },
     {
       "item_id": "linen_pants",
+      "level": 3,
       "slot": "legs",
       "class_id": "any",
       "required_stat": "INT",
@@ -465,6 +493,7 @@
     },
     {
       "item_id": "linen_boots",
+      "level": 3,
       "slot": "boots",
       "class_id": "any",
       "required_stat": "INT",
@@ -481,6 +510,7 @@
     },
     {
       "item_id": "linen_gloves",
+      "level": 3,
       "slot": "gloves",
       "class_id": "any",
       "required_stat": "INT",
@@ -497,6 +527,7 @@
     },
     {
       "item_id": "trail_cap",
+      "level": 3,
       "slot": "head",
       "class_id": "any",
       "required_stat": "AGI",
@@ -513,6 +544,7 @@
     },
     {
       "item_id": "trail_vest",
+      "level": 3,
       "slot": "torso",
       "class_id": "any",
       "required_stat": "AGI",
@@ -529,6 +561,7 @@
     },
     {
       "item_id": "trail_pants",
+      "level": 3,
       "slot": "legs",
       "class_id": "any",
       "required_stat": "AGI",
@@ -545,6 +578,7 @@
     },
     {
       "item_id": "trail_boots",
+      "level": 3,
       "slot": "boots",
       "class_id": "any",
       "required_stat": "AGI",
@@ -561,6 +595,7 @@
     },
     {
       "item_id": "trail_gloves",
+      "level": 3,
       "slot": "gloves",
       "class_id": "any",
       "required_stat": "AGI",
@@ -577,6 +612,7 @@
     },
     {
       "item_id": "stone_club",
+      "level": 5,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "STR",
@@ -594,6 +630,7 @@
     },
     {
       "item_id": "short_sword",
+      "level": 1,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "STR",
@@ -610,6 +647,7 @@
     },
     {
       "item_id": "club",
+      "level": 1,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": null,
@@ -626,6 +664,7 @@
     },
     {
       "item_id": "starter_bandana",
+      "level": 1,
       "slot": "head",
       "class_id": "any",
       "required_stat": null,
@@ -642,6 +681,7 @@
     },
     {
       "item_id": "starter_vest",
+      "level": 1,
       "slot": "torso",
       "class_id": "any",
       "required_stat": null,
@@ -658,6 +698,7 @@
     },
     {
       "item_id": "starter_pants",
+      "level": 1,
       "slot": "legs",
       "class_id": "any",
       "required_stat": null,
@@ -674,6 +715,7 @@
     },
     {
       "item_id": "starter_boots",
+      "level": 1,
       "slot": "boots",
       "class_id": "any",
       "required_stat": null,
@@ -690,6 +732,7 @@
     },
     {
       "item_id": "starter_gloves",
+      "level": 1,
       "slot": "gloves",
       "class_id": "any",
       "required_stat": null,
@@ -706,6 +749,7 @@
     },
     {
       "item_id": "mole_claw_knife",
+      "level": 4,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "AGI",
@@ -727,6 +771,7 @@
     },
     {
       "item_id": "bullhide_girdle",
+      "level": 7,
       "slot": "legs",
       "class_id": "any",
       "required_stat": "any",
@@ -748,6 +793,7 @@
     },
     {
       "item_id": "sprite_stone_staff",
+      "level": 4,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "INT",
@@ -770,6 +816,7 @@
     },
     {
       "item_id": "ember_carapace",
+      "level": 5,
       "slot": "torso",
       "class_id": "any",
       "required_stat": "any",
@@ -792,6 +839,7 @@
     },
     {
       "item_id": "spark_touched_wand",
+      "level": 5,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "INT",
@@ -815,6 +863,7 @@
     },
     {
       "item_id": "moss_woven_mantle",
+      "level": 7,
       "slot": "torso",
       "class_id": "any",
       "required_stat": "any",
@@ -836,6 +885,7 @@
     },
     {
       "item_id": "mire_hide_boots",
+      "level": 8,
       "slot": "boots",
       "class_id": "any",
       "required_stat": "any",
@@ -857,6 +907,7 @@
     },
     {
       "item_id": "wisp_thread_cowl",
+      "level": 5,
       "slot": "head",
       "class_id": "any",
       "required_stat": "any",
@@ -878,6 +929,7 @@
     },
     {
       "item_id": "shrine_light_charm",
+      "level": 7,
       "slot": "head",
       "class_id": "any",
       "required_stat": "INT",
@@ -900,6 +952,7 @@
     },
     {
       "item_id": "antler_greatclub",
+      "level": 10,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "STR",
@@ -922,6 +975,7 @@
     },
     {
       "item_id": "oak_wand",
+      "level": 3,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "INT",
@@ -940,6 +994,7 @@
     },
     {
       "item_id": "ember_wand",
+      "level": 5,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "INT",
@@ -958,6 +1013,7 @@
     },
     {
       "item_id": "elder_staff",
+      "level": 7,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "INT",
@@ -976,6 +1032,7 @@
     },
     {
       "item_id": "greatsword",
+      "level": 7,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "STR",
@@ -992,6 +1049,7 @@
     },
     {
       "item_id": "double_axe",
+      "level": 8,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "STR",
@@ -1008,6 +1066,7 @@
     },
     {
       "item_id": "briar_staff",
+      "level": 9,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "INT",
@@ -1025,6 +1084,7 @@
     },
     {
       "item_id": "antler_crown",
+      "level": 10,
       "slot": "head",
       "class_id": "any",
       "required_stat": "any",
@@ -1047,6 +1107,7 @@
     },
     {
       "item_id": "staghorn_blade",
+      "level": 10,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "STR",
@@ -1069,6 +1130,7 @@
     },
     {
       "item_id": "magic_sword",
+      "level": 10,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "any",
@@ -1086,6 +1148,7 @@
     },
     {
       "item_id": "quarterstaff",
+      "level": 9,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "any",
@@ -1103,6 +1166,7 @@
     },
     {
       "item_id": "lantern_circlet",
+      "level": 9,
       "slot": "head",
       "class_id": "any",
       "required_stat": "any",
@@ -1125,6 +1189,7 @@
     },
     {
       "item_id": "glowlight_mantle",
+      "level": 8,
       "slot": "torso",
       "class_id": "any",
       "required_stat": "SPI",
@@ -1147,6 +1212,7 @@
     },
     {
       "item_id": "wardens_grip",
+      "level": 9,
       "slot": "gloves",
       "class_id": "any",
       "required_stat": "any",
@@ -1169,6 +1235,7 @@
     },
     {
       "item_id": "sunstone_blade",
+      "level": 11,
       "slot": "weapon",
       "class_id": "any",
       "required_stat": "STR",
@@ -1185,6 +1252,7 @@
     },
     {
       "item_id": "sunstone_vest",
+      "level": 11,
       "slot": "torso",
       "class_id": "any",
       "required_stat": "STR",
@@ -1201,6 +1269,7 @@
     },
     {
       "item_id": "amber_charm",
+      "level": 12,
       "slot": "gloves",
       "class_id": "any",
       "required_stat": "any",

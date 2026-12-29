@@ -1,6 +1,6 @@
 /**
- * v0.5.13: gear upgrades (+1..+5, Calden) and gear-family synergies. All numbers live in
- * data/gear_upgrades.json, gear_materials.json and gear_synergies.json; Gear.ts owns the instance.
+ * v0.5.13: gear upgrades (+1..+5, Calden) and gear-family synergies. Gains live in data/gear_upgrades.json, synergies in
+ * gear_synergies.json; Gear.ts owns the instance. v0.5.91: each piece's costs are generated from its gear level (upgradeRecipe.ts).
  * Upgrades never roll: they add a capped flat bonus on top of the rolled stats (affixes, Unique bonuses
  * and the stat multiplier are untouched).
  */
@@ -8,14 +8,12 @@ import { DB, tab, GearFamily } from '../data/db';
 import type { GearInstance } from './Gear';
 import type { PlayerData } from './Player';
 import { equippedGear, owned, removeItem } from './Player';
+import { pay, walletCopper } from './currency';
+import { STEPS, recipeFor, type StepRow } from './upgradeRecipe';
 
-export interface UpgradeStep { to_level: number; copper: number; mat_a: number; mat_b: number; essence: number; weapon_damage: number; defense: number }
-interface PieceMats { item_id: string; mat_a: string; mat_b: string }
+export type UpgradeStep = StepRow;
 export interface Synergy { family: GearFamily; pieces: number; stat: 'hp' | 'mp' | 'mpRegen' | 'nature' | 'elemental'; value: number; label: string }
 
-const STEPS = tab<UpgradeStep>('gear_upgrades').sort((a, b) => a.to_level - b.to_level);
-const MATS = Object.fromEntries(tab<PieceMats>('gear_upgrade_mats').map((m) => [m.item_id, m]));
-const ESSENCE: Record<string, string> = { nature: 'nature_essence', elemental: 'elemental_essence', spiritual: 'spirit_essence' };
 const itemName = (id: string) => DB.items[id]?.name ?? id;
 const SYNERGIES = tab<Synergy>('gear_synergies');
 export const MAX_UPGRADE = STEPS[STEPS.length - 1].to_level;
@@ -50,26 +48,22 @@ export function cannotUpgrade(g: GearInstance): string | null {
 export interface CostLine { id: string; name: string; have: number; need: number; ok: boolean }
 export interface Plan { to: number; copper: number; copperOk: boolean; lines: CostLine[]; take: Record<string, number>; ok: boolean }
 
-/** v0.5.27: what the next step costs. Like skill upgrades: the piece's own two materials (gear_upgrade_mats) plus Essence
- *  (family Essence for Nature / Elemental / Spiritual pieces and Uniques, Monster Essence otherwise). */
+/** v0.5.91: what the next step costs: the piece's generated recipe (Copper, two commons, an uncommon from +3 on Lv 4+ gear,
+ *  and Essence: family Essence for Nature / Elemental / Spiritual pieces and Uniques, Monster Essence otherwise).
+ *  Silver in the wallet counts, as in shops. */
 export function planFor(p: PlayerData, g: GearInstance): Plan | null {
   const to = levelOf(g) + 1;
-  const step = stepTo(to);
-  if (!step || cannotUpgrade(g)) return null;
-  const d = DB.gear[g.itemId];
-  const mats = MATS[g.itemId];
-  const need: [string, number][] = [];
-  if (mats) { need.push([mats.mat_a, step.mat_a], [mats.mat_b, step.mat_b]); }
-  need.push([ESSENCE[d.family ?? ''] ?? 'monster_essence', step.essence]);
+  if (!stepTo(to) || cannotUpgrade(g)) return null;
+  const step = recipeFor(g.itemId).steps.find((s) => s.to === to)!;
   const take: Record<string, number> = {};
   const lines: CostLine[] = [];
-  for (const [id, n] of need) {
+  for (const [id, n] of step.lines) {
     if (n <= 0) continue;
     const have = owned(p, id);
     take[id] = (take[id] ?? 0) + n;
     lines.push({ id, name: itemName(id), have, need: n, ok: have >= n });
   }
-  const copperOk = p.coins >= step.copper;
+  const copperOk = walletCopper(p) >= step.copper;
   return { to, copper: step.copper, copperOk, lines, take, ok: copperOk && lines.every((l) => l.ok) };
 }
 
@@ -83,7 +77,7 @@ export function upgrade(p: PlayerData, uid: string): string | null {
   if (!plan.copperOk) return `Need ${plan.copper} Copper`;
   const miss = plan.lines.find((l) => !l.ok);
   if (miss) return `Need more ${miss.name}`;
-  p.coins -= plan.copper;
+  if (!pay(p, plan.copper)) return `Need ${plan.copper} Copper`;
   for (const [id, n] of Object.entries(plan.take)) removeItem(p, id, n);
   g.upgrade = plan.to;
   return null;

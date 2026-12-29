@@ -2,6 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import * as P from '../src/systems/Player';
 import * as U from '../src/systems/Upgrade';
+import * as R from '../src/systems/upgradeRecipe';
+import { removeItem } from '../src/systems/Player';
 import { makeGear, displayName } from '../src/systems/Gear';
 import { DB } from '../src/data/db';
 import { freshHero } from './helpers';
@@ -16,20 +18,22 @@ const give = (p: P.PlayerData, id: string, equip = true) => {
 const stock = (p: P.PlayerData, items: Record<string, number>, coins = 1000) => { p.coins = coins; for (const [k, v] of Object.entries(items)) P.addItem(p, k, v); };
 
 describe('Gear upgrades', () => {
-  it('cost steps match the spec and cap at +5', () => {
-    expect([1, 2, 3, 4, 5].map((l) => U.stepTo(l)!.copper)).toEqual([20, 45, 90, 160, 260]);
-    expect(U.stepTo(5)).toMatchObject({ mat_a: 10, mat_b: 6, essence: 12 });
+  it('v0.5.91: Lv 1 steps keep the old Copper / Essence and cap at +5', () => {
+    expect([1, 2, 3, 4, 5].map((l) => R.recipeFor('wooden_sword').steps[l - 1].copper)).toEqual([20, 45, 90, 160, 260]);
+    expect(R.recipeFor('wooden_sword').steps[4].lines.at(-1)).toEqual(['monster_essence', 12]);
     expect(U.stepTo(6)).toBeUndefined();
   });
-  it('weapon +1 damage per level; name shows the level; always succeeds', () => {
+  it('weapon +1 damage per level; name shows the level; always succeeds; Silver counts', () => {
     const { p } = freshHero();
     const w = give(p, 'meadow_blade');
     const before = P.attack(p);
-    stock(p, { metal_scrap: 3, nature_essence: 2 }); // v0.5.27: the piece's own material + family Essence
+    const plan = U.planFor(p, w)!;
+    stock(p, plan.take, 0);
+    p.silver = 1; // v0.5.91: Silver in the wallet pays, as in shops
     expect(U.upgrade(p, w.uid)).toBeNull();
     expect(w.upgrade).toBe(1);
-    expect(p.coins).toBe(980);
-    expect(p.inventory.metal_scrap ?? 0).toBe(0);
+    expect(p.coins + (p.silver ?? 0) * 1000).toBe(1000 - plan.copper);
+    for (const id of Object.keys(plan.take)) expect(p.inventory[id] ?? 0).toBe(0);
     expect(displayName(w)).toBe('Meadow Blade +1');
     expect(P.attack(p)).toBeGreaterThan(before);
     expect(U.weaponBonus({ ...w, upgrade: 5 })).toBe(5);
@@ -43,30 +47,37 @@ describe('Gear upgrades', () => {
     expect(U.cannotUpgrade(makeGear('wooden_sword', { mode: 'mid' }))).toBeNull(); // starter weapons can
     expect(U.cannotUpgrade({ ...v, upgrade: 5 })).toBeTruthy();
   });
-  it('needs Copper, the piece\'s own materials and Essence', () => {
+  it('needs Copper and every line of the recipe', () => {
     const { p } = freshHero();
-    const w = give(p, 'meadow_blade');
-    stock(p, { metal_scrap: 3, nature_essence: 2 }, 5);
+    const w = give(p, 'stone_club');
+    w.upgrade = 2;
+    const plan = U.planFor(p, w)!;
+    expect(plan.lines.length).toBe(4); // Lv 5 +3: two commons, an uncommon, Elemental Essence
+    expect(plan.lines.at(-1)!.id).toBe('elemental_essence');
+    stock(p, plan.take, 5);
     expect(U.upgrade(p, w.uid)).toMatch(/Copper/);
-    p.coins = 100;
-    expect(U.upgrade(p, w.uid)).toBeNull();
-    w.upgrade = 2; // +3 needs 8 Copper Nail + 3 Stone Chunk + 6 Nature Essence
-    stock(p, { metal_scrap: 8, nature_essence: 6 }, 100);
-    expect(U.upgrade(p, w.uid)).toMatch(/Stone/);
-    stock(p, { stone: 3 }, 100);
+    removeItem(p, plan.lines[0].id, 1);
+    p.coins = 1000;
+    expect(U.upgrade(p, w.uid)).toMatch(/Need more/);
+    stock(p, { [plan.lines[0].id]: 1 }, 1000);
     expect(U.upgrade(p, w.uid)).toBeNull();
     expect(w.upgrade).toBe(3);
   });
-  it('v0.5.27: non-family gear takes Monster Essence; every upgradeable piece has two real materials', () => {
-    const { p } = freshHero();
-    const g = give(p, 'club');
-    expect(U.planFor(p, g)!.lines.map((l) => l.id)).toEqual(['fur', 'monster_essence']);
-    for (const id of Object.keys(DB.gear)) {
-      if (id.startsWith('starter_')) continue;
-      const lines = U.planFor(p, makeGear(id, { mode: 'mid', magic: false }));
-      expect(lines, id).toBeTruthy();
-      for (const l of lines!.lines) expect(DB.items[l.id], `${id}: ${l.id}`).toBeTruthy();
+  it('v0.5.91: every upgradeable piece has a gear level and a stable recipe of real, droppable materials', () => {
+    const pool = new Set(R.materialPool().map((m) => m.id));
+    for (const [id, g] of Object.entries(DB.gear)) {
+      expect(g.level, id).toBeGreaterThanOrEqual(1);
+      if (U.cannotUpgrade(makeGear(id, { mode: 'mid', magic: false }))) continue;
+      const r = R.recipeFor(id);
+      const prev: Record<string, number> = {};
+      for (const s of r.steps) for (const [m, n] of s.lines) {
+        if (m !== r.essence) { expect(pool.has(m), `${id}: ${m}`).toBe(true); expect(R.sourceLevel(m), `${id}: ${m}`).toBeLessThanOrEqual(g.level + 1); }
+        expect(n, `${id} +${s.to} ${m}`).toBeGreaterThanOrEqual(prev[m] ?? 1); // never decreases
+        prev[m] = n;
+      }
     }
+    expect(pool.has('metal_scrap')).toBe(false); // no drop source
+    expect(pool.has('training_scroll') || pool.has('hollow_antler')).toBe(false);
   });
   it('level persists in the save; old saves load as +0', () => {
     const { p } = freshHero();

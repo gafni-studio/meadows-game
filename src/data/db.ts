@@ -4,6 +4,8 @@
  * parses the rows. Derived fields (KV `num`, map `spawns` / `links`) are computed here at load, so a
  * hand-edited row never needs a re-export.
  */
+import { gearBuyValue, uniquePremium, magicPremium, upgradeBonus } from './gearValue';
+
 type Row = Record<string, unknown>;
 interface TabFile { tab: string; note: string | null; columns: string[]; rows: Row[] }
 
@@ -60,7 +62,7 @@ export interface MonsterDef {
 }
 export interface DropRow { monster_id: string; item_id: string; drop_rate: number; min_qty: number; max_qty: number; unlock_requirement_id: string | null }
 export interface ShopRow { id: string; vendor?: string; item_id: string; role: 'sell' | 'buy'; price: number | null; currency: string; stock: string; notes: string }
-export interface GearDef { item_id: string; slot: string; class_id: string; required_stat: string | null; required_value: number; stat_multiplier: number; defense: number; weapon_damage: number; /** v0.5.27: fixed Magic Attack of wands and staffs (spells only); missing = 0 */ magic_attack?: number; defense_min?: number; defense_max?: number; weapon_damage_min?: number; weapon_damage_max?: number; description?: string; desc?: string; /** v0.5.12: named monster gear, fixed bonuses, never magic. */ unique?: boolean; bonuses?: Partial<Record<UniqueBonus, number>>; /** v0.5.13: synergy + upgrade-material family. */ family?: GearFamily }
+export interface GearDef { item_id: string; /** v0.5.91: internal gear level (1-12), never shown */ level: number; slot: string; class_id: string; required_stat: string | null; required_value: number; stat_multiplier: number; defense: number; weapon_damage: number; /** v0.5.27: fixed Magic Attack of wands and staffs (spells only); missing = 0 */ magic_attack?: number; defense_min?: number; defense_max?: number; weapon_damage_min?: number; weapon_damage_max?: number; description?: string; desc?: string; /** v0.5.12: named monster gear, fixed bonuses, never magic. */ unique?: boolean; bonuses?: Partial<Record<UniqueBonus, number>>; /** v0.5.13: synergy + upgrade-material family. */ family?: GearFamily }
 export type GearFamily = 'nature' | 'elemental' | 'spiritual'
 export type UniqueBonus = 'crit' | 'hp' | 'mp' | 'mpRegen' | 'def' | 'nature' | 'elemental';
 export interface SkillDef { id: string; class_id: string; name: string; branch: string; type: 'active' | 'buff' | 'passive'; unlock_stage: string; max_rank: number; per_rank_scaling: string | null; scaling_stat: string | null; damage_multiplier: number | null; duration_s: number | null; mp_cost: number; effect: string; description: string; desc?: string; notes?: string; path_id?: string | null; prev_skill_id?: string | null }
@@ -123,17 +125,25 @@ export function buffNumbers(skillId: string): { dealtPct: number; takenPct: numb
   };
 }
 
+/** v0.5.91: a gear piece's buy value from its gear level (data/gearValue.ts). */
+export function gearValue(itemId: string): number | null {
+  const g = DB.gear[itemId];
+  return g ? gearBuyValue(g) : null;
+}
+/** A shop row's price; v0.5.91: gear rows without a fixed price use the gear-level value. */
+const rowPrice = (s: ShopRow): number | null => s.price ?? gearValue(s.item_id);
+
 /** Shop price of an item if Mara sells it. */
 /** v0.5.29: `vendor` picks one shop's row (Mara by default; Bramble has her own rows). Buy-back uses `anyShopPrice` (issue #237). */
 export function shopPrice(itemId: string, vendor = 'mara'): number | null {
   const r = DB.shop.find((s) => s.role === 'sell' && s.item_id === itemId && (s.vendor ?? 'mara') === vendor);
-  return r?.price ?? null;
+  return r ? rowPrice(r) : null;
 }
 
 /** Issue #237: what the item costs in any shop (the highest, should two shops ever differ), or null if no shop sells it. */
 export function anyShopPrice(itemId: string): number | null {
   let best: number | null = null;
-  for (const s of DB.shop) if (s.role === 'sell' && s.item_id === itemId && s.price != null) best = Math.max(best ?? 0, s.price);
+  for (const s of DB.shop) { const v = s.role === 'sell' && s.item_id === itemId ? rowPrice(s) : null; if (v != null) best = Math.max(best ?? 0, v); }
   return best;
 }
 
@@ -141,25 +151,28 @@ export function anyShopPrice(itemId: string): number | null {
  * Vendor buy-back price per npc_shop rules:
  * issue #237: anything a shop sells (any vendor) → 50% of its shop price, at every vendor. Otherwise:
  * misc sellable_only → 100% sell_price; consumables → 50% of shop price (or 50% sell_price);
- * gear → 50% of shop price if listed, else 50% sell_price; materials/currency → not bought.
+ * v0.5.91: gear → 50% of its buy value (shop price, else the gear-level value), shop-bought or dropped;
+ * materials/currency → not bought.
+ * Per piece: + an upgrade bonus per step, and a Unique or magic premium, all scaled by gear level.
  */
-/** v0.5.21c: per-piece price (upgrade +30c/level, magic and unique tiers). */
-const UNIQUE_SELL: Record<string, number> = { moss_woven_mantle: 800, mire_hide_boots: 800, bullhide_girdle: 600, ember_carapace: 600, wisp_thread_cowl: 600, mole_claw_knife: 450, shrine_light_charm: 450 };
 export function vendorBuyPrice(itemId: string, piece?: { upgrade?: number; magic?: boolean; affixes?: unknown[] }): number | null {
   const base0 = vendorBuyPrice0(itemId);
-  if (base0 === null || !piece || DB.items[itemId]?.item_type !== 'gear') return base0;
-  const up = (piece.upgrade ?? 0) * 30;
-  if (DB.gear[itemId]?.unique) return (UNIQUE_SELL[itemId] ?? 500) + up;
-  if (piece.magic) return Math.max(base0, (piece.affixes?.length ?? 0) >= 2 ? 200 : 120) + up;
+  const g = DB.gear[itemId];
+  if (base0 === null || !piece || !g) return base0;
+  const lv = g.level ?? 1;
+  const up = (piece.upgrade ?? 0) * upgradeBonus(lv);
+  if (g.unique) return base0 + uniquePremium(lv) + up;
+  if (piece.magic) return base0 + magicPremium(lv, piece.affixes?.length ?? 1) + up;
   return base0 + up;
 }
 function vendorBuyPrice0(itemId: string): number | null {
   const it = DB.items[itemId];
   if (!it) return null;
   const shop = anyShopPrice(itemId);
+  if (it.item_type === 'gear') return Math.max(1, Math.floor((shop ?? gearValue(itemId) ?? 0) * 0.5));
   if (shop !== null) return Math.max(1, Math.floor(shop * 0.5));
   if (it.item_type === 'misc' && it.sellable_only) return it.sell_price ?? 0;
-  if (it.item_type === 'consumable' || it.item_type === 'gear') return Math.max(1, Math.floor((it.sell_price ?? 0) * 0.5));
+  if (it.item_type === 'consumable') return Math.max(1, Math.floor((it.sell_price ?? 0) * 0.5));
   return null;
 }
 

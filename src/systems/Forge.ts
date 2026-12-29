@@ -7,6 +7,7 @@ import { makeGear } from './Gear';
 import type { PlayerData } from './Player';
 import { addGear, canCarry, owned, removeItem } from './Player';
 import { isDone } from './quests/state';
+import { pay, walletCopper } from './currency';
 
 interface Row { id: string; item_id: string; level: number; copper: number; materials: string }
 export const FORGE_LINE = 'ql_pa_hides';
@@ -27,7 +28,7 @@ export function planFor(p: PlayerData, id: string): Plan | null {
   const recipe = RECIPES.find((r) => r.id === id);
   if (!recipe) return null;
   const needs = recipe.mats.map(([m, n]) => ({ id: m, name: DB.items[m]?.name ?? m, have: owned(p, m), need: n, ok: owned(p, m) >= n }));
-  const levelOk = p.level >= recipe.level, copperOk = p.coins >= recipe.copper;
+  const levelOk = p.level >= recipe.level, copperOk = walletCopper(p) >= recipe.copper; // v0.5.91: Silver counts, as in shops
   return { recipe, needs, levelOk, copperOk, ok: levelOk && copperOk && needs.every((n) => n.ok) };
 }
 
@@ -41,7 +42,7 @@ export function craft(p: PlayerData, id: string): string | null {
   const miss = plan.needs.find((n) => !n.ok);
   if (miss) return `Need more ${miss.name}`;
   if (!canCarry(p, plan.recipe.itemId, true)) return 'Your bag is full';
-  p.coins -= plan.recipe.copper;
+  if (!pay(p, plan.recipe.copper)) return `Need ${plan.recipe.copper} Copper`;
   for (const [m, n] of plan.recipe.mats) removeItem(p, m, n);
   addGear(p, makeGear(plan.recipe.itemId, { mode: 'random' }));
   return null;
