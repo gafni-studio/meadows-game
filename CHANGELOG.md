@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.87
+- Gameplay fixes (issues #230, #231, #233, #234, #237): Frost Moths always drop a Shrine Wax Seal during The Cold Altar's gathering step (was 60%), with the objective, tracker ("Hunt in Forest Shrine" / "Hunt in Veil Glade") and Keeper lines naming the right mob. Shrine Wisps hover 7 units higher (puppet only). All seven Hunter nodes follow one cost curve, each tree with its own uncommons. A Quiet Nod hunts 15 Soul Silk Widows and 20 Briar Boars on the Briar Trail, with new story pages. Anything a shop sells is bought back at half its shop price by every vendor. See docs/v0.5.87.md.
+
 ## v0.5.86
 - Light on the whole machine (issue #229): 60 fps cap on 120 Hz+ displays (even cadence; 60 Hz untouched) and 20 fps with CSS animations paused while the window or itch.io frame is unfocused and untouched. No camera background quad, no leftover fade quad, no drawn colliders; Veil Glade's MULTIPLY wash is folded into tints; light shafts fill only their shape. Overdraw Meadow East 5.1 -> 2.75, Briar Trail 6.4 -> 3.95, Veil Glade 7.35 -> 3.9, Alder Chapel 6.3 -> 3.85. Zone entry: TileSprites share fill patterns and keep no sprite-sized canvas, no pixel readbacks, neighbour zones (by portal) warm up off-thread while the Hero stands still. FX pipelines off (-179 MB); GL textures 440 -> 253 MB. HUD points badge pulses by opacity, not box-shadow. See docs/v0.5.86.md.
 
