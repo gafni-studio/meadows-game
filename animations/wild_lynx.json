@@ -1,0 +1,824 @@
+{
+ "asset": "wild_lynx",
+ "version": 1,
+ "clips": {
+  "idle": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 700,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 500,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_idle_2"
+      }
+     }
+    },
+    {
+     "ms": 500,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_idle_3"
+      }
+     }
+    },
+    {
+     "ms": 500,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_idle_2"
+      }
+     }
+    }
+   ]
+  },
+  "move": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_1"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_2"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_3"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_4"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_5"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_6"
+      }
+     }
+    }
+   ]
+  },
+  "attack": {
+   "loop": false,
+   "keys": [
+    {
+     "ms": 60,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 240,
+     "ease": "easeIn",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        -5,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_windup"
+      }
+     }
+    },
+    {
+     "ms": 90,
+     "ease": "easeOut",
+     "pose": {
+      "a": {
+       "body": -4
+      },
+      "x": {
+       "body": [
+        4,
+        -4
+       ]
+      },
+      "swap": {
+       "body": "body_launch"
+      }
+     }
+    },
+    {
+     "ms": 150,
+     "ease": "easeOut",
+     "pose": {
+      "a": {
+       "body": 2
+      },
+      "x": {
+       "body": [
+        16,
+        -2
+       ]
+      },
+      "swap": {
+       "body": "body_strike"
+      }
+     },
+     "event": "hit"
+    },
+    {
+     "ms": 130,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        14,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_land"
+      }
+     }
+    },
+    {
+     "ms": 140,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        6,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_recover"
+      }
+     }
+    },
+    {
+     "ms": 1,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "hit": {
+   "loop": false,
+   "keys": [
+    {
+     "ms": 110,
+     "ease": "easeOut",
+     "pose": {
+      "a": {
+       "body": -5
+      },
+      "x": {
+       "body": [
+        -9,
+        -2
+       ]
+      },
+      "swap": {
+       "body": "body_hurt"
+      }
+     }
+    },
+    {
+     "ms": 130,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": -2
+      },
+      "x": {
+       "body": [
+        -5,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_flinch"
+      }
+     }
+    },
+    {
+     "ms": 1,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "death": {
+   "loop": false,
+   "keys": [
+    {
+     "ms": 160,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": -4
+      },
+      "x": {
+       "body": [
+        -6,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_hurt"
+      }
+     }
+    },
+    {
+     "ms": 220,
+     "ease": "easeIn",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        -8,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_slump"
+      }
+     }
+    },
+    {
+     "ms": 600,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        -10,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_dead"
+      }
+     }
+    },
+    {
+     "ms": 1,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        -10,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_dead"
+      }
+     }
+    }
+   ]
+  },
+  "walk": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_1"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_2"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_3"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_4"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_5"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_6"
+      }
+     }
+    }
+   ]
+  },
+  "hurt": {
+   "loop": false,
+   "keys": [
+    {
+     "ms": 110,
+     "ease": "easeOut",
+     "pose": {
+      "a": {
+       "body": -5
+      },
+      "x": {
+       "body": [
+        -9,
+        -2
+       ]
+      },
+      "swap": {
+       "body": "body_hurt"
+      }
+     }
+    },
+    {
+     "ms": 130,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": -2
+      },
+      "x": {
+       "body": [
+        -5,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_flinch"
+      }
+     }
+    },
+    {
+     "ms": 1,
+     "ease": "easeInOut",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "pounce": {
+   "loop": false,
+   "keys": [
+    {
+     "ms": 120,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 260,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        -4,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_windup"
+      }
+     }
+    },
+    {
+     "ms": 220,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        10,
+        -12
+       ]
+      },
+      "swap": {
+       "body": "body_strike"
+      }
+     },
+     "event": "hit"
+    },
+    {
+     "ms": 200,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        4,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_recover"
+      }
+     }
+    },
+    {
+     "ms": 1,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "prowl": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_1"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_2"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_3"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_4"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_5"
+      }
+     }
+    },
+    {
+     "ms": 100,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "body": 0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      },
+      "swap": {
+       "body": "body_move_6"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

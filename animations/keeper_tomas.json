@@ -1,0 +1,185 @@
+{
+ "asset": "keeper_tomas",
+ "version": 1,
+ "clips": {
+  "idle": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 1100,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "head": 0,
+       "body": 0.0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 1000,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "head": 2,
+       "body": 0.5
+      },
+      "x": {
+       "body": [
+        0,
+        -2.2
+       ]
+      }
+     }
+    },
+    {
+     "ms": 130,
+     "ease": "hold",
+     "pose": {
+      "a": {
+       "head": 2,
+       "body": 0.5
+      },
+      "x": {
+       "body": [
+        0,
+        -2.2
+       ]
+      },
+      "swap": {
+       "head": "head_blink"
+      }
+     }
+    },
+    {
+     "ms": 900,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "head": 2,
+       "body": 0.5
+      },
+      "x": {
+       "body": [
+        0,
+        -2.2
+       ]
+      }
+     }
+    },
+    {
+     "ms": 1000,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "head": -1,
+       "body": 0.25
+      },
+      "x": {
+       "body": [
+        0,
+        -0.8
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "talk": {
+   "loop": true,
+   "keys": [
+    {
+     "ms": 260,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "head": 0,
+       "body": 0.0
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "ms": 280,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "head": -4,
+       "body": 0.375
+      },
+      "x": {
+       "body": [
+        0,
+        -2
+       ]
+      },
+      "swap": {
+       "head": "head_talk"
+      }
+     }
+    },
+    {
+     "ms": 260,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "head": 2,
+       "body": 0.25
+      },
+      "x": {
+       "body": [
+        0,
+        -1
+       ]
+      }
+     }
+    },
+    {
+     "ms": 280,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "head": -2,
+       "body": 0.375
+      },
+      "x": {
+       "body": [
+        0,
+        -2
+       ]
+      },
+      "swap": {
+       "head": "head_talk"
+      }
+     }
+    },
+    {
+     "ms": 320,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "head": 3,
+       "body": 0.125
+      },
+      "x": {
+       "body": [
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  }
+ }
+}

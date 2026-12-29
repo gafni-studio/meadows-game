@@ -1,0 +1,54 @@
+{
+ "id": "wild_lynx",
+ "name": "Wild Lynx",
+ "atlas": "atlas.png",
+ "frames": "atlas.json",
+ "height": 116,
+ "bones": {
+  "root": {
+   "at": [
+    200,
+    270
+   ]
+  },
+  "body": {
+   "parent": "root",
+   "at": [
+    200,
+    218
+   ],
+   "tip": [
+    200,
+    154
+   ],
+   "kind": "move"
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "bone": "body"
+  }
+ ],
+ "swaps": {
+  "body": [
+   "body_idle_3",
+   "body_move_2",
+   "body_move_3",
+   "body_strike",
+   "body_dead",
+   "body_move_6",
+   "body_windup",
+   "body_hurt",
+   "body_move_5",
+   "body_move_1",
+   "body_idle_2",
+   "body_recover",
+   "body_move_4",
+   "body_launch",
+   "body_land",
+   "body_flinch",
+   "body_slump"
+  ]
+ }
+}

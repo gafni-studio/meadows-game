@@ -1,0 +1,54 @@
+{
+ "id": "cairn_golem",
+ "name": "Cairn Golem",
+ "atlas": "atlas.png",
+ "frames": "atlas.json",
+ "height": 158,
+ "bones": {
+  "root": {
+   "at": [
+    200,
+    270
+   ]
+  },
+  "body": {
+   "parent": "root",
+   "at": [
+    200,
+    199
+   ],
+   "tip": [
+    200,
+    112
+   ],
+   "kind": "move"
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "bone": "body"
+  }
+ ],
+ "swaps": {
+  "body": [
+   "body_idle_3",
+   "body_move_2",
+   "body_move_3",
+   "body_strike",
+   "body_dead",
+   "body_move_6",
+   "body_windup",
+   "body_hurt",
+   "body_move_5",
+   "body_move_1",
+   "body_idle_2",
+   "body_recover",
+   "body_move_4",
+   "body_raise",
+   "body_swing",
+   "body_flinch",
+   "body_crumble"
+  ]
+ }
+}
