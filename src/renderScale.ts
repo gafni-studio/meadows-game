@@ -20,15 +20,26 @@ const MIN = 0.4;
 
 const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 
-/** Pure: back-buffer scale for a canvas shown `cssW` CSS px wide at `dpr`. `full` (`?res=full`) keeps 1080p. Snapped to 1/20 so window drags do not reallocate every px. */
-export function bufferScale(cssW: number, dpr: number, embedded: boolean, full = false): number {
-  if (full || !(cssW > 0)) return 1;
-  const want = Math.min(1, embedded ? EMBED_MAX : 1, (cssW * Math.max(1, dpr)) / SCREEN_W);
+/** v0.5.91: the "Half resolution" A/B switch's floor (it is a test, so it may look soft). */
+const HALF_MIN = 0.25;
+
+/**
+ * Pure: back-buffer scale for a canvas shown `cssW` CSS px wide at `dpr`. `full` (`?res=full`) keeps 1080p. Snapped to 1/20 so
+ * window drags do not reallocate every px. v0.5.91: `half` (Settings > Performance) halves it, for an A/B test of GPU fill cost.
+ */
+export function bufferScale(cssW: number, dpr: number, embedded: boolean, full = false, half = false): number {
+  if (!(cssW > 0)) return 1;
+  const want = full ? 1 : Math.min(1, embedded ? EMBED_MAX : 1, (cssW * Math.max(1, dpr)) / SCREEN_W);
+  if (half) return Math.max(HALF_MIN, Math.ceil(want * 10) / 20);
+  if (full) return 1;
   return Math.max(MIN, Math.ceil(want * 20) / 20);
 }
 
-let scale = 1;
+let scale = 1, half = false, reapply: (() => void) | null = null;
 export const renderScale = (): number => scale;
+/** v0.5.91: A/B switch, applied at once (the canvas buffer is resized). */
+export function setHalfRes(v: boolean): void { half = v; reapply?.(); }
+export const halfRes = (): boolean => half;
 
 /** WebGL context for the game canvas, as Phaser would make it but with no depth / stencil buffer. Null when WebGL is off or missing. */
 export function makeContext(canvas: HTMLCanvasElement, attrs: WebGLContextAttributes): WebGLRenderingContext | null {
@@ -67,13 +78,14 @@ export function installRenderScale(canvas: HTMLCanvasElement, gl: WebGLRendering
 
   const apply = () => {
     const css = canvas.getBoundingClientRect().width || canvas.clientWidth;
-    const s = bufferScale(css, window.devicePixelRatio || 1, embedded, full);
+    const s = bufferScale(css, window.devicePixelRatio || 1, embedded, full, half);
     const w = Math.round(SCREEN_W * s), h = Math.round(SCREEN_H * s);
     scale = s;
     if (canvas.width === w && canvas.height === h) return;
     canvas.width = w; canvas.height = h; // resizing clears the buffer and resets GL viewport state
     onChange();
   };
+  reapply = apply;
   // Phaser's Scale Manager sets the CSS size (FIT) on resize; measure after it has.
   const later = () => requestAnimationFrame(apply);
   window.addEventListener('resize', later);

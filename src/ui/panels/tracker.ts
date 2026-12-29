@@ -33,7 +33,7 @@ export function trackerHtml(p: PlayerData): string {
   const quests = shown.map((o) => {
     const line = o.ready ? `Ready — return to ${esc(o.giver ?? 'the quest giver')}`
       : o.counts.length ? o.counts.map((c) => `<span class="qt-c${c.done ? ' ok' : ''}">${esc(countText(c))}</span>`).join(' · ') : esc(o.objective);
-    // #264 (v0.5.91): every count met but the step still waits (The Cold Altar: relight the altar): say what is left to do
+    // #264 (v0.5.93): every count met but the step still waits (The Cold Altar: relight the altar): say what is left to do
     const left = !o.ready && o.counts.length > 0 && o.counts.every((c) => c.done) ? `<div class="qt-obj qt-next">${esc(o.objective)}</div>` : '';
     return `<div class="qt-quest${o.ready ? ' ready' : ''}"><div class="qt-name">${o.ready ? '✓ ' : ''}${esc(o.name)}</div>` +
       `<div class="qt-obj">${line}</div>${left}${o.hint ? `<div class="qt-hint">${esc(o.hint)}</div>` : ''}</div>`;

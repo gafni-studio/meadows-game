@@ -20,7 +20,7 @@ export function hunterTreeHtml(): string {
   Pa.HUNTER_PATHS.forEach((row, r) => row.forEach((id, c) => { pos[id] = { x: PAD + (c + 1) * GX, y: PAD + r * GY }; }));
   const lastRow = Pa.HUNTER_PATHS.length - 1;
   const future = { x: PAD + (Pa.HUNTER_PATHS[lastRow].length + 1) * GX, y: PAD + lastRow * GY };
-  // #262 (v0.5.91): the root's links leave as one trunk that forks (a dot) into the two branches, so the split reads at a glance
+  // #262 (v0.5.93): the root's links leave as one trunk that forks (a dot) into the two branches, so the split reads at a glance
   const root = pos[Pa.HUNTER_NODES[0]];
   const fork = { x: root.x + NW + 12, y: root.y + NH / 2 };
   /** Right edge of a to left edge of b: straight along a row; from the root, trunk to the fork and an S-curve out to each row.

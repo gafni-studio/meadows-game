@@ -232,7 +232,7 @@ table.equip td:first-child { color: #c9b48a; white-space: nowrap; padding-right:
 .pathtree .ln.future { stroke-dasharray: 5 6; opacity: 0.35; }
 .fam-basic { --fam: #d4b25a; } .fam-nature { --fam: #5fb35f; } .fam-elemental { --fam: #ef7f32; } .fam-spiritual { --fam: #9a7cf0; } .fam-lightning { --fam: #6ac8ff; }
 .pathtree .ln { stroke: var(--fam); }
-/* #262 (v0.5.91): Hunter tree links are solid and cased (dark under-stroke) so the root's fork into two branches reads on parchment */
+/* #262 (v0.5.93): Hunter tree links are solid and cased (dark under-stroke) so the root's fork into two branches reads on parchment */
 .pathtree.htree .ln { opacity: 0.9; stroke-width: 4; stroke: #4f8f3a; }
 .pathtree.htree .ln.case { stroke: #5a3a1c; stroke-width: 8; opacity: 0.55; }
 .pathtree.htree .ln.lit { stroke: #3fae3f; stroke-width: 5; opacity: 1; }

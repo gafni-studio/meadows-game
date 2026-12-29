@@ -273,7 +273,7 @@ export function preview(p: P.PlayerData, id: string): string {
     if (n.effect_type === 'cooldown') return `-${fmt(Math.min(LIGHT_FOOTED_CAP, atRank(LIGHT_FOOTED_PER_AGI, rk) * Math.max(0, stat('AGI'))))}% cooldowns`;
     return null;
   };
-  // #261 (v0.5.91): Spot Weakness / Hunter's Spirit read as a share of the stat's modifier (the flat number moved to hybridNow)
+  // #261 (v0.5.93): Spot Weakness / Hunter's Spirit read as a share of the stat's modifier (the flat number moved to hybridNow)
   if (n.effect_type === 'melee_int' || n.effect_type === 'melee_spi') {
     const st = n.effect_type === 'melee_int' ? 'INT' : 'SPI';
     const share = r >= max ? `${atRank(HYBRID_ATK_PCT, r)}%` : r === 0 ? `${atRank(HYBRID_ATK_PCT, 1)}%` : `${atRank(HYBRID_ATK_PCT, r)}% → ${atRank(HYBRID_ATK_PCT, r + 1)}%`;
@@ -287,7 +287,7 @@ export function preview(p: P.PlayerData, id: string): string {
 
 const fmt = (x: number) => String(Math.round(x * 10) / 10);
 
-/** #261 (v0.5.91): the small line under a Spot Weakness / Hunter's Spirit preview: what the share is worth now ('' for other nodes). */
+/** #261 (v0.5.93): the small line under a Spot Weakness / Hunter's Spirit preview: what the share is worth now ('' for other nodes). */
 export function hybridNow(p: P.PlayerData, id: string): string {
   const n = node(id);
   if (!n || (n.effect_type !== 'melee_int' && n.effect_type !== 'melee_spi')) return '';

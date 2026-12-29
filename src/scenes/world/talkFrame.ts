@@ -3,7 +3,7 @@ import { SCREEN_H, ZOOM } from '../../view';
 import type { WorldScene } from '../WorldScene';
 
 /**
- * #263 (v0.5.91): the camera never moves for a conversation (the #211 lift pushed the map down and showed ground below it).
+ * #263 (v0.5.93): the camera never moves for a conversation (the #211 lift pushed the map down and showed ground below it).
  * Instead the dialogue box moves: it sits at the bottom of the screen unless it would cover the speaker or the Hero
  * (Kestrel and Torin on Solhaven's base ground, #211), and then it opens high on the screen (`#p-dialog.dlg-high`).
  * The choice is made when a conversation opens and kept until it closes, so the box never jumps between pages.

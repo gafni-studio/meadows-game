@@ -1,4 +1,4 @@
-/** v0.5.91 (#261, #264): hybrid Hunter tooltips as a stat share; the Cold Altar tracker names the relight step; no key prompts in objectives. */
+/** v0.5.93 (#261, #264): hybrid Hunter tooltips as a stat share; the Cold Altar tracker names the relight step; no key prompts in objectives. */
 import { describe, it, expect } from 'vitest';
 import { tab } from '../src/data/db';
 import * as P from '../src/systems/Player';
@@ -6,7 +6,7 @@ import * as Pa from '../src/systems/Passives';
 import { trackerHtml } from '../src/ui/panels/tracker';
 import { freshHero } from './helpers';
 
-describe('v0.5.91', () => {
+describe('v0.5.93', () => {
   it('Spot Weakness reads as a share of the INT modifier, current -> next rank', () => {
     const { p } = freshHero();
     expect(Pa.preview(p, 'spot_weakness')).toBe('Adds 20% of your INT modifier to melee attack');
