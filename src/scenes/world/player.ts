@@ -142,7 +142,7 @@ export function regen(scene: WorldScene, time: number, delta: number): void {
   const a = 0.25 + 0.15 * Math.sin(time / 200);
   scene.glow.fillStyle(0x7dff9b, a).fillEllipse(scene.player.x, scene.player.y - 4, 44, 12);
   if (Math.random() < delta / 250) {
-    // v0.5.76: a shared texture (was a new Text, canvas and GPU upload ~4x a second)
+    // v0.5.77: a shared texture (was a new Text, canvas and GPU upload ~4x a second)
     const t = cachedText(scene, scene.player.x + (Math.random() - 0.5) * 30, scene.player.y - 20, '+', { fontFamily: 'monospace', fontSize: '14px', color: '#7dff9b', stroke: '#000', strokeThickness: 3 }).setDepth(12);
     scene.tweens.add({ targets: t, y: t.y - 30, alpha: 0, duration: 800, onComplete: () => t.destroy() });
   }

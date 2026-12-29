@@ -32,7 +32,7 @@ describe('Perf collector (v0.5.21a)', () => {
   });
 });
 
-describe('v0.5.76 render perf rules', async () => {
+describe('v0.5.77 render perf rules', async () => {
   const { bufferScale } = await import('../src/renderScale');
   const { sortNearlySorted } = await import('../src/phaserPatches');
 

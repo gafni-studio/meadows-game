@@ -1,5 +1,5 @@
 /**
- * v0.5.76: Phaser hot-path patches (issue #199 profile).
+ * v0.5.77: Phaser hot-path patches (issue #199 profile).
  *
  * Depth sort: any depth write or any object added / removed flags the scene's display list, and the next render re-sorts all
  * ~450 children with a merge sort that allocates. Puppets re-layer parts as clips swap draw order and combat FX come and go, so

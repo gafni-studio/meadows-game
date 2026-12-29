@@ -3,7 +3,8 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
-- **v0.5.76** (branch `claude/issue-199-20261229-0011`, issue #199): perf root causes (adaptive back buffer, overdraw, depth sort, shared text textures, HUD). `npm run verify` + headless before/after measurement (in the PR); not on a real GPU. See `docs/v0.5.76.md`.
+- **v0.5.77** (branch `claude/issue-199-20261229-0011`, issue #199): perf root causes (adaptive back buffer, overdraw, depth sort, shared text textures, HUD). `npm run verify` + headless before/after measurement (in the PR); not on a real GPU. See `docs/v0.5.77.md`.
+- **v0.5.76** (branch `claude/issue-198-20261229-0002`, issue #198): small fixes batch (camp sign, Frost Moth Dust drop removed, toad overlay, dialogue key prompts, shop coins, quest starters sellable, one-time Book of a Hero, +3 top-bough Shrine Wisps, Prayer Candle 25%). `npm run verify` + short headless checks (shop, toad death, dialog, top-bough spawns, selling starters from an old save). See `docs/v0.5.76.md`.
 - **v0.5.75** (branch `claude/issue-193-20261228-2333`, issue #193): Rage / Dig In / Mana Shield redesign, max rank 5. Only `npm run verify`; not checked by eye. See `docs/v0.5.75.md`.
 - **v0.5.74** (branch `claude/issue-191-20261228-2245`, issue #191): The Cold Altar quest, Shrine Wax Seal, Forest Shrine Wraith gating, Shrine Wisps in Veil Glade. Only `npm run verify`; not checked by eye. See `docs/v0.5.74.md`.
 - **v0.5.73** (branch `claude/issue-185-20261228-2222`, issue #185): Hunting Bag. Only `npm run verify`; popover not checked by eye. See `docs/v0.5.73.md`.

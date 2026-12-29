@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 
 /**
- * v0.5.76: in-world text that never changes (mob names, the windup '!', the regen '+', 'squee!') as shared textures.
+ * v0.5.77: in-world text that never changes (mob names, the windup '!', the regen '+', 'squee!') as shared textures.
  * Every Phaser.Text owns a canvas and a GPU texture and breaks the sprite batch; Whisperwood had 20+ identical
  * "Lv5 Wisp" canvases, and the '+' / 'squee!' made a new canvas plus a texture upload mid-combat. Each distinct
  * text + style is now drawn once, by a real Text (so font, edge and the main.ts resolution rules are exactly the same),

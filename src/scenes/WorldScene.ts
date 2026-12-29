@@ -1464,7 +1464,7 @@ export class WorldScene extends Phaser.Scene {
   saveLater() {
     this.savePending = true;
     if (this.time.now - this.lastCombatAt >= 2500) {
-      // v0.5.76: out of combat too, write when the browser is idle (after this frame), several requests in one go
+      // v0.5.77: out of combat too, write when the browser is idle (after this frame), several requests in one go
       if (this.saveIdle) return;
       this.saveIdle = true;
       const run = () => { this.saveIdle = false; if (this.savePending) { this.savePending = false; Game.save(); } };

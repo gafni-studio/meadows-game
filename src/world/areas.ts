@@ -511,11 +511,11 @@ export const AREAS: Record<string, AreaGeometry> = {
     safe: true,
     spawnX: 4 * 32,
     chest: 29, // v0.5.34: the camp Stash
-    signs: [{ x: 32, text: "Briar Trail\nStag's Hollow beyond" }],
+    // v0.5.76: the "Briar Trail / Stag's Hollow beyond" signpost at x 32 is gone (caption and post)
     platforms: [],
     decor: [
       { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 6 }, { slot: 'deco.tent', x: 9 }, { slot: 'deco.fern', x: 13 }, { slot: 'deco.campfire', x: 16.5 },
-      { slot: 'deco.mushroom', x: 19 }, { slot: 'deco.market', x: 26.5 }, { slot: 'deco.sign', x: 32 }, { slot: 'deco.old_tree', x: 37 }, { slot: 'deco.mushroom', x: 39 }, { slot: 'deco.sign', x: 41 },
+      { slot: 'deco.mushroom', x: 19 }, { slot: 'deco.market', x: 26.5 }, { slot: 'deco.old_tree', x: 37 }, { slot: 'deco.mushroom', x: 39 }, { slot: 'deco.sign', x: 41 },
     ],
     npcs: [
       { id: 'wren', name: 'Wren (Woodwarden)', x: 12, role: 'hint' },
@@ -607,7 +607,9 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnZones: {
       // v0.5.63: Wolves, Wisps and Mire Toads only (Lv 7-8)
       moss_wolf: [{ x: [8, 37], n: 2 }, { x: [66, 112], n: 2 }],
-      shrine_wisp: [{ x: [10, 110], n: 4 }, { x: [47, 63], y: 5, n: 1 }], // v0.5.74: Shrine Wisps (10% Prayer Candle) instead of Wisps, next to the Shrine Camp
+      // v0.5.74: Shrine Wisps instead of Wisps, next to the Shrine Camp. v0.5.76: Prayer Candle 25%; three more on the top (y 9) boughs,
+      // ledge-bound (their zones have `y`), two on the wide one and one on the narrow one.
+      shrine_wisp: [{ x: [10, 110], n: 4 }, { x: [47, 63], y: 5, n: 1 }, { x: [52, 69], y: 9, n: 2 }, { x: [90, 100], y: 9, n: 1 }],
       mire_toad: [{ x: [42, 59], n: 3 }],
     },
   },

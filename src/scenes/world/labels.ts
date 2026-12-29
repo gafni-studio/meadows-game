@@ -13,7 +13,7 @@ import type { Monster } from '../../entities/Monster';
  * v0.5.9: the pivot is placed with the *nominal* (small) size, but the quad is drawn ZOOM times larger around it (main.ts), so the
  * drawn box starts at x - displayWidth * originX and extends ZOOM * displayWidth to the right / below (it is not centred on the
  * origin). The old centred formula put tags beside their own text.
- * v0.5.76: written in frame terms (quad = frame px x scale, from the display origin), so it also fits the cached-text Images
+ * v0.5.77: written in frame terms (quad = frame px x scale, from the display origin), so it also fits the cached-text Images
  * (textCache.ts) that copy a Text's frame and display origin.
  */
 export function textBox(t: Phaser.GameObjects.Text | Phaser.GameObjects.Image, out?: Phaser.Geom.Rectangle): Phaser.Geom.Rectangle {

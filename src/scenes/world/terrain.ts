@@ -48,7 +48,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
   const ps = SPRITES[pk];
   for (const p of geo.platforms) {
     // The painted ledge is drawn by kit.ts; this invisible rectangle is the one-way body (its size is the collision box).
-    // v0.5.76: was a hidden TileSprite, each with its own canvas texture on the GPU (38 in Whisperwood) for nothing.
+    // v0.5.77: was a hidden TileSprite, each with its own canvas texture on the GPU (38 in Whisperwood) for nothing.
     platforms.add(scene.add.rectangle(p.x * TILE, scene.groundY - p.y * TILE, p.w * TILE, ps.h).setOrigin(0, 0).setVisible(false));
   }
   scene.platformGroup = platforms;

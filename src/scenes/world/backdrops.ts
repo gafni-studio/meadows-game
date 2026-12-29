@@ -40,7 +40,7 @@ export function evictBackdrops(scene: Phaser.Scene, keep: Iterable<string>): voi
 }
 
 /**
- * v0.5.76: the far / near hill pictures are 1920x1080 but their top half (and some bottoms) are fully transparent; the GPU still
+ * v0.5.77: the far / near hill pictures are 1920x1080 but their top half (and some bottoms) are fully transparent; the GPU still
  * blended every one of those pixels, twice per frame (the biggest share of Whisperwood's 4.8x overdraw). This adds a `trim`
  * frame holding only the rows with any alpha, found once per picture on a 1/8 scale copy, padded by 16 px so soft edges stay.
  * Returns the frame name and its top row (texture px), or the full picture if it cannot be read.

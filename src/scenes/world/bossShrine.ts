@@ -1,5 +1,5 @@
 /**
- * v0.5.34: world signs with a caption (the Stag's Hollow signpost in Whisperwood Camp) and the boss respawn shrine
+ * v0.5.34: world signs with a caption (`geo.signs`; v0.5.76: the Whisperwood Camp one is gone) and the boss respawn shrine
  * (a small altar with a countdown to the boss's return, in the Stag's Hollow). Drawn from code; no art needed.
  */
 import Phaser from 'phaser';

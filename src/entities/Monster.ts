@@ -60,7 +60,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   dir = 1; // reposition direction
   wanderTarget: number;
   nextWanderAt = 0;
-  label: Phaser.GameObjects.Image; // v0.5.76: shared text textures (textCache.ts)
+  label: Phaser.GameObjects.Image; // v0.5.77: shared text textures (textCache.ts)
   alert: Phaser.GameObjects.Image;
   speed: number;
   baseSX = 1;
@@ -126,7 +126,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
     (this.body as Phaser.Physics.Arcade.Body).setCollideWorldBounds(true);
     const color = NAMED[def.id] ? '#ffe08a' : def.aggression === 'aggressive' ? '#ffd2d2' : '#ffffff';
-    // v0.5.76: one shared texture per distinct name / '!' (was a Text, canvas and GPU texture per mob)
+    // v0.5.77: one shared texture per distinct name / '!' (was a Text, canvas and GPU texture per mob)
     this.label = cachedText(scene, x, groundY, `Lv${def.level} ${def.name}`, { fontFamily: 'monospace', fontSize: '11px', color, stroke: '#000', strokeThickness: 3 }, 0.5, 1)
       .setScale(NAME_K / ZOOM).setDepth(20);
     this.alert = cachedText(scene, x, groundY, '!', { fontFamily: 'monospace', fontSize: '12px', color: '#ff4040', stroke: '#000', strokeThickness: 3, fontStyle: 'bold' }, 0.5, 1)
@@ -219,6 +219,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (this.puppet) {
       // v0.4.0: play the death clip, hold the last pose a moment, then fade (the host's alpha drives the fade)
       const clip = MOB_RIGS[this.def.id]?.clips.death;
+      Looks.rigDeath(this); // v0.5.76: no overlay left behind where it fell
       this.puppet.play(clip, { restart: true, once: true });
       this.scene.tweens.add({ targets: this, alpha: 0, delay: this.puppet.lengthOf(clip ?? '') + 250, duration: 350, onComplete: () => this.setVisible(false) });
     } else if (!Looks.death(this)) this.scene.tweens.add({ targets: this, alpha: 0, y: this.y - 10, duration: 300, onComplete: () => this.setVisible(false) });
@@ -234,6 +235,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.hp = 0;
     this.body2.enable = false;
     this.setVisible(false).setAlpha(0);
+    Looks.rigDeath(this);
     setMobBar(this.scene, this, null);
     this.label.setVisible(false);
     this.respawnAt = this.scene.time.now + remainMs;

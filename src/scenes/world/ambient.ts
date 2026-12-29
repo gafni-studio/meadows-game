@@ -158,13 +158,13 @@ function solhaven(scene: WorldScene, mote = 0xffe2a0, petals = true): void {
 function veil(scene: WorldScene): void {
   const w = W(scene), h = H(scene);
   // Screen-fixed multiply wash: cools the green kit toward misty blue-violet (above the world, below mobs' UI labels).
-  // v0.5.76: exactly the camera's view (+1 unit each side) instead of a 4000x3000 quad zoomed 3.2x around the screen.
+  // v0.5.77: exactly the camera's view (+1 unit each side) instead of a 4000x3000 quad zoomed 3.2x around the screen.
   const cam = scene.cameras.main;
   scene.add.rectangle(cam.width / 2, cam.height / 2, VIEW_W + 2, VIEW_H + 2, 0xc4d2ee, 1).setScrollFactor(0).setDepth(14.5).setBlendMode(Phaser.BlendModes.MULTIPLY);
   const glows: Phaser.GameObjects.Image[] = [];
   for (let x = 90; x < w; x += 300 + ((x * 11) % 140)) glows.push(scene.add.image(x, h - 20, softEllipse(scene)).setDisplaySize(340, 120).setTint(0x8ab8ff).setAlpha(0.05).setDepth(0.6).setBlendMode(Phaser.BlendModes.ADD));
   fade(scene, glows, glows.map(() => 0.05), 0.4, { duration: 3200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-  // v0.5.76: the 60 rising motes were Arcs with a tween each, restarted forever. Now baked discs on one update loop (same rise,
+  // v0.5.77: the 60 rising motes were Arcs with a tween each, restarted forever. Now baked discs on one update loop (same rise,
   // drift, fade and Sine.easeOut timing); motes off screen are hidden and not moved.
   const tex = glowTex(scene);
   const ease = (u: number) => Math.sin((u * Math.PI) / 2);

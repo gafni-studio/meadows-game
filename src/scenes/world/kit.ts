@@ -100,7 +100,7 @@ export function kitParallax(scene: WorldScene, kit: KitId, W: number, H: number)
   for (const [key, sf, depth] of [[farKey, 0.2, DEPTH.far], [nearKey, 0.45, DEPTH.near]] as const) {
     const y = restScrollY(H) * sf + OFFY; // at rest on the base ground the layer's top is the screen's top
     const n = Math.ceil((W * sf + OFFX * 2 + VIEW_W) / iw) + 1;
-    const { frame, top } = trimmedFrame(scene, key); // v0.5.76: skip the picture's empty rows (overdraw)
+    const { frame, top } = trimmedFrame(scene, key); // v0.5.77: skip the picture's empty rows (overdraw)
     for (let i = 0; i < n; i++) scene.add.image(i * iw, y + top * S, key, frame).setOrigin(0, 0).setScale(S).setScrollFactor(sf, sf).setDepth(depth);
   }
 }

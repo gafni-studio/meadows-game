@@ -97,7 +97,7 @@ export function hitSparks(scene: SC, x: number, y: number, crit = false, color =
 export function impactFlash(scene: SC, x: number, y: number, color = 0xffffff, r = 22): void {
   const c = scene.add.circle(x, y, 6, color, 0.85).setDepth(15);
   scene.tweens.add({ targets: c, scale: r / 6, alpha: 0, duration: 140, ease: 'Cubic.easeOut', onComplete: () => c.destroy() });
-  // v0.5.76: the four rays share one Graphics and one counter tween (were 4 Graphics + 8 tweens per hit). Same rays, same timing.
+  // v0.5.77: the four rays share one Graphics and one counter tween (were 4 Graphics + 8 tweens per hit). Same rays, same timing.
   const ln = g(scene, 15);
   const rays = (d: number, alpha: number) => {
     ln.clear().lineStyle(2, color, alpha);

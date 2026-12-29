@@ -1,5 +1,5 @@
 /**
- * v0.5.76: adaptive WebGL back buffer. The game is laid out in a fixed 1920x1080 frame (`SCREEN_W/H`, camera `ZOOM`, every
+ * v0.5.77: adaptive WebGL back buffer. The game is laid out in a fixed 1920x1080 frame (`SCREEN_W/H`, camera `ZOOM`, every
  * screen-px number), but the canvas is shown much smaller on most screens and in itch.io's embed (960x540 CSS). Phaser has no
  * render resolution, so the back buffer was always 1920x1080 and the browser scaled it down afterwards: the GPU filled and the
  * compositor copied up to 4x the pixels anyone saw (profiled: -35% frame time at 1280x720, +54% in a cross-origin iframe).
