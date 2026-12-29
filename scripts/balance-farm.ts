@@ -48,6 +48,23 @@ export interface FarmCtx {
 }
 export type Stance = 'melee' | 'ranged' | 'mixed';
 
+/**
+ * issue #245: nothing in the rotation is ready and affordable. A real player waits for the next skill instead of
+ * swinging a basic whose recovery (500-1000 ms) pushes that skill back, unless the basic out-damages the delay
+ * (delay x `rate`, the fight's damage per ms so far). A basic that ends before the next skill is free and always swung;
+ * with no skill coming (none in the rotation, or never affordable) the Hero swings. Returns when to look again (always
+ * after `t`; `potAt` = when a pending Clear Dew lands), or undefined = swing the basic.
+ */
+export function holdUntil(o: { t: number; mp: number; maxMp: number; regenMs: number; skills: readonly { id: string; mp: number }[]; readyAt: (id: string) => number; basicDmg: number; basicRecMs: number; rate: number; potAt: () => number | undefined }): number | undefined {
+  let tw = Infinity;
+  for (const s of o.skills) {
+    const tMp = o.mp >= s.mp ? o.t : s.mp <= o.maxMp && o.regenMs > 0 ? o.t + (s.mp - o.mp) / o.regenMs : Infinity;
+    tw = Math.min(tw, Math.max(o.readyAt(s.id), tMp));
+  }
+  if (!Number.isFinite(tw) || o.t + o.basicRecMs <= tw || o.basicDmg >= (o.t + o.basicRecMs - tw) * o.rate) return undefined;
+  return Math.max(o.t + 1, Math.ceil(Math.min(tw, o.potAt() ?? Infinity)));
+}
+
 // ───────────── farm config ─────────────
 /** issue #242: at least these three; ZONE=<id> runs one. */
 export const FARM_ZONES = ['meadow_east', 'briar_trail', 'veil_glade'];
@@ -224,12 +241,14 @@ export function makeFarm(c: FarmCtx) {
         const front = () => mobs.find((m) => m.hp > 0);
         const prioIds = order.filter((id) => mobs[0].acts.has(id));
         const actOf = (id: string) => mobs[0].acts.get(id)!; // MP / cooldown / kind are the same on every target
+        const prioActs = prioIds.map(actOf);
         const wanted = () => prioIds.find((id) => (ready.get(id) ?? 0) <= t) ?? [...prioIds].sort((a, b) => (ready.get(a) ?? 0) - (ready.get(b) ?? 0))[0];
         const hpLow = () => hpDews > 0 && hp <= Math.min(maxHp - c.DEW.hp, (maxHp * c.DEWS.hpBelowPct) / 100);
         const mpShort = () => { if (mpDews <= 0) return false; const w = wanted(); return !!w && mp < actOf(w).mp && mp < maxMp; };
         let ranged = stance === 'ranged' || caster;
         let nextAct = t, minHp = hp, died = false;
-        const hurt = (m: typeof mobs[number], d: number) => { if (m.hp <= 0) return; m.hp -= d; if (m.hp <= 0) z.kills++; };
+        let dealt = 0; // issue #245: this pull's damage, for holdUntil's rate
+        const hurt = (m: typeof mobs[number], d: number) => { if (m.hp <= 0) return; m.hp -= d; dealt += d; if (m.hp <= 0) z.kills++; };
         const burnOn = (m: typeof mobs[number], a: Act, d: number) => {
           if (!a.burnS || m.hp <= 0) return;
           const ticks = Math.max(1, Math.round(a.burnS / 0.5));
@@ -267,6 +286,11 @@ export function makeFarm(c: FarmCtx) {
           }
           if (nextAct <= t && front()) {
             const id = prioIds.find((k) => (ready.get(k) ?? 0) <= t && mp >= actOf(k).mp) ?? 'basic';
+            const hold = id !== 'basic' ? undefined : holdUntil({ t, mp, maxMp, regenMs,
+              skills: prioActs, readyAt: (k) => ready.get(k) ?? 0, basicDmg: front()!.acts.get('basic')!.dmg,
+              basicRecMs: chainRecoveryMs(nextChainStep(chainStep, t - lastBasic, intervalMs), intervalMs),
+              rate: t > t0 ? dealt / (t - t0) : 0, potAt: () => (mpShort() ? potReady : undefined) });
+            if (hold !== undefined) { nextAct = hold; continue; }
             const a = actOf(id);
             mp -= a.mp;
             const f0 = front()!;
