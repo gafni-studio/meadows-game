@@ -14,7 +14,7 @@ export class BootScene extends Phaser.Scene {
   preload() { preloadSprites(this); preloadKits(this); preloadProps(this); for (const w of WEAPON_ART) this.load.image(w.key, w.file);
     // v0.5.33: every rig atlas loads once behind the loading screen, so each texture is uploaded to the GPU before play
     // (Phaser uploads on add) and a zone change never stalls on one. WorldScene.preload then finds them all present.
-    queueRigs(this, ['hero', 'hero_climb', ...Object.keys(NPC_RIGS), ...Object.values(MOB_RIGS).map((m) => m.rig)]);
+    queueRigs(this, ['hero', ...Object.keys(NPC_RIGS), ...Object.values(MOB_RIGS).map((m) => m.rig)]);
   }
   create() {
     buildPlaceholderTextures(this);

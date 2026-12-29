@@ -160,7 +160,14 @@ function veil(scene: WorldScene): void {
   // Screen-fixed multiply wash: cools the green kit toward misty blue-violet (above the world, below mobs' UI labels).
   // v0.5.77: exactly the camera's view (+1 unit each side) instead of a 4000x3000 quad zoomed 3.2x around the screen.
   const cam = scene.cameras.main;
-  scene.add.rectangle(cam.width / 2, cam.height / 2, VIEW_W + 2, VIEW_H + 2, 0xc4d2ee, 1).setScrollFactor(0).setDepth(14.5).setBlendMode(Phaser.BlendModes.MULTIPLY);
+  // v0.5.81: under the canvas renderer (`?canvas`) the opaque MULTIPLY quad hid the climbing Hero almost entirely (only a bit of
+  // his cap showed). There the haze is a plain translucent blue-violet veil instead: about the same cooling, and at 18% alpha
+  // it can never cover what is under it. WebGL keeps the multiply wash.
+  const canvas = scene.game.renderer.type === Phaser.CANVAS;
+  const wash = canvas
+    ? scene.add.rectangle(cam.width / 2, cam.height / 2, VIEW_W + 2, VIEW_H + 2, 0x3a4a8a, 0.18)
+    : scene.add.rectangle(cam.width / 2, cam.height / 2, VIEW_W + 2, VIEW_H + 2, 0xc4d2ee, 1).setBlendMode(Phaser.BlendModes.MULTIPLY);
+  wash.setScrollFactor(0).setDepth(14.5);
   const glows: Phaser.GameObjects.Image[] = [];
   for (let x = 90; x < w; x += 300 + ((x * 11) % 140)) glows.push(scene.add.image(x, h - 20, softEllipse(scene)).setDisplaySize(340, 120).setTint(0x8ab8ff).setAlpha(0.05).setDepth(0.6).setBlendMode(Phaser.BlendModes.ADD));
   fade(scene, glows, glows.map(() => 0.05), 0.4, { duration: 3200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

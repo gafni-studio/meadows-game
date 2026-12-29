@@ -5,6 +5,8 @@ import { HERO_CLIPS, HERO_MORE, HERO_CLIMB, NPC_RIGS, MOB_RIGS, type ClipSet } f
 import { rigsForArea } from '../src/anim/areaRigs';
 import { DB } from '../src/data/db';
 import { SCREEN_W, SCREEN_H, ZOOM, VIEW_W, VIEW_H, ART } from '../src/view';
+import { solve, carry, type RigDef, type Xform } from '../src/anim/rig';
+import type { Clip } from '../src/anim/clip';
 
 const clipsOf = (rig: string): string[] => Object.keys(JSON.parse(readFileSync(`animations/${rig}.json`, 'utf8')).clips);
 const named = (c: ClipSet) => Object.values(c).filter((v): v is string => !!v);
@@ -14,16 +16,27 @@ describe('clip map', () => {
     const have = clipsOf('hero');
     for (const n of [...named(HERO_CLIPS), ...HERO_MORE.attacks, ...Object.values(HERO_MORE.air), HERO_MORE.sit, HERO_MORE.cheer]) expect(have, n).toContain(n);
   });
-  it('v0.4.3: the climb rig has the four climb clips; every monster has a rig; attacks have one hit event', () => {
-    const have = clipsOf(HERO_CLIMB.rig);
-    for (const n of [...Object.values(HERO_CLIMB.ladder), ...Object.values(HERO_CLIMB.rope)]) expect(have, n).toContain(n);
+  it('v0.5.81: the climber is centred on the climb axis and his hands swap high / low', () => {
+    const rig = JSON.parse(readFileSync('rigs/hero/rig.json', 'utf8')) as RigDef;
+    const keys = (JSON.parse(readFileSync('animations/hero.json', 'utf8')).clips[HERO_CLIMB.move] as Clip).keys;
+    const hand = (w: Record<string, Xform>, b: string) => carry(rig, w, b, rig.bones[b].tip!);
+    const [a, b] = [solve(rig, keys[0].pose), solve(rig, keys[2].pose)];
+    // torso joint and neck within ~1.5 world units (of a 50-unit Hero) of the axis (root x)
+    for (const w of [a, b]) for (const p of [w.torso, w.head]) expect(Math.abs(p.x), 'body off the axis').toBeLessThan(12);
+    // one hand at least ~10 world units above the other, and the other way round half a cycle later
+    expect(hand(a, 'elbow_b')[1] - hand(a, 'elbow_f')[1]).toBeGreaterThan(70);
+    expect(hand(b, 'elbow_f')[1] - hand(b, 'elbow_b')[1]).toBeGreaterThan(70);
+  });
+  it('v0.5.81: the main hero rig has the climb clips; every monster has a rig; attacks have one hit event', () => {
+    const have = clipsOf('hero');
+    for (const n of [HERO_CLIMB.move, HERO_CLIMB.still]) expect(have, n).toContain(n);
     for (const id of Object.keys(DB.monsters)) expect(MOB_RIGS[id], id).toBeTruthy(); // v0.5.34: no static sprite mobs left
     const hero = JSON.parse(readFileSync('animations/hero.json', 'utf8')).clips;
     for (const n of HERO_MORE.attacks) expect(hero[n].keys.filter((k: { event?: string }) => k.event === 'hit').length, n).toBe(1);
   });
   it('v0.4.3: an area loads only its own rigs', () => {
     const east = rigsForArea('meadow_east');
-    expect(east).toEqual(expect.arrayContaining(['hero', 'hero_climb', 'crow', 'boar', 'angry_bull']));
+    expect(east).toEqual(expect.arrayContaining(['hero', 'crow', 'boar', 'angry_bull']));
     expect(east).not.toContain('hollow_stag');
     expect(rigsForArea('whisperwood_camp')).toContain('wren'); // v0.5.29: Wren moved to the camp
     expect(rigsForArea('whisperwood')).not.toContain('wren');

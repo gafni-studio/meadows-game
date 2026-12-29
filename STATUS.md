@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.81** (branch `claude/issue-202-20261229-0019`, issue #202, PR #207): climbing on the main hero rig in side profile (gear and weapon show), centred on the climbable, alternating grip and pushing legs, canvas-safe Veil Glade haze, iron chain links, no ladder pieces. `npm run verify` and screenshots **not run** in this session (npm/node blocked); poses checked in a static rig preview only. See `docs/v0.5.81.md`.
 - **v0.5.80** (branch `claude/issue-208-20261229-0102`, issue #208): redrawn Solhaven NPC rigs + portraits (Orion, Lyra, Torin, Kestrel) wired in. `npm run verify` + one headless Solhaven screenshot (`docs/shots-v0.5.80/`). See `docs/v0.5.80.md`. Merged with main (v0.5.78 Alder Chapel); v0.5.79 is taken by PR #207.
 - **v0.5.78** (branch `claude/issue-203-20261229-0023`, issue #203): Alder Chapel (was Shrine Camp, id kept) + redrawn Shrine Keeper, Cold Altar lore pages, chapel-voice Lights at the Shrine turn-in, lore docs. `npm run verify` plus one headless screenshot of the chapel and one of the dialogue, checked by eye. See `docs/v0.5.78.md`. Merged with main (v0.5.76, lore canon #205, v0.5.77 perf #204).
 - **v0.5.77** (branch `claude/issue-199-20261229-0011`, issue #199): perf root causes (adaptive back buffer, overdraw, depth sort, shared text textures, HUD). `npm run verify` + headless before/after measurement (in the PR); not on a real GPU. See `docs/v0.5.77.md`.
