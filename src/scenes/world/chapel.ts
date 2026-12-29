@@ -5,7 +5,7 @@ import { GROUND_SINK } from './kitProps';
 import type { WorldScene } from '../WorldScene';
 
 /**
- * v0.5.77: the Alder Chapel (area id `shrine_camp`) replaces the camp tent and campfire. Numbers are copied from
+ * v0.5.78: the Alder Chapel (area id `shrine_camp`) replaces the camp tent and campfire. Numbers are copied from
  * public/art/chapel/layout.json (tests/v0577.test.ts keeps them in step). x is in tiles; sprites are bottom-centre,
  * painted at 1x ART, based on the standard decor line (walking line + GROUND_SINK). `yOff` is in art px (+ = down).
  */

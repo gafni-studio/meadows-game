@@ -8,7 +8,7 @@
 3. **Ambush.** The ground shakes and three Wraiths are drawn to the altar. Defeating them does not undo it: the altar stays lit, the ward stone stays cracked, and Wraiths remain in the Forest Shrine for good.
 4. **Dark ending.** The Keeper: "It named the Hollow Stag as its guardian. Of course. Then the ward was never only cracked." Her family's records never name the guardian; Elder Orion keeps copies in Solhaven. "I should not have asked you to light it." She sends the Hero east to Orion.
 
-## Beats by conversation (v0.5.77)
+## Beats by conversation (v0.5.78)
 | Page | Beat |
 | --- | --- |
 | Start | Woodcutters warmed their hands here; the altar kept the fog warm; it has gone cold |

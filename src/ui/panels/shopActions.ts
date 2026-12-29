@@ -30,7 +30,7 @@ export function shopBuy(id: string, qty: unknown, vendor: string, toast: Toast):
     toast(`Bought ${want > 1 ? `${want}× ` : ''}${DB.items[id].name}`, 'loot'); playSfx('buy');
     for (let i = 0; i < want; i++) Q.onAction(p, 'buy', id);
     Shop.markBought(p, id, vendor);
-    Game.save();
+    Game.saveSoon();
     return Shop.soldOut(p, id, vendor);
   } else toast('Not enough copper', 'warn');
   return false;
@@ -44,7 +44,7 @@ export function shopSell(id: string, qty: unknown, uid: string | undefined, toas
   const n = uid ? 1 : Math.max(1, Math.min(Number(qty) || 1, Shop.isQuestStarter(id) ? Shop.starterSellable(p, id) : p.inventory[id] ?? 0)); // v0.5.76: the quest's copy stays
   const ok = unit !== null && (uid ? !!P.removeGear(p, uid) : P.removeItem(p, id, n));
   if (!ok || unit === null) return null;
-  p.coins += unit * n; toast(`Sold ${DB.items[id].name}${n > 1 ? ` ×${n}` : ''} for ${C.priceText(unit * n)}`, 'loot'); playSfx('sell'); Game.save();
+  p.coins += unit * n; toast(`Sold ${DB.items[id].name}${n > 1 ? ` ×${n}` : ''} for ${C.priceText(unit * n)}`, 'loot'); playSfx('sell'); Game.saveSoon();
   // v0.5.45: safe selling: once the tile is gone nothing is selected, so a fast double click cannot sell the next item
   return uid || !(p.inventory[id] > 0) || Shop.sellPrice(p, id) === null ? 'none' : 'more';
 }

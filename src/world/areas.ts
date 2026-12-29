@@ -38,7 +38,7 @@ export interface AreaGeometry {
   /** Water drawn over the base ground (purely visual). */
   water?: { x: number; w: number; kind: 'river' | 'bog'; lift?: number }[]; // v0.5.63: `lift` = bog surface height above the walking line in kit px (default 28)
   decor: { slot: string; x: number; y?: number }[];
-  npcs: { id: 'mara' | 'pell' | 'calden' | 'ila' | 'tamsin' | 'wren' | 'bramble' | 'shrine_keeper' | 'orion' | 'torin' | 'lyra' | 'kestrel'; name: string; x: number; role: 'shop' | 'hint' | 'soon' | 'trainer' | 'exchange' | 'path' | 'travel' | 'smith'; /** v0.5.77: resting facing (default: toward the area's middle) */ face?: 'west' | 'east' }[];
+  npcs: { id: 'mara' | 'pell' | 'calden' | 'ila' | 'tamsin' | 'wren' | 'bramble' | 'shrine_keeper' | 'orion' | 'torin' | 'lyra' | 'kestrel'; name: string; x: number; role: 'shop' | 'hint' | 'soon' | 'trainer' | 'exchange' | 'path' | 'travel' | 'smith'; /** v0.5.78: resting facing (default: toward the area's middle) */ face?: 'west' | 'east' }[];
   /** v0.5.37: `frame` draws a painted gate (public/art/solhaven) behind the portal ring. */
   portals: { x: number; dir: 'east' | 'west' | 'north' | 'south'; arriveX: number; y?: number; arriveY?: number; frame?: 'solhaven_gate' }[];
   /** Where each monster type spawns. */
@@ -683,7 +683,7 @@ export const AREAS: Record<string, AreaGeometry> = {
   },
 
   // v0.5.29: a small shrine clearing with a camp. Safe. v0.5.63: between the Veil Glade (west) and the Forest Shrine (east).
-  // v0.5.77: shown as the Alder Chapel; the chapel, lantern, votive shelf, flagstones and offering table are drawn by scenes/world/chapel.ts (x 7.1-15.85).
+  // v0.5.78: shown as the Alder Chapel; the chapel, lantern, votive shelf, flagstones and offering table are drawn by scenes/world/chapel.ts (x 7.1-15.85).
   shrine_camp: {
     widthTiles: 40,
     sky: 0x5f7f78,
@@ -695,10 +695,10 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnX: 4 * 32,
     platforms: [],
     decor: [
-      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.fern', x: 5.5 }, { slot: 'deco.rocks', x: 22 }, // v0.5.77: tent and campfire gone, fern moved off the lantern
+      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.fern', x: 5.5 }, { slot: 'deco.rocks', x: 22 }, // v0.5.78: tent and campfire gone, fern moved off the lantern
       { slot: 'deco.rock', x: 24.5 }, { slot: 'deco.rocks', x: 27 }, { slot: 'deco.old_tree', x: 31 }, { slot: 'deco.mushroom', x: 34 }, { slot: 'deco.fern', x: 36.5 },
     ],
-    npcs: [{ id: 'shrine_keeper', name: 'Shrine Keeper', x: 14.7, role: 'travel', face: 'west' }], // v0.5.77: by the chapel door, before the offering table, facing the path in
+    npcs: [{ id: 'shrine_keeper', name: 'Shrine Keeper', x: 14.7, role: 'travel', face: 'west' }], // v0.5.78: by the chapel door, before the offering table, facing the path in
     portals: [{ x: 1, dir: 'west', arriveX: 116 }, { x: 38, dir: 'east', arriveX: 3 }],
     spawnZones: {},
   },

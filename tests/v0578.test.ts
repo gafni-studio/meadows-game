@@ -1,4 +1,4 @@
-// v0.5.77: Alder Chapel (area id shrine_camp) + the Cold Altar lore pages.
+// v0.5.78: Alder Chapel (area id shrine_camp) + the Cold Altar lore pages.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { DB } from '../src/data/db';
@@ -10,7 +10,7 @@ import qd from '../data/quest_dialogue.json';
 
 const layout = JSON.parse(readFileSync('public/art/chapel/layout.json', 'utf8'));
 
-describe('v0.5.77 Alder Chapel', () => {
+describe('v0.5.78 Alder Chapel', () => {
   it('keeps the id shrine_camp but shows Alder Chapel in travel', () => {
     expect(DB.areas.shrine_camp.name).toBe('Alder Chapel');
     const { p } = freshHero();
@@ -43,5 +43,10 @@ describe('v0.5.77 Alder Chapel', () => {
     const pages = qd.rows.filter((r) => r.key.startsWith('ql_cold_shrine:')).flatMap((r) => r.lines).join(' ');
     expect(pages).not.toMatch(/\bPress\b|\bE or Up\b|\bE \/ Up\b/);
     for (const beat of ['woodcutters', 'ring', 'Veil Glade', 'under this floor', 'never name the guardian', 'Orion']) expect(pages).toContain(beat);
+  });
+
+  it('no Shrine Keeper page mentions a fire (the chapel has none)', () => {
+    const pages = qd.rows.filter((r) => r.key.startsWith('ql_shrine_')).flatMap((r) => r.lines).join(' ');
+    expect(pages).not.toMatch(/\bfire\b/i);
   });
 });

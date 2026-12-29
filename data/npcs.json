@@ -1,6 +1,6 @@
 {
   "tab": "npcs",
-  "note": "v0.5.77: the Shrine Keeper keeps the Alder Chapel. NOTE: Player-facing NPC lines. `desc` is shown in the talk dialog (or kept for later if the role opens a window directly). `notes` is design-only and is never shown in game. v0.1.2-descs.  v0.2.8: Tamsin, the Magician Path tutorial giver in Sunfield.  v0.3.0: Wren, the woodwarden, at the Whisperwood camp.  v0.5.29: Wren moved to Whisperwood Camp; Bramble (Leather trader) and the Shrine Keeper (travel, two quests).  v0.5.37: Orion, Torin, Lyra, Kestrel (Solhaven).",
+  "note": "v0.5.78: the Shrine Keeper keeps the Alder Chapel. NOTE: Player-facing NPC lines. `desc` is shown in the talk dialog (or kept for later if the role opens a window directly). `notes` is design-only and is never shown in game. v0.1.2-descs.  v0.2.8: Tamsin, the Magician Path tutorial giver in Sunfield.  v0.3.0: Wren, the woodwarden, at the Whisperwood camp.  v0.5.29: Wren moved to Whisperwood Camp; Bramble (Leather trader) and the Shrine Keeper (travel, two quests).  v0.5.37: Orion, Torin, Lyra, Kestrel (Solhaven).",
   "columns": [
     "id",
     "name",
@@ -63,7 +63,7 @@
       "name": "Shrine Keeper",
       "role": "travel",
       "desc": "The shrine keeps its own counsel. I keep the path.",
-      "notes": "v0.5.29. v0.5.77: keeper of the Alder Chapel (was the Shrine Camp); redrawn 7-bone rig, stands by the chapel door. Keeper of the Shrine Camp. Two short quests; offers fast travel. v0.5.37: rigged (idle, talk)."
+      "notes": "v0.5.29. v0.5.78: keeper of the Alder Chapel (was the Shrine Camp); redrawn 7-bone rig, stands by the chapel door. Keeper of the Shrine Camp. Two short quests; offers fast travel. v0.5.37: rigged (idle, talk)."
     },
     {
       "id": "orion",

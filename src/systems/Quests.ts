@@ -621,7 +621,7 @@ export function greeting(npc: string): TalkResult | null {
     return say('wren', [
       'Wind’s from the bog today. Smells like rain and old leaves.',
       'Stay off the moss that breathes. Watch the lights. Come back before dark.',
-      'East of the Veil Glade there is a little chapel in the alders, and a keeper who has been asking about a cold altar. Worth a look.', // v0.5.77: the chapel (was a camp)
+      'East of the Veil Glade there is a little chapel in the alders, and a keeper who has been asking about a cold altar. Worth a look.', // v0.5.78: the chapel (was a camp)
     ]);
   }
   if (npc === 'shrine_keeper') {

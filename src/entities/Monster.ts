@@ -11,6 +11,7 @@ import { Puppet, hideHost, mirror } from '../anim/Puppet';
 import { MOB_RIGS } from '../anim/clipMap';
 import { rigReady } from '../anim/assets';
 import { NAME_K, ZOOM } from '../view';
+import { cachedText } from '../scenes/world/textCache';
 
 /**
  * Monster AI states:
@@ -59,8 +60,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   dir = 1; // reposition direction
   wanderTarget: number;
   nextWanderAt = 0;
-  label: Phaser.GameObjects.Text;
-  alert: Phaser.GameObjects.Text;
+  label: Phaser.GameObjects.Image; // v0.5.77: shared text textures (textCache.ts)
+  alert: Phaser.GameObjects.Image;
   speed: number;
   baseSX = 1;
   baseSY = 1;
@@ -125,11 +126,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
     (this.body as Phaser.Physics.Arcade.Body).setCollideWorldBounds(true);
     const color = NAMED[def.id] ? '#ffe08a' : def.aggression === 'aggressive' ? '#ffd2d2' : '#ffffff';
-    this.label = scene.add
-      .text(x, groundY, `Lv${def.level} ${def.name}`, { fontFamily: 'monospace', fontSize: '11px', color, stroke: '#000', strokeThickness: 3 })
-      .setOrigin(0.5, 1).setScale(NAME_K / ZOOM).setDepth(20);
-    this.alert = scene.add.text(x, groundY, '!', { fontFamily: 'monospace', fontSize: '12px', color: '#ff4040', stroke: '#000', strokeThickness: 3, fontStyle: 'bold' })
-      .setOrigin(0.5, 1).setDepth(21).setVisible(false);
+    // v0.5.77: one shared texture per distinct name / '!' (was a Text, canvas and GPU texture per mob)
+    this.label = cachedText(scene, x, groundY, `Lv${def.level} ${def.name}`, { fontFamily: 'monospace', fontSize: '11px', color, stroke: '#000', strokeThickness: 3 }, 0.5, 1)
+      .setScale(NAME_K / ZOOM).setDepth(20);
+    this.alert = cachedText(scene, x, groundY, '!', { fontFamily: 'monospace', fontSize: '12px', color: '#ff4040', stroke: '#000', strokeThickness: 3, fontStyle: 'bold' }, 0.5, 1)
+      .setDepth(21).setVisible(false);
     if (this.kind.fly) (this.body as Phaser.Physics.Arcade.Body).setAllowGravity(false);
     Looks.init(this);
     const rig = MOB_RIGS[def.id];

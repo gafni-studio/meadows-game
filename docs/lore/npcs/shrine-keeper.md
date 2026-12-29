@@ -5,7 +5,7 @@
 ## Who she is
 A woman known only as **the Shrine Keeper**. Keep this name; she has no other. Her family has tended the Alder Chapel and the older Forest Shrine altar for generations. She tends the candles and sees travelers safely on their way, which is why she sends travelers back along roads they have walked, free of charge. She cannot leave the chapel.
 
-Look (redrawn in v0.5.77): an old woman in a cream headscarf and an ochre robe, with a lantern, keys and a small bell at her belt, matching the other NPCs. She stands by the chapel door, facing west.
+Look (redrawn in v0.5.78): an old woman in a cream headscarf and an ochre robe, with a lantern, keys and a small bell at her belt, matching the other NPCs. She stands by the chapel door, facing west.
 
 Don't confuse her with "the Keeper" of the old stories, which is the [Hollow Stag](hollow-stag.md). The shared word is deliberate; never mix the two in one line.
 

@@ -2,7 +2,7 @@
 
 Region: Whisperwood. Safe stop. See [world.md](../world.md).
 
-Built in v0.5.77. The area id is still `shrine_camp` (kept for saves and fast travel); players see **Alder Chapel**.
+Built in v0.5.78. The area id is still `shrine_camp` (kept for saves and fast travel); players see **Alder Chapel**.
 
 ## What it is
 A safe stop between the [Veil Glade](veil-glade.md) and the [Forest Shrine](forest-shrine.md). A small, open-fronted chapel of warm fieldstone and timber, with a mossy shingle roof, a **bronze bell** and **candle shelves**, plus a lantern post, a votive shelf, flagstones before the door and an offering table. The candles flicker and the bell sways. No tent, no campfire. It is a fast-travel stop.
