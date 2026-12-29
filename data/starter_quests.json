@@ -1,6 +1,6 @@
 {
   "tab": "starter_quests",
-  "note": "v0.5.93: no key prompt in the drops objective (#264). DRAFT — First-30-minute quest chain for Meadows. Teaches movement, combat, looting, the shop, spending ability points, ranking the first basic skill with Monster Essence, exchanging commons for category essence, and the first passive-tree point. Quest rewards cover most of the rank-1 basic-skill cost (30 Monster Essence, 5 Training Scrolls, 20 coins) and most of the rank-1 Nature Production cost (50 Stone, 40 Feather, 5 Earth Shard, 50 Nature Essence, 30 coins), with a short hunt still required so the grind is not skipped. Total quest XP is 440; most leveling still comes from kills (level 2 during the early fights, around level 4 by the end). NPC names are original and plain: Pell (greeter), Mara (vendor), Calden (trainer), Ila (exchange). Placeholders, to be tuned. v0.1.2-descs: `desc` is the short player-facing quest blurb. `notes` and tuning remarks stay design-only and are never shown in game.",
+  "note": "v0.5.96: no key prompts in any objective or blurb (#273). v0.5.93: no key prompt in the drops objective (#264). DRAFT — First-30-minute quest chain for Meadows. Teaches movement, combat, looting, the shop, spending ability points, ranking the first basic skill with Monster Essence, exchanging commons for category essence, and the first passive-tree point. Quest rewards cover most of the rank-1 basic-skill cost (30 Monster Essence, 5 Training Scrolls, 20 coins) and most of the rank-1 Nature Production cost (50 Stone, 40 Feather, 5 Earth Shard, 50 Nature Essence, 30 coins), with a short hunt still required so the grind is not skipped. Total quest XP is 440; most leveling still comes from kills (level 2 during the early fights, around level 4 by the end). NPC names are original and plain: Pell (greeter), Mara (vendor), Calden (trainer), Ila (exchange). Placeholders, to be tuned. v0.1.2-descs: `desc` is the short player-facing quest blurb. `notes` and tuning remarks stay design-only and are never shown in game.",
   "columns": [
     "id",
     "name",
@@ -72,13 +72,13 @@
       "name": "A Little Stronger",
       "giver": "Pell",
       "area_id": "meadow_town",
-      "objective": "Open the stats window (C) and spend your first 5 ability points. Warriors should put them into STR.",
+      "objective": "Open your stats and spend your first 5 ability points. Warriors should put them into STR.",
       "reward_xp": 80,
       "reward_coins": 10,
       "reward_items": "—",
       "prerequisite": "sq_shop",
       "notes": "Teaches spending ability points. The player should already be level 2 from sq_first_fight. Points are not auto-spent on level up.",
-      "desc": "Open your stats (C) and spend your first ability points."
+      "desc": "Open your stats and spend your first ability points."
     },
     {
       "id": "sq_essence_lesson",
@@ -98,13 +98,13 @@
       "name": "Put Your Weight Into It",
       "giver": "Calden",
       "area_id": "meadow_town",
-      "objective": "Rank any basic starting skill to rank 1 (Warrior: Power Strike or Rage). Spend 30 Monster Essence, 5 Training Scrolls, and 20 Copper Coin at the skills window (K).",
+      "objective": "Rank any basic starting skill to rank 1 (Warrior: Power Strike or Rage). Spend 30 Monster Essence, 5 Training Scrolls, and 20 Copper Coin in the Skills window.",
       "reward_xp": 160,
       "reward_coins": 15,
       "reward_items": "meadow_dew x2",
       "prerequisite": "sq_essence_lesson",
       "notes": "Teaches skill ranking. Basic skills are already unlocked at the start but begin at rank 0 until paid. The previous quest's reward plus a short hunt should cover the cost without skipping the gather step. After this, the first skill rank is done.",
-      "desc": "Train a basic skill to rank 1 at Calden, or press K."
+      "desc": "Train a basic skill to rank 1 at Calden."
     },
     {
       "id": "sq_exchange",
@@ -124,13 +124,13 @@
       "name": "A Quiet Start",
       "giver": "Ila",
       "area_id": "meadow_town",
-      "objective": "Open the passive tree (T) and spend your first point. Nature Production is the recommended first node in Meadows.",
+      "objective": "Open the passive tree and spend your first point. Nature Production is the recommended first node in Meadows.",
       "reward_xp": 200,
       "reward_coins": 20,
       "reward_items": "spring_draught x1",
       "prerequisite": "sq_exchange",
       "notes": "Teaches the passive tree and the first point of essence production (rank 0 yields nothing; rank 1 starts the steep curve). Completing this should be possible around the 30-minute mark if the player hunted during the earlier quests. Rewards do not fully pay the node — a little gathering remains so the grind is not skipped. First skill rank and first passive point are both done by the end of this chain.",
-      "desc": "Open the passive tree (T) and spend your first point."
+      "desc": "Open the passive tree and spend your first point."
     }
   ]
 }
