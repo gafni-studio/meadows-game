@@ -11,11 +11,11 @@
  * Route: the ground tier left to right, then each higher tier in turn, alternating direction; consecutive mobs on one tier
  * within PULL_TILES of the pull's first mob form one pull, at most PULL_MAX (1-3 mobs). Travel = horizontal distance at
  * ASSUME.playerSpeed + vertical distance at the climb speed (scenes/world/player.ts CLIMB.speed); no jumping detours.
- * Pull fight: event-driven, like the boss `fight`. Single-target actions (basics, Power Strike, Magic / Fire Bolt) hit the
- * front mob; Thorn Volley's 3 thorns each hit the front mob still alive (a thorn that kills passes the rest on); Chain
- * Spark hits the front mob, then jumps to up to BOLT.chainJumps others at BOLT.chainFalloff per jump; Earthbreaker, Flame
- * Cleave, Root Lash, Soul Drain and Soul Crush hit every mob in the pull (the pack stands within their 80-110 px reach).
- * Burns (Fire Bolt, Flame Cleave) go on every mob hit that survives; Soul Drain siphons from every target.
+ * Pull fight: event-driven, like the boss `fight`. Single-target actions (basics, Power Strike, Magic / Fire Bolt, v0.5.90
+ * Searing Slash) hit the front mob; Thorn Volley's 3 thorns each hit the front mob still alive (a thorn that kills passes the rest on); Chain
+ * Spark hits the front mob, then jumps to up to BOLT.chainJumps others at BOLT.chainFalloff per jump; Earthbreaker,
+ * Root Lash, Soul Drain and Soul Crush hit every mob in the pull (the pack stands within their 80-110 px reach).
+ * Burns (Fire Bolt, Searing Slash) go on every mob hit that survives; Soul Drain siphons from every target.
  * Mob attacks: each alive mob swings on its expected AI cycle (Monster.ts state machine with AI / RANGED timings and the
  * mob's wind-up; feints land nothing), expected damage per swing = hit chance x (1 - dodge) x avg hit (real incomingDamage,
  * level defense). Melee mobs reach a ranged Hero only RANGED_HIT_FRACTION of the time (the boss rule); ranged mobs always.
@@ -76,7 +76,7 @@ const PULL_CAP_S = 120;
 const NEAR_DEATH = 0.2; // a pull whose lowest HP is under this share of max HP (and no death) is a near-death
 const FEINT_SPLIT = { hit: 1 - AI.feintChance, feint: AI.feintChance };
 /** Spells whose hit lands on every mob in the pull (castStrike `aoe` / `wide`). */
-const AOE = ['earthbreaker', 'flame_cleave', 'root_lash', 'soul_drain', 'soul_crush'];
+const AOE = ['earthbreaker', 'root_lash', 'soul_drain', 'soul_crush']; // v0.5.90: Searing Slash (flame_cleave) is single-target
 const BUFF_IDS = ['rage', 'dig_in', 'mana_shield', 'spirit_flow'];
 // ────────────────────────────────────────
 
