@@ -4,7 +4,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 
 ## Release workflow
 
-1. Read the issue and its `planning/vX.Y.Z.md`. Each release is specified by exactly one such file: build exactly that. Specs give design, rules and numbers, not implementation: interpret, and ask on the issue only when something is truly unclear or conflicts with the game.
+1. Read the issue and its `planning/vX.Y.Z.md`. For quest, NPC, dialogue or area work, read `docs/lore/` first (start with `README.md` and `world.md`). Each release is specified by exactly one such file: build exactly that. Specs give design, rules and numbers, not implementation: interpret, and ask on the issue only when something is truly unclear or conflicts with the game.
 2. Implement. Data changes go straight into `data/*.json` (see Data).
 3. Add or adjust a **fast test** only where you changed *logic* (quests, rules, data invariants). One short case per new rule.
 4. Run `npm run verify` before opening the PR. It must pass.
@@ -31,6 +31,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 
 | File | Owns |
 | --- | --- |
+| `docs/lore/` | world lore canon: `README.md` (index, reveal rules, open threads), `world.md`, one file per zone (`zones/`), NPC (`npcs/`) and quest (`quests/`), `creatures.md` |
 | `data/*.json` | all tabulated design: items, monsters, drops, skills, costs, gear, quests (`skill_quests`), dialogue (`quest_dialogue`), NPCs, map spawns, formulas |
 | `src/data/db.ts` | typed access to the JSON |
 | `src/data/assumptions.ts` | numbers the sheet never had: cooldowns, mob speed/AI, contact, projectiles, knockback |
@@ -76,6 +77,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 - The character is the **Hero** (internal class id `warrior`). Player text is short.
 - New item: a row in `items` (+ `gear` if equippable) and an icon `public/art/icons/<id>.png`.
 - Quests: rows in `skill_quests`, pages in `quest_dialogue`, entries in `quests/maps.ts`, one case in `tests/quests.test.ts`.
+- **Lore:** every new zone, NPC or quest gets its lore file in `docs/lore/` (zone, NPC or quest folder, plus the index in `docs/lore/README.md`) in the same PR. Keep dialogue to the reveal rules there: one small fact per interaction, no lore dumps, no technical text.
 
 ## Traps (each one cost a debugging round once)
 
