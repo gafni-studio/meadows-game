@@ -1061,7 +1061,8 @@ export class WorldScene extends Phaser.Scene {
     const wasClimbing = !!this.climbing;
     if (wasClimbing) { letGo(this); this.climbCooldownUntil = Game.now + 400; }
     body.setVelocity(Math.sign(this.player.x - fromX || 1) * PLAYER_HIT_KB.vx * (wasClimbing ? 0.4 : nudge) * kbMul, wasClimbing ? 0 : PLAYER_HIT_KB.vy * nudge * kbMul);
-    const hitTxt = p.cheats.god ? 'GOD' : `-${dmg}`;
+    // #232: the number is the whole hit (HP damage + absorbed), so a fully soaked hit never reads "-0"
+    const hitTxt = p.cheats.god ? 'GOD' : `-${dmg + soaked}`;
     this.floatText(this.player.x, this.player.y - 60, hitTxt, digging ? '#c4a06a' : '#ff6b6b', 16);
     // #232: "8 absorbed" sits small and blue just right of the damage number (glyphs are 0.75 em wide, centred)
     if (soaked) {
