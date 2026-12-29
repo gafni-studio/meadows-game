@@ -1,7 +1,7 @@
 import { setMobBar } from './mobBars';
 import Phaser from 'phaser';
 import { MonsterDef } from '../data/db';
-import { ANIM, ASSUME, TILE, MONSTER_FEEL, MONSTER_SCALE, STAGGER_RES, AI, RANGED, GIVE_UP_MS, MOB_JUMP, MOB_KIND, MobKind, CONTACT, STAGGER, jit } from '../data/assumptions';
+import { ANIM, ASSUME, TILE, MONSTER_FEEL, MONSTER_SCALE, STAGGER_RES, AI, RANGED, GIVE_UP_MS, MOB_JUMP, MOB_KIND, MobKind, CONTACT, PUPPET_LIFT, STAGGER, jit } from '../data/assumptions';
 import type { AreaGeometry } from '../world/areas';
 import * as Kind from './mobs/kinds';
 import * as Looks from './mobs/looks';
@@ -35,6 +35,12 @@ export interface Target { x: number; y: number; halfW: number; targetable: boole
 export interface MobOpts { ledge?: boolean; fly?: number; arena?: [number, number]; camp?: [number, number]; terrain?: { geo: AreaGeometry; groundY: number } }
 
 /** v0.5.54: bosses / named mobs with a long respawn (Old Stump, Golden Sheep, Hollow Stag) keep their timer in the save. */
+/** v0.5.86: a mob's name label text and style (shared texture; `warmText` draws it ahead of a zone entry). */
+const NAMED_LABEL = new Set(['wool_shoulder', 'golden_sheep', 'bank_cracker', 'cinderback']);
+export const mobLabel = (def: MonsterDef): [string, Phaser.Types.GameObjects.Text.TextStyle] => [`Lv${def.level} ${def.name}`,
+  { fontFamily: 'monospace', fontSize: '11px', color: NAMED_LABEL.has(def.id) ? '#ffe08a' : def.aggression === 'aggressive' ? '#ffd2d2' : '#ffffff', stroke: '#000', strokeThickness: 3 }];
+export const ALERT_STYLE: Phaser.Types.GameObjects.Text.TextStyle = { fontFamily: 'monospace', fontSize: '12px', color: '#ff4040', stroke: '#000', strokeThickness: 3, fontStyle: 'bold' };
+
 export const isSlowRespawn = (def: MonsterDef): boolean => (Number(def.respawn_s) || 0) >= 240;
 
 export class Monster extends Phaser.Physics.Arcade.Sprite {
@@ -125,11 +131,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.setTint(this.namedTint);
     }
     (this.body as Phaser.Physics.Arcade.Body).setCollideWorldBounds(true);
-    const color = NAMED[def.id] ? '#ffe08a' : def.aggression === 'aggressive' ? '#ffd2d2' : '#ffffff';
     // v0.5.77: one shared texture per distinct name / '!' (was a Text, canvas and GPU texture per mob)
-    this.label = cachedText(scene, x, groundY, `Lv${def.level} ${def.name}`, { fontFamily: 'monospace', fontSize: '11px', color, stroke: '#000', strokeThickness: 3 }, 0.5, 1)
+    this.label = cachedText(scene, x, groundY, ...mobLabel(def), 0.5, 1)
       .setScale(NAME_K / ZOOM).setDepth(20);
-    this.alert = cachedText(scene, x, groundY, '!', { fontFamily: 'monospace', fontSize: '12px', color: '#ff4040', stroke: '#000', strokeThickness: 3, fontStyle: 'bold' }, 0.5, 1)
+    this.alert = cachedText(scene, x, groundY, '!', ALERT_STYLE, 0.5, 1)
       .setDepth(21).setVisible(false);
     if (this.kind.fly) (this.body as Phaser.Physics.Arcade.Body).setAllowGravity(false);
     Looks.init(this);
@@ -499,7 +504,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
     // v0.5.45: a living mob well outside the camera is not posed or drawn (hidden until it comes back in view)
     p.culled = this.uiCulled;
-    p.update(dtMs, this.x, this.y);
+    p.update(dtMs, this.x, this.y - (PUPPET_LIFT[this.def.id] ?? 0)); // issue #231: Shrine Wisps float a little higher
   }
 
   /** The stretch of ground this mob patrols: its spawn stretch, else a wide span around its spawn point. */
@@ -517,7 +522,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       return;
     }
     if (this.uiHidden) { this.uiHidden = false; this.label.setVisible(true); this.alert.setVisible(this.state === 'windup'); }
-    const top = this.y - this.visH;
+    const top = this.y - this.visH - (PUPPET_LIFT[this.def.id] ?? 0);
     this.label.setPosition(this.x, top - 12); // v0.5.0: bigger text
     this.alert.setPosition(this.x, top - 32);
     // v0.5.54: the bar only redraws when its HP or place changed (a full-HP mob has none)

@@ -3,6 +3,9 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.87** (branch `claude/issue-230-20261229-1237`, issues #230 #231 #233 #234 #237, PR #239): gameplay fixes: sure Shrine Wax Seal drops from Frost Moths + tracker area hints, Shrine Wisp puppet lift, one Hunter node cost curve, A Quiet Nod on the Briar Trail (15 widows + 20 boars), buy-back at half shop price. `npm run verify` passed before the merge with main (v0.5.86); **not re-run** after the merge (npm blocked in that session); not playtested (Wisp lift to check by eye). See `docs/v0.5.87.md`.
+- **v0.5.86** (branch `claude/issue-229-20261229-1245`, issue #229): whole-machine load: frame cap (60 fps on 120 Hz+, 20 fps idle), overdraw cuts (bg / fade quads, colliders, Veil wash as tints, shaft shapes), lean TileSprites + no readbacks on zone entry, portal-based off-thread warm-up, FX pipelines off. `npm run verify` + headless SwiftShader before/after measurement (in the PR); not on a real Mac GPU or itch.io. See `docs/v0.5.86.md`.
+- **v0.5.85** (branch `claude/issue-240-20261229-1250`, issue #240, PR #241): Spirit Attack floor(SPI / 2), Rage melee-only, path passives 8-16%, caster exposure in the balance sim. `npm run verify`; not playtested. See `docs/v0.5.85.md`.
 - **v0.5.84** (branch `claude/issue-224-20261229-1205`, issue #224): hybrid Hunter passives (Light Footed, Spot Weakness, Hunter's Spirit), path passives (Elementalist, Nature's Blessing), Spirit Flow rework, attribute gates on path skills. `npm run verify` + `npm run balance` + three headless Skills-window screenshots (`docs/shots-v0.5.84/`); not playtested. See `docs/v0.5.84.md`.
 - **v0.5.83** (branch `claude/issue-222-20261229-1145`, issue #222): Rage 10-18% ATK, Dig In 25-50% DEF, Root Lash on Magic Attack at 110%. `npm run verify` + `npm run balance`; not playtested. See `docs/v0.5.83.md`.
 - **v0.5.82** (branch `claude/issue-214-20261229-0936`, issue #214, refs #202, #124): Oded's hand-posed `climb_2` / `climb_still_2` wired in. Hands on the axis in both facings, playback tied to climb speed (reversed going down), weapon pinned to the torso while climbing. `npm run verify` + one cropped headless rope screenshot (`docs/shots-v0.5.82/`). See `docs/v0.5.82.md`.
@@ -114,6 +117,7 @@ Hero (internal id `warrior`) walks two Paths: Warrior (Power Strike → Earthbre
 - v0.3.1 is released; waiting for Oded's playtest notes.
 
 ## Next
+- #229 follow-up: Oded to check v0.5.86 on his 120 Hz Mac (Activity Monitor GPU / Energy while playing and while the window is in the background). If frames are still slow, an adaptive one-way resolution step-down is the next lever (not built).
 - Follow-up to #224: extend `scripts/balance-sim.ts` with the v0.5.84 passives (`Pa.meleeAttack`, `Pa.cooldownCutPct`, `Sk.skillDamagePct`) and Spirit Flow's damage.
 - v0.4.3 playtest: mob sizes of the 16 new rigs (`MOB_RIGS.size`), the Hero's climb alignment on ladders/ropes, `HERO_MORE` timings (combo reset, land threshold).
 - Playtest v0.3.1: Boar and Angry Bull timings (`MONSTER_FEEL` / `MOB_KIND` in `assumptions.ts`), Sunny Pasture pacing 3–5, the slap, farm list and tracker readability.

@@ -2084,9 +2084,9 @@
       "passively_gatherable": false,
       "sellable_only": false,
       "sell_price": 0,
-      "description": "A lump of old shrine wax, pressed with a ring. Quest use only.",
-      "notes": "v0.5.74: quest-only item for The Cold Altar. Drops on the ground (glowing, waits for E) from Frost Moths in the Forest Shrine while the quest is on steps 4-5 (src/systems/quests/items.ts). Not sellable.",
-      "desc": "A lump of old shrine wax, pressed with a ring. Quest use only."
+      "description": "A lump of old chapel wax, pressed with a ring. The Frost Moths carried it out of the cold.",
+      "notes": "Issue #230: Frost Moth drop on every kill. v0.5.74: quest-only item for The Cold Altar. Drops on the ground (glowing, waits for E) from Frost Moths in the Forest Shrine while the quest is on steps 4-5 (src/systems/quests/items.ts). Not sellable.",
+      "desc": "A lump of old chapel wax, pressed with a ring. The Frost Moths carried it out of the cold."
     },
     {
       "id": "canopy_tendril",

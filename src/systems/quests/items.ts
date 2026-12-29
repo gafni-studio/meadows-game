@@ -33,9 +33,21 @@ export const QUEST_DROPS: QuestDrop[] = [
   { item: 'lamp_flint', line: 'ql_sol_lamps', steps: [2, 2], need: 4, mobs: { ember_beetle: 25, sun_ram: 25 }, qty: [1, 2] },
   { item: 'clean_wool', line: 'ql_pa_hides', steps: [2, 2], need: 12, mobs: { sun_ram: 55 }, qty: [1, 2] },
   { item: 'tanning_scrap', line: 'ql_pa_hides', steps: [2, 2], need: 8, mobs: { sun_ram: 40, ridge_hawk: 35 }, qty: [1, 2] },
-  { item: 'shrine_wax_seal', line: 'ql_cold_shrine', steps: [4, 5], need: 3, mobs: { frost_moth: 60 }, qty: [1, 1] }, // v0.5.74
+  { item: 'shrine_wax_seal', line: 'ql_cold_shrine', steps: [4, 5], need: 3, mobs: { frost_moth: 100 }, qty: [1, 1] }, // v0.5.74; issue #230: every Frost Moth, so the source is unmistakable
   { item: 'grotto_wick', line: 'ql_pa_relic', steps: [1, 1], need: 1, mobs: { ridge_hawk: 15 }, qty: [1, 1] },
 ];
+
+/**
+ * Issue #230: where the tracker points a gathering step, item by item (the first item still short wins). The Cold Altar asks
+ * for Frost Moth seals and a Shrine Wisp candle in two maps; without this the tracker gave no place and the names misled.
+ */
+export const GATHER_AREA: Record<string, Array<[item: string, area: string]>> = {
+  'ql_cold_shrine:4': [['shrine_wax_seal', 'forest_shrine'], ['prayer_candle_stub', 'veil_glade']],
+};
+export function gatherArea(p: P.PlayerData, key: string, need: Record<string, number> | undefined): string | undefined {
+  for (const [item, area] of GATHER_AREA[key] ?? []) if ((p.inventory[item] ?? 0) < (need?.[item] ?? 1)) return area;
+  return undefined;
+}
 
 export const QUEST_ITEM_IDS = new Set(QUEST_DROPS.map((d) => d.item).concat(['stag_tine', 'cave_bug_husk', 'glowing_cave_crystal', 'cracked_bank_stone', 'smoldering_scale', 'live_ember', 'cracked_lantern']));
 export const isQuestItem = (id: string): boolean => QUEST_ITEM_IDS.has(id);

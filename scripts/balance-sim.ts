@@ -19,6 +19,9 @@
  * Exposure (issue #216): melee takes every Stag swing, ranged only RANGED_HIT_FRACTION of them (kiting / distance).
  * Warrior = melee, Magician = ranged, Hybrid = by its last action: a bolt puts it at range, anything else (basics,
  * Power Strike, strikes such as Earthbreaker / Root Lash) puts it in melee, so its exposure is its ranged-action share.
+ * Issue #240: a mixed build whose weapon is a wand or staff counts as a ranged caster: basics (wand shots) and Root Lash
+ * keep it at range too; only Power Strike / Earthbreaker / Flame Cleave / Soul Drain / Soul Crush put it in melee.
+ * Rage (issue #240) adds its attack % to basics and melee skills only (Power Strike, Earthbreaker, Flame Cleave).
  * Simplifications: the Stag trades blows in melee at one swing per STAG_SWING_MS and never leaves reach; incoming
  * damage is the expected value per swing (hit chance x (1 - dodge) x avg hit); no stagger, knockback or gear affixes; buffs are cast at t=0 and last the whole fight (Mana Shield is still a finite layer); Thorn Volley counts all
  * 3 thorns; burns are 35% of the hit over the burn time in 0.5 s ticks, a new burn replaces the old one (applyBurn);
@@ -40,6 +43,8 @@
  * passives whose gates it meets, including the gates of every prerequisite up the tree (`usable`); every passive it
  * qualifies for is trained to RANK_CAP. Scenarios with a gated-out skill or buff are skipped.
  * Sweep (issue #226): SWEEP=1 npm run balance runs scripts/balance-sweep.ts instead of the report (see there).
+ * Farm (issue #242): FARM=1 (with or without SWEEP=1) also clears Meadow East, Briar Trail and Veil Glade with the same
+ * builds (scripts/balance-farm.ts); ZONE=<area id> runs one zone. `actions` takes the target monster for it.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -172,7 +177,7 @@ const Sk = await import('../src/systems/Skills');
 const Pa = await import('../src/systems/Passives');
 const C = await import('../src/systems/Combat');
 const { makeGear } = await import('../src/systems/Gear');
-const { ASSUME, HIT, HIT_MONSTER, MONSTER_FEEL, MONSTER_SCALE, SKILL_SCHOOL, AFFINITY } = await import('../src/data/assumptions');
+const { ASSUME, HIT, HIT_MONSTER, MONSTER_FEEL, MONSTER_SCALE, SKILL_SCHOOL, AFFINITY, BOLT } = await import('../src/data/assumptions');
 const { isTwoHanded, TWO_HAND_CD_MUL, attackRateOf, weaponClassOf } = await import('../src/systems/weaponClass');
 const { nextChainStep, chainRecoveryMs, COMBAT } = await import('../src/systems/combatFeel');
 type PlayerData = import('../src/systems/Player').PlayerData;
@@ -269,24 +274,28 @@ function incoming(p: PlayerData, buffs: string[]): Inc {
 // ── outgoing: expected damage of one action on the Stag ──
 type Kind = 'basic' | 'swing' | 'bolt' | 'strike';
 /** `rageDmg` = the part of `dmg` that Rage adds (same hit with and without Rage's attack bonus). */
-interface Act { id: string; kind: Kind; mp: number; cdMs: number; dmg: number; rageDmg: number; burnS: number; mpBack: number; hpBack: number }
+/** issue #242: `n` = projectiles per cast (Thorn Volley 3, `dmg` is all of them); `jumps` = Chain Spark's expected jump hits (falloff). */
+interface Act { id: string; kind: Kind; mp: number; cdMs: number; dmg: number; rageDmg: number; burnS: number; mpBack: number; hpBack: number; n: number; jumps: number[] }
 const actCache = new Map<string, { acts: Act[]; intervalMs: number }>();
 /** issue #226: the cache key also carries every rank (a sweep turns single passives off to measure them). */
 const rankSig = (p: PlayerData) => JSON.stringify([p.skillRanks, p.passiveRanks]);
-function actions(p: PlayerData, rage: boolean, flow: boolean, key: string) {
-  const ck = key + (rage ? '+r' : '') + (flow ? '+f' : '') + rankSig(p);
+/** issue #242: `target` = the monster the hits land on (default the Stag; the farm benchmark passes each zone mob). */
+function actions(p: PlayerData, rage: boolean, flow: boolean, key: string, target = BOSS_ID) {
+  const ck = key + (rage ? '+r' : '') + (flow ? '+f' : '') + rankSig(p) + (target === BOSS_ID ? '' : `@${target}`);
   const hit = actCache.get(ck);
   if (hit) return hit;
   const rageAtk = (base: number) => (rage ? Math.round((base * Sk.rageNumbers(p).atkPct) / 100) : 0); // v0.5.75: % of base attack
-  const hitP = C.hitChance(P.accuracy(p), stagEva, p.level, stag.level, HIT) / 100;
+  const mob = DB.monsters[target], mobFeel = MONSTER_FEEL[target] ?? MONSTER_FEEL.default;
+  const mobEva = target === BOSS_ID ? stagEva : mobFeel.eva * MONSTER_SCALE.evaBaseMul + mob.level * MONSTER_SCALE.evaPerLevel;
+  const hitP = C.hitChance(P.accuracy(p), mobEva, p.level, mob.level, HIT) / 100;
   const crit = P.critChance(p);
   // v0.5.84 (issue #226): skill hits get Sk.skillDamagePct (gear, path passives, Spirit Flow); basics and Power Strike
   // (trySwing) get none, as in WorldScene.
   const per = (atk: number, mul: number, id: string | undefined, withRage = rage) => {
-    const aff = C.affinityOf(BOSS_ID, (id ? SKILL_SCHOOL[id] : undefined) as never);
+    const aff = C.affinityOf(target, (id ? SKILL_SCHOOL[id] : undefined) as never);
     const bonus = 1 + (id && id !== 'power_strike' ? Sk.skillDamagePct(p, id, flow) : 0) / 100;
     return hitP * quad(() => {
-      let d = C.computeHit(atk + (withRage ? rageAtk(atk) : 0), mul, stag.defense, 0, 0, p.level, stag.level).dmg; // crit weighted by quad()
+      let d = C.computeHit(atk + (withRage ? rageAtk(atk) : 0), mul, mob.defense, 0, 0, p.level, mob.level).dmg; // crit weighted by quad()
       if (aff === 'weak') d = C.weakDamage(d);
       if (aff === 'immune') d = 0;
       return Math.round(d * bonus);
@@ -294,19 +303,22 @@ function actions(p: PlayerData, rage: boolean, flow: boolean, key: string) {
   };
   const melee = Pa.meleeAttack(p); // v0.5.84: + Spot Weakness / Hunter's Spirit
   const basicDmg = per(melee, 1, undefined);
-  const acts: Act[] = [{ id: 'basic', kind: 'basic', mp: 0, cdMs: 0, dmg: basicDmg, rageDmg: rage ? basicDmg - per(melee, 1, undefined, false) : 0, burnS: 0, mpBack: 0, hpBack: 0 }];
+  const acts: Act[] = [{ id: 'basic', kind: 'basic', mp: 0, cdMs: 0, dmg: basicDmg, rageDmg: rage ? basicDmg - per(melee, 1, undefined, false) : 0, burnS: 0, mpBack: 0, hpBack: 0, n: 1, jumps: [] }];
   for (const id of Object.keys(p.skillRanks)) {
     const s = Sk.skill(id);
     if (!s || !s.damage_multiplier || !Sk.isActive(p, id)) continue;
     const atk = SPIRIT_SKILLS.includes(id) ? P.spiritAttack(p) : MAGIC_SKILLS.includes(id) ? P.magicAttack(p) : MELEE_SKILLS.includes(id) ? melee : P.attack(p);
     const n = id === 'thorn_volley' ? 3 : 1;
     const rk = Sk.activeRank(p, id);
-    const dmg = per(atk, Sk.damageMul(id, rk), id) * n;
-    const rageDmg = rage ? dmg - per(atk, Sk.damageMul(id, rk), id, false) * n : 0;
+    const withRage = rage && MELEE_SKILLS.includes(id); // issue #240: Rage boosts basics + melee skills only, not spells / Spirit skills
+    const dmg = per(atk, Sk.damageMul(id, rk), id, withRage) * n;
+    const rageDmg = withRage ? dmg - per(atk, Sk.damageMul(id, rk), id, false) * n : 0;
     const kind: Kind = id === 'power_strike' ? 'swing' : BOLTS.includes(id) ? 'bolt' : 'strike';
     acts.push({ id, kind, mp: s.mp_cost, cdMs: Sk.cooldownFor(p, id), // v0.5.84: two-hander and Light Footed
       dmg, rageDmg, burnS: BURNS.includes(id) ? (s.duration_s ?? 3) : 0,
-      mpBack: id === 'soul_drain' ? dmg * 0.06 : 0, hpBack: id === 'soul_drain' ? dmg * 0.15 : 0 });
+      mpBack: id === 'soul_drain' ? dmg * 0.06 : 0, hpBack: id === 'soul_drain' ? dmg * 0.15 : 0, n,
+      // issue #242: Chain Spark jumps only after a landed hit, each BOLT.chainFalloff weaker (WorldScene.chainJump)
+      jumps: id === 'chain_spark' ? Array.from({ length: BOLT.chainJumps }, (_, k) => hitP * per(atk, Sk.damageMul(id, rk) * BOLT.chainFalloff ** (k + 1), id, false)) : [] });
   }
   const out = { acts, intervalMs: P.attackIntervalMs(p) };
   actCache.set(ck, out);
@@ -339,7 +351,11 @@ function fight(p: PlayerData, key: string, buffs: string[], order: string[], bos
   let hp = maxHp, shield = inc.shield, left = bossHp;
   let hpDews = (opt.dews ?? DEWS).hp, mpDews = (opt.dews ?? DEWS).mp;
   // Mixed: the Hybrid opens in melee (buffs are cast in reach); each action then sets where it stands.
-  let ranged = opt.stance === 'ranged';
+  // issue #240: a mixed build holding a wand or staff is a ranged caster: it opens at range and its basics (wand shots)
+  // and Root Lash (a ranged nature cast) keep it there; only melee skills / Spirit strikes pull it into reach.
+  const wc = weaponClassOf(p.equipment.weapon ? P.inst(p, p.equipment.weapon)?.itemId : undefined);
+  const caster = opt.stance === 'mixed' && (wc === 'wand' || wc === 'staff');
+  let ranged = opt.stance === 'ranged' || caster;
   let swings = 0, exposed = 0;
   let t = 0, nextAct = 0, nextStag = STAG_SWING_MS, potReady = 0, chainStep = -1, lastBasic = -1e9;
   let burn: { id: string; perTick: number; ragePerTick: number; next: number; until: number } | null = null;
@@ -381,7 +397,7 @@ function fight(p: PlayerData, key: string, buffs: string[], order: string[], bos
       mp -= a.mp;
       add(a.id, a.dmg, a.rageDmg);
       res.casts[a.id] = (res.casts[a.id] ?? 0) + 1;
-      if (opt.stance === 'mixed') ranged = a.kind === 'bolt';
+      if (opt.stance === 'mixed') ranged = a.kind === 'bolt' || (caster && (a.kind === 'basic' || a.id === 'root_lash'));
       if (a.burnS) {
         const ticks = Math.max(1, Math.round(a.burnS / 0.5));
         burn = { id: a.id, perTick: (a.dmg * 0.35) / ticks, ragePerTick: (a.rageDmg * 0.35) / ticks, next: t + 500, until: t + a.burnS * 1000 };
@@ -437,10 +453,14 @@ function runSpread(b: Build, v: Variant, weapon: string): Row[] {
   return out;
 }
 // ── issue #226: SWEEP=1 runs the build sweep (scripts/balance-sweep.ts) instead of the report ──
+// issue #242: FARM=1 adds the farming benchmark (scripts/balance-farm.ts) to the report or the sweep.
+const FARM = process.env.FARM === '1';
+const farmCtx = { P, Sk, C, DB, actions, DEWS, DEW, DODGE_PCT, RANGED_HIT_FRACTION, BOLT_RECOVERY_MS, STRIKE_RECOVERY_MS };
 if (process.env.SWEEP === '1') {
   const { runSweep } = await import('./balance-sweep');
   runSweep({ P, Sk, Pa, DB, LEVEL, RANK: RANK_CAP, pts, stagHp: stag.hp, SURVIVE_CAP_S, MAX_FIGHT_S, DEWS, DODGE_PCT, RANGED_HIT_FRACTION,
-    ALL_ATTACKS: SPAM, BUFFS, NEW_PASSIVES, HUNTER_PASSIVES, usable, equipPlayer, passivesOf, incoming, fight, T0 });
+    ALL_ATTACKS: SPAM, BUFFS, NEW_PASSIVES, HUNTER_PASSIVES, usable, equipPlayer, passivesOf, incoming, fight, T0,
+    farm: FARM ? { ctx: farmCtx, make: (await import('./balance-farm')).makeFarm } : undefined });
   process.exit(0);
 }
 const rows: Row[] = [];
@@ -484,7 +504,7 @@ console.log(`  dodge     ${DODGE_PCT}% of the Stag's landed hits are dodged; Sta
 console.log(`  recovery  Power Strike = attack interval, bolts ${BOLT_RECOVERY_MS} ms, strikes ${STRIKE_RECOVERY_MS} ms, basics = 3-hit chain (chainRecoveryMs); buffs 0 ms`);
 // v0.5.83: the rebalanced numbers at the sim's rank, and which attack stat each damage skill reads
 const pctAt = (id: string) => Math.round(Sk.damageMul(id, RANK_CAP) * 100);
-console.log(`  skills    rank ${RANK_CAP}: Rage +${Sk.RAGE_ATK_PCT[RANK_CAP - 1]}% attack / -${Sk.RAGE_DEF_PCT}% defense; Dig In +${Sk.DIG_DEF_PCT[RANK_CAP - 1]}% defense; Root Lash ${pctAt('root_lash')}% (base ${Math.round((Sk.skill('root_lash')?.damage_multiplier ?? 0) * 100)}%)`);
+console.log(`  skills    rank ${RANK_CAP}: Rage +${Sk.RAGE_ATK_PCT[RANK_CAP - 1]}% melee attack / -${Sk.RAGE_DEF_PCT}% defense; Dig In +${Sk.DIG_DEF_PCT[RANK_CAP - 1]}% defense; Root Lash ${pctAt('root_lash')}% (base ${Math.round((Sk.skill('root_lash')?.damage_multiplier ?? 0) * 100)}%)`);
 console.log(`            Magic Attack: ${MAGIC_SKILLS.join(', ')}; Spirit Attack: ${SPIRIT_SKILLS.join(', ')}; Attack: the rest`);
 console.log(`  passives  v0.5.84, rank ${RANK_CAP}, Hunter tree open: every passive whose gate (and prerequisites' gates) the spread meets; gated-out skills / buffs skipped (section 1h)`);
 console.log(`  cooldowns Sk.cooldownFor: x ${TWO_HAND_CD_MUL} on a two-hander, minus Light Footed; affinity ${JSON.stringify(AFFINITY[BOSS_ID] ?? 'none')}; buffs cast at t=0, last the fight`);
@@ -587,7 +607,7 @@ for (const name of ['Warrior', 'Magician', 'Hybrid']) {
     const note = (BURNS.includes(x.id) ? 'incl. burn ticks; ' : '') + (x.rage ? `Rage adds another ${num((x.rage / tot) * 100, 1)}% on top` : '');
     console.log(`${pad(x.id, 16)} ${pad(num((x.base / tot) * 100, 1) + '%', 7)} ${pad(num(x.base / r.ttkNormal, 0), 6)} ${pad(n, 6)} ${note}`);
   }
-  if (r.buffs.includes('rage')) console.log(`${pad('rage (buff)', 16)} ${pad(num((rageTot / tot) * 100, 1) + '%', 7)} ${pad(num(rageTot / r.ttkNormal, 0), 6)} ${pad('-', 6)} +${Sk.rageNumbers(p).atkPct}% of base attack on every hit; also -${Sk.rageNumbers(p).defPct}% defense`);
+  if (r.buffs.includes('rage')) console.log(`${pad('rage (buff)', 16)} ${pad(num((rageTot / tot) * 100, 1) + '%', 7)} ${pad(num(rageTot / r.ttkNormal, 0), 6)} ${pad('-', 6)} +${Sk.rageNumbers(p).atkPct}% of base attack on melee hits; also -${Sk.rageNumbers(p).defPct}% defense`);
   else console.log(`${pad('rage (buff)', 16)} not in this rotation's best buff set`);
   if (r.buffs.includes('dig_in')) console.log(`${pad('dig_in (buff)', 16)} ${pad('0%', 7)} ${pad('0', 6)} ${pad('-', 6)} defensive only: +${Sk.digInNumbers(p).defPct}% defense`);
   console.log(`Shares are of the ${num(tot, 0)} total damage dealt; skill rows exclude Rage's part, the rage row is Rage's part of every hit.`);
@@ -844,3 +864,13 @@ const csv = [header, ...allRows.map((r) => [q(r.build), q(r.spread), r.kind, sta
 mkdirSync('balance-out', { recursive: true });
 writeFileSync(CSV_PATH, csv + '\n');
 console.log(`\nWrote ${allRows.length} scenarios to ${CSV_PATH} in ${((Date.now() - T0) / 1000).toFixed(1)} s`);
+if (FARM) {
+  // issue #242: every boss-matrix scenario (main spreads, current-tier weapons) also clears the farm zones
+  const { runFarmReport } = await import('./balance-farm');
+  const spreads = BUILDS.flatMap((b) => b.variants.map((v) => {
+    const weapon = weaponOf(b, v), p = makePlayer(b, v, weapon);
+    const scenarios = rows.filter((r) => r.build === b.name && r.spread === v.name).map((r) => ({ rotation: r.rotation, order: r.order, buffs: r.buffs, bossDps: dpsOf(r) }));
+    return { build: b.name, spread: v.name, weapon, stance: b.stance, p, key: keyOf(b, v, weapon), scenarios };
+  }));
+  runFarmReport(farmCtx, spreads, 'balance-out/farm.csv', T0);
+}

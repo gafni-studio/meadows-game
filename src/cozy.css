@@ -87,3 +87,13 @@ body.dragging #hover-tip { display: none !important; }
 #p-upgrade .tile .qty { font-weight: 700; letter-spacing: .5px; }
 /* v0.5.63: icon-only currency exchange buttons */
 .tabs.convert button { display: inline-flex; align-items: center; gap: 4px; } .tabs.convert button img { width: 18px; height: 18px; }
+
+/* v0.5.86: while the window is unfocused and untouched (frameCap.ts sets html.idle) nothing on the page animates, so the
+   compositor can rest too. */
+html.idle *, html.idle *::before, html.idle *::after { animation-play-state: paused !important; }
+/* v0.5.86: the "points to spend" pulse animated box-shadow, i.e. a main-thread repaint of the HUD at the display's full rate
+   (120 Hz on a ProMotion Mac) for as long as points were unspent. Same glow, now an opacity fade the compositor runs alone. */
+#lvl .pts, .pts.big { position: relative; animation: none; }
+#lvl .pts::after, .pts.big::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 8px 2px rgba(242, 211, 106, .8); opacity: 0; pointer-events: none; animation: ptsGlow 1.4s ease-in-out infinite; }
+@keyframes ptsGlow { 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #lvl .pts::after, .pts.big::after { animation: none !important; } }

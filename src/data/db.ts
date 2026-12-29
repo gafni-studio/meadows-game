@@ -124,14 +124,22 @@ export function buffNumbers(skillId: string): { dealtPct: number; takenPct: numb
 }
 
 /** Shop price of an item if Mara sells it. */
-/** v0.5.29: `vendor` picks one shop's row (Mara by default; Bramble has her own rows). Buy-back always uses Mara's prices. */
+/** v0.5.29: `vendor` picks one shop's row (Mara by default; Bramble has her own rows). Buy-back uses `anyShopPrice` (issue #237). */
 export function shopPrice(itemId: string, vendor = 'mara'): number | null {
   const r = DB.shop.find((s) => s.role === 'sell' && s.item_id === itemId && (s.vendor ?? 'mara') === vendor);
   return r?.price ?? null;
 }
 
+/** Issue #237: what the item costs in any shop (the highest, should two shops ever differ), or null if no shop sells it. */
+export function anyShopPrice(itemId: string): number | null {
+  let best: number | null = null;
+  for (const s of DB.shop) if (s.role === 'sell' && s.item_id === itemId && s.price != null) best = Math.max(best ?? 0, s.price);
+  return best;
+}
+
 /**
  * Vendor buy-back price per npc_shop rules:
+ * issue #237: anything a shop sells (any vendor) → 50% of its shop price, at every vendor. Otherwise:
  * misc sellable_only → 100% sell_price; consumables → 50% of shop price (or 50% sell_price);
  * gear → 50% of shop price if listed, else 50% sell_price; materials/currency → not bought.
  */
@@ -148,11 +156,10 @@ export function vendorBuyPrice(itemId: string, piece?: { upgrade?: number; magic
 function vendorBuyPrice0(itemId: string): number | null {
   const it = DB.items[itemId];
   if (!it) return null;
+  const shop = anyShopPrice(itemId);
+  if (shop !== null) return Math.max(1, Math.floor(shop * 0.5));
   if (it.item_type === 'misc' && it.sellable_only) return it.sell_price ?? 0;
-  if (it.item_type === 'consumable' || it.item_type === 'gear') {
-    const base = shopPrice(itemId) ?? it.sell_price ?? 0;
-    return Math.max(1, Math.floor(base * 0.5));
-  }
+  if (it.item_type === 'consumable' || it.item_type === 'gear') return Math.max(1, Math.floor((it.sell_price ?? 0) * 0.5));
   return null;
 }
 

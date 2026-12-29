@@ -303,7 +303,7 @@ describe('v0.5.53 Hunter tree (was Meditation and Hunting)', () => {
     const p = hero();
     p.passiveUnlock = { hunting: true };
     p.coins = 9999;
-    for (const [id, n] of Object.entries({ stone: 99, wood: 99, nature_essence: 99, elemental_essence: 99, fur: 99, feather: 99, fiber: 99, soul_shard: 99, spirit_essence: 999, dust: 999, metal_scrap: 99 })) p.inventory[id] = n;
+    for (const [id, n] of Object.entries({ stone: 99, wood: 99, nature_essence: 99, elemental_essence: 99, fur: 99, feather: 99, fiber: 99, soul_shard: 99, spirit_essence: 999, dust: 999, metal_scrap: 99, bone: 99, sharp_tooth: 99, rune_stone: 99 })) p.inventory[id] = n;
     expect(Pa.startUpgrade(p, 'nature_eff_drops')).toBeNull();
     expect(Pa.rankOf(p, 'nature_eff_drops')).toBe(1);
     expect(p.huntUpgrade).toBeUndefined();
@@ -458,12 +458,12 @@ describe('v0.5.29 Whisperwood Camp, Briar Trail, Shrine Camp', () => {
     expect(destinations(p, 'meadow_town').map((d) => d.id)).toEqual(['shrine_camp']);
     expect(destinations(p, 'shrine_camp').map((d) => d.id)).toEqual(['meadow_town']);
   });
-  it('Bramble sells the Leather set at about 200c; Mara never does, and buy-back ignores Bramble', async () => {
+  it('Bramble sells the Leather set at about 200c; Mara never does; any vendor buys it back at half (issue #237)', async () => {
     const { shopPrice, vendorBuyPrice } = await import('../src/data/db');
     for (const id of ['leather_cap', 'leather_vest', 'leather_pants', 'leather_gloves', 'leather_boots']) {
       expect(shopPrice(id, 'bramble'), id).toBe({ leather_vest: 450, leather_pants: 300 }[id] ?? 200);
       expect(shopPrice(id), id).toBeNull();
-      expect(vendorBuyPrice(id), id).toBeLessThan(20);
+      expect(vendorBuyPrice(id), id).toBe(shopPrice(id, 'bramble')! / 2);
     }
   });
   it('the new mobs follow the level curve', () => {
@@ -550,8 +550,8 @@ describe('v0.5.34', () => {
     expect(DB.skills.soul_ritual).toBeUndefined();
     const p = P.newPlayer();
     const base = P.spiritAttack(p);
-    p.stats.SPI += 5;
-    expect(P.spiritAttack(p)).toBe(base + 10);
+    p.stats.SPI += 6;
+    expect(P.spiritAttack(p)).toBe(base + 3); // issue #240: floor(SPI / 2), was SPI x2
     expect(Sk.spiritFlow(1)).toEqual({ regenMul: 1.5, dmgPct: 15 }); // v0.5.84: no MP per kill
     expect(Sk.spiritFlow(5)).toEqual({ regenMul: 1.9, dmgPct: 20 });
   });

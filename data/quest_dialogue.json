@@ -1,6 +1,6 @@
 {
   "tab": "quest_dialogue",
-  "note": "v0.5.78: The Cold Altar pages carry the Alder Chapel lore (woodcutters, ring and wax, wisp candles, warm floor, records that never name the guardian). NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.  v0.5.43: pages for Silk in the Veil, The Cold Shrine, Carry the Warning East and the four Solhaven side quests.  v0.5.76: no key prompts in dialogue (Cold Shrine altar pages, Hunter Path turn-in); pages stay story-only.",
+  "note": "Issue #234: A Quiet Nod pages tell of the choking Briar Trail, no counts. v0.5.78: The Cold Altar pages carry the Alder Chapel lore (woodcutters, ring and wax, wisp candles, warm floor, records that never name the guardian). NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.  v0.5.43: pages for Silk in the Veil, The Cold Shrine, Carry the Warning East and the four Solhaven side quests.  v0.5.76: no key prompts in dialogue (Cold Shrine altar pages, Hunter Path turn-in); pages stay story-only.",
   "columns": [
     "key",
     "lines"
@@ -599,28 +599,28 @@
       "key": "ql_secret_nod:0:start:wren",
       "lines": [
         "You walk quiet, for a hunter. The wood has noticed.",
-        "The wisps are thick again, and the thornlings with them. Twelve and six would clear the path.",
-        "Tell me when it is done."
+        "The Briar Trail is choking. Silk across every path, and boars tearing up whatever the webs leave.",
+        "I don’t walk that trail. You could. Thin them out, then come and find me."
       ]
     },
     {
       "key": "ql_secret_nod:0:start:ila",
       "lines": [
         "You sit still better than most. I can see the training in you.",
-        "A small errand, if you want it. The wisps and thornlings in Whisperwood: twelve and six.",
-        "Wren knows the road. Tell either of us when it is done."
+        "Wren sent word. The Briar Trail is choking on webs, and the boars have gone wild in the briars.",
+        "Wren knows the road. Thin them out, then tell either of us."
       ]
     },
     {
       "key": "ql_secret_nod:1:wait",
       "lines": [
-        "Twelve wisps and six thornlings. Not yet."
+        "The trail still hangs with silk, and the boars still root along it. Not yet."
       ]
     },
     {
       "key": "ql_secret_nod:1:done",
       "lines": [
-        "Good. Steady work.",
+        "Good. The trail can breathe again. Steady work.",
         "Wear these. A hand that keeps still is worth a good glove."
       ]
     },
@@ -772,7 +772,7 @@
       "lines": [
         "A ward stone, cracked by frost, tucked in the roots. I feared as much.",
         "Every autumn, this chapel pressed its ring into warm wax, and the wax went east to mend the old stones.",
-        "The last of those seals are out there still. The Frost Moths carry them out of the cold. Bring me three Shrine Wax Seals.",
+        "The last of those seals are out there still. The Frost Moths carry them out of the cold, round and round the altar. Bring me what they carry.",
         "And one Prayer Candle. The wisps of the Veil Glade still carry travelers’ candles. Folks say they show lost people the way back.",
         "With wax to seal the crack and a flame to wake the roots, you can light the altar yourself. Go carefully."
       ]
@@ -780,8 +780,8 @@
     {
       "key": "ql_cold_shrine:4:wait",
       "lines": [
-        "Three Shrine Wax Seals from the Frost Moths, and one Prayer Candle from the wisps of the Veil Glade.",
-        "Carry them straight to the altar. It is the stone that needs them, not me."
+        "The seals ride on the Frost Moths, out by the cold altar. The wisps never touch the wax.",
+        "The candle is the wisps’ to give, out in the Veil Glade. Carry both straight to the altar. It is the stone that needs them, not me."
       ]
     },
     {
