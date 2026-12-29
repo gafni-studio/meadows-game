@@ -36,6 +36,7 @@ export interface QuestStepRow {
 }
 export type { QuestState, QuestLog } from './quests/state';
 import type { QuestState } from './quests/state';
+import { gatherArea } from './quests/items';
 
 const ROWS = tab<QuestStepRow>('skill_quests');
 const LINES = [...new Set(ROWS.map((r) => r.line_id))];
@@ -758,10 +759,13 @@ export function readyToTurnIn(p: P.PlayerData, line: string): boolean {
 
 export interface Objective { line: string; name: string; objective: string; counts: CountLine[]; ready: boolean; hint?: string; giver?: string }
 /** v0.5.10: where a hunt step's foes live: the first area (in map order) with a spawn zone for any of them. */
-function huntHint(line: string, step: number): string | undefined {
-  const hunt = HUNT[`${line}:${step}`];
+function huntHint(p: P.PlayerData, line: string, step: number): string | undefined {
+  const key = `${line}:${step}`;
+  const gather = gatherArea(p, key, COLLECT[key] ?? PREVIEW[key]); // issue #230: gathering steps point at the map that drops the item
+  if (gather) return `Hunt in ${DB.areas[gather]?.name ?? gather}`;
+  const hunt = HUNT[key];
   if (!hunt) return undefined;
-  const pref = HUNT_AREA[`${line}:${step}`];
+  const pref = HUNT_AREA[key];
   const id = pref ?? Object.keys(AREAS).find((a) => Object.keys(hunt).some((m) => AREAS[a].spawnZones[m]));
   return id ? `Hunt in ${DB.areas[id]?.name ?? id}` : undefined;
 }
@@ -772,7 +776,7 @@ export function currentObjectives(p: P.PlayerData): Objective[] {
     const r = currentRow(p, line);
     if (!r) continue;
     const step = state(p, line).step;
-    out.push({ line, name: r.name, objective: r.objective, counts: countsOf(p, line, step), ready: readyToTurnIn(p, line), hint: readyToTurnIn(p, line) ? undefined : huntHint(line, step), giver: r.giver ? npcName(r.giver) : undefined });
+    out.push({ line, name: r.name, objective: r.objective, counts: countsOf(p, line, step), ready: readyToTurnIn(p, line), hint: readyToTurnIn(p, line) ? undefined : huntHint(p, line, step), giver: r.giver ? npcName(r.giver) : undefined });
   }
   return out;
 }

@@ -75,7 +75,7 @@ export const HUNT: Record<string, Record<string, number>> = {
   'ql_hunt_2:2': { thornling: 20 },
   'ql_hunt_3:2': { moss_lurker: 10 },
   'ql_shrine_hunt:2': { shrine_wisp: 8, moss_wolf: 6 },
-  'ql_secret_nod:1': { wisp: 12, thornling: 6 }, // v0.5.36
+  'ql_secret_nod:1': { soul_silk_widow: 15, briar_boar: 20 }, // v0.5.36; issue #234: the Briar Trail
   'ql_sol_bounty:2': { briar_boar: 6, moss_wolf: 6 }, // v0.5.37
   // v0.5.43
   'ql_silk_veil:2': { soul_silk_widow: 6 },
@@ -89,6 +89,7 @@ export const HUNT: Record<string, Record<string, number>> = {
 export const HUNT_AREA: Record<string, string> = {
   'ql_silk_veil:2': 'briar_trail',
   'ql_cold_shrine:6': 'forest_shrine',
+  'ql_secret_nod:1': 'briar_trail', // issue #234
 };
 
 /** Place to reach: area and optional x-range in tiles. */

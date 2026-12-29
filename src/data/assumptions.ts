@@ -175,6 +175,12 @@ export const MOB_KIND: Record<string, MobKind> = {
 };
 
 /**
+ * Issue #231: draw-only lift (world units) for ground mobs whose painted pose should read as floating. Only the puppet and its
+ * name tag rise; the body, hitbox and drops stay on the ground, and the clip's own gentle bob plays on top unchanged.
+ */
+export const PUPPET_LIFT: Record<string, number> = { shrine_wisp: 7 };
+
+/**
  * Knockback per attack/skill: kb = horizontal push (px/s) before resistance,
  * hitstunMs = how long the monster can't act (scaled by 1 − kbRes × 0.5).
  */
