@@ -29,8 +29,8 @@ describe("v0.5.44 Pilgrim's Ascent zones", () => {
     expect(AREAS.weeping_grotto.portals).toEqual([]);
     expect(DB.areas.weeping_grotto.links).toEqual({});
   });
-  it('kits: the road shares the Solhaven kit; the ridge and grotto have their own, every kit file exists', () => {
-    expect(ZONES.map((z) => AREAS[z].kit)).toEqual(['solhaven', 'sunlit_ridge', 'weeping_grotto']);
+  it('kits: road and ridge share the Solhaven kit (v0.5.97), the grotto has its own; the ridge kit files stay in the repo', () => {
+    expect(ZONES.map((z) => AREAS[z].kit)).toEqual(['solhaven', 'solhaven', 'weeping_grotto']);
     for (const f of ['ground_top', 'ground_fill', 'platform_mid', 'platform_under_mid', 'near']) for (const k of ['sunlit_ridge_kit', 'weeping_grotto_kit']) expect(existsSync(`public/art/${k}/${f}.png`), `${k} ${f}`).toBe(true);
     for (const f of ['pilgrims/pilgrim_waystone', 'pilgrims/sun_arch_ruin', 'pilgrims/grotto_lantern_pool']) expect(existsSync(`public/art/${f}.png`), f).toBe(true);
   });

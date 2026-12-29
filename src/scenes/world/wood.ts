@@ -45,9 +45,10 @@ export function bogBed(run: Run, img: Img, spans: [number, number][], line: numb
 export function bogFront(run: Run, img: Img, spans: [number, number][], line: number, depth: number, lifts: number[] = []): void {
   spans.forEach(([a, b], i) => {
     const y = line - (lifts[i] ?? 28) * S;
-    img('wood.bog_front_cap_left', a, y, depth);
+    // v0.5.97: the end caps also ramp in alpha, so the water's surface line fades in over the bank instead of starting hard
+    img('wood.bog_front_cap_left', a, y, depth).setAlpha(0, 1, 0, 1);
     run('wood.bog_front', a + 96 * S, y, b - a - 192 * S, 80 * S, depth, 0);
-    img('wood.bog_front_cap_right', b - 96 * S, y, depth);
+    img('wood.bog_front_cap_right', b - 96 * S, y, depth).setAlpha(1, 0, 1, 0);
   });
 }
 

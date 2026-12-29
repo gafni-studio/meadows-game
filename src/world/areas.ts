@@ -26,7 +26,7 @@ export interface AreaGeometry {
   hills?: [number, number];
   ambient?: Ambient;
   /** v0.3.2: draw this map from a painted tile kit (visuals only). */
-  kit: 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood' | 'solhaven' | 'sunlit_ridge' | 'weeping_grotto';
+  kit: 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood' | 'solhaven' | 'weeping_grotto';
   safe: boolean;
   /** v0.5.2: a town: the Hero walks (slower, `walk` clip) instead of running. */
   town?: boolean;
@@ -392,9 +392,9 @@ export const AREAS: Record<string, AreaGeometry> = {
     heightTiles: 22,
     sky: 0xf2c28a,
     ground: 'grass',
-    hills: [0xe0b878, 0xc49a5c],
+    hills: [0xd9a46a, 0xb98a5a],
     ambient: 'solhaven',
-    kit: 'sunlit_ridge',
+    kit: 'solhaven', // v0.5.97: one look with Pilgrim's Road (was its own 'sunlit_ridge' kit)
     safe: false,
     spawnX: 4 * 32,
     blocks: [
