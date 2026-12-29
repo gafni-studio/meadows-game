@@ -19,7 +19,7 @@ describe('v0.4.1 debug menu', () => {
     expect(Q.isDone(p, 'ql_intro')).toBe(true);
   });
   it('the clip viewer lists every character with clips', () => {
-    expect(viewerCharacters().length).toBe(1 + 13 + 29); // v0.5.100: + Keeper Tomas, Wild Lynx, Cairn Golem, Elder Cairn // Hero (v0.5.81: climbs on the main rig, the back-view climb rig is gone from the list), twelve NPCs (with Wren, Bramble, the Shrine Keeper and Solhaven's four), every mob (v0.5.39: 24 after the four removals; v0.5.44: + Crag Ram, Ridge Hawk)
+    expect(viewerCharacters().length).toBe(1 + 13 + 29); // v0.5.104: + Keeper Tomas, Wild Lynx, Cairn Golem, Elder Cairn // Hero (v0.5.81: climbs on the main rig, the back-view climb rig is gone from the list), twelve NPCs (with Wren, Bramble, the Shrine Keeper and Solhaven's four), every mob (v0.5.39: 24 after the four removals; v0.5.44: + Crag Ram, Ridge Hawk)
     expect(clipNames('hero')).toEqual(expect.arrayContaining(['jump', 'fall', 'land', 'slash', 'smash', 'death', 'sit', 'cheer']));
     for (const c of viewerCharacters()) expect(clipNames(c.id).length).toBeGreaterThan(1);
     expect(clipNames('hero')).toContain('run_1');

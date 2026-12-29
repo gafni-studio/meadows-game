@@ -12,7 +12,7 @@ import { STRIPS, stripAnim } from './windcrestFx';
 import type { WorldScene } from '../WorldScene';
 
 /**
- * v0.5.100: Windcrest Ruins' painted props (public/art/windcrest: bottom-centre, native size, 1 px = 1 screen px) and the
+ * v0.5.104: Windcrest Ruins' painted props (public/art/windcrest: bottom-centre, native size, 1 px = 1 screen px) and the
  * beacon's states: the Watchman's Shelter (lit once Keeper Tomas keeps it), the journal, the summit brazier (cold, the pale
  * ember, then the lit beacon with fire and glow), the gloom (sky_gloom + a cool wash on the hills, kit.ts) lifting when the
  * beacon burns, the Elder Cairn waking, and a little wind. Loads only in Windcrest Ruins. The rules live in systems/windcrest.ts.

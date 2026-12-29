@@ -5,16 +5,17 @@ import { BEACON_VIEW_AREAS, beaconLit } from '../../systems/windcrest';
 import type { WorldScene } from '../WorldScene';
 
 /**
- * v0.5.100: once the Windcrest Beacon burns, its broken tower and fire show far off behind the hills of Pilgrim's Road and
+ * v0.5.104: once the Windcrest Beacon burns, its broken tower and fire show far off behind the hills of Pilgrim's Road and
  * Cairn Ridge. The tower rides the near-hill layer (same scroll factor, one depth behind it) at a dip in that picture's
  * skyline, so the hills always hide its foot; it sits in the east part of the view when the Hero nears the area's east end.
  */
 const DIR = 'art/windcrest/';
 export const DISTANT_FIRE = { w: 36, h: 52, n: 6, seat: 22 };
-/** Per area: low, even stretches of the near picture's skyline as [column, top row] (art px, measured from the picture). */
+/** Per near-hill picture (texture key): low, even stretches of its skyline as [column, top row] (art px of the full 1080-row
+ *  picture, measured from it). v0.5.104: keyed by the picture actually drawn, not the area, so a kit change cannot leave the
+ *  tower floating or sunk (since v0.5.102 Cairn Ridge draws Solhaven's near hills like Pilgrim's Road). */
 const SPOTS: Record<string, [number, number][]> = {
-  pilgrims_road: [[20, 692], [90, 686], [300, 635], [1420, 584], [1560, 613], [1760, 653]], // solhaven_kit/near.png
-  sunlit_ridge: [[80, 579], [210, 602], [540, 649], [700, 666], [850, 689], [1010, 697], [1220, 641], [1660, 580], [1830, 606]], // sunlit_ridge_kit/near.png
+  'solhaven.near': [[20, 692], [90, 686], [300, 635], [1420, 584], [1560, 613], [1760, 653]], // solhaven_kit/near.png
 };
 const NEAR_SF = 0.45, NEAR_DEPTH = -10, PIC_W = 1920;
 /** Screen share (0 left, 1 right) where the tower stands when the camera rests at the area's east end. */
@@ -27,9 +28,9 @@ export function preloadDistantBeacon(scene: Phaser.Scene, areaId: string): void 
 }
 
 /** Called from kitParallax (after the hills): nothing unless this area sees Windcrest and the beacon burns. */
-export function distantBeacon(scene: WorldScene, W: number, H: number): void {
-  const spots = SPOTS[scene.areaId];
-  if (!spots || !Game.player || !beaconLit(Game.player) || !scene.textures.exists('wc.distant_tower')) return;
+export function distantBeacon(scene: WorldScene, nearKey: string, W: number, H: number): void {
+  const spots = SPOTS[nearKey];
+  if (!spots || !BEACON_VIEW_AREAS.includes(scene.areaId) || !Game.player || !beaconLit(Game.player) || !scene.textures.exists('wc.distant_tower')) return;
   const iw = PIC_W * ART;
   const left = (W - VIEW_W - OFFX) * NEAR_SF + OFFX; // layer x at the screen's left edge, camera at the east end
   // the picture repeats every view width, so each stretch has one fixed screen share there: take the one nearest AT

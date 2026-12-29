@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { ART } from '../../view';
 import { TILE } from '../../data/assumptions';
 import { caveTint } from './banks';
+import { loadImage } from './loadClaims';
 import { groundAt } from '../../world/surface';
 import type { KitId } from './kit';
 import type { WorldScene } from '../WorldScene';
@@ -140,7 +141,7 @@ export function solhavenDecor(areaId: string): [key: string, file: string][] {
 }
 /** Queue the area's Solhaven / pilgrim decor (v0.5.91: the neighbour warm-up usually has it ready already). */
 export function preloadSolhaven(scene: Phaser.Scene, areaId: string): void {
-  for (const [k, f] of solhavenDecor(areaId)) if (!scene.textures.exists(k)) scene.load.image(k, f);
+  for (const [k, f] of solhavenDecor(areaId)) if (!scene.textures.exists(k)) loadImage(scene, k, f);
 }
 
 /** World-unit x of a layout px value. */
@@ -186,7 +187,7 @@ export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
   // v0.5.36: hidden landmarks stand on their ground, hill or ledge (same sink as the area's other props)
   for (const sc of scene.geo.secrets ?? []) {
     if (secretGone(sc.id)) continue; // v0.5.101: Torin's cart went home
-    if (sc.own) continue; // v0.5.100: drawn by its area's module (Windcrest's journal and brazier)
+    if (sc.own) continue; // v0.5.104: drawn by its area's module (Windcrest's journal and brazier)
     const y = sc.y ?? groundAt(scene.geo, sc.x), ledge = scene.geo.platforms.some((p) => p.y === y && sc.x >= p.x && sc.x <= p.x + p.w);
     put(scene, sc.prop, sc.x * TILE, physTop - y * TILE, 1.55, ledge && kit === 'whisperwood' ? 2 : GROUND_SINK);
   }

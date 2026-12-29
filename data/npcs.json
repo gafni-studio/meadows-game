@@ -1,6 +1,6 @@
 {
   "tab": "npcs",
-  "note": "v0.5.100: Keeper Tomas. v0.5.101: Kestrel, Torin and Lyra notes follow the ram and hawk rework. v0.5.78: the Shrine Keeper keeps the Alder Chapel. NOTE: Player-facing NPC lines. `desc` is shown in the talk dialog (or kept for later if the role opens a window directly). `notes` is design-only and is never shown in game. v0.1.2-descs.  v0.2.8: Tamsin, the Magician Path tutorial giver in Sunfield.  v0.3.0: Wren, the woodwarden, at the Whisperwood camp.  v0.5.29: Wren moved to Whisperwood Camp; Bramble (Leather trader) and the Shrine Keeper (travel, two quests).  v0.5.37: Orion, Torin, Lyra, Kestrel (Solhaven).",
+  "note": "v0.5.104: Keeper Tomas. v0.5.101: Kestrel, Torin and Lyra notes follow the ram and hawk rework. v0.5.78: the Shrine Keeper keeps the Alder Chapel. NOTE: Player-facing NPC lines. `desc` is shown in the talk dialog (or kept for later if the role opens a window directly). `notes` is design-only and is never shown in game. v0.1.2-descs.  v0.2.8: Tamsin, the Magician Path tutorial giver in Sunfield.  v0.3.0: Wren, the woodwarden, at the Whisperwood camp.  v0.5.29: Wren moved to Whisperwood Camp; Bramble (Leather trader) and the Shrine Keeper (travel, two quests).  v0.5.37: Orion, Torin, Lyra, Kestrel (Solhaven).",
   "columns": [
     "id",
     "name",
@@ -98,7 +98,7 @@
       "name": "Keeper Tomas",
       "role": "hint",
       "desc": "The wind up there never stops. You learn to listen to it.",
-      "notes": "v0.5.100. Old retired watchman, carries a cold brass igniter. Gives the Windcrest arc; starts in Solhaven by the east stairs, then keeps the Watchman's Shelter in Windcrest Ruins for good. Rigged (idle, talk)."
+      "notes": "v0.5.104. Old retired watchman, carries a cold brass igniter. Gives the Windcrest arc; starts in Solhaven by the east stairs, then keeps the Watchman's Shelter in Windcrest Ruins for good. Rigged (idle, talk)."
     }
   ]
 }

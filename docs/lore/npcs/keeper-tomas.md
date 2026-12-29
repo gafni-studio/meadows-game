@@ -1,6 +1,6 @@
 # Keeper Tomas
 
-[Solhaven](../zones/solhaven.md), later [Windcrest Ruins](../zones/windcrest-ruins.md). Built in v0.5.100: he waits at the foot of Solhaven's east stairs until [The Cold Watch](../quests/the-cold-watch.md) is done, then keeps the Watchman's Shelter for good. See [world.md](../world.md).
+[Solhaven](../zones/solhaven.md), later [Windcrest Ruins](../zones/windcrest-ruins.md). Built in v0.5.104: he waits at the foot of Solhaven's east stairs until [The Cold Watch](../quests/the-cold-watch.md) is done, then keeps the Watchman's Shelter for good. See [world.md](../world.md).
 
 ## Who he is
 An old retired watchman who still carries a cold brass igniter. During his questline he climbs to Windcrest Ruins and sets up camp at the abandoned Watchman's Shelter.

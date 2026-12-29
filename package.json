@@ -1,7 +1,7 @@
 {
   "name": "meadows-game",
   "private": true,
-  "version": "0.5.100",
+  "version": "0.5.104",
   "type": "module",
   "scripts": {
     "dev": "vite",

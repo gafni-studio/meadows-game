@@ -33,7 +33,7 @@ export const COLLECT: Record<string, Record<string, number>> = {
   // v0.5.44: Pilgrim's Ascent
   'ql_dirt_cave:3': { cave_bug_husk: 3, glowing_cave_crystal: 3 }, // v0.5.53: quest-only items, not materials
   'ql_pa_relic:1': { grotto_wick: 1 }, // the Weeping Grotto lantern pool (INSPECT), no NPC
-  'ql_wc_stones:2': { hearth_rune_fragment: 20 }, // v0.5.100: Stones That Remember (Keeper Tomas mends the core)
+  'ql_wc_stones:2': { hearth_rune_fragment: 20 }, // v0.5.104: Stones That Remember (Keeper Tomas mends the core)
 };
 /** Items shown as progress on a step before they are turned in (not consumed there). */
 export const PREVIEW: Record<string, Record<string, number>> = {
@@ -55,7 +55,7 @@ export const KILL: Record<string, string> = {
   'ql_crack:4': 'bank_cracker',
   'ql_hot:3': 'cinderback',
   'ql_antlers:2': 'hollow_stag',
-  'ql_wc_elder:2': 'elder_cairn', // v0.5.100: the kill moves the quest on by itself (windcrest.ts KILL_ADVANCE)
+  'ql_wc_elder:2': 'elder_cairn', // v0.5.104: the kill moves the quest on by itself (windcrest.ts KILL_ADVANCE)
 };
 export const KILL_LINE: Record<string, { line: string; step: number }> = {};
 for (const [k, id] of Object.entries(KILL)) {
@@ -82,7 +82,7 @@ export const HUNT: Record<string, Record<string, number>> = {
   'ql_pa_hawks:2': { ridge_hawk: 20 }, // v0.5.101 (#274): was 8
   'ql_pa_hides:2': { sun_ram: 25, ridge_hawk: 25 }, // v0.5.101 (#274): clear the ridge to reach Torin's cart (was a gather)
   'ql_dirt_cave:3': { ember_beetle: 5, spark_bug: 4 }, // v0.5.53: Into the Dirt Cave (Lv 5)
-  'ql_wc_watch:3': { wild_lynx: 30 }, // v0.5.100: The Cold Watch (Windcrest Ruins)
+  'ql_wc_watch:3': { wild_lynx: 30 }, // v0.5.104: The Cold Watch (Windcrest Ruins)
 };
 /** v0.5.43: where the tracker points a hunt step when the foes live in several areas (default: first area with a spawn zone). */
 export const HUNT_AREA: Record<string, string> = {
@@ -92,7 +92,7 @@ export const HUNT_AREA: Record<string, string> = {
   // v0.5.92: the Solhaven hunts point at the area they were planned for (kills anywhere still count)
   'ql_pa_hawks:2': 'sunlit_ridge',
   'ql_pa_hides:2': 'sunlit_ridge',
-  'ql_wc_watch:3': 'windcrest_ruins', // v0.5.100
+  'ql_wc_watch:3': 'windcrest_ruins', // v0.5.104
 };
 
 /** v0.5.101 (#274): a step done at a landmark (secret id) in an area: the tracker counts it and points at the area. */
@@ -125,11 +125,11 @@ export const TALKSTEP = new Set([
   'ql_sol_welcome:1', 'ql_sol_welcome:2', 'ql_sol_welcome:3', 'ql_sol_welcome:4', 'ql_sol_reagent:1', // v0.5.37: Solhaven
   'ql_silk_veil:1', 'ql_cold_shrine:1', 'ql_cold_shrine:3', 'ql_cold_shrine:7', 'ql_warning_east:1', 'ql_warning_east:2', 'ql_sol_cloaks:1', // v0.5.43
   'ql_dirt_cave:1', 'ql_pa_hides:1', 'ql_pa_hides:4', 'ql_pa_hawks:1', // v0.5.44: Pilgrim's Ascent; v0.5.101: + the cart turn-in
-  'ql_wc_watch:1', 'ql_wc_stones:1', 'ql_wc_elder:1', 'ql_wc_elder:4', // v0.5.100: Keeper Tomas
+  'ql_wc_watch:1', 'ql_wc_stones:1', 'ql_wc_elder:1', 'ql_wc_elder:4', // v0.5.104: Keeper Tomas
 ]);
 /** Steps where the NPC only answers "not yet" (the player is doing something). */
 export const WAIT_ONLY = new Set(['ql_pa_hides:3', 'ql_cold_shrine:2', 'ql_cold_shrine:4', 'ql_cold_shrine:5', 'ql_quiet_work:2', 'ql_magician:2', 'ql_mist:2', 'ql_hollow:2', 'ql_hollow:3',
-  'ql_wc_watch:2', 'ql_wc_stones:3', 'ql_wc_elder:3']); // v0.5.100: the journal and the brazier
+  'ql_wc_watch:2', 'ql_wc_stones:3', 'ql_wc_elder:3']); // v0.5.104: the journal and the brazier
 
 /** Steps completed by something the player does. */
 export const ACTION: Record<string, string> = {
@@ -148,7 +148,7 @@ export const GIFT: Record<string, Gift> = {
 
 /** v0.5.92: Cairn Ridge's level range starts here (Pilgrim's Road starts at SOLHAVEN_LEVEL). */
 export const RIDGE_LEVEL = 11;
-/** v0.5.100: Windcrest Ruins' range starts here (The Elder Cairn one level later). */
+/** v0.5.104: Windcrest Ruins' range starts here (The Elder Cairn one level later). */
 export const WINDCREST_LEVEL = 12;
 
 /**
@@ -195,7 +195,7 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   // v0.5.44: Pilgrim's Ascent. v0.5.101 (#274): Torin's and Lyra's Cairn Ridge quests open right after the welcome, at Lv 11
   ql_pa_hides: (p) => p.level >= RIDGE_LEVEL && isDone(p, 'ql_sol_welcome'),
   ql_pa_hawks: (p) => p.level >= RIDGE_LEVEL && isDone(p, 'ql_sol_welcome'),
-  // v0.5.100: Keeper Tomas's Windcrest arc (Lv 12-14); the levels match `gate_level` in skill_quests
+  // v0.5.104: Keeper Tomas's Windcrest arc (Lv 12-14); the levels match `gate_level` in skill_quests
   ql_wc_watch: (p) => p.level >= WINDCREST_LEVEL && isDone(p, 'ql_sol_welcome'),
   ql_wc_stones: (p) => p.level >= WINDCREST_LEVEL && isDone(p, 'ql_wc_watch'),
   ql_wc_elder: (p) => p.level >= WINDCREST_LEVEL + 1 && isDone(p, 'ql_wc_stones'),

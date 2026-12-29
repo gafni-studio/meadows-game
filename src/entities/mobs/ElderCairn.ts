@@ -1,5 +1,5 @@
 /**
- * v0.5.100 the Elder Cairn (Windcrest Ruins mini-boss, Lv 15). Wired like the Hollow Stag (own AI over Monster, arena-bound,
+ * v0.5.104 the Elder Cairn (Windcrest Ruins mini-boss, Lv 15). Wired like the Hollow Stag (own AI over Monster, arena-bound,
  * heavy, heals when the Hero walks out) but gentler: two readable moves, a slow walk, no phase rush and never a screen shake.
  *  - Slam: rears its stone arms (the rig's `attack` clip, its `hit` key on the strike), then pounds the ground in front.
  *  - Ground wave: stomps (the `wave` clip, `hit` = the stomp); a low wave of earth rolls along the floor toward the Hero.

@@ -26,7 +26,7 @@ export interface AreaGeometry {
   hills?: [number, number];
   ambient?: Ambient;
   /** v0.3.2: draw this map from a painted tile kit (visuals only). */
-  kit: 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood' | 'solhaven' | 'sunlit_ridge' | 'weeping_grotto' | 'windcrest';
+  kit: 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks' | 'sunny_pasture' | 'whisperwood' | 'solhaven' | 'weeping_grotto' | 'windcrest';
   safe: boolean;
   /** v0.5.2: a town: the Hero walks (slower, `walk` clip) instead of running. */
   town?: boolean;
@@ -59,7 +59,7 @@ export interface AreaGeometry {
   /** v0.5.37: `solhaven_gate` props are sealed spoke arches (`label` over the arch; inspecting shows its lore, see systems/solhaven.ts). */
   secrets?: { id: string; prop: 'hollow_oak' | 'ruined_arch' | 'lantern_shrine' | 'solhaven_gate' | 'forest_shrine_altar' | 'sun_arch_ruin' | 'grotto_lantern_pool' | 'supply_cart_stranded' | 'watch_journal' | 'beacon_brazier'; label?: string; x: number; y?: number; to?: string; arriveX?: number; arriveY?: number; quiet?: boolean; own?: boolean }[];
   // v0.5.49: `quiet` = no shimmer and no E prompt (Up / E still works): a true secret.
-  // v0.5.100: `own` = the prop is drawn by its area's own module (its art changes with the quest), not by kitProps.
+  // v0.5.104: `own` = the prop is drawn by its area's own module (its art changes with the quest), not by kitProps.
 }
 
 /**
@@ -350,7 +350,7 @@ export const AREAS: Record<string, AreaGeometry> = {
       { id: 'torin', name: 'Master Torin (Smith)', x: 32.5, role: 'smith' },
       { id: 'orion', name: 'Elder Orion', x: 87, role: 'hint' },
       { id: 'lyra', name: 'Lyra (Apothecary)', x: 96, role: 'shop' },
-      { id: 'keeper_tomas', name: 'Keeper Tomas', x: 119.8, role: 'hint', face: 'east' }, // v0.5.100: until he climbs to Windcrest (systems/windcrest.ts npcHere)
+      { id: 'keeper_tomas', name: 'Keeper Tomas', x: 119.8, role: 'hint', face: 'east' }, // v0.5.104: until he climbs to Windcrest (systems/windcrest.ts npcHere)
     ],
     portals: [{ x: 3, dir: 'west', arriveX: 106, arriveY: 4, frame: 'solhaven_gate' }],
     spawnZones: {},
@@ -394,9 +394,9 @@ export const AREAS: Record<string, AreaGeometry> = {
     heightTiles: 22,
     sky: 0xf2c28a,
     ground: 'grass',
-    hills: [0xe0b878, 0xc49a5c],
+    hills: [0xd9a46a, 0xb98a5a],
     ambient: 'solhaven',
-    kit: 'sunlit_ridge',
+    kit: 'solhaven', // v0.5.102: one look with Pilgrim's Road (was its own 'sunlit_ridge' kit)
     safe: false,
     spawnX: 4 * 32,
     blocks: [
@@ -418,7 +418,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     // v0.5.101 (#274): Torin's stranded supply cart on the flat ground mid-ridge (Hides for the Forge; gone once the quest is done)
     secrets: [{ id: 'sun_arch', prop: 'sun_arch_ruin', x: 75, y: 15, to: 'weeping_grotto', arriveX: 4 }, { id: 'supply_cart', prop: 'supply_cart_stranded', x: 48 }],
     npcs: [],
-    portals: [{ x: 1, dir: 'west', arriveX: 116.5 }, { x: 128, dir: 'east', arriveX: 3 }], // v0.5.100: the east exit to Windcrest Ruins
+    portals: [{ x: 1, dir: 'west', arriveX: 116.5 }, { x: 128, dir: 'east', arriveX: 3 }], // v0.5.104: the east exit to Windcrest Ruins
     spawnZones: {
       // v0.5.101 (#274): +3 rams and +3 hawks (8 each) for the bigger Hides for the Forge and Hawks over the Ridge hunts
       sun_ram: [{ x: [6, 50], n: 2 }, { x: [84, 125], n: 2 }, { x: [13, 27], y: 6, n: 1 }, { x: [61, 80], y: 6, n: 2 }, { x: [107, 119], y: 6, n: 1 }],
@@ -459,7 +459,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     },
   },
 
-  // v0.5.100: Windcrest Ruins (Lv 12-14), east of Cairn Ridge: windswept summit ruins climbing gently east in half-tile terraces
+  // v0.5.104: Windcrest Ruins (Lv 12-14), east of Cairn Ridge: windswept summit ruins climbing gently east in half-tile terraces
   // (0 / 0.5 / 1 / 1.5 / 2 / 2.5). A quiet entrance (no aggro: `camp`) with the Watchman's Shelter, its journal and Keeper Tomas;
   // the lynx ruins with a ledge on a chain; Cairn Golems round the broken tower with a second ledge; then the flat summit arena
   // with the Windcrest Beacon brazier, where the Elder Cairn wakes (systems/windcrest.ts). Props: scenes/world/windcrest.ts.
@@ -483,7 +483,7 @@ export const AREAS: Record<string, AreaGeometry> = {
       { id: 'watch_journal', prop: 'watch_journal', x: 15.6, own: true },
       { id: 'beacon_brazier', prop: 'beacon_brazier', x: 100, y: 2.5, own: true },
     ],
-    npcs: [{ id: 'keeper_tomas', name: 'Keeper Tomas', x: 18.2, role: 'hint', face: 'west' }], // v0.5.100: once The Cold Watch's lynxes are down
+    npcs: [{ id: 'keeper_tomas', name: 'Keeper Tomas', x: 18.2, role: 'hint', face: 'west' }], // v0.5.104: once The Cold Watch's lynxes are down
     portals: [{ x: 1.5, dir: 'west', arriveX: 126.5 }],
     arena: [84, 105],
     spawnZones: {

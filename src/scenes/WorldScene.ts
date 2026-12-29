@@ -38,6 +38,7 @@ import * as Sk from '../systems/Skills';
 import * as Pa from '../systems/Passives';
 import { playSfx, playMusic } from '../systems/Sfx';
 import { perfFrame, perfEvent } from '../systems/Perf';
+import { entryStart, entryPhase } from '../systems/perfSignals';
 import { rollDrops } from '../systems/Loot';
 import { registerKill, bonusPct } from '../systems/Streak';
 import { GearInstance, displayName, isUnique } from '../systems/Gear';
@@ -183,15 +184,17 @@ export class WorldScene extends Phaser.Scene {
 
   /** v0.4.3: only this area's rigs load before play; the other areas' load in the background (see `create`). */
   preload() {
-    queueRigs(this, rigsForArea(this.areaId)); preloadSolhaven(this, this.areaId); preloadChapel(this, this.areaId);
-    preloadWindcrest(this, this.areaId); preloadDistantBeacon(this, this.areaId); // v0.5.100
+    entryPhase('teardown', this.areaId); // v0.5.95: zone-entry timing (perf report only)
     // v0.5.45: the big sky/hill pictures load per area, not all at boot; ones outside this area and its neighbours are freed
-    // (v0.5.86: the neighbours behind its portals, warmup.ts)
+    // (v0.5.86: the neighbours behind its portals, warmup.ts). v0.5.95: first, as queueBackdrops resets the loader's claims.
     evictBackdrops(this, keepBackdrops(this.areaId));
     queueBackdrops(this, areaBackdrops(this.areaId));
+    queueRigs(this, rigsForArea(this.areaId)); preloadSolhaven(this, this.areaId); preloadChapel(this, this.areaId);
+    preloadWindcrest(this, this.areaId); preloadDistantBeacon(this, this.areaId); // v0.5.104
   }
 
   create() {
+    entryPhase('load', this.areaId);
     const W = this.geo.widthTiles * TILE;
     // v0.3.0: tall areas (vertical levels) scroll up; the base ground is always at the bottom.
     const H = Math.ceil(Math.max(VIEW_H, (this.geo.heightTiles ?? 0) * TILE));
@@ -247,7 +250,7 @@ export class WorldScene extends Phaser.Scene {
       // v0.3.0: each zone sits on one level; its mobs patrol that surface only.
       for (const [mid, count] of Object.entries(area.spawns)) {
         const zones = this.geo.spawnZones[mid];
-        if (!zones || skipSpawn(this.areaId, mid) || skipWindcrestSpawn(Game.player, this.areaId, mid)) continue; // v0.5.74: no Forest Shrine Wraiths before the altar is relit; v0.5.100: the Elder Cairn sleeps until its quest
+        if (!zones || skipSpawn(this.areaId, mid) || skipWindcrestSpawn(Game.player, this.areaId, mid)) continue; // v0.5.74: no Forest Shrine Wraiths before the altar is relit; v0.5.104: the Elder Cairn sleeps until its quest
         const counts = splitCount(zones, count);
         zones.forEach((z, zi) => {
           const b = zoneBounds(this.geo, z);
@@ -269,7 +272,7 @@ export class WorldScene extends Phaser.Scene {
     buildAmbient(this);
     buildSecrets(this);
     initColdAltar(this); // v0.5.74: after buildSecrets, so the altar spot exists when the lit state is drawn
-    initWindcrest(this, groundY); // v0.5.100: Tomas arrives, the shelter lights, the Elder Cairn wakes, the beacon
+    initWindcrest(this, groundY); // v0.5.104: Tomas arrives, the shelter lights, the Elder Cairn wakes, the beacon
 
     // v0.5.9: small dark rounded tag (drawn by drawPromptTag) with bold cream text at name-label size and an "E" key-cap.
     this.promptBg = this.add.graphics().setDepth(29).setVisible(false);
@@ -325,6 +328,7 @@ export class WorldScene extends Phaser.Scene {
       this.events.off('update', warmFrames);
       this.entryHoldUntil = this.time.now + 240;
       this.cameras.main.fadeIn(220, 0, 0, 0);
+      entryPhase('hold');
     };
     const warmFrames = (_t: number, dt: number) => {
       // the stall frames (> 80 ms) reset the count: only a run of quick frames means the uploads are done
@@ -341,6 +345,7 @@ export class WorldScene extends Phaser.Scene {
     Game.events.emit('area', DB.areas[this.areaId]?.name ?? this.areaId);
     Game.changed();
     Game.save();
+    entryPhase('create');
   }
 
   /** opts.y: surface height in tiles (default: the solid ground under x). ledge: patrol only that surface. fly: hover tiles. */
@@ -1099,7 +1104,7 @@ export class WorldScene extends Phaser.Scene {
     // v0.5.3: fur errand: each mouse gives a Fur while the bag is short of 10
     if (rolled.some((d) => d.bonus)) Game.toast("Hunter's Luck: a bonus roll", 'info');
     for (const id of questDrops) rolled.push({ itemId: id, qty: 1, rare: false });
-    if (firstWinRelic(p, m.def.id)) rolled.push({ itemId: 'ancient_relic', qty: 1, rare: true }); // v0.5.100: the Elder Cairn's first win
+    if (firstWinRelic(p, m.def.id)) rolled.push({ itemId: 'ancient_relic', qty: 1, rare: true }); // v0.5.104: the Elder Cairn's first win
     for (const d of rolled) this.spawnDrop(m.x, m.y - 20, d.itemId, d.qty, d.rare, d.inst);
     Game.changed();
   }
@@ -1386,6 +1391,7 @@ export class WorldScene extends Phaser.Scene {
   travel(area: string, x?: number, y?: number) {
     playSfx('portal');
     perfEvent('area-change');
+    entryStart(this.areaId, area);
     Game.events.emit('close-all');
     this.scene.restart({ area, x: x ?? AREAS[area]?.spawnX, y });
   }

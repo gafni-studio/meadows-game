@@ -60,7 +60,7 @@ export const HERO_HEIGHT = 160;
 
 const NPC: ClipSet = { stand: 'idle', talk: 'talk' };
 const MOB: ClipSet = { stand: 'idle', move: 'move', attack: 'attack', hurt: 'hit', death: 'death' };
-/** v0.5.100: mobs whose attack is not `attack`: the lynx crouches and pounces. (The golem's `attack` is its long telegraphed slam.) */
+/** v0.5.104: mobs whose attack is not `attack`: the lynx crouches and pounces. (The golem's `attack` is its long telegraphed slam.) */
 const MOB_CLIPS: Record<string, ClipSet> = { wild_lynx: { ...MOB, attack: 'pounce' } };
 
 /** Town NPCs (npc id = rig id). */
@@ -73,7 +73,7 @@ export const NPC_RIGS: Record<string, { clips: ClipSet; height: number }> = {
   shrine_keeper: { clips: NPC, height: 150 }, orion: { clips: NPC, height: 150 }, torin: { clips: NPC, height: 150 },
   // v0.5.80: Solhaven's four are chibi cutout rigs now (head/arm bones, head_blink + head_talk); same ids, clips and height
   lyra: { clips: NPC, height: 150 }, kestrel: { clips: NPC, height: 150 },
-  keeper_tomas: { clips: NPC, height: 150 }, // v0.5.100: Windcrest's old watchman (NPC clips and height)
+  keeper_tomas: { clips: NPC, height: 150 }, // v0.5.104: Windcrest's old watchman (NPC clips and height)
 };
 
 /** Mobs: monster id -> rig id. Display height (screen px) follows the old slot height; see Monster. */
@@ -85,9 +85,9 @@ export const MOB_RIGS: Record<string, { rig: string; clips: ClipSet; size: numbe
   // v0.5.34: the forest / spirit mobs, all rigged (no static PNG mobs remain)
   'moss_wolf', 'briar_boar', 'soul_silk_widow', 'wraith',
   'sun_ram', 'ridge_hawk', // v0.5.44: Pilgrim's Ascent
-  'wild_lynx', 'cairn_golem', 'elder_cairn', // v0.5.100: Windcrest Ruins
+  'wild_lynx', 'cairn_golem', 'elder_cairn', // v0.5.104: Windcrest Ruins
 ].map((id) => [id, { rig: id === 'moss_wolf' ? 'wolf' : id === 'golden_sheep' ? 'wool_sheep' : id, clips: MOB_CLIPS[id] ?? MOB, size: id === 'field_mouse' ? 0.7 : 0.85 }])); // v0.5.49: Field Mice slightly smaller. v0.5.34: the Wolf (id moss_wolf) uses the plain wolf rig
-/** v0.5.100: the Elder Cairn's ground wave (its `hit` key is the stomp that sends the wave off). */
+/** v0.5.104: the Elder Cairn's ground wave (its `hit` key is the stomp that sends the wave off). */
 export const ELDER_WAVE_CLIP = 'wave';
 
 /** v0.5.28: every clip that counts as a swing in progress (random basics + the up-attack); the down strike reuses smash_v2. */

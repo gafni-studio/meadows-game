@@ -2,7 +2,7 @@ import type * as P from './Player';
 import { isActive, isDone, state } from './quests/state';
 
 /**
- * v0.5.100: Windcrest Ruins rules (pure; no Phaser). Keeper Tomas's arc: The Cold Watch (journal + 30 lynxes), Stones That
+ * v0.5.104: Windcrest Ruins rules (pure; no Phaser). Keeper Tomas's arc: The Cold Watch (journal + 30 lynxes), Stones That
  * Remember (20 Hearth-Rune Fragments, the core in the brazier: pale ember), The Elder Cairn (the mini-boss, then the beacon).
  * Every visible state is read from the quest log and two quest flags, so it persists in saves and survives reloads.
  */

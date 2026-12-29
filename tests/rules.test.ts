@@ -376,7 +376,7 @@ describe('v0.5.12 Unique gear', () => {
   const uniques = Object.values(DB.gear).filter((g) => g.unique);
   it('ten uniques, each with an item, an existing icon and one drop row', async () => {
     const { iconUrl } = await import('../src/art/sprites');
-    expect(uniques.length).toBe(17); // v0.5.34: + Antler Crown, Staghorn Blade; v0.5.36: + three secret-quest rewards; v0.5.101: + Wayfarer's Coat; v0.5.100: + Beacon Charm
+    expect(uniques.length).toBe(17); // v0.5.34: + Antler Crown, Staghorn Blade; v0.5.36: + three secret-quest rewards; v0.5.101: + Wayfarer's Coat; v0.5.104: + Beacon Charm
     for (const g of uniques) {
       expect(DB.items[g.item_id]).toBeTruthy();
       expect(iconUrl(g.item_id)).toMatch(/^data:image\/png/);

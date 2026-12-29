@@ -45,7 +45,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
   kitTerrain(scene, kitId, W, H, groundY);
   kitProps(scene, kitId, groundY);
   placeChapel(scene, groundY); // v0.5.78: Alder Chapel only
-  placeWindcrest(scene, groundY); // v0.5.100: Windcrest Ruins only
+  placeWindcrest(scene, groundY); // v0.5.104: Windcrest Ruins only
 
   // One-way platforms (jump up through them, land on top; down + jump drops through).
   const platforms = scene.physics.add.staticGroup();

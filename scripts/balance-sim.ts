@@ -51,7 +51,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 // ───────────────────────────── CONFIG: extend these arrays ─────────────────────────────
-const LEVEL = Number(process.env.LEVEL ?? 10); // v0.5.100: LEVEL=13 BOSS=elder_cairn npm run balance (Windcrest Ruins)
+const LEVEL = Number(process.env.LEVEL ?? 10); // v0.5.104: LEVEL=13 BOSS=elder_cairn npm run balance (Windcrest Ruins)
 /** Every skill and passive trained to this rank (issue #226: RANK=5 npm run balance / SWEEP=1 RANK=5 npm run balance). */
 const RANK_CAP = Number(process.env.RANK ?? 2);
 const BOSS_ID = process.env.BOSS ?? 'hollow_stag';
@@ -475,7 +475,7 @@ if (process.env.SWEEP === '1') {
   process.exit(0);
 }
 const rows: Row[] = [];
-// v0.5.100: at another LEVEL the Lv 10 spreads are scaled to that level's points (same shares; the rounding goes to the biggest stat)
+// v0.5.104: at another LEVEL the Lv 10 spreads are scaled to that level's points (same shares; the rounding goes to the biggest stat)
 for (const v of [...BUILDS.flatMap((b) => b.variants), ...KNIFE_SPREADS]) {
   const sum = Object.values(v.stats).reduce((a, n) => a + (n ?? 0), 0);
   if (!sum || sum === pts) continue;

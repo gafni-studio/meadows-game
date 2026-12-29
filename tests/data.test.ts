@@ -192,7 +192,7 @@ describe('22 materials and the drop rules (v0.5.39)', () => {
   it('rares: Hollow Antler from the Stag; the other three have no drop row yet (v0.5.44: Bone drops from Crag Ram and Ridge Hawk)', () => {
     expect(drops.filter((d) => d.item_id === 'hollow_antler').map((d) => d.monster_id)).toEqual(['hollow_stag']);
     for (const id of ['chieftains_sigil', 'diamond']) expect(drops.some((d) => d.item_id === id), id).toBe(false);
-    expect(drops.filter((d) => d.item_id === 'ancient_relic').map((d) => d.monster_id).sort()).toEqual(['cairn_golem', 'elder_cairn', 'wild_lynx']); // v0.5.100: Windcrest Ruins
+    expect(drops.filter((d) => d.item_id === 'ancient_relic').map((d) => d.monster_id).sort()).toEqual(['cairn_golem', 'elder_cairn', 'wild_lynx']); // v0.5.104: Windcrest Ruins
   });
   it('Warrior and Magician have seven skills each; Root Lash and Spirit Flow are Magician skills', () => {
     const by = (p: string) => Object.values(DB.skills).filter((s) => s.path_id === p).map((s) => s.id).sort();

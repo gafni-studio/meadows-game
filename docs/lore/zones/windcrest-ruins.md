@@ -1,6 +1,6 @@
 # Windcrest Ruins
 
-Region: past Pilgrim's Ascent, east of [Cairn Ridge](cairn-ridge.md). Lv 12–14. Built in v0.5.100. See [world.md](../world.md).
+Region: past Pilgrim's Ascent, east of [Cairn Ridge](cairn-ridge.md). Lv 12–14. Built in v0.5.104. See [world.md](../world.md).
 
 ## What it is
 Windswept, shadowy ruins at the summit around the **Windcrest Beacon**, the highest signal beacon above the valley, with a broken tower, a summit brazier and the abandoned **Watchman's Shelter**.
