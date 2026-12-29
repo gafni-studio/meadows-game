@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { ART } from '../../view';
 import { TILE } from '../../data/assumptions';
-import { GROUND_SINK } from './kitProps';
+import { GROUND_SINK, propShadow } from './kitProps';
 import type { WorldScene } from '../WorldScene';
 
 /**
@@ -45,7 +45,7 @@ export function placeChapel(scene: WorldScene, physTop: number): void {
     const key = `chapel.${p.file}`;
     if (!scene.textures.exists(key)) continue; // a failed load leaves the clearing bare rather than drawing a missing-texture box
     const img = scene.add.image(p.x * TILE, base + (p.yOff ?? 0) * ART, key).setOrigin(0.5, 1).setScale(ART).setFlipX(!!p.flipX).setDepth(p.depth);
-    if (p.shadow) scene.add.ellipse(img.x, img.y - 3, img.displayWidth * 0.62, Math.max(4, img.displayHeight * 0.045), 0x000000, 0.14).setDepth(Math.min(p.depth - 0.05, 1.55));
+    if (p.shadow) propShadow(scene, img.x, img.y - 3, img.displayWidth * 0.62, Math.max(4, img.displayHeight * 0.045), Math.min(p.depth - 0.05, 1.55)); // v0.5.95: baked
     placed[p.id] = img;
   }
   for (const o of CHAPEL_OVERLAYS) {

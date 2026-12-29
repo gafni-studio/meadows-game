@@ -114,11 +114,23 @@ export const GROUND_SINK = 4;
 /** v0.5.33: big ground props get a soft contact shadow so they sit on the grass. */
 const SHADOWED = new Set(['pilgrim_waystone', 'solhaven_hall', 'solhaven_forge', 'solhaven_apothecary', 'solhaven_house_a', 'solhaven_house_b', 'solhaven_fountain', 'solhaven_tree', 'solhaven_bench', 'solhaven_planter', 'camp_tent', 'campfire', 'tree_blossom', 'tree_round', 'tree_tall', 'oak_old', 'oak_dark', 'dead_tree', 'hollow_oak', 'ruined_arch', 'rock_large', 'bank_rock', 'haystack', 'cottage_blue', 'cottage_red', 'cottage_thatch', 'well', 'shop_goods', 'shop_market']);
 
+/**
+ * v0.5.95 (issue #272): a prop's soft ground shadow as one quad of a shared baked ellipse. It was an Ellipse shape, and Phaser's
+ * WebGL renderer refills every shape's 64-point path each frame (a dozen per Solhaven screen, every frame, standing or not).
+ */
+export function propShadow(scene: Phaser.Scene, x: number, y: number, w: number, h: number, depth: number): Phaser.GameObjects.Image {
+  if (!scene.textures.exists('prop.shadow')) {
+    const g = scene.make.graphics({ x: 0, y: 0 }, false);
+    g.fillStyle(0xffffff, 1).fillEllipse(64, 16, 128, 32); g.generateTexture('prop.shadow', 128, 32); g.destroy();
+  }
+  return scene.add.image(x, y, 'prop.shadow').setDisplaySize(w, h).setTint(0x000000).setAlpha(0.14).setDepth(depth);
+}
+
 /** Place a decor prop with its base at (x, baseY): bottom-centre, painted scale, per-prop offset, optional soft shadow. */
 function put(scene: WorldScene, name: string, x: number, baseY: number, depth = 1.6, sink = GROUND_SINK): Phaser.GameObjects.Image {
   const y = baseY + sink + (sink === GROUND_SINK ? (Y_OFF[name] ?? 0) : 0);
   const img = scene.add.image(x, y, `decor.${name}`).setOrigin(0.5, 1).setScale(ART * (SOL_SCALE[name] ?? 1)).setDepth(depth);
-  if (SHADOWED.has(name)) scene.add.ellipse(x, y - 3, img.displayWidth * 0.62, Math.max(4, img.displayHeight * 0.045), 0x000000, 0.14).setDepth(Math.min(depth - 0.05, 1.55));
+  if (SHADOWED.has(name)) propShadow(scene, x, y - 3, img.displayWidth * 0.62, Math.max(4, img.displayHeight * 0.045), Math.min(depth - 0.05, 1.55));
   return img;
 }
 

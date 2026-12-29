@@ -42,6 +42,7 @@ import { isQuestItem } from '../systems/quests/items';
 import * as Q from '../systems/Quests';
 import { playSheet } from '../systems/fxChibi';
 import { declutterMobLabels, textBox } from './world/labels';
+import { makePromptTag, placePromptTag } from './world/promptTag';
 import { bladeTrail, smashImpact } from './world/bladeFx';
 import { nearestStop } from '../systems/travel';
 import { isTwoHanded } from '../systems/weaponClass';
@@ -103,7 +104,7 @@ export class WorldScene extends Phaser.Scene {
   secrets: SecretSpot[] = []; // v0.5.36: hidden landmarks
   portals: { x: number; y: number; dir: string; arriveX: number; arriveY?: number; target?: string }[] = [];
   prompt!: Phaser.GameObjects.Text;
-  promptBg!: Phaser.GameObjects.Graphics;
+  promptTag!: Phaser.GameObjects.Image;
   sword!: Phaser.GameObjects.Image;
   glow!: Phaser.GameObjects.Graphics;
   lastSave = 0;
@@ -266,8 +267,8 @@ export class WorldScene extends Phaser.Scene {
     buildSecrets(this);
     initColdAltar(this); // v0.5.74: after buildSecrets, so the altar spot exists when the lit state is drawn
 
-    // v0.5.9: small dark rounded tag (drawn by drawPromptTag) with bold cream text at name-label size and an "E" key-cap.
-    this.promptBg = this.add.graphics().setDepth(29).setVisible(false);
+    // v0.5.9: small dark rounded tag with bold cream text at name-label size and an "E" key-cap (v0.5.95: a baked image, promptTag.ts).
+    this.promptTag = makePromptTag(this);
     this.prompt = this.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: '12px', fontStyle: 'bold', color: '#fff6c2' })
       .setOrigin(0.5, 1).setScale(NAME_K * 1.12 / ZOOM).setDepth(30).setVisible(false);
 
@@ -378,6 +379,7 @@ export class WorldScene extends Phaser.Scene {
     perfFrame(delta, () => ({
       area: this.areaId, moving: Math.abs((this.player?.body as Phaser.Physics.Arcade.Body | undefined)?.velocity.x ?? 0) > 8,
       climbing: !!this.climbing, combat: time - this.lastCombatAt < 3000, mobs: this.monsters.filter((m) => m.alive).length,
+      prompt: !!this.prompt?.visible, // v0.5.95: standing at an NPC / arch / portal (the tag that used to redraw every frame)
     }), this.areaId); // v0.5.91: per-zone fps / worst frame
     updateTalkFrame(this); // #263: place the dialogue box so the speaker stays visible (the camera never moves)
     const p = Game.player;
@@ -1397,7 +1399,7 @@ export class WorldScene extends Phaser.Scene {
     // v0.5.21d: setText redraws the canvas + re-uploads the texture, so only on change; nothing to place while hidden
     if (!show) {
       if (this.prompt.visible) this.prompt.setVisible(false);
-      this.drawPromptTag(false, keyed);
+      placePromptTag(this.promptTag, this.prompt, false, keyed);
       for (const l of this.worldLabels) if (!l.visible) l.setVisible(true);
       return;
     }
@@ -1423,27 +1425,11 @@ export class WorldScene extends Phaser.Scene {
     const wb = this.cameras.main.getBounds();
     this.prompt.setOrigin(0, 0).setPosition(Phaser.Math.Clamp(cx - rw / 2, wb.x + edge, wb.right - edge - rw), bottom - rh);
     this.prompt.setVisible(show);
-    this.drawPromptTag(show, keyed);
+    placePromptTag(this.promptTag, this.prompt, show, keyed);
     // the prompt must not cover another name label it overlaps; never the target's own label
     const pb = textBox(this.prompt);
     Phaser.Geom.Rectangle.Inflate(pb, 2, 1);
     for (const l of this.worldLabels) l.setVisible(!(show && l !== own && Phaser.Geom.Rectangle.Overlaps(pb, textBox(l))));
-  }
-
-  /** v0.5.9: the dark rounded tag behind the prompt, plus a key-cap behind the leading "E". */
-  private drawPromptTag(show: boolean, keyed: boolean) {
-    const g = this.promptBg.clear().setVisible(show);
-    if (!show) return;
-    const b = textBox(this.prompt), px = 4, py = 2.5;
-    g.fillStyle(0x2b1a0e, 0.88).fillRoundedRect(b.x - px, b.y - py, b.width + px * 2, b.height + py * 2, 4);
-    g.lineStyle(0.8, 0xd9b36a, 0.9).strokeRoundedRect(b.x - px, b.y - py, b.width + px * 2, b.height + py * 2, 4);
-    if (keyed) {
-      // the canvas holds the glyphs inset by half the stroke; the key-cap wraps the first monospace cell ("E") exactly
-      const k = this.prompt.scaleX * ZOOM, pad = (this.prompt.style.strokeThickness / 2) * k;
-      const cw = (b.width - pad * 2) / this.prompt.text.length, cx = b.x + pad;
-      g.fillStyle(0x6b4524, 1).fillRoundedRect(cx - 0.5, b.y + pad * 0.6, cw + 1, b.height - pad * 1.2, 2.5);
-      g.lineStyle(0.7, 0xfff6c2, 0.9).strokeRoundedRect(cx - 0.5, b.y + pad * 0.6, cw + 1, b.height - pad * 1.2, 2.5);
-    }
   }
 
   /**

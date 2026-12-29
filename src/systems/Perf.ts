@@ -6,12 +6,21 @@
  * (`frameCap.ts`) feeds raw rAF times, so frame times are no longer Phaser's 100 ms-clamped delta, the refresh rate is the
  * display's (before the cap) and each step's JS time (update + render submit) is known. The report adds the environment
  * (`setPerfEnv`), idle / unfocused time and per-zone fps.
+ *
+ * v0.5.95 (issue #272): each long frame carries `sig` (draw calls, texture uploads, DOM mutations, heap and GC drop, ms since
+ * input; `perfSignals.ts`), the long animation frames that overlap it (`loaf`: main-thread script / layout) and `with`, the
+ * signals it coincided with ('none' = nothing on the page: GPU, compositor or display pacing). `signals` / `longWith` sum the run.
  */
+
+import { setSignals, takeSignals, resetSignals, loafsIn, signalSummary, type FrameSignals, type LoafNote, type SignalSummary } from './perfSignals';
 
 /** Vite's build-time release number (declared here too: the Studio's typecheck also compiles this file). */
 declare const __APP_VERSION__: string | undefined;
 
-export interface LongFrame { t: number; dt: number; area: string; moving: boolean; climbing: boolean; combat: boolean; mobs: number; events?: string[] }
+export interface LongFrame {
+  t: number; dt: number; area: string; moving: boolean; climbing: boolean; combat: boolean; mobs: number; prompt?: boolean; events?: string[];
+  sig?: FrameSignals; loaf?: LoafNote[]; with?: string[];
+}
 
 /** v0.5.22: events noted since the previous frame (autosave, area change, texture added, audio element created, ...). */
 let frameEvents: string[] = [];
@@ -32,6 +41,7 @@ export interface PerfSummary {
   idleS: number; unfocusedS: number; pausedS: number;
   zones: Record<string, ZoneStat>;
   env?: Record<string, unknown>;
+  signals?: SignalSummary; longWith?: Record<string, number>;
   lastLong: LongFrame[];
 }
 
@@ -52,6 +62,7 @@ let lastStep = -1, rawDt = 0, stepAt = 0, framed = false;
 let win: number[] = [], winJs: number[] = [];
 let env: (() => Record<string, unknown>) | null = null;
 const listeners: ((v: boolean) => void)[] = [];
+if (on) setSignals(true);
 
 export const perfOn = (): boolean => on;
 export function setPerf(v: boolean): void {
@@ -59,6 +70,7 @@ export function setPerf(v: boolean): void {
   on = v;
   if (v && !startedAt) startedAt = performance.now();
   lastRaf = -1; lastStep = -1;
+  setSignals(v);
   for (const f of listeners) f(v);
 }
 /** Called whenever the collector turns on or off (the readout shows with it). */
@@ -68,6 +80,7 @@ export const setPerfEnv = (f: () => Record<string, unknown>): void => { env = f;
 export function resetPerf(): void {
   n = 0; head = 0; total = 0; over33 = 0; over50 = 0; longs = []; frameEvents = []; startedAt = on ? performance.now() : 0;
   zones = new Map(); rafs.length = 0; idleMs = 0; unfocusedMs = 0; pausedMs = 0; win = []; winJs = [];
+  resetSignals();
 }
 
 /** Loop wrapper: every rAF callback, run or skipped by the cap. `idle` = throttled, `unfocused` = the page has no focus. */
@@ -134,10 +147,11 @@ export function perfFrame(dt: number, ctx: () => Omit<LongFrame, 't' | 'dt'>, ar
     if (!z) zones.set(area, z = { frames: 0, ms: 0, worst: 0 });
     z.frames++; z.ms += dt; if (dt > z.worst) z.worst = dt;
   }
+  const sig = takeSignals();
   if (dt > 33) {
     over33++;
     if (dt > 50) over50++;
-    longs.push({ t: Math.round(performance.now() - startedAt), dt: Math.round(dt * 10) / 10, ...ctx(), ...(frameEvents.length ? { events: frameEvents } : {}) });
+    longs.push({ t: Math.round(performance.now() - startedAt), dt: Math.round(dt * 10) / 10, ...ctx(), ...(frameEvents.length ? { events: frameEvents } : {}), sig });
     if (longs.length > MAX_LONG) longs.shift();
   }
   frameEvents = [];
@@ -161,6 +175,13 @@ export function perfSummary(): PerfSummary {
   const z: Record<string, ZoneStat> = {};
   for (const [k, v] of zones) z[k] = { frames: v.frames, fps: v.ms > 0 ? r((v.frames * 1000) / v.ms) : 0, worst: r(v.worst) };
   const s = (ms: number) => Math.round(ms / 100) / 10;
+  // v0.5.95: what each long frame coincided with (LoAF entries arrive after their frame, so they are matched here)
+  const longWith: Record<string, number> = { tex: 0, dom: 0, gc: 0, loaf: 0, none: 0 };
+  const lastLong = longs.map((l): LongFrame => {
+    const at = startedAt + l.t, loaf = loafsIn(at - l.dt, at), w = longTags(l.sig, loaf);
+    for (const k of w) longWith[k]++;
+    return { ...l, ...(loaf.length ? { loaf } : {}), with: w };
+  });
   let e: Record<string, unknown> | undefined;
   try { e = env?.(); } catch { e = undefined; }
   return {
@@ -168,8 +189,19 @@ export function perfSummary(): PerfSummary {
     frames: n, seconds: s(total), avgFps: sum > 0 ? r((n * 1000) / sum) : 0,
     p50: r(percentile(sorted, 0.5)), p95: r(percentile(sorted, 0.95)), p99: r(percentile(sorted, 0.99)), max: r(sorted[sorted.length - 1] ?? 0),
     jsP50: r(percentile(js, 0.5)), jsP95: r(percentile(js, 0.95)), jsMax: r(js[js.length - 1] ?? 0),
-    over33, over50, idleS: s(idleMs), unfocusedS: s(unfocusedMs), pausedS: s(pausedMs), zones: z, ...(e ? { env: e } : {}), lastLong: [...longs],
+    over33, over50, idleS: s(idleMs), unfocusedS: s(unfocusedMs), pausedS: s(pausedMs), zones: z, ...(e ? { env: e } : {}),
+    signals: signalSummary(percentile), longWith, lastLong,
   };
+}
+
+/** Pure: the signals a long frame coincided with; 'none' = nothing on the page (GPU, compositor or display pacing). */
+export function longTags(sig: FrameSignals | undefined, loaf: LoafNote[]): string[] {
+  const w: string[] = [];
+  if (sig?.tex) w.push('tex');
+  if (sig?.dom) w.push('dom');
+  if (sig?.gcMB) w.push('gc');
+  if (loaf.length) w.push('loaf');
+  return w.length ? w : ['none'];
 }
 
 /** v0.5.91: the summary on the clipboard, or shown selected for Cmd/Ctrl+C where the clipboard is blocked (itch.io iframe). */
@@ -187,7 +219,8 @@ export function perfText(s: PerfSummary = perfSummary()): string {
   if (!s.frames) return `perf is ${on ? 'on, no frames yet' : 'off (perf on to start)'}`;
   return `${s.frames} frames / ${s.seconds}s · avg ${s.avgFps} fps · frame ms p50 ${s.p50}  p95 ${s.p95}  p99 ${s.p99}  max ${s.max}`
     + `\nJS ms p50 ${s.jsP50}  p95 ${s.jsP95} · display ${s.rafHz} Hz · idle ${s.idleS}s, unfocused ${s.unfocusedS}s`
-    + `\nlong frames: ${s.over33} over 33 ms, ${s.over50} over 50 ms${s.lastLong.length ? ` (last ${s.lastLong.length} in "perf copy")` : ''}`;
+    + `\nlong frames: ${s.over33} over 33 ms, ${s.over50} over 50 ms${s.lastLong.length ? ` (last ${s.lastLong.length} in "perf copy")` : ''}`
+    + (s.signals ? `\ndraws p50 ${s.signals.drawsP50} max ${s.signals.drawsMax} · tex uploads ${s.signals.texUploads} · DOM ${s.signals.domMutations} · GC drops ${s.signals.gcDrops} · LoAF ${s.signals.loafs}` : '');
 }
 
 /** v0.5.22: the full report as JSON, including every recorded frame dt (rounded to 0.1 ms), oldest first. */

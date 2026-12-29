@@ -31,6 +31,7 @@ const TEXT_FONT = '"Trebuchet MS", "Segoe UI", "Hiragino Maru Gothic ProN", syst
 const TEXT_EDGE = '#603818';
 import { fitUi } from './ui/fit';
 import { perfEvent, setPerfEnv } from './systems/Perf';
+import { setSignalsGl } from './systems/perfSignals';
 import { DebugMenu } from './ui/debugMenu';
 
 installCtrlGuard();
@@ -99,6 +100,8 @@ installFrameCap(game as unknown as Parameters<typeof installFrameCap>[0]); // v0
 // 100 ms so one long frame cannot make physics jump. (`smoothDelta` is only called while `smoothStep` is on.)
 // v0.5.77: draw into a back buffer the size the canvas is shown at (device px, max 1080p; 720p when embedded on itch.io).
 if (gl) game.events.once(Phaser.Core.Events.READY, () => installRenderScale(glCanvas, gl, () => game.renderer.resize(SCREEN_W, SCREEN_H)));
+// v0.5.95 (issue #272): the perf report counts draw calls and texture uploads on this context (hooked only while it is on).
+game.events.once(Phaser.Core.Events.READY, () => setSignalsGl((game.renderer as unknown as { gl?: WebGLRenderingContext }).gl ?? null));
 
 game.loop.smoothDelta = (delta: number) => Math.min(delta, 100);
 

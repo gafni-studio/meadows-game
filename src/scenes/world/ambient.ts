@@ -36,6 +36,7 @@ function fade(scene: WorldScene, imgs: Phaser.GameObjects.Image[], base: number[
   return o;
 }
 
+const petalTex = (scene: WorldScene) => baked(scene, 'amb.petal', 12, 8, (g) => { g.fillStyle(0xffffff, 1).fillEllipse(6, 4, 12, 7); });
 const glowTex = (scene: WorldScene) => baked(scene, 'amb.glow', 16, 16, (g) => { g.fillStyle(0xffffff, 1).fillCircle(8, 8, 8); });
 
 /**
@@ -145,7 +146,8 @@ function solhaven(scene: WorldScene, mote = 0xffe2a0, petals = true): void {
   fireflies(scene, pts, 1.6, mote);
   for (let i = 0; petals && i < 36; i++) { // petals fall from above the Hero's view to the street and start again
     const x0 = Math.random() * w, top = gy - 230 - Math.random() * 60;
-    const p = scene.add.ellipse(x0, top, 3, 1.8, i % 3 ? 0xffc8d8 : 0xfff0c0, 0.85).setDepth(13).setRotation(Math.random() * 3);
+    // v0.5.95 (issue #272): a quad of a small baked ellipse (was an Ellipse shape: a 64-point path refilled every frame, 36 of them)
+    const p = scene.add.image(x0, top, petalTex(scene)).setDisplaySize(3, 1.8).setTint(i % 3 ? 0xffc8d8 : 0xfff0c0).setAlpha(0.85).setDepth(13).setRotation(Math.random() * 3);
     const fall = () => {
       const x = Math.random() * w;
       p.setPosition(x, top).setAlpha(0.85);
