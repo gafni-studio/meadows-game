@@ -19,7 +19,7 @@ export function slotGroup(i: number): SlotGroup { return i < 3 ? 'attack' : i < 
 export function idGroup(id: string | null | undefined): SlotGroup | null {
   if (!id) return null;
   const s = DB.skills[id];
-  if (s) return s.type === 'buff' ? 'buff' : 'attack';
+  if (s) return s.type === 'passive' ? null : s.type === 'buff' ? 'buff' : 'attack'; // v0.5.84: path passives never sit on the bar
   if (DB.items[id]?.item_type === 'consumable') return 'potion';
   return null;
 }
@@ -30,7 +30,7 @@ export function isHotbarItem(id: string | null | undefined): boolean {
   return !!id && !!DB.items[id] && DB.items[id].item_type === 'consumable';
 }
 export function isHotbarSkill(id: string | null | undefined): boolean {
-  return !!id && !!DB.skills[id];
+  return !!id && !!DB.skills[id] && DB.skills[id].type !== 'passive';
 }
 
 /** Put an id in the first empty slot of its group. Returns the slot, or -1 if the group is full / it is already bound. */

@@ -14,6 +14,8 @@ import { DB, SkillDef, tab } from '../data/db';
 import { ASSUME } from '../data/assumptions';
 import * as P from './Player';
 import * as Q from './Quests';
+import * as Pa from './Passives';
+import { isTwoHanded, TWO_HAND_CD_MUL } from './weaponClass';
 
 export interface Cost { itemId: string; qty: number }
 interface CostRow { skill_id: string; rank: number; material_id: string; quantity: number }
@@ -36,6 +38,17 @@ export function rankOf(p: P.PlayerData, id: string): number { return p.skillRank
 export function known(p: P.PlayerData, id: string): boolean {
   return !!skill(id) && rankOf(p, id) >= 1;
 }
+/** v0.5.84: always-on path passive (never on the hotbar). */
+export function isPassive(s: SkillDef | undefined): boolean { return s?.type === 'passive'; }
+
+// ───────────── v0.5.84 attribute gates ─────────────
+/** The attribute gate of a path skill (unlock_requirements), or null (ungated, or not a path skill). */
+export function skillGate(s: SkillDef): P.Gate | null { return s.path_id ? P.gateFor('skill', s.id) : null; }
+export function gateOk(p: P.PlayerData, id: string): boolean { const s = skill(id); return !s || P.gateMet(p, skillGate(s)); }
+/** Learned and its gate met. A learned skill whose gate is unmet (old save, respec) keeps its ranks but does nothing. */
+export function isActive(p: P.PlayerData, id: string): boolean { return known(p, id) && gateOk(p, id); }
+/** Rank that counts in play: 0 while the gate is unmet. */
+export function activeRank(p: P.PlayerData, id: string): number { return gateOk(p, id) ? rankOf(p, id) : 0; }
 
 /** Fallback by unlock_stage when the skill has no unlock_requirements rows. */
 const UNLOCK: Record<string, { level: number; stat: number }> = {
@@ -97,7 +110,8 @@ export function unlockStatus(p: P.PlayerData, s: SkillDef): { ok: boolean; reaso
     const name = Q.lineName(Q.lineOfSkill(s.id) ?? '');
     return { ok: false, reason: `Complete ${name} in your journal (J)` };
   }
-  if (s.path_id) return { ok: true };
+  // v0.5.84: attribute gate (allocated points); also blocks further ranks of a learned skill
+  if (s.path_id) { const why = P.gateReason(p, skillGate(s)); return why ? { ok: false, reason: why } : { ok: true }; }
   const r = unlockReq(s);
   const main = P.mainStat(p);
   const statName = s.scaling_stat ?? (p.classId === 'warrior' ? 'STR' : 'INT');
@@ -217,6 +231,11 @@ import { autoBind, barOf } from './Bar';
 export { defaultBar, migrateBar, barOf, isHotbarItem, isHotbarSkill, assignBar, autoBind } from './Bar';
 
 export function cooldownOf(id: string): number { return ASSUME.cooldownMs[id] ?? 2000; }
+/** v0.5.84: the cooldown the player actually gets: two-hander x1.28 (v0.5.33), then Light Footed's cut. The HUD uses the same number. */
+export function cooldownFor(p: P.PlayerData, id: string): number {
+  const w = p.equipment.weapon ? P.inst(p, p.equipment.weapon)?.itemId : undefined;
+  return cooldownOf(id) * (isTwoHanded(w) ? TWO_HAND_CD_MUL : 1) * (1 - Pa.cooldownCutPct(p) / 100);
+}
 
 /** Short summary of the next-rank change, for the preview panel. */
 export function rankPreview(id: string, rank: number): string {
@@ -251,8 +270,14 @@ export function rankPreview(id: string, rank: number): string {
       : `+${at(DIG_DEF_PCT, a)}% → +${at(DIG_DEF_PCT, b)}% defense · ${kb(a)}% → ${kb(b)}% less knockback`;
   }
   if (id === 'spirit_flow') {
-    const f = (rk: number) => spiritFlow(Math.max(1, rk));
-    return `MP regen x${f(rank).regenMul.toFixed(1)} · +${f(rank).killMp} MP per kill → x${f(next).regenMul.toFixed(1)} · +${f(next).killMp}`;
+    const a = spiritFlow(Math.max(1, rank)), b = spiritFlow(next);
+    return rank >= 5 ? `MP regen x${a.regenMul.toFixed(1)} · +${a.dmgPct}% spirit damage (max)`
+      : `MP regen x${a.regenMul.toFixed(1)} → x${b.regenMul.toFixed(1)} · +${a.dmgPct}% → +${b.dmgPct}% spirit damage`;
+  }
+  const pp = PATH_PASSIVES.find((x) => x.id === id);
+  if (pp) {
+    const n = (rk: number) => at(PATH_PASSIVE_PCT, rk);
+    return rank >= 5 ? `+${n(5)}% ${pp.branch} damage (max)` : rank === 0 ? `+${n(1)}% ${pp.branch} damage` : `+${n(rank)}% → +${n(next)}% ${pp.branch} damage`;
   }
   if (id === 'mana_shield') {
     const n = (rk: number) => at(MANA_SHIELD_PCT, rk);
@@ -261,10 +286,29 @@ export function rankPreview(id: string, rank: number): string {
   return s.effect;
 }
 
-/** v0.5.34 Spirit Flow: MP regen multiplier and MP restored per kill, both growing with the Spirit rank scaling (x2 / 3 MP at rank 1). */
-export function spiritFlow(rank: number): { regenMul: number; killMp: number } {
-  const k = effectScale('spirit_flow', rank);
-  return { regenMul: Math.round(2 * k * 10) / 10, killMp: Math.round(3 * k) };
+/** v0.5.84 Spirit Flow: MP regen multiplier and % Spirit-branch damage while active (no MP per kill any more). */
+export const SPIRIT_FLOW_REGEN = [1.5, 1.6, 1.7, 1.8, 1.9];
+export const SPIRIT_FLOW_DMG_PCT = [15, 16, 17, 18, 20];
+export function spiritFlow(rank: number): { regenMul: number; dmgPct: number } {
+  return { regenMul: at(SPIRIT_FLOW_REGEN, rank), dmgPct: at(SPIRIT_FLOW_DMG_PCT, rank) };
+}
+
+/** v0.5.84 path passives: always on, +% damage to every skill of their branch (any build). */
+export const PATH_PASSIVES: { id: string; branch: string }[] = [{ id: 'elementalist', branch: 'elemental' }, { id: 'natures_blessing', branch: 'nature' }];
+export const PATH_PASSIVE_PCT = [4, 6, 8, 9, 10];
+export function pathPassivePct(p: P.PlayerData, branch: string): number {
+  let n = 0;
+  for (const x of PATH_PASSIVES) if (x.branch === branch) { const r = activeRank(p, x.id); if (r > 0) n += at(PATH_PASSIVE_PCT, r); }
+  return n;
+}
+/**
+ * v0.5.84: every % damage bonus a skill hit gets, by the skill's branch: Unique gear + synergies (schoolDamagePct, v0.5.12),
+ * the path passive of that branch, and Spirit Flow for Spirit-branch skills while it is up (`flowOn`).
+ */
+export function skillDamagePct(p: P.PlayerData, id: string, flowOn: boolean): number {
+  const branch = skill(id)?.branch ?? 'basic';
+  const flow = flowOn && branch === 'spiritual' && isActive(p, 'spirit_flow') ? spiritFlow(rankOf(p, 'spirit_flow')).dmgPct : 0;
+  return P.schoolDamagePct(p, branch) + pathPassivePct(p, branch) + flow;
 }
 
 /** Dig In duration in ms (v0.2.5: a flat 60s buff, from skills.duration_s). */
@@ -282,15 +326,17 @@ export interface FutureSlot { c: number; r: number; from: string; label: string;
 export const TREE_LAYOUT: Record<string, { nodes: Record<string, TreeNodePos>; future: FutureSlot[] }> = {
   warrior: {
     nodes: {
-      power_strike: { c: 0, r: 1.5 },
-      earthbreaker: { c: 1, r: 0.5 }, rage: { c: 1, r: 1.5 },
-      flame_cleave: { c: 2, r: 0.5 }, dig_in: { c: 2, r: 1.5 },
+      // v0.5.84: everything moved down half a row so Nature's Blessing gets a row of its own above Flame Cleave
+      power_strike: { c: 0, r: 2 },
+      earthbreaker: { c: 1, r: 1 }, rage: { c: 1, r: 2 },
+      natures_blessing: { c: 2, r: 0 },
+      flame_cleave: { c: 2, r: 1 }, dig_in: { c: 2, r: 2 },
       // v0.5.34: the Spirit branch (Soul Guard's old empty slot and the slot under it)
-      soul_drain: { c: 2, r: 2.5 }, soul_crush: { c: 3, r: 2.5 },
+      soul_drain: { c: 2, r: 3 }, soul_crush: { c: 3, r: 3 },
     },
     future: [
-      { c: 0, r: 2.9, from: 'power_strike', label: 'later', family: 'basic' },
-      { c: 3, r: 0.5, from: 'flame_cleave', label: 'later', family: 'spiritual' },
+      { c: 0, r: 3, from: 'power_strike', label: 'later', family: 'basic' },
+      { c: 3, r: 1, from: 'flame_cleave', label: 'later', family: 'spiritual' },
     ],
   },
   magician: {
@@ -302,6 +348,8 @@ export const TREE_LAYOUT: Record<string, { nodes: Record<string, TreeNodePos>; f
       chain_spark: { c: 3, r: 0 },
       // v0.5.39: Root Lash and Spirit Flow moved to the Magician
       spirit_flow: { c: 2, r: 1 }, root_lash: { c: 3, r: 2 },
+      // v0.5.84: Elementalist follows Fire Bolt, in the free middle slot of the fourth column
+      elementalist: { c: 3, r: 1 },
     },
     future: [
       { c: 4, r: 0, from: 'chain_spark', label: 'later', family: 'elemental' },

@@ -483,7 +483,9 @@ export class Hud {
       if (Sk.isHotbarSkill(id)) {
         const sk = DB.skills[id];
         const r = Sk.rankOf(p, id);
-        return slot(key, sk.name, `r${r} · ${sk.mp_cost} MP`, cd(id), Sk.cooldownOf(id), skillIconUrl(id), i); // v0.5.53: every slot takes a drop
+        // v0.5.84: the ring uses the real cooldown (two-hander, Light Footed); a skill whose attribute gate is unmet says so
+        const gate = Sk.gateOk(p, id) ? null : Sk.skillGate(sk);
+        return slot(key, sk.name, gate ? `needs ${gate.stat ? `${gate.value} ${gate.stat}` : `Lv ${gate.level}`}` : `r${r} · ${sk.mp_cost} MP`, cd(id), Sk.cooldownFor(p, id), skillIconUrl(id), i); // v0.5.53: every slot takes a drop
       }
       if (Sk.isHotbarItem(id)) {
         const it = DB.items[id];

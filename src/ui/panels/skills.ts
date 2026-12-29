@@ -12,7 +12,7 @@ import * as Pa from '../../systems/Passives';
 import { hunterTreeHtml, hunterLead, renderHunterPreview } from './hunter';
 import { esc } from '../Hud';
 import { menuTabsHtml } from '../menuTabs';
-import type { Req } from '../req';
+import { gateChips, type Req } from '../req';
 import type { Hud } from '../Hud';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
@@ -97,13 +97,17 @@ export function renderSkills(hud: Hud) {
       const un = Sk.unlockStatus(p, sk);
       // v0.5.42: trained nodes show "r/max" here (no separate badge or "rank" line); untrained ones a short call to action
       const label = st === 'trained' ? `${r}/${max}` : st === 'available' ? (afford ? 'Learn' : 'Need items') : 'Locked';
-      const attr = `data-skill="${sk.id}" data-mode="${st === 'trained' ? 'skill' : 'locked'}"${r < max && un.ok ? ` data-trainable="${sk.id}"` : ''}`;
+      // v0.5.84: path passives are never dragged to the bar; a learned skill whose attribute gate is unmet is dimmed (inactive)
+      const passive = Sk.isPassive(sk);
+      const gate = Sk.skillGate(sk);
+      const inactive = st === 'trained' && !Sk.gateOk(p, sk.id);
+      const attr = `data-skill="${sk.id}" data-mode="${st === 'trained' && !passive ? 'skill' : passive && st === 'trained' ? 'passive' : 'locked'}"${r < max && un.ok ? ` data-trainable="${sk.id}"` : ''}`;
       // v0.3.1: glow + up-arrow when the next rank is affordable; the post-Path-quest pulse on the first skill.
       const ready = Farm.readyToTrain(p, sk.id);
       const extra = `${ready ? ' ready' : ''}${hud.highlightSkill === sk.id ? ' hl' : ''}`;
-      nodes.push(`<button class="pnode st-${st} fam-${sk.branch}${st === 'available' && !afford ? ' poor' : ''}${extra}" style="left:${px(pos.c)}px;top:${py(pos.r)}px" data-nav data-key="sk:${sk.id}" ${st === 'trained' ? 'draggable="true" ' : ''}${attr}>
+      nodes.push(`<button class="pnode st-${st} fam-${sk.branch}${st === 'available' && !afford ? ' poor' : ''}${inactive ? ' gated' : ''}${extra}" style="left:${px(pos.c)}px;top:${py(pos.r)}px" data-nav data-key="sk:${sk.id}" ${st === 'trained' && !passive ? 'draggable="true" ' : ''}${attr}>
         ${ready ? '<span class="pn-up">▲</span>' : ''}<span class="pn-ico"><img src="${skillIconUrl(sk.id)}" alt=""></span>
-        <span class="pn-name">${esc(sk.name)}</span><span class="pn-state">${label}</span>${bar.includes(sk.id) ? `<span class="pn-slot">${slotKey(bar.indexOf(sk.id))}</span>` : ''}<span class="pn-fam">${FAMILY[sk.branch] ?? sk.branch}</span></button>`);
+        <span class="pn-name${sk.name.length >= 13 ? ' long' : ''}">${esc(sk.name)}</span><span class="pn-state">${label}</span>${bar.includes(sk.id) ? `<span class="pn-slot">${slotKey(bar.indexOf(sk.id))}</span>` : ''}${gate ? gateChips(gate, p) : `<span class="pn-fam">${FAMILY[sk.branch] ?? sk.branch}${passive ? ' · passive' : ''}</span>`}</button>`);
     }
     const W = px(maxC) + NW + PAD, Hh = py(maxR) + NH + PAD;
     tree = `<div class="pathtree" style="width:${W}px;height:${Hh}px"><svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">${lines.join('')}</svg>${nodes.join('')}</div>`;
@@ -138,19 +142,22 @@ export function renderSkillPreview(hud: Hud, box: HTMLElement, el: HTMLElement) 
     const ok = have >= c.qty;
     return { ok, name, have, need: c.qty, icon: iconUrl(c.itemId) || undefined } as Req;
   });
-  const act = !un.ok ? `<span class="warn">${esc(un.reason ?? 'Locked')}</span>`
+  const passive = Sk.isPassive(sk);
+  const gate = Sk.skillGate(sk);
+  const act = !un.ok ? `<span class="warn">${known && !Sk.gateOk(p, id) ? 'Inactive · ' : ''}${esc(un.reason ?? 'Locked')}</span>`
     : r >= max ? 'Max rank'
     : Sk.canAfford(p, costs) ? `Enter: ${known ? 'train' : 'learn'} rank ${r + 1}` : '<span class="warn">Missing materials</span>';
   const bound = Sk.barOf(p).indexOf(id);
   const slotsHint = `${(sk.type === 'buff' ? GROUP_SLOTS.buff : GROUP_SLOTS.attack).map(slotKey).join('/')}: equip`;
   const prevSk = Sk.prevOf(sk);
-  box.innerHTML = `<div class="pv-head"><img src="${skillIconUrl(id)}"><div><div class="pv-name">${esc(sk.name)}</div><div class="pv-type">${sk.branch} · ${sk.type === 'buff' ? 'buff' : 'attack'} · rank ${r}/${max}${bound >= 0 ? ` · slot ${slotKey(bound)}` : ''}</div></div></div>
+  box.innerHTML = `<div class="pv-head"><img src="${skillIconUrl(id)}"><div><div class="pv-name">${esc(sk.name)}</div><div class="pv-type">${sk.branch} · ${passive ? 'passive' : sk.type === 'buff' ? 'buff' : 'attack'} · rank ${r}/${max}${bound >= 0 ? ` · slot ${slotKey(bound)}` : ''}</div></div></div>
     ${prevSk ? `<div class="pv-chain">Needs ${esc(prevSk.name)} ${Sk.known(p, prevSk.id) ? '✓' : '(not learned)'}</div>` : '<div class="pv-chain">Root of the path</div>'}
+    ${gate ? `<div class="pv-gate">Requires ${gateChips(gate, p, 'pv-req')}</div>` : ''}
     <p>${esc(descOf(sk))}</p>
-    <div class="pv-eff">${esc(sk.effect)}</div>
-    <div class="pv-eff">${esc(Sk.rankPreview(id, r))} · ${sk.mp_cost} MP</div>
+    ${passive ? '' : `<div class="pv-eff">${esc(sk.effect)}</div>`}
+    <div class="pv-eff">${esc(Sk.rankPreview(id, r))}${passive ? '' : ` · ${sk.mp_cost} MP`}</div>
     ${r < max && un.ok ? costChips(`Cost for rank ${r + 1}`, costRows, hud.highlightSkill === id ? 'hl' : '') : ''}
     ${r < max && un.ok ? `<div class="pv-btns"><button data-train="${id}" class="train${Sk.canAfford(p, costs) ? '' : ' poor'}">${known ? 'Train' : 'Learn'} rank ${r + 1}</button></div>` : ''}
     ${r < max && un.ok ? `<div class="pv-farm"><button data-farm="${id}" class="${Farm.has(p, id) ? 'on' : ''}">${Farm.has(p, id) ? '✓ On the farm list (click to remove)' : 'Add to farm list'}</button></div>` : ''}
-    <div class="pv-act">${act}${known ? ` · ${slotsHint}` : ''}</div>`;
+    <div class="pv-act">${act}${known && !passive ? ` · ${slotsHint}` : ''}</div>`;
 }

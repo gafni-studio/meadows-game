@@ -115,6 +115,7 @@ describe('Paths', () => {
     p.questLog = { ql_crack: { step: 4, done: true } };
     expect(Sk.unlockStatus(p, Sk.skill('root_lash')!).reason).toMatch(/Learn Thorn Volley first/); // v0.5.39: Root Lash is a Magician skill
     p.skillRanks.thorn_volley = 1;
+    p.stats.INT = 5; // v0.5.84: Root Lash's attribute gate (early = 5)
     expect(Sk.unlockStatus(p, Sk.skill('root_lash')!).ok).toBe(true);
   });
   it('recipes are explicit per rank (no 1.6× scaling)', () => {
@@ -307,7 +308,7 @@ describe('v0.5.53 Hunter tree (was Meditation and Hunting)', () => {
     expect(Pa.rankOf(p, 'nature_eff_drops')).toBe(1);
     expect(p.huntUpgrade).toBeUndefined();
     expect(Pa.startUpgrade(p, 'spiritual_eff_drops')).toBeNull();
-    expect(Pa.liveNodes().map((n) => n.id)).toEqual(['nature_eff_drops', 'elemental_eff_drops', 'spiritual_eff_drops', 'hunters_luck']);
+    expect(Pa.liveNodes().map((n) => n.id)).toEqual(['nature_eff_drops', 'elemental_eff_drops', 'spiritual_eff_drops', 'hunters_luck', 'light_footed', 'spot_weakness', 'hunters_spirit']); // v0.5.84
   });
   it('locks: the Hunter tree needs ql_hunt_3; the bonuses are +4% and +2% per rank', () => {
     const p = hero();
@@ -551,8 +552,8 @@ describe('v0.5.34', () => {
     const base = P.spiritAttack(p);
     p.stats.SPI += 5;
     expect(P.spiritAttack(p)).toBe(base + 10);
-    expect(Sk.spiritFlow(1)).toEqual({ regenMul: 2, killMp: 3 });
-    expect(Sk.spiritFlow(10).regenMul).toBeGreaterThan(Sk.spiritFlow(1).regenMul);
+    expect(Sk.spiritFlow(1)).toEqual({ regenMul: 1.5, dmgPct: 15 }); // v0.5.84: no MP per kill
+    expect(Sk.spiritFlow(5)).toEqual({ regenMul: 1.9, dmgPct: 20 });
   });
 });
 

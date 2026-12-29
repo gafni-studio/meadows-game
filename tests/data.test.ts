@@ -195,8 +195,8 @@ describe('22 materials and the drop rules (v0.5.39)', () => {
   });
   it('Warrior and Magician have seven skills each; Root Lash and Spirit Flow are Magician skills', () => {
     const by = (p: string) => Object.values(DB.skills).filter((s) => s.path_id === p).map((s) => s.id).sort();
-    expect(by('warrior')).toEqual(['dig_in', 'earthbreaker', 'flame_cleave', 'power_strike', 'rage', 'soul_crush', 'soul_drain']);
-    expect(by('magician')).toEqual(['chain_spark', 'fire_bolt', 'magic_bolt', 'mana_shield', 'root_lash', 'spirit_flow', 'thorn_volley']);
+    expect(by('warrior')).toEqual(['dig_in', 'earthbreaker', 'flame_cleave', 'natures_blessing', 'power_strike', 'rage', 'soul_crush', 'soul_drain']); // v0.5.84: + path passive
+    expect(by('magician')).toEqual(['chain_spark', 'elementalist', 'fire_bolt', 'magic_bolt', 'mana_shield', 'root_lash', 'spirit_flow', 'thorn_volley']);
     expect(DB.skills.root_lash.class_id).toBe('mage');
     expect(DB.skills.spirit_flow.prev_skill_id).toBe('mana_shield');
   });

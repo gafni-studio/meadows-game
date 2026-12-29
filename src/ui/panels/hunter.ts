@@ -5,40 +5,51 @@ import { owned } from '../../systems/Player';
 import { iconUrl } from '../../art/sprites';
 import * as Pa from '../../systems/Passives';
 import { esc } from '../Hud';
-import { reqBox } from '../req';
+import { reqBox, gateChips } from '../req';
 
-const NW = 100, NH = 118, GX = 134, PAD = 10;
+const NW = 100, NH = 118, GX = 134, GY = 132, PAD = 10;
+/** v0.5.84: four nodes per row (the Tracking line, then the hybrid passives), so seven nodes and the next-tree slot fit the window. */
+const PER_ROW = 4;
 
-/** The tree: Nature -> Elemental -> Spiritual Tracking -> Hunter's Luck, then a dashed slot for the next passive tree. */
+/** The tree: Nature -> Elemental -> Spiritual Tracking -> Hunter's Luck, then Light Footed -> Spot Weakness -> Hunter's Spirit and a dashed slot for the next passive tree. */
 export function hunterTreeHtml(): string {
   const p = Game.player;
   const nodes = Pa.liveNodes();
-  const px = (c: number) => PAD + c * GX;
-  const mid = (c: number) => ({ rx: px(c) + NW, lx: px(c), y: PAD + NH / 2 });
+  const cr = (i: number) => ({ c: i % PER_ROW, r: Math.floor(i / PER_ROW) });
+  const px = (i: number) => PAD + cr(i).c * GX, py = (i: number) => PAD + cr(i).r * GY;
+  /** A link from node i-1 to node i: straight along a row, an S-curve from the end of one row down to the start of the next. */
+  const link = (i: number, cls: string) => {
+    const ax = px(i - 1) + NW, ay = py(i - 1) + NH / 2, bx = px(i), by = py(i) + NH / 2;
+    if (cr(i).r === cr(i - 1).r) return `<path class="${cls}" d="M ${ax} ${ay} L ${bx} ${by}"/>`;
+    const top = py(i - 1) + NH, bot = py(i), cx = px(i - 1) + NW / 2, midY = (top + bot) / 2;
+    return `<path class="${cls}" d="M ${cx} ${top} C ${cx} ${midY}, ${bx + NW / 2} ${midY}, ${bx + NW / 2} ${bot}"/>`;
+  };
   const lines: string[] = [];
   const out: string[] = [];
-  nodes.forEach((n, c) => {
-    if (c > 0) {
-      const a = mid(c - 1), b = mid(c);
-      lines.push(`<path class="ln fam-nature${Pa.rankOf(p, nodes[c - 1].id) > 0 ? ' lit' : ''}" d="M ${a.rx} ${a.y} L ${b.lx} ${b.y}"/>`);
-    }
+  nodes.forEach((n, i) => {
+    if (i > 0) lines.push(link(i, `ln fam-nature${Pa.rankOf(p, nodes[i - 1].id) > 0 ? ' lit' : ''}`));
     const r = Pa.rankOf(p, n.id), max = n.max_rank ?? 10;
     const costs = r < max ? Pa.nextCost(n.id, r + 1) : [];
     const afford = costs.length > 0 && costs.every((x) => (x.itemId === 'copper_coin' ? p.coins : owned(p, x.itemId)) >= x.qty);
-    const label = r > 0 ? `${r}/${max}` : afford ? 'Learn' : 'Need items';
-    out.push(`<button class="pnode st-${r > 0 ? 'trained' : 'available'} fam-nature${!afford && r < max ? ' poor' : ''}" style="left:${px(c)}px;top:${PAD}px" data-nav data-key="pn:${n.id}" data-node="${n.id}" data-mode="passive"${afford && r < max ? ` data-upgrade="${n.id}"` : ''}>
-      <span class="pn-ico"><img src="art/skills-chibi/${n.id}.png" alt=""></span><span class="pn-name">${esc(n.name)}</span><span class="pn-state">${label}</span><span class="pn-fam">Hunter</span></button>`);
+    // v0.5.84: level / attribute gate as chips; unmet = locked (untrained) or dimmed and inactive (trained)
+    const gate = Pa.gateOf(n.id);
+    const gateOk = !Pa.lockReason(p, n.id);
+    const label = r > 0 ? `${r}/${max}` : !gateOk ? 'Locked' : afford ? 'Learn' : 'Need items';
+    const st = r > 0 ? 'trained' : gateOk ? 'available' : 'locked';
+    const can = afford && r < max && gateOk;
+    out.push(`<button class="pnode st-${st} fam-nature${!afford && r < max && gateOk ? ' poor' : ''}${r > 0 && !gateOk ? ' gated' : ''}" style="left:${px(i)}px;top:${py(i)}px" data-nav data-key="pn:${n.id}" data-node="${n.id}" data-mode="passive"${can ? ` data-upgrade="${n.id}"` : ''}>
+      <span class="pn-ico"><img src="art/skills-chibi/${n.id}.png" alt=""></span><span class="pn-name${n.name.length >= 13 ? ' long' : ''}">${esc(n.name)}</span><span class="pn-state">${label}</span>${gate ? gateChips(gate, p) : '<span class="pn-fam">Hunter</span>'}</button>`);
   });
   // room for the fourth passive tree
-  const last = nodes.length - 1, a = mid(last), b = mid(nodes.length);
-  lines.push(`<path class="ln future fam-nature" d="M ${a.rx} ${a.y} L ${b.lx} ${b.y}"/>`);
-  out.push(`<div class="pnode future fam-nature" style="left:${px(nodes.length)}px;top:${PAD}px"><span class="pn-q">?</span><span class="pn-name">New tree · Lv ${Pa.NEXT_TREE_LEVEL}</span></div>`);
-  const W = px(nodes.length) + NW + PAD, H = PAD + NH + PAD;
+  const k = nodes.length;
+  lines.push(link(k, 'ln future fam-nature'));
+  out.push(`<div class="pnode future fam-nature" style="left:${px(k)}px;top:${py(k)}px"><span class="pn-q">?</span><span class="pn-name">New tree · Lv ${Pa.NEXT_TREE_LEVEL}</span></div>`);
+  const W = PAD + (PER_ROW - 1) * GX + NW + PAD, H = PAD + cr(k).r * GY + NH + PAD;
   return `<div class="pathtree" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${lines.join('')}</svg>${out.join('')}</div>`;
 }
 
 export function hunterLead(): string {
-  return `Passives: Tracking raises category drop rates; Hunter's Luck is ${Math.round(Pa.luckChance(Game.player) * 100)}% for a bonus roll on every kill. Training is instant.`;
+  return `Passives: Tracking raises drop rates, Hunter's Luck adds bonus rolls, and the hunter's arts lend your other stats to the fight. Training is instant.`;
 }
 
 export function renderHunterPreview(box: HTMLElement, el: HTMLElement): void {
@@ -51,12 +62,15 @@ export function renderHunterPreview(box: HTMLElement, el: HTMLElement): void {
     const have = c.itemId === 'copper_coin' ? p.coins : owned(p, c.itemId);
     return { ok: have >= c.qty, name: c.itemId === 'copper_coin' ? 'Copper' : DB.items[c.itemId]?.name ?? c.itemId, have, need: c.qty, icon: iconUrl(c.itemId) || undefined };
   });
-  const act = r >= max ? 'Max rank' : rows.every((c) => c.ok) ? 'Enter: train' : 'Missing materials';
+  const why = Pa.lockReason(p, n.id); // v0.5.84: level / attribute gate
+  const gate = Pa.gateOf(n.id);
+  const act = why ? `<span class="warn">${r > 0 ? 'Inactive · ' : ''}${esc(why)}</span>` : r >= max ? 'Max rank' : rows.every((c) => c.ok) ? 'Enter: train' : 'Missing materials';
   box.innerHTML = `<div class="pv-name">${esc(n.name)}</div>
     <div class="pv-type">Hunter · passive · rank ${r}/${max}</div>
+    ${gate ? `<div class="pv-gate">Requires ${gateChips(gate, p, 'pv-req')}</div>` : ''}
     <p>${esc(Pa.flavor(n))}</p>
     <div class="pv-eff">${esc(Pa.preview(p, n.id))}</div>
     ${r < max ? reqBox(`Cost for rank ${r + 1}`, rows) : ''}
-    ${r < max && rows.every((c) => c.ok) ? `<div class="pv-btns"><button data-upgrade="${n.id}">Train</button></div>` : ''}
+    ${r < max && rows.every((c) => c.ok) && !why ? `<div class="pv-btns"><button data-upgrade="${n.id}">Train</button></div>` : ''}
     <div class="pv-act">${act}</div>`;
 }

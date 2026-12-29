@@ -1,6 +1,6 @@
 {
   "tab": "unlock_requirements",
-  "note": "DRAFT — Unlock rules are not final. target_type 'material' refers to items.id; 'source' to gathering_sources.source_id (DEPRECATED with item sources); 'skill' to skills.id. unlock_cursed_dust is still in use (Cursed Dust drops from Night Stump once Log is owned). Source-discovery unlocks are kept for reference only. Skills: basic from start; nature = level 3 + 5 main-stat points; elemental = level 6 + 10; spiritual = level 8 + 15. Where a skill has both a level and a stat gate, both rows must be met.  v0.2.7: Warrior Path skills have no level or stat gate any more (chain + materials only); their rows were removed.",
+  "note": "v0.5.84: attribute gates. Live path skills: early 5 / mid 10 / late 15 allocated points of the skill's scaling_stat (Power Strike, Rage, Magic Bolt, Mana Shield ungated; no level gate). Path passives (Elementalist, Nature's Blessing) and the Hunter passives (target_type \"passive\": Light Footed, Spot Weakness, Hunter's Spirit) add a level row. firebolt -> fire_bolt (stat row only); rows for ids that do not exist were dropped. A learned skill whose gate is unmet keeps its ranks but is inactive. DRAFT — Unlock rules are not final. target_type 'material' refers to items.id; 'source' to gathering_sources.source_id (DEPRECATED with item sources); 'skill' to skills.id. unlock_cursed_dust is still in use (Cursed Dust drops from Night Stump once Log is owned). Source-discovery unlocks are kept for reference only. Skills: basic from start; nature = level 3 + 5 main-stat points; elemental = level 6 + 10; spiritual = level 8 + 15. Where a skill has both a level and a stat gate, both rows must be met.  v0.2.7: Warrior Path skills have no level or stat gate any more (chain + materials only); their rows were removed.",
   "columns": [
     "id",
     "target_type",
@@ -27,22 +27,6 @@
       "requirement_value": 1
     },
     {
-      "id": "unlock_energy_shield",
-      "target_type": "skill",
-      "target_id": "energy_shield",
-      "requirement_type": "start",
-      "requirement_id": "none",
-      "requirement_value": 1
-    },
-    {
-      "id": "unlock_energy_blast",
-      "target_type": "skill",
-      "target_id": "energy_blast",
-      "requirement_type": "start",
-      "requirement_id": "none",
-      "requirement_value": 1
-    },
-    {
       "id": "unlock_stealth",
       "target_type": "skill",
       "target_id": "stealth",
@@ -57,22 +41,6 @@
       "requirement_type": "start",
       "requirement_id": "none",
       "requirement_value": 1
-    },
-    {
-      "id": "unlock_thorn_bind_level",
-      "target_type": "skill",
-      "target_id": "thorn_bind",
-      "requirement_type": "level",
-      "requirement_id": "player_level",
-      "requirement_value": 3
-    },
-    {
-      "id": "unlock_thorn_bind_stat",
-      "target_type": "skill",
-      "target_id": "thorn_bind",
-      "requirement_type": "stat",
-      "requirement_id": "INT",
-      "requirement_value": 5
     },
     {
       "id": "unlock_venom_strike_level",
@@ -91,17 +59,9 @@
       "requirement_value": 5
     },
     {
-      "id": "unlock_firebolt_level",
+      "id": "unlock_fire_bolt_stat",
       "target_type": "skill",
-      "target_id": "firebolt",
-      "requirement_type": "level",
-      "requirement_id": "player_level",
-      "requirement_value": 6
-    },
-    {
-      "id": "unlock_firebolt_stat",
-      "target_type": "skill",
-      "target_id": "firebolt",
+      "target_id": "fire_bolt",
       "requirement_type": "stat",
       "requirement_id": "INT",
       "requirement_value": 10
@@ -169,6 +129,158 @@
       "requirement_type": "stat",
       "requirement_id": "AGI",
       "requirement_value": 15
+    },
+    {
+      "id": "unlock_earthbreaker_stat",
+      "target_type": "skill",
+      "target_id": "earthbreaker",
+      "requirement_type": "stat",
+      "requirement_id": "STR",
+      "requirement_value": 5
+    },
+    {
+      "id": "unlock_flame_cleave_stat",
+      "target_type": "skill",
+      "target_id": "flame_cleave",
+      "requirement_type": "stat",
+      "requirement_id": "STR",
+      "requirement_value": 10
+    },
+    {
+      "id": "unlock_thorn_volley_stat",
+      "target_type": "skill",
+      "target_id": "thorn_volley",
+      "requirement_type": "stat",
+      "requirement_id": "INT",
+      "requirement_value": 5
+    },
+    {
+      "id": "unlock_root_lash_stat",
+      "target_type": "skill",
+      "target_id": "root_lash",
+      "requirement_type": "stat",
+      "requirement_id": "INT",
+      "requirement_value": 5
+    },
+    {
+      "id": "unlock_dig_in_stat",
+      "target_type": "skill",
+      "target_id": "dig_in",
+      "requirement_type": "stat",
+      "requirement_id": "STR",
+      "requirement_value": 5
+    },
+    {
+      "id": "unlock_chain_spark_stat",
+      "target_type": "skill",
+      "target_id": "chain_spark",
+      "requirement_type": "stat",
+      "requirement_id": "INT",
+      "requirement_value": 15
+    },
+    {
+      "id": "unlock_soul_drain_stat",
+      "target_type": "skill",
+      "target_id": "soul_drain",
+      "requirement_type": "stat",
+      "requirement_id": "SPI",
+      "requirement_value": 15
+    },
+    {
+      "id": "unlock_soul_crush_stat",
+      "target_type": "skill",
+      "target_id": "soul_crush",
+      "requirement_type": "stat",
+      "requirement_id": "SPI",
+      "requirement_value": 15
+    },
+    {
+      "id": "unlock_spirit_flow_stat",
+      "target_type": "skill",
+      "target_id": "spirit_flow",
+      "requirement_type": "stat",
+      "requirement_id": "SPI",
+      "requirement_value": 15
+    },
+    {
+      "id": "unlock_elementalist_level",
+      "target_type": "skill",
+      "target_id": "elementalist",
+      "requirement_type": "level",
+      "requirement_id": "player_level",
+      "requirement_value": 10
+    },
+    {
+      "id": "unlock_elementalist_stat",
+      "target_type": "skill",
+      "target_id": "elementalist",
+      "requirement_type": "stat",
+      "requirement_id": "INT",
+      "requirement_value": 15
+    },
+    {
+      "id": "unlock_natures_blessing_level",
+      "target_type": "skill",
+      "target_id": "natures_blessing",
+      "requirement_type": "level",
+      "requirement_id": "player_level",
+      "requirement_value": 10
+    },
+    {
+      "id": "unlock_natures_blessing_stat",
+      "target_type": "skill",
+      "target_id": "natures_blessing",
+      "requirement_type": "stat",
+      "requirement_id": "STR",
+      "requirement_value": 15
+    },
+    {
+      "id": "unlock_light_footed_level",
+      "target_type": "passive",
+      "target_id": "light_footed",
+      "requirement_type": "level",
+      "requirement_id": "player_level",
+      "requirement_value": 6
+    },
+    {
+      "id": "unlock_light_footed_stat",
+      "target_type": "passive",
+      "target_id": "light_footed",
+      "requirement_type": "stat",
+      "requirement_id": "AGI",
+      "requirement_value": 8
+    },
+    {
+      "id": "unlock_spot_weakness_level",
+      "target_type": "passive",
+      "target_id": "spot_weakness",
+      "requirement_type": "level",
+      "requirement_id": "player_level",
+      "requirement_value": 8
+    },
+    {
+      "id": "unlock_spot_weakness_stat",
+      "target_type": "passive",
+      "target_id": "spot_weakness",
+      "requirement_type": "stat",
+      "requirement_id": "INT",
+      "requirement_value": 8
+    },
+    {
+      "id": "unlock_hunters_spirit_level",
+      "target_type": "passive",
+      "target_id": "hunters_spirit",
+      "requirement_type": "level",
+      "requirement_id": "player_level",
+      "requirement_value": 8
+    },
+    {
+      "id": "unlock_hunters_spirit_stat",
+      "target_type": "passive",
+      "target_id": "hunters_spirit",
+      "requirement_type": "stat",
+      "requirement_id": "SPI",
+      "requirement_value": 8
     }
   ]
 }

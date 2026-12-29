@@ -32,6 +32,7 @@ import { Game } from '../systems/GameState';
 import * as P from '../systems/Player';
 import { computeHit, levelDefense, incomingDamage, rollHit, rollMonsterAttack, affinityOf, weakDamage } from '../systems/Combat';
 import * as Sk from '../systems/Skills';
+import * as Pa from '../systems/Passives';
 import { playSfx, playMusic } from '../systems/Sfx';
 import { perfFrame, perfEvent } from '../systems/Perf';
 import { rollDrops } from '../systems/Loot';
@@ -43,7 +44,7 @@ import { playSheet } from '../systems/fxChibi';
 import { declutterMobLabels, textBox } from './world/labels';
 import { bladeTrail, smashImpact } from './world/bladeFx';
 import { nearestStop } from '../systems/travel';
-import { isTwoHanded, TWO_HAND_CD_MUL } from '../systems/weaponClass';
+import { isTwoHanded } from '../systems/weaponClass';
 
 /** v0.5.33: item id of the wielded weapon, if any. */
 const wornWeaponId = () => { const p = Game.player; return p.equipment.weapon ? P.inst(p, p.equipment.weapon)?.itemId : undefined; };
@@ -535,8 +536,9 @@ export class WorldScene extends Phaser.Scene {
       playSfx('miss');
       return;
     }
-    const rageAtk = this.rageAtkBonus(p, P.attack(p)); // v0.5.75: % of attack
-    const { dmg, crit } = computeHit(P.attack(p) + rageAtk, mult, best.def.defense, P.critChance(p), 0, p.level, best.def.level);
+    const atk = Pa.meleeAttack(p); // v0.5.84: + Spot Weakness / Hunter's Spirit
+    const rageAtk = this.rageAtkBonus(p, atk); // v0.5.75: % of attack
+    const { dmg, crit } = computeHit(atk + rageAtk, mult, best.def.defense, P.critChance(p), 0, p.level, best.def.level);
     this.floatText(...this.hitXY(best), `${dmg}`, crit ? '#ffcf33' : '#ffffff', crit ? 15 : 12);
     playSfx(crit ? 'crit' : 'hit');
     const feel = ATTACK_FEEL[kind];
@@ -646,7 +648,7 @@ export class WorldScene extends Phaser.Scene {
     const id = Sk.barOf(Game.player)[slot];
     if (!id || !Sk.isHotbarSkill(id) || Game.dead) return;
     const s = Sk.skill(id);
-    if (!s || !Sk.known(Game.player, id)) return;
+    if (!s || !Sk.isActive(Game.player, id)) return;
     if ((Game.cooldowns[id] ?? 0) > Date.now() || Game.now < this.swingReadyAt || Game.player.mp < s.mp_cost) return;
     this.useSkill(id, true);
   }
@@ -657,6 +659,7 @@ export class WorldScene extends Phaser.Scene {
     const p = Game.player;
     const now = Date.now();
     if (!s || !Sk.known(p, id)) { Game.toast('Skill not learned yet — visit Calden', 'warn'); return false; }
+    if (!Sk.gateOk(p, id)) { Game.toast(Sk.unlockStatus(p, s).reason ?? 'Locked', 'warn'); return false; } // v0.5.84: kept ranks, inactive
     const readyAt = Game.cooldowns[id] ?? 0;
     if (readyAt > now) {
       if (!buffered && !classicCombat() && bufferable(readyAt - now)) { this.bufSkill = { id, until: now + (readyAt - now) + 60 }; return false; }
@@ -717,7 +720,7 @@ export class WorldScene extends Phaser.Scene {
       this.lastCombatAt = Game.now;
       Game.buffs.spirit_flow = now + (s.duration_s ?? 60) * 1000;
       const f = Sk.spiritFlow(Sk.rankOf(p, id));
-      Game.toast(`Spirit Flow: MP regen x${f.regenMul.toFixed(1)}, +${f.killMp} MP per kill for ${s.duration_s}s`, 'info');
+      Game.toast(`Spirit Flow: MP regen x${f.regenMul.toFixed(1)}, +${f.dmgPct}% spirit damage for ${s.duration_s}s`, 'info'); // v0.5.84
       spiritBurst(this, this.player.x, this.player.y - 22, 'flow');
       ok = true;
     } else if (id === 'dig_in') {
@@ -735,7 +738,7 @@ export class WorldScene extends Phaser.Scene {
     }
     if (ok && !melee) playSfx('cast'); // v0.5.20: buffs, bolts and strikes (melee swings play their own swing sound)
     // A press while a swing is still recovering is "not ready": ignored (classic) or, v0.5.18, kept if it is within 150 ms of ready.
-    if (ok) Game.cooldowns[id] = now + Sk.cooldownOf(id) * (isTwoHanded(wornWeaponId()) ? TWO_HAND_CD_MUL : 1); // v0.5.33
+    if (ok) Game.cooldowns[id] = now + Sk.cooldownFor(p, id); // v0.5.33 two-hander, v0.5.84 Light Footed (shared with the HUD)
     else if (!buffered && !classicCombat() && bufferable(this.swingReadyAt - Game.now)) this.bufSkill = { id, until: now + (this.swingReadyAt - Game.now) + 60 };
     Game.changed();
     return ok;
@@ -866,7 +869,7 @@ export class WorldScene extends Phaser.Scene {
     const rageAtk = this.rageAtkBonus(p, P.magicAttack(p)); // v0.5.75: % of attack
     let { dmg, crit } = computeHit(P.magicAttack(p) + rageAtk, mul, m.def.defense, P.critChance(p), 0, p.level, m.def.level);
     if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 9); }
-    dmg = Math.round(dmg * (1 + P.schoolDamagePct(p, SKILL_SCHOOL[kind]) / 100)); // v0.5.12 Unique gear
+    dmg = Math.round(dmg * (1 + Sk.skillDamagePct(p, kind, this.buffActive('spirit_flow')) / 100)); // v0.5.12 Unique gear; v0.5.84 path passives, Spirit Flow
     const color = crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : ({ magic_bolt: '#cfe6ff', fire_bolt: '#ffb070', thorn_volley: '#b6ee86', chain_spark: '#a6ecff' } as Record<string, string>)[kind] ?? '#ffffff';
     this.floatText(...this.hitXY(m), `${dmg}`, color, crit ? 15 : aff === 'weak' ? 14 : 12);
     playSfx(crit ? 'crit' : 'hit');
@@ -930,7 +933,7 @@ export class WorldScene extends Phaser.Scene {
     if (Game.dead || !this.player) return;
     const p = Game.player;
     const feel = ATTACK_FEEL[kind] ?? ATTACK_FEEL.basic;
-    const baseAtk = opt.spirit ? P.spiritAttack(p) : opt.magic ? P.magicAttack(p) : P.attack(p); // v0.5.83: Root Lash on Magic Attack
+    const baseAtk = opt.spirit ? P.spiritAttack(p) : opt.magic ? P.magicAttack(p) : Pa.meleeAttack(p); // v0.5.83: Root Lash on Magic Attack; v0.5.84: melee bonus
     const rageAtk = this.rageAtkBonus(p, baseAtk); // v0.5.75: % of attack
     let any = false;
     let anyCrit = false;
@@ -953,7 +956,7 @@ export class WorldScene extends Phaser.Scene {
       }
       let { dmg, crit } = computeHit(baseAtk + rageAtk, mul, m.def.defense, P.critChance(p), 0, p.level, m.def.level);
       if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 9); }
-      dmg = Math.round(dmg * (1 + P.schoolDamagePct(p, SKILL_SCHOOL[kind]) / 100)); // v0.5.12 Unique gear
+      dmg = Math.round(dmg * (1 + Sk.skillDamagePct(p, kind, this.buffActive('spirit_flow')) / 100)); // v0.5.12 Unique gear; v0.5.84 path passives, Spirit Flow
       this.floatText(...this.hitXY(m), `${dmg}`, crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : opt.spirit ? '#d6b8ff' : '#ffb070', crit ? 15 : aff === 'weak' ? 14 : 12);
       if (opt.drain) this.siphon(dmg, m);
       const painted = (kind === 'flame_cleave' || kind === 'earthbreaker') && hasSkillSheet(this, kind); // v0.5.2: the sheet is the effect
@@ -1073,11 +1076,6 @@ export class WorldScene extends Phaser.Scene {
     if (isSlowRespawn(m.def)) (p.respawns ??= {})[m.def.id] = Date.now();
     const questDrops = Q.onKill(p, m.def.id);
     Q.onLevel(p);
-    if (this.buffActive('spirit_flow')) { // v0.5.34 Spirit Flow: MP back on every kill
-      const back = Sk.spiritFlow(Sk.rankOf(p, 'spirit_flow')).killMp;
-      p.mp = Math.min(P.maxMp(p), p.mp + back);
-      this.floatText(...this.hitXY(m, 14), `+${back} MP`, '#8ad0ff', 10);
-    }
     // v0.2.3: guaranteed 5–15 Copper on Wool-Shoulder, in on-kill so a droprate bonus cannot multiply it.
     if (m.def.id === 'wool_shoulder' || m.def.id === 'golden_sheep') { // v0.5.36: the Golden Sheep pays the same small Copper bonus
       const n = 5 + Math.floor(Math.random() * 11);
@@ -1332,8 +1330,9 @@ export class WorldScene extends Phaser.Scene {
   /** Roll a real hit against the post (defense 0) and count a dummy swing if the quest needs one. */
   private hitPost(mult: number, kind: string) {
     const p = Game.player;
-    const rageAtk = this.rageAtkBonus(p, P.attack(p)); // v0.5.75: % of attack
-    const { dmg, crit } = computeHit(P.attack(p) + rageAtk, mult, 0, P.critChance(p));
+    const atk = Pa.meleeAttack(p); // v0.5.84
+    const rageAtk = this.rageAtkBonus(p, atk); // v0.5.75: % of attack
+    const { dmg, crit } = computeHit(atk + rageAtk, mult, 0, P.critChance(p));
     const x = this.postX ?? this.player.x;
     wobblePost(this, this.player.x);
     const weak = kind === 'basic' && Q.dummyNeeded(p) && dmg < DUMMY_MIN_DMG;
