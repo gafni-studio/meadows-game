@@ -151,14 +151,16 @@ export function renderSkillPreview(hud: Hud, box: HTMLElement, el: HTMLElement) 
   // #227: an unmet gate is already shown as the "Requires" chips; the footer only says Inactive (no repeated "Needs 15 STR")
   const gateOnly = !!gate && un.reason === gateReason(p, gate);
   const active = Sk.gateOk(p, id);
-  const act = !un.ok ? (gateOnly ? (known ? '<span class="warn">Inactive</span>' : '') : `<span class="warn">${known && !active ? 'Inactive · ' : ''}${esc(un.reason ?? 'Locked')}</span>`)
+  const prevSk = Sk.prevOf(sk);
+  // v0.5.96 (#273): an unlearned previous skill is said once, on the "Needs X" line; no second "Learn X first"
+  const prevOnly = !!prevSk && !Sk.known(p, prevSk.id) && un.reason === `Learn ${prevSk.name} first`;
+  const act = !un.ok ? (prevOnly ? '' : gateOnly ? (known ? '<span class="warn">Inactive</span>' : '') : `<span class="warn">${known && !active ? 'Inactive · ' : ''}${esc(un.reason ?? 'Locked')}</span>`)
     : r >= max ? 'Max rank'
     : Sk.canAfford(p, costs) ? `Enter: ${known ? 'train' : 'learn'} rank ${r + 1}` : '<span class="warn">Missing materials</span>';
   const bound = Sk.barOf(p).indexOf(id);
   const slotsHint = `${(sk.type === 'buff' ? GROUP_SLOTS.buff : GROUP_SLOTS.attack).map(slotKey).join('/')}: equip`;
-  const prevSk = Sk.prevOf(sk);
   box.innerHTML = `<div class="pv-head"><img src="${skillIconUrl(id)}"><div><div class="pv-name">${esc(sk.name)}</div><div class="pv-type">${sk.branch} · ${passive ? 'passive' : sk.type === 'buff' ? 'buff' : 'attack'} · rank ${r}/${max}${bound >= 0 ? ` · slot ${slotKey(bound)}` : ''}</div></div></div>
-    ${prevSk ? `<div class="pv-chain">Needs ${esc(prevSk.name)} ${Sk.known(p, prevSk.id) ? '✓' : '(not learned)'}</div>` : '<div class="pv-chain">Root of the path</div>'}
+    ${prevSk ? (Sk.known(p, prevSk.id) ? `<div class="pv-chain">Needs ${esc(prevSk.name)} ✓</div>` : `<div class="pv-chain"><span class="warn">Needs ${esc(prevSk.name)}</span></div>`) : '<div class="pv-chain">Root of the path</div>'}
     ${gate ? `<div class="pv-gate">Requires ${gateChips(gate, p, 'pv-req')}</div>` : ''}
     <p>${esc(descOf(sk))}</p>
     ${passive ? '' : `<div class="pv-eff">${esc(sk.effect)}</div>`}

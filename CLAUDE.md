@@ -37,12 +37,13 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/data/assumptions.ts` | numbers the sheet never had: cooldowns, mob speed/AI, contact, projectiles, knockback |
 | `src/systems/Quests.ts`, `quests/maps.ts`, `quests/state.ts` | quest engine: start/advance/complete, step mechanics (`TALKSTEP`, `HUNT`, `COLLECT`, `REACH`, ...), quest state (`setState`); v0.5.92: `talk` puts accepted steps before offers, `PAGE_VARIANT` (e.g. Orion's `:met` pages), `HUNT_AREA` / `GATHER_AREA` tracker areas |
 | `src/systems/quests/greetings.ts` | v0.5.92 NPC chat lines (`GREETINGS`, moved out of `Quests.ts`) |
+| `src/systems/quests/migrate.ts` | v0.5.101 old-save steps for the Solhaven quests (`migrateSolhaven`: v0.5.92 reset, v0.5.101 cut / changed ram and hawk quests, `CUT_LINES`) |
 | `src/systems/solhaven.ts` | v0.5.37 Solhaven rules: Lv 10 gate (`gateOpen`), the four sealed spoke arches (`SPOKES`); geometry is `AREAS.solhaven` (`terraces()` builds the stair blocks), `ql_sol_*` quests |
 | `src/systems/Forge.ts` | v0.5.44 Torin's forge: Pilgrim's gear recipes (`data/forge_recipes.json`), opens after `ql_pa_hides`; window is `ui/panels/upgrade.ts` |
 | `src/systems/shop.ts`, `ui/panels/shopActions.ts` | v0.5.76 shop rules: one-time stock (`stock: "once"`, `p.shopOnce` per vendor), quest-starter sell rules; the shop's Buy / Sell clicks |
 | `src/systems/travel.ts` | v0.5.29 fast travel: stops (town, Whisperwood Camp, Shrine Camp), `visited_<area>` flags, `destinations()` |
 | `src/systems/combatFeel.ts` | v0.5.18 combat feel numbers and pure rules (chain, aim, buffer, dash), `?combat=classic` switch |
-| `src/systems/Player.ts`, `Skills.ts`, `Bar.ts`, `Passives.ts` | stats/inventory, skills and Paths, hotbar slots, passive trees; v0.5.84 attribute gates (`P.gateFor`), branch damage % (`Sk.skillDamagePct`), real cooldowns (`Sk.cooldownFor`), melee bonus (`Pa.meleeAttack`); v0.5.89 Hunter tree shape (`Pa.HUNTER_PREV`, `HUNTER_PATHS`) |
+| `src/systems/Player.ts`, `Skills.ts`, `Bar.ts`, `Passives.ts` | stats/inventory, skills and Paths, hotbar slots, passive trees; v0.5.84 attribute gates (`P.gateFor`), branch damage % (`Sk.skillDamagePct`), real cooldowns (`Sk.cooldownFor`), melee bonus (`Pa.meleeAttack`); v0.5.89 Hunter tree shape (`Pa.HUNTER_PREV`, `HUNTER_PATHS`); v0.5.96 standalone nodes (`HUNTER_STANDALONE`) |
 | `src/systems/Upgrade.ts`, `ui/panels/upgrade.ts` | gear upgrades (+1..+5), family synergies; data in `gear_upgrades` / `gear_synergies` |
 | `src/systems/upgradeRecipe.ts`, `src/data/gearValue.ts` | v0.5.94 gear level (`gear.level`, internal): generated upgrade recipes (pool, hash pick, kill budget); gear buy / sell value and premiums |
 | `src/systems/Loot.ts`, `Combat.ts`, `Gear.ts`, `CombatFx.ts` | drops, damage/affinity, gear rolls, attack visuals (`onImpact`) |
@@ -54,6 +55,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/scenes/world/coldAltar.ts` | v0.5.74 The Cold Altar: no Forest Shrine Wraiths until the altar is relit (`skipSpawn`), the relight pulse + 3 ambush Wraiths; quest steps in `Quests.ts` `inspectAltar` |
 | `src/scenes/world/chapel.ts` | v0.5.78 Alder Chapel (area id `shrine_camp`): chapel, lantern, votive shelf, flagstones, offering table, candle/bell overlays; numbers mirror `public/art/chapel/layout.json`; loads only there |
 | `src/scenes/world/chains.ts` | v0.5.81 code-drawn iron chain textures (`chain.mid`, `chain.top`) for shrine / ruin climbs; `kitClimbs` in `kit.ts` picks rope / vine / chain |
+| `src/scenes/world/ridgeProps.ts` | v0.5.101 quest props: the cloak rack and Torin's supply cart in Solhaven once their quest is done; the stranded cart secret (`supply_cart`) leaves Cairn Ridge after Hides for the Forge (`secretGone`) |
 | `src/scenes/world/lockedGate.ts` | v0.5.53 Solhaven's barred gate below Lv 10 (bars, padlock, "Gate is locked", no portal ring) |
 | `src/scenes/world/talkFrame.ts` | #211 / v0.5.93 #263: the dialogue box opens high (`.dlg-high`) when at the bottom it would cover the speaker or the Hero; the camera never moves for a talk |
 | `src/scenes/world/hitText.ts`, `entities/mobBars.ts` | v0.5.60 bitmap-font hit numbers (no texture upload per hit); one shared Graphics for all mob HP bars |

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { TILE } from '../../data/assumptions';
 import { ART, NAME_K, ZOOM } from '../../view';
 import type { WorldScene } from '../WorldScene';
+import { secretGone } from './ridgeProps';
 
 /**
  * v0.5.36: hidden landmarks (AreaGeometry.secrets): the Hollow Oak, the Ruined Arch and the Lantern Shrine.
@@ -16,6 +17,7 @@ const NEAR_X = 40, NEAR_Y = 48;
 export function buildSecrets(scene: WorldScene): void {
   scene.secrets = [];
   for (const s of scene.geo.secrets ?? []) {
+    if (secretGone(s.id)) continue; // v0.5.101: a spot whose quest is over (Torin's cart)
     const y = scene.groundY - (s.y ?? 0) * TILE;
     // the shimmer sits low in the doorway / on the shrine's lamp, hidden until the Hero is near
     const glow = scene.add.circle(s.x * TILE, y - (s.prop === 'lantern_shrine' ? 46 : s.prop === 'forest_shrine_altar' ? 40 : 22), 3, 0xfff2a8, 0.9).setDepth(3).setVisible(false);
