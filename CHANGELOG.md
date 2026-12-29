@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.99
+- Forest map polish (issue #278): Whisperwood is 153 tiles (the dead end past the east portal is cut), its oaks moved out from under the boughs, the east stretch has oaks, ferns and stones, and two empty boughs got a Wisp and a sixth Moss Lurker. Veil Glade loses its three low boughs and the oak on the high bough. Briar Trail's bough oaks are small growth. The Forest Shrine is 72 tiles (was 96) with 9 Frost Moths (was 6), one chain at x 56 and lamps, ferns and stones around the Cold Altar. Whisperwood Camp's tent, oaks and mushrooms no longer overlap. See docs/v0.5.99.md.
+
 ## v0.5.96
 - Hunter tree and small UI fixes (issue #273): Spot Weakness and Hunter's Spirit are standalone nodes (no prerequisite, no lines in; old ranks kept). No key prompts in starter quest text. No "Root" label on Hunter's Luck. One "Needs X" line for an unlearned prerequisite (no second "Learn X first"). Upgrade coin rows show only the icon and amount. Hide Boots no longer draws slow Leather Scrap as its first common (~90 -> ~49 kills to +3). See docs/v0.5.96.md.
 
