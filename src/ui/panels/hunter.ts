@@ -1,4 +1,4 @@
-/** v0.5.53: the Hunter tree (a tab in the Skills window): Wren's passives as one path, trained over time, with the slot of the next tree. */
+/** v0.5.53: the Hunter tree (a tab in the Skills window): Wren's passives, with the slot of the next tree. v0.5.89: rooted at Hunter's Luck, two paths. */
 import { DB } from '../../data/db';
 import { Game } from '../../systems/GameState';
 import * as P from '../../systems/Player';
@@ -9,45 +9,48 @@ import { esc } from '../Hud';
 import { reqBox, gateChips } from '../req';
 
 const NW = 100, NH = 118, GX = 134, GY = 132, PAD = 10;
-/** v0.5.84: four nodes per row (the Tracking line, then the hybrid passives), so seven nodes and the next-tree slot fit the window. */
-const PER_ROW = 4;
-/** #227: effect types of the v0.5.84 hybrid passives (Light Footed, Spot Weakness, Hunter's Spirit): independent nodes. */
-const HYBRID = new Set(['cooldown', 'melee_int', 'melee_spi']);
 
-/** The tree: Nature -> Elemental -> Spiritual Tracking -> Hunter's Luck, then Light Footed -> Spot Weakness -> Hunter's Spirit and a dashed slot for the next passive tree. */
+/**
+ * v0.5.89: a real tree. Hunter's Luck (the root) sits on the left between two rows; the Tracking line (Nature -> Elemental -> Spiritual)
+ * runs along the top row, Light Footed -> Spot Weakness -> Hunter's Spirit and the dashed next-tree slot along the bottom one.
+ */
 export function hunterTreeHtml(): string {
   const p = Game.player;
-  const nodes = Pa.liveNodes();
-  const cr = (i: number) => ({ c: i % PER_ROW, r: Math.floor(i / PER_ROW) });
-  const px = (i: number) => PAD + cr(i).c * GX, py = (i: number) => PAD + cr(i).r * GY;
-  /** A link from node i-1 to node i: straight along a row, an S-curve from the end of one row down to the start of the next. */
-  const link = (i: number, cls: string) => {
-    const ax = px(i - 1) + NW, ay = py(i - 1) + NH / 2, bx = px(i), by = py(i) + NH / 2;
-    if (cr(i).r === cr(i - 1).r) return `<path class="${cls}" d="M ${ax} ${ay} L ${bx} ${by}"/>`;
-    const top = py(i - 1) + NH, bot = py(i), cx = px(i - 1) + NW / 2, midY = (top + bot) / 2;
-    return `<path class="${cls}" d="M ${cx} ${top} C ${cx} ${midY}, ${bx + NW / 2} ${midY}, ${bx + NW / 2} ${bot}"/>`;
+  const pos: Record<string, { x: number; y: number }> = { [Pa.HUNTER_NODES[0]]: { x: PAD, y: PAD + GY / 2 } };
+  Pa.HUNTER_PATHS.forEach((row, r) => row.forEach((id, c) => { pos[id] = { x: PAD + (c + 1) * GX, y: PAD + r * GY }; }));
+  const lastRow = Pa.HUNTER_PATHS.length - 1;
+  const future = { x: PAD + (Pa.HUNTER_PATHS[lastRow].length + 1) * GX, y: PAD + lastRow * GY };
+  /** Right edge of a to left edge of b: straight along a row, an S-curve from the root out to each row. */
+  const link = (a: { x: number; y: number }, b: { x: number; y: number }, cls: string) => {
+    const ax = a.x + NW, ay = a.y + NH / 2, bx = b.x, by = b.y + NH / 2, cx = (ax + bx) / 2;
+    return `<path class="${cls}" d="M ${ax} ${ay} C ${cx} ${ay}, ${cx} ${by}, ${bx} ${by}"/>`;
   };
   const lines: string[] = [];
   const out: string[] = [];
-  nodes.forEach((n, i) => {
-    // #227: only the Tracking line is a chain; the hybrid passives (and the next-tree slot) stand alone, so no connector to them
-    if (i > 0 && !HYBRID.has(n.effect_type)) lines.push(link(i, `ln fam-nature${Pa.rankOf(p, nodes[i - 1].id) > 0 ? ' lit' : ''}`));
+  for (const n of Pa.liveNodes()) {
+    const at = pos[n.id];
+    if (!at) continue;
+    const prev = Pa.HUNTER_PREV[n.id];
+    if (prev && pos[prev]) lines.push(link(pos[prev], at, `ln fam-nature${Pa.rankOf(p, prev) > 0 ? ' lit' : ''}`));
     const r = Pa.rankOf(p, n.id), max = n.max_rank ?? 10;
     const costs = r < max ? Pa.nextCost(n.id, r + 1) : [];
     const afford = costs.length > 0 && costs.every((x) => (x.itemId === 'copper_coin' ? p.coins : owned(p, x.itemId)) >= x.qty);
     // v0.5.84: level / attribute gate as chips; unmet = locked (untrained) or dimmed and inactive (trained)
+    // v0.5.89: a missing previous node blocks training only; a learned node stays lit and working (old saves)
     const gate = Pa.gateOf(n.id);
-    const gateOk = !Pa.lockReason(p, n.id);
-    const label = r > 0 ? `${r}/${max}` : !gateOk ? 'Locked' : afford ? 'Learn' : 'Need items';
-    const st = r > 0 ? 'trained' : gateOk ? 'available' : 'locked';
-    const can = afford && r < max && gateOk;
-    out.push(`<button class="pnode st-${st} fam-nature${!afford && r < max && gateOk ? ' poor' : ''}${r > 0 && !gateOk ? ' gated' : ''}" style="left:${px(i)}px;top:${py(i)}px" data-nav data-key="pn:${n.id}" data-node="${n.id}" data-mode="passive"${can ? ` data-upgrade="${n.id}"` : ''}>
+    const open = !Pa.lockReason(p, n.id);
+    const inactive = r > 0 && Pa.activeRank(p, n.id) === 0;
+    const label = r > 0 ? `${r}/${max}` : !open ? 'Locked' : afford ? 'Learn' : 'Need items';
+    const st = r > 0 ? 'trained' : open ? 'available' : 'locked';
+    const can = afford && r < max && open;
+    out.push(`<button class="pnode st-${st} fam-nature${!afford && r < max && open ? ' poor' : ''}${inactive ? ' gated' : ''}" style="left:${at.x}px;top:${at.y}px" data-nav data-key="pn:${n.id}" data-node="${n.id}" data-mode="passive"${can ? ` data-upgrade="${n.id}"` : ''}>
       <span class="pn-ico"><img src="art/skills-chibi/${n.id}.png" alt=""></span><span class="pn-name${n.name.length >= 13 ? ' long' : ''}">${esc(n.name)}</span><span class="pn-state">${label}</span>${gate ? gateChips(gate, p) : '<span class="pn-fam">Hunter</span>'}</button>`);
-  });
-  // room for the fourth passive tree
-  const k = nodes.length;
-  out.push(`<div class="pnode future fam-nature" style="left:${px(k)}px;top:${py(k)}px"><span class="pn-q">?</span><span class="pn-name">New tree · Lv ${Pa.NEXT_TREE_LEVEL}</span></div>`);
-  const W = PAD + (PER_ROW - 1) * GX + NW + PAD, H = PAD + cr(k).r * GY + NH + PAD;
+  }
+  // room for the fourth passive tree, at the end of the bottom path
+  const tail = Pa.HUNTER_PATHS[lastRow][Pa.HUNTER_PATHS[lastRow].length - 1];
+  lines.push(link(pos[tail], future, 'ln future fam-nature'));
+  out.push(`<div class="pnode future fam-nature" style="left:${future.x}px;top:${future.y}px"><span class="pn-q">?</span><span class="pn-name">New tree · Lv ${Pa.NEXT_TREE_LEVEL}</span></div>`);
+  const W = future.x + NW + PAD, H = PAD + lastRow * GY + NH + PAD;
   return `<div class="pathtree" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${lines.join('')}</svg>${out.join('')}</div>`;
 }
 
@@ -64,11 +67,14 @@ export function renderHunterPreview(box: HTMLElement, el: HTMLElement): void {
   });
   const why = Pa.lockReason(p, n.id); // v0.5.84: level / attribute gate
   const gate = Pa.gateOf(n.id);
+  const prev = Pa.HUNTER_PREV[n.id] ? Pa.node(Pa.HUNTER_PREV[n.id]) : undefined;
   // #227: a gate reason is already the "Requires" chips; say only Inactive (trained) or nothing (locked)
   const gateOnly = !!gate && why === P.gateReason(p, gate);
-  const act = why ? (gateOnly ? (r > 0 ? '<span class="warn">Inactive</span>' : '') : `<span class="warn">${r > 0 ? 'Inactive · ' : ''}${esc(why)}</span>`) : r >= max ? 'Max rank' : rows.every((c) => c.ok) ? 'Enter: train' : 'Missing materials';
+  const inactive = r > 0 && Pa.activeRank(p, n.id) === 0; // v0.5.89: a missing previous node never turns a learned rank off
+  const act = why ? (gateOnly ? (inactive ? '<span class="warn">Inactive</span>' : '') : `<span class="warn">${inactive ? 'Inactive · ' : ''}${esc(why)}</span>`) : r >= max ? 'Max rank' : rows.every((c) => c.ok) ? 'Enter: train' : 'Missing materials';
   box.innerHTML = `<div class="pv-name">${esc(n.name)}</div>
     <div class="pv-type">Hunter · passive · rank ${r}/${max}</div>
+    ${prev ? `<div class="pv-chain">Needs ${esc(prev.name)} ${Pa.rankOf(p, prev.id) > 0 ? '✓' : '(not learned)'}</div>` : '<div class="pv-chain">Root of the tree</div>'}
     ${gate ? `<div class="pv-gate">Requires ${gateChips(gate, p, 'pv-req')}</div>` : ''}
     <p>${esc(Pa.flavor(n))}</p>
     <div class="pv-eff">${esc(Pa.preview(p, n.id))}</div>

@@ -123,7 +123,7 @@ export function slashArc(scene: SC, ox: number, oy: number, facing: number, opts
   const thick = opts?.thick ?? 11;
   const gfx = g(scene, 13);
   const tip = g(scene, 14);
-  const start = facing > 0 ? Phaser.Math.DegToRad(-115) : Phaser.Math.DegToRad(-65);
+  const start = facing > 0 ? Phaser.Math.DegToRad(-115) : Phaser.Math.DegToRad(295); // #248: 180 - (-115), so the left sweep runs over the top to the front, not through the right
   const end = facing > 0 ? Phaser.Math.DegToRad(55) : Phaser.Math.DegToRad(125);
   const cx = ox;
   const cy = oy;
@@ -215,9 +215,8 @@ export function overheadSmash(scene: SC, ox: number, oy: number, facing: number,
   });
 }
 
-/** Earthbreaker: cracks shoot along the ground over `range` px, then a shockwave. */
+/** Earthbreaker: cracks shoot along the ground over `range` px, then a shockwave. v0.5.89: no camera shake. */
 export function earthShock(scene: SC, x: number, groundY: number, facing: number, range: number): void {
-  shake(scene, 160, 0.01);
   const cracks = g(scene, 12);
   const ring = scene.add.ellipse(x, groundY - 2, 16, 8, 0xc9a46a, 0.0).setStrokeStyle(3, 0xdbc08a, 0.95).setDepth(12);
   scene.tweens.add({
@@ -278,8 +277,9 @@ function jagged(gfx: Phaser.GameObjects.Graphics, x0: number, y0: number, x1: nu
 export function flameArc(scene: SC, ox: number, oy: number, facing: number, width: number): void {
   const reach = width;
   const gfx = g(scene, 13);
-  const start = facing > 0 ? Phaser.Math.DegToRad(-100) : Phaser.Math.DegToRad(-80);
-  const end = facing > 0 ? Phaser.Math.DegToRad(40) : Phaser.Math.DegToRad(220);
+  // #248: mirrored left = 180 - angle (280 -> 140), so the sweep runs through the left side
+  const start = facing > 0 ? Phaser.Math.DegToRad(-100) : Phaser.Math.DegToRad(280);
+  const end = facing > 0 ? Phaser.Math.DegToRad(40) : Phaser.Math.DegToRad(140);
   scene.tweens.addCounter({
     from: 0, to: 1, duration: FX.flameMs, ease: 'Cubic.easeOut',
     onUpdate: (tw) => {

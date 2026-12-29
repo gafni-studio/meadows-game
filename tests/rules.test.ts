@@ -304,11 +304,31 @@ describe('v0.5.53 Hunter tree (was Meditation and Hunting)', () => {
     p.passiveUnlock = { hunting: true };
     p.coins = 9999;
     for (const [id, n] of Object.entries({ stone: 99, wood: 99, nature_essence: 99, elemental_essence: 99, fur: 99, feather: 99, fiber: 99, soul_shard: 99, spirit_essence: 999, dust: 999, metal_scrap: 99, bone: 99, sharp_tooth: 99, rune_stone: 99 })) p.inventory[id] = n;
+    p.passiveRanks = { hunters_luck: 1 }; // v0.5.89: the root comes first
     expect(Pa.startUpgrade(p, 'nature_eff_drops')).toBeNull();
     expect(Pa.rankOf(p, 'nature_eff_drops')).toBe(1);
     expect(p.huntUpgrade).toBeUndefined();
+    p.passiveRanks.elemental_eff_drops = 1;
     expect(Pa.startUpgrade(p, 'spiritual_eff_drops')).toBeNull();
-    expect(Pa.liveNodes().map((n) => n.id)).toEqual(['nature_eff_drops', 'elemental_eff_drops', 'spiritual_eff_drops', 'hunters_luck', 'light_footed', 'spot_weakness', 'hunters_spirit']); // v0.5.84
+    expect(Pa.liveNodes().map((n) => n.id)).toEqual(['hunters_luck', 'nature_eff_drops', 'elemental_eff_drops', 'spiritual_eff_drops', 'light_footed', 'spot_weakness', 'hunters_spirit']); // v0.5.84, v0.5.89
+  });
+  it("v0.5.89: Hunter's Luck is the root; a node needs the previous one on its path, learned ranks keep working", () => {
+    const p = hero();
+    p.passiveUnlock = { hunting: true };
+    expect(Pa.lockReason(p, 'hunters_luck')).toBeNull();
+    expect(Pa.lockReason(p, 'nature_eff_drops')).toBe("Learn Hunter's Luck first");
+    expect(Pa.lockReason(p, 'light_footed')).toBe("Learn Hunter's Luck first");
+    p.passiveRanks = { hunters_luck: 1 };
+    expect(Pa.lockReason(p, 'nature_eff_drops')).toBeNull();
+    expect(Pa.lockReason(p, 'elemental_eff_drops')).toMatch(/^Learn Nature/);
+    // an old save trained Spiritual Tracking without Elemental Tracking: it keeps its ranks and works, only training waits
+    const old = hero();
+    old.passiveUnlock = { hunting: true };
+    old.passiveRanks = { spiritual_eff_drops: 3 };
+    Pa.migratePassives(old);
+    expect(Pa.rankOf(old, 'spiritual_eff_drops')).toBe(3);
+    expect(Pa.activeRank(old, 'spiritual_eff_drops')).toBe(3);
+    expect(Pa.startUpgrade(old, 'spiritual_eff_drops')).toMatch(/first$/);
   });
   it('locks: the Hunter tree needs ql_hunt_3; the bonuses are +4% and +2% per rank', () => {
     const p = hero();
