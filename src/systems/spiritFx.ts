@@ -9,8 +9,11 @@ type Kind = 'drain' | 'crush' | 'flow';
 export function spiritBurst(scene: Phaser.Scene, x: number, y: number, kind: Kind, facing = 1, reach = 90): void {
   const add = Phaser.BlendModes.ADD;
   if (kind === 'drain') {
-    const arc = scene.add.graphics().setDepth(12).setBlendMode(add);
-    arc.lineStyle(5, 0xb48aff, 0.9).beginPath().arc(x - facing * 20, y, reach * 0.7, facing > 0 ? -0.9 : Math.PI - 0.9 + 0.9, facing > 0 ? 0.9 : Math.PI + 0.9, false).strokePath();
+    // #248 (v0.5.89): the arc is drawn about the Graphics' own position, so the widen tween grows it in place (it used to scale from
+    // the world origin and slide right, away from a left-facing Hero), and facing left mirrors the whole span (PI-0.9..PI+0.9).
+    const arc = scene.add.graphics({ x: x - facing * 20, y }).setDepth(12).setBlendMode(add);
+    const mid = facing > 0 ? 0 : Math.PI;
+    arc.lineStyle(5, 0xb48aff, 0.9).beginPath().arc(0, 0, reach * 0.7, mid - 0.9, mid + 0.9, false).strokePath();
     scene.tweens.add({ targets: arc, alpha: 0, scaleX: 1.12, duration: 240, onComplete: () => arc.destroy() });
     for (let i = 0; i < 7; i++) { // motes drawn back toward the Hero
       const m = scene.add.circle(x + facing * (20 + Math.random() * reach * 0.6), y + (Math.random() - 0.5) * 36, 2.2, 0xd6c0ff, 0.9).setDepth(12).setBlendMode(add);

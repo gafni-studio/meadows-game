@@ -41,7 +41,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/systems/shop.ts`, `ui/panels/shopActions.ts` | v0.5.76 shop rules: one-time stock (`stock: "once"`, `p.shopOnce` per vendor), quest-starter sell rules; the shop's Buy / Sell clicks |
 | `src/systems/travel.ts` | v0.5.29 fast travel: stops (town, Whisperwood Camp, Shrine Camp), `visited_<area>` flags, `destinations()` |
 | `src/systems/combatFeel.ts` | v0.5.18 combat feel numbers and pure rules (chain, aim, buffer, dash), `?combat=classic` switch |
-| `src/systems/Player.ts`, `Skills.ts`, `Bar.ts`, `Passives.ts` | stats/inventory, skills and Paths, hotbar slots, passive trees; v0.5.84 attribute gates (`P.gateFor`), branch damage % (`Sk.skillDamagePct`), real cooldowns (`Sk.cooldownFor`), melee bonus (`Pa.meleeAttack`) |
+| `src/systems/Player.ts`, `Skills.ts`, `Bar.ts`, `Passives.ts` | stats/inventory, skills and Paths, hotbar slots, passive trees; v0.5.84 attribute gates (`P.gateFor`), branch damage % (`Sk.skillDamagePct`), real cooldowns (`Sk.cooldownFor`), melee bonus (`Pa.meleeAttack`); v0.5.89 Hunter tree shape (`Pa.HUNTER_PREV`, `HUNTER_PATHS`) |
 | `src/systems/Upgrade.ts`, `ui/panels/upgrade.ts` | gear upgrades (+1..+5), family synergies; data in `gear_upgrades` / `gear_materials` / `gear_synergies` |
 | `src/systems/Loot.ts`, `Combat.ts`, `Gear.ts`, `CombatFx.ts` | drops, damage/affinity, gear rolls, attack visuals (`onImpact`) |
 | `src/systems/spiritFx.ts` | v0.5.34 code-drawn FX for Soul Drain / Soul Crush / Spirit Flow |
