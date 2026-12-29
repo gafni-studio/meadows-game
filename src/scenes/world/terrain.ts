@@ -54,7 +54,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
   }
   scene.platformGroup = platforms;
 
-  // Ladders, ropes, vines and root ladders.
+  // Climbs (v0.5.76: `kind` is gameplay only; kitClimbs draws every one as a rope, vine or chain, never a ladder).
   scene.climbs = (geo.climbs ?? []).map((c) => ({ x: c.x * TILE, top: yOf(c.y1), bottom: yOf(c.y0), kind: c.kind }));
   kitClimbs(scene, kitId);
 

@@ -5,6 +5,7 @@ import type { WorldScene } from '../WorldScene';
 import { caveTint, preloadBanks, riverSpans, riverBed, riverFront } from './banks';
 import { deferBackdrop } from './backdrops';
 import { preloadWood, bogSpans, bogLifts, bogBed, bogFront, vineClimb } from './wood';
+import { ensureChainTextures, CHAIN_MID, CHAIN_TOP, CHAIN_TOP_H, CHAIN_W } from './chains';
 
 /**
  * v0.3.2: Meadow East built from the painted tile kit (art-direction/chibi/env/meadow-east, KIT.md).
@@ -21,18 +22,18 @@ export type KitId = 'meadow_east' | 'meadow_west' | 'meadow_town' | 'dirt_banks'
 const PREFIX: Record<KitId, string> = { meadow_east: 'east', meadow_west: 'west', meadow_town: 'town', dirt_banks: 'banks', sunny_pasture: 'west', whisperwood: 'wood', solhaven: 'solhaven', sunlit_ridge: 'ridge', weeping_grotto: 'grotto' }; // v0.5.37b: Solhaven has its own painted kit (art/solhaven_kit/), drawn untinted
 /** Kits with their own preload (the rest load the common piece list below). */
 const OWN_PRELOAD = new Set<KitId>(['dirt_banks', 'sunny_pasture', 'whisperwood', 'solhaven', 'sunlit_ridge', 'weeping_grotto']);
-/** Town is flat: its kit has no platform, ladder or rope pieces. */
-const FLAT = new Set(['platform_mid', 'platform_left', 'platform_right', 'platform_under_mid', 'platform_under_left', 'platform_under_right', 'ladder_top', 'ladder_mid', 'ladder_bottom', 'rope_top', 'rope_mid', 'rope_bottom']);
+/** Town is flat: its kit has no platform or rope pieces. */
+const FLAT = new Set(['platform_mid', 'platform_left', 'platform_right', 'platform_under_mid', 'platform_under_left', 'platform_under_right', 'rope_top', 'rope_mid', 'rope_bottom']);
 const TILES = ['ground_top', 'ground_top_256', 'ground_fill', 'ground_fill_256', 'ground_cap_left', 'ground_cap_right', 'ground_fill_cap_left', 'ground_fill_cap_right',
   'platform_mid', 'platform_left', 'platform_right', 'platform_under_mid', 'platform_under_left', 'platform_under_right',
-  'grass_front', 'ladder_top', 'ladder_mid', 'ladder_bottom', 'rope_top', 'rope_mid', 'rope_bottom', 'portal'];
+  'grass_front', 'rope_top', 'rope_mid', 'rope_bottom', 'portal']; // v0.5.76: the runged ladder pieces are no longer loaded (no climb draws one)
 
 /** v0.5.37b: Solhaven's own kit pieces (public/art/solhaven_kit). */
 const SOL_TILES = TILES.filter((n) => !/^(grass_front|rope_|portal)/.test(n)).concat(['sky', 'far', 'near']);
 
-/** v0.5.38: Pilgrim's Ascent. Pilgrim's Road draws with the Solhaven kit itself. Cairn Ridge has its own ground, platforms and near hills (art/sunlit_ridge_kit) over Solhaven's sky,
- *  far hills and ladders; the Weeping Grotto has a full kit of its own (sky, far, near) over Solhaven's ladders. */
-const RIDGE_TILES = SOL_TILES.filter((n) => !/^(ladder_|sky$|far$)/.test(n));
+/** v0.5.38: Pilgrim's Ascent. Pilgrim's Road draws with the Solhaven kit itself. Cairn Ridge has its own ground, platforms and near hills (art/sunlit_ridge_kit) over Solhaven's sky
+ *  and far hills; the Weeping Grotto has a full kit of its own (sky, far, near). Climbs there are chains (kitClimbs). */
+const RIDGE_TILES = SOL_TILES.filter((n) => !/^(sky$|far$)/.test(n));
 /** Kits with no grass_front strip over the characters' feet. */
 const NO_FRONT = new Set(['solhaven', 'ridge', 'grotto']);
 
@@ -176,7 +177,6 @@ export function kitTerrain(scene: WorldScene, kit: KitId, W: number, H: number, 
 
 /** v0.5.54: iron chains hang in shrines and ruins (Solhaven's stone, Pilgrim's Ascent, the shrine rooms). */
 const CHAIN_AREAS = new Set(['solhaven', 'pilgrims_road', 'sunlit_ridge', 'weeping_grotto', 'forest_shrine', 'canopy_sanctum', 'shrine_camp']);
-const CHAIN_TINT = 0x8d96a3;
 
 /** v0.5.54: every climb is a rope (default), a hanging vine (Whisperwood kit) or an iron chain (shrines / ruins); no runged ladders.
  *  Gameplay (`kind`) is unchanged: only the drawing is chosen here. Rope pieces come from Meadow East's kit, loaded everywhere. */
@@ -188,11 +188,20 @@ export function kitClimbs(scene: WorldScene, kit: KitId): void {
       vineClimb((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d, ox = 0) => img(scene, k, x, y, d, ox), c, FEET, DEPTH.vine);
       continue;
     }
-    const top = c.top - FEET - 14; // loop sits on the lip, mostly above it
     const bot = c.bottom + 6;
-    const tint = (o: Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite) => (style === 'chain' ? o.setTint(CHAIN_TINT) : o);
-    tint(img(scene, 'east.rope_top', c.x, top, DEPTH.climb, 0.5));
-    tint(run(scene, 'east.rope_mid', c.x - 16 * S, top + 128 * S, 32 * S, bot - 96 * S - (top + 128 * S), DEPTH.climb));
-    tint(img(scene, 'east.rope_bottom', c.x, bot - 96 * S, DEPTH.climb, 0.5));
+    if (style === 'chain') {
+      // v0.5.76: drawn iron links (chains.ts) instead of the grey-tinted rope, which still read as tan rope: an anchor plate and
+      // ring on the lip, links down to the floor
+      ensureChainTextures(scene);
+      const plate = c.top - FEET - 8 * S;
+      img(scene, CHAIN_TOP, c.x, plate, DEPTH.climb, 0.5);
+      const from = plate + (CHAIN_TOP_H - 4) * S;
+      run(scene, CHAIN_MID, c.x - (CHAIN_W / 2) * S, from, CHAIN_W * S, bot - from, DEPTH.climb);
+      continue;
+    }
+    const top = c.top - FEET - 14; // loop sits on the lip, mostly above it
+    img(scene, 'east.rope_top', c.x, top, DEPTH.climb, 0.5);
+    run(scene, 'east.rope_mid', c.x - 16 * S, top + 128 * S, 32 * S, bot - 96 * S - (top + 128 * S), DEPTH.climb);
+    img(scene, 'east.rope_bottom', c.x, bot - 96 * S, DEPTH.climb, 0.5);
   }
 }

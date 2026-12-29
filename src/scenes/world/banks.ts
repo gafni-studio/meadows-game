@@ -6,13 +6,13 @@ import type { WorldScene } from '../WorldScene';
 
 /**
  * v0.5.5: Dirt Banks West (riverbank) and East (cave) on the painted Dirt Banks kit
- * (art-direction/chibi/env/dirt-banks/KIT.md). Pieces unique to this kit: ledge_hop, root ladder, river.
+ * (art-direction/chibi/env/dirt-banks/KIT.md). Pieces unique to this kit: ledge_hop, river (v0.5.76: the root ladder is no longer drawn or loaded; climbs are ropes).
  * Visuals only; kit.ts calls in here. Positions are world units, S world units per kit px.
  */
 const S = ART;
 const BANKS_TILES = ['ground_top', 'ground_top_256', 'ground_fill', 'ground_fill_256', 'ground_cap_left', 'ground_cap_right', 'ground_fill_cap_left', 'ground_fill_cap_right',
   'platform_mid', 'platform_left', 'platform_right', 'platform_under_mid', 'platform_under_left', 'platform_under_right', 'grass_front', 'ledge_hop',
-  'root_top', 'root_mid', 'root_bottom', 'river_bed', 'river_bed_cap_left', 'river_bed_cap_right', 'river_front_ripple_f0', 'river_front_ripple_f1', 'river_front_ripple_f2', 'river_front_ripple_f3', 'river_lip',
+  'river_bed', 'river_bed_cap_left', 'river_bed_cap_right', 'river_front_ripple_f0', 'river_front_ripple_f1', 'river_front_ripple_f2', 'river_front_ripple_f3', 'river_lip',
   'river_front_cap_left_f0', 'river_front_cap_left_f1', 'river_front_cap_left_f2', 'river_front_cap_left_f3',
   'river_front_cap_right_f0', 'river_front_cap_right_f1', 'river_front_cap_right_f2', 'river_front_cap_right_f3'];
 
@@ -70,11 +70,3 @@ export function riverFront(scene: WorldScene, run: Run, img: Img, spans: [number
   } });
 }
 
-/** Root ladder: knot over the lip (top 26 px above the upper walking line), tiled middle, foot ~19 px under the lower line. */
-export function rootClimb(run: Run, img: Img, c: { x: number; top: number; bottom: number }, feet: number, depth: number): void {
-  const top = c.top - feet - 26 * S;
-  const footY = c.bottom - feet + 19 * S - 112 * S;
-  img('banks.root_top', c.x, top, depth, 0.5);
-  run('banks.root_mid', c.x - 32 * S, top + 128 * S, 64 * S, footY - (top + 128 * S), depth);
-  img('banks.root_bottom', c.x, footY, depth, 0.5);
-}

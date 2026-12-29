@@ -14,16 +14,16 @@ describe('clip map', () => {
     const have = clipsOf('hero');
     for (const n of [...named(HERO_CLIPS), ...HERO_MORE.attacks, ...Object.values(HERO_MORE.air), HERO_MORE.sit, HERO_MORE.cheer]) expect(have, n).toContain(n);
   });
-  it('v0.4.3: the climb rig has the four climb clips; every monster has a rig; attacks have one hit event', () => {
-    const have = clipsOf(HERO_CLIMB.rig);
-    for (const n of [...Object.values(HERO_CLIMB.ladder), ...Object.values(HERO_CLIMB.rope)]) expect(have, n).toContain(n);
+  it('v0.5.76: the main hero rig has the climb clips; every monster has a rig; attacks have one hit event', () => {
+    const have = clipsOf('hero');
+    for (const n of [HERO_CLIMB.move, HERO_CLIMB.still]) expect(have, n).toContain(n);
     for (const id of Object.keys(DB.monsters)) expect(MOB_RIGS[id], id).toBeTruthy(); // v0.5.34: no static sprite mobs left
     const hero = JSON.parse(readFileSync('animations/hero.json', 'utf8')).clips;
     for (const n of HERO_MORE.attacks) expect(hero[n].keys.filter((k: { event?: string }) => k.event === 'hit').length, n).toBe(1);
   });
   it('v0.4.3: an area loads only its own rigs', () => {
     const east = rigsForArea('meadow_east');
-    expect(east).toEqual(expect.arrayContaining(['hero', 'hero_climb', 'crow', 'boar', 'angry_bull']));
+    expect(east).toEqual(expect.arrayContaining(['hero', 'crow', 'boar', 'angry_bull']));
     expect(east).not.toContain('hollow_stag');
     expect(rigsForArea('whisperwood_camp')).toContain('wren'); // v0.5.29: Wren moved to the camp
     expect(rigsForArea('whisperwood')).not.toContain('wren');

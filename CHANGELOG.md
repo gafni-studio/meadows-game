@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.76
+- Hero climbs on the main rig in side profile (issue #202), so worn gear and the weapon show. New `climb_1` / `climb_still_1` clips: alternating chin and chest grip, knees braced on the rope. The climber draws in front of vines everywhere. Shrine and ruin climbs draw iron links instead of grey-tinted rope. No ladder or root-ladder pieces are loaded or drawn. See docs/v0.5.76.md.
+
 ## v0.5.75
 - Rage, Dig In, Mana Shield redesign (issue #193): Rage +15/20/24/27/30% ATK and -10% DEF; Dig In +15/20/24/27/30% DEF and 30-70% less knockback; Mana Shield is a shield of 25/30/35/42/50% of max MP (30s). Max rank 5 for every skill (ranks 6-10 recipes removed, rank-10 rares moved to rank 5, old saves clamped). Dig In and Soul Drain now follow Rage. See docs/v0.5.75.md.
 
