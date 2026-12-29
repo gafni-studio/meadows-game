@@ -24,6 +24,9 @@ const COSTS = tab<CostRow>('skill_costs');
 
 /** Percent-points of scaling per rank, by branch (game_rules.skill_rank_scaling, v0.1.2). */
 export const RANK_PCT: Record<string, number> = { basic: 5, nature: 12, elemental: 10, spiritual: 10 };
+/** v0.5.90 (issue #251): skills whose per-rank step differs from their branch (Soul Crush 221% +8.5% a rank). */
+export const RANK_PCT_BY_SKILL: Record<string, number> = { soul_crush: 8.5 };
+const rankPctOf = (s: SkillDef): number => RANK_PCT_BY_SKILL[s.id] ?? RANK_PCT[s.branch] ?? 5;
 
 export function skill(id: string): SkillDef | undefined { return DB.skills[id]; }
 
@@ -186,8 +189,8 @@ export function scalingRanks(s: SkillDef, rank: number): number {
 export function damageMul(id: string, rank: number): number {
   const s = skill(id);
   if (!s) return 1;
-  const pct = RANK_PCT[s.branch] ?? 5;
-  return (s.damage_multiplier ?? 1) + (pct / 100) * scalingRanks(s, rank);
+  // v0.5.90: rounded to 4 places so fractional steps stay exact (2.21 + 3 x 0.085 = 2.465, not 2.4650000000000003)
+  return Math.round(((s.damage_multiplier ?? 1) + (rankPctOf(s) / 100) * scalingRanks(s, rank)) * 1e4) / 1e4;
 }
 
 /** Buff / shield effects grow as effect × (1 + N% × scaling ranks). */
@@ -197,7 +200,7 @@ export function effectScale(id: string, rank: number): number {
   return 1 + ((RANK_PCT[s.branch] ?? 5) / 100) * scalingRanks(s, rank);
 }
 
-/** v0.5.75: Rage = +% attack by rank (issue #240: melee hits only — basic attacks, Power Strike, Earthbreaker, Flame Cleave), and a fixed -10% defense at every rank (a share of defense, not flat). v0.5.83: 10-18% (was 15-30%). */
+/** v0.5.75: Rage = +% attack by rank (issue #240: melee hits only — basic attacks, Power Strike, Earthbreaker, Searing Slash), and a fixed -10% defense at every rank (a share of defense, not flat). v0.5.83: 10-18% (was 15-30%). */
 export const RAGE_ATK_PCT = [10, 12, 14, 16, 18];
 export const RAGE_DEF_PCT = 10;
 /** v0.5.75: Dig In = +% defense by rank, and % less knockback while active. v0.5.83: 25-50% (was 15-30%). */
@@ -237,19 +240,22 @@ export function cooldownFor(p: P.PlayerData, id: string): number {
   return cooldownOf(id) * (isTwoHanded(w) ? TWO_HAND_CD_MUL : 1) * (1 - Pa.cooldownCutPct(p) / 100);
 }
 
+/** v0.5.90: a multiplier as a % with at most one decimal (Soul Crush 229.5%). */
+export const pctOfMul = (m: number): number => Math.round(m * 1000) / 10;
+
 /** Short summary of the next-rank change, for the preview panel. */
 export function rankPreview(id: string, rank: number): string {
   const s = skill(id);
   if (!s) return '';
   const next = rank + 1;
   if (s.damage_multiplier) {
-    const a = Math.round(damageMul(id, rank) * 100);
-    const b = Math.round(damageMul(id, next) * 100);
+    const a = pctOfMul(damageMul(id, rank));
+    const b = pctOfMul(damageMul(id, next));
     // Category skills learn at rank 1 with the base multiplier and only scale from rank 2,
     // so 150% → 150% at 0→1 looked broken. Spell out the first increase instead.
     if (a === b && s.branch !== 'basic') {
-      const later = Math.round(damageMul(id, Math.max(next, 2)) * 100);
-      const pct = RANK_PCT[s.branch] ?? 5;
+      const later = pctOfMul(damageMul(id, Math.max(next, 2)));
+      const pct = rankPctOf(s);
       const verb = rank === 0 ? 'Learn at' : `Rank ${rank}:`;
       return `${verb} ${a}% damage · further ranks +${pct}% each (${later}% at rank ${Math.max(next, 2)})`;
     }
@@ -326,7 +332,7 @@ export interface FutureSlot { c: number; r: number; from: string; label: string;
 export const TREE_LAYOUT: Record<string, { nodes: Record<string, TreeNodePos>; future: FutureSlot[] }> = {
   warrior: {
     nodes: {
-      // v0.5.84: everything moved down half a row so Nature's Blessing gets a row of its own above Flame Cleave
+      // v0.5.84: everything moved down half a row so Nature's Blessing gets a row of its own above Searing Slash
       power_strike: { c: 0, r: 2 },
       earthbreaker: { c: 1, r: 1 }, rage: { c: 1, r: 2 },
       natures_blessing: { c: 2, r: 0 },

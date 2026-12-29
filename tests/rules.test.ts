@@ -510,7 +510,7 @@ describe('v0.5.33', () => {
     expect(dropTable.filter((r) => r.monster_id === 'spark_bug' && r.item_id.endsWith('_shard')).map((r) => [r.item_id, r.drop_rate])).toEqual([['lightning_shard', 4.5]]); // v0.5.54: 4.5% (was a 1% teaser)
     expect(DB.monsters.spark_bug.name).toBe('Cave Bug');
   });
-  it('stone rates, Cinderback, Flame Cleave', () => {
+  it('stone rates, Cinderback, Searing Slash numbers', () => {
     const rate = (m: string, i: string) => dropTable.find((r) => r.monster_id === m && r.item_id === i)?.drop_rate;
     expect(rate('earth_sprite', 'stone')).toBe(40);
     expect(rate('burrow_mole', 'stone')).toBe(30);
@@ -573,7 +573,7 @@ describe('v0.5.34', () => {
     const p = P.newPlayer();
     const base = P.spiritAttack(p);
     p.stats.SPI += 6;
-    expect(P.spiritAttack(p)).toBe(base + 3); // issue #240: floor(SPI / 2), was SPI x2
+    expect(P.spiritAttack(p)).toBe(base + 6); // v0.5.90: 1.0 per SPI (issue #240 had floor(SPI / 2))
     expect(Sk.spiritFlow(1)).toEqual({ regenMul: 1.5, dmgPct: 15 }); // v0.5.84: no MP per kill
     expect(Sk.spiritFlow(5)).toEqual({ regenMul: 1.9, dmgPct: 20 });
   });

@@ -248,7 +248,7 @@ export function meleeAtkBonus(p: P.PlayerData): number {
   return (atRank(HYBRID_ATK_PCT, activeRank(p, 'spot_weakness')) * Math.floor(P.statOf(p, 'INT') / 2)
     + atRank(HYBRID_ATK_PCT, activeRank(p, 'hunters_spirit')) * Math.floor(P.statOf(p, 'SPI') / 2)) / 100;
 }
-/** Attack for melee hits: basic attacks, Power Strike, Earthbreaker, Flame Cleave (not Root Lash or the Spirit strikes). */
+/** Attack for melee hits: basic attacks, Power Strike, Earthbreaker, Searing Slash (not Root Lash or the Spirit strikes). */
 export function meleeAttack(p: P.PlayerData): number { return P.attack(p) + meleeAtkBonus(p); }
 /** Light Footed: % off every skill and spell cooldown (AGI x rank rate, at most 15%). */
 export function cooldownCutPct(p: P.PlayerData): number {

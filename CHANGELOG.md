@@ -5,6 +5,9 @@ One section per release, newest first. The full write-up of each release is `doc
 ## v0.5.91
 - Gear level and generated upgrade recipes (issue #258): every gear piece has an internal gear level (1-12). Upgrade costs are generated per piece from it: Copper, two commons, an uncommon from +3 on Lv 4+ gear, and Essence. Materials are hash-picked from monster drops at or below the gear level, and quantities follow a kill budget and real drop rates. Metal Scrap is never asked for, and the eight pieces that had no material row now need materials. Gear buy and sell prices come from the gear level (sell = half), with level-scaled magic, Unique and upgrade premiums; Briar Staff stays 1 Silver. Eleven low gear drops on Lv 5-8 mobs were swapped for fitting pieces at the same rate. Upgrade and forge windows show material icons and coins only. See docs/v0.5.91.md.
 
+## v0.5.90
+- Balance (issue #251): Flame Cleave is now **Searing Slash**, a single-target fiery slash on the nearest enemy in front (same 180-220%, 18 MP, 2.6 s, 3 s burn; id `flame_cleave` kept so saves keep ranks, slots and quests), drawn as a bold fire slash across the target's body. Soul Crush 221/229.5/238/246.5/255% and 2.88 s cooldown. Spirit Attack = attack x0.6 + SPI (1.0 per point). Balance sim treats Searing Slash as single-target. See docs/v0.5.90.md.
+
 ## v0.5.89
 - Skill trees and FX (issues #247, #248): Elementalist follows Chain Spark (Fire Bolt -> Chain Spark -> Elementalist). The Hunter tree is rooted at Hunter's Luck and splits into the Tracking line and Light Footed -> Spot Weakness -> Hunter's Spirit -> next tree; each node needs the previous one to train, learned ranks keep working. Earthbreaker no longer shakes the screen. Soul Drain's arc faces and stays in front of a left-facing Hero. No skill numbers changed. See docs/v0.5.89.md.
 

@@ -46,6 +46,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/systems/upgradeRecipe.ts`, `src/data/gearValue.ts` | v0.5.91 gear level (`gear.level`, internal): generated upgrade recipes (pool, hash pick, kill budget); gear buy / sell value and premiums |
 | `src/systems/Loot.ts`, `Combat.ts`, `Gear.ts`, `CombatFx.ts` | drops, damage/affinity, gear rolls, attack visuals (`onImpact`) |
 | `src/systems/spiritFx.ts` | v0.5.34 code-drawn FX for Soul Drain / Soul Crush / Spirit Flow |
+| `src/scenes/world/searingSlash.ts`, `searingSheet.ts`, `searingTarget.ts` | v0.5.90 Searing Slash (id `flame_cleave`): target rule (`pickSearingTarget`), the code-painted fire slash sheet, centred on the hit mob's mid-body |
 | `src/systems/fxChibi.ts` | painted FX sheets (arcs, hit spark, level-up burst): frame table + `playSheet` |
 | `src/scenes/WorldScene.ts` | scene shell, combat resolution, drops |
 | `src/scenes/world/secrets.ts` | v0.5.36 hidden landmarks (`AreaGeometry.secrets`: Hollow Oak, Ruined Arch, Lantern Shrine): shimmer, `E` / Up prompt; secret-quest data lives in `quests/maps.ts` (`INSPECT`, `ALT_GIVER`, `SECRET_TALK`) |
