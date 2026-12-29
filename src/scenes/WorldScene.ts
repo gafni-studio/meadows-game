@@ -684,7 +684,7 @@ export class WorldScene extends Phaser.Scene {
       this.lastCombatAt = Game.now;
       Game.buffs.rage = now + (s.duration_s ?? 60) * 1000;
       const rg = Sk.rageNumbers(p);
-      Game.toast(`Rage! +${rg.atkPct}% attack, -${rg.defPct}% defense for ${s.duration_s}s`, 'info');
+      Game.toast(`Rage! +${rg.atkPct}% melee attack, -${rg.defPct}% defense for ${s.duration_s}s`, 'info');
       Fx.rageBurst(this, this.player.x, this.player.y - 22);
       ok = true;
     } else if (id === 'soul_guard') {
@@ -866,8 +866,8 @@ export class WorldScene extends Phaser.Scene {
     if (!rollHit(P.accuracy(p), m.feel.eva, p.level, m.def.level)) { this.floatText(...this.hitXY(m), 'MISS', '#c8c8c8', 11); return { landed: false, crit: false }; }
     const aff = affinityOf(m.def.id, SKILL_SCHOOL[kind]);
     if (aff === 'immune') { this.floatText(...this.hitXY(m), 'Immune', '#9fd8ff', 11); m.provoke(); return { landed: false, crit: false }; }
-    const rageAtk = this.rageAtkBonus(p, P.magicAttack(p)); // v0.5.75: % of attack
-    let { dmg, crit } = computeHit(P.magicAttack(p) + rageAtk, mul, m.def.defense, P.critChance(p), 0, p.level, m.def.level);
+    // issue #240: Rage is melee only, so projectile spells (Magic Bolt, Fire Bolt, Thorn Volley, Chain Spark) get none.
+    let { dmg, crit } = computeHit(P.magicAttack(p), mul, m.def.defense, P.critChance(p), 0, p.level, m.def.level);
     if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 9); }
     dmg = Math.round(dmg * (1 + Sk.skillDamagePct(p, kind, this.buffActive('spirit_flow')) / 100)); // v0.5.12 Unique gear; v0.5.84 path passives, Spirit Flow
     const color = crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : ({ magic_bolt: '#cfe6ff', fire_bolt: '#ffb070', thorn_volley: '#b6ee86', chain_spark: '#a6ecff' } as Record<string, string>)[kind] ?? '#ffffff';
@@ -934,7 +934,7 @@ export class WorldScene extends Phaser.Scene {
     const p = Game.player;
     const feel = ATTACK_FEEL[kind] ?? ATTACK_FEEL.basic;
     const baseAtk = opt.spirit ? P.spiritAttack(p) : opt.magic ? P.magicAttack(p) : Pa.meleeAttack(p); // v0.5.83: Root Lash on Magic Attack; v0.5.84: melee bonus
-    const rageAtk = this.rageAtkBonus(p, baseAtk); // v0.5.75: % of attack
+    const rageAtk = opt.spirit || opt.magic ? 0 : this.rageAtkBonus(p, baseAtk); // v0.5.75: % of attack; issue #240: melee only (not Root Lash / Spirit skills)
     let any = false;
     let anyCrit = false;
     for (const m of only ? only.targets : this.monsters) {
@@ -1008,7 +1008,7 @@ export class WorldScene extends Phaser.Scene {
     return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
   }
 
-  /** v0.5.75: Rage adds a % of the base attack. */
+  /** v0.5.75: Rage adds a % of the base attack. Issue #240: callers pass only melee hits (basic attack, melee skills). */
   rageAtkBonus(p: P.PlayerData, base: number): number {
     return this.buffActive('rage') ? Math.round((base * Sk.rageNumbers(p).atkPct) / 100) : 0;
   }
