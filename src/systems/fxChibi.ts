@@ -17,11 +17,13 @@ export const SHEETS = {
   power_strike_v2: { key: 'fx.power_strike_v2', frames: 6, w: 320, h: 240, px: 90, py: 228, frameMs: 50, depth: 14 },
   earthbreaker_v2: { key: 'fx.earthbreaker_v2', frames: 8, w: 448, h: 220, px: 70, py: 200, frameMs: 55, depth: 15 }, // v0.5.33: in front of the Hero (was 7.5, behind mobs and hidden by the grass)
   root_lash_v2: { key: 'fx.root_lash_v2', frames: 7, w: 448, h: 200, px: 70, py: 190, frameMs: 55, depth: 14 },
-  flame_cleave_v2: { key: 'fx.flame_cleave_v2', frames: 7, w: 448, h: 260, px: 90, py: 245, frameMs: 50, depth: 14 },
+  // v0.5.90 (issue #251): Searing Slash = the painted slash arc turned to fire (LOOKS below), played on its one target.
+  // Pivot = the swing centre (FX.md), so it can be tilted into a diagonal cut without moving off the target.
+  searing_slash: { key: 'fx.slash_arc', frames: 5, w: 320, h: 200, px: 128, py: 110, frameMs: 45, depth: 14 },
 } as const satisfies Record<string, Sheet>;
 export type SheetId = keyof typeof SHEETS;
 /** The frame on which the effect "lands" (0-based): the arcs' fullest swing / the blade meeting the ground. */
-export const LAND_FRAME: Partial<Record<SheetId, number>> = { slash_arc: 2, smash_arc: 3 };
+export const LAND_FRAME: Partial<Record<SheetId, number>> = { slash_arc: 2, smash_arc: 3, searing_slash: 2 };
 
 export const hasSheet = (scene: Phaser.Scene, id: SheetId): boolean => scene.textures.exists(SHEETS[id].key) && scene.textures.get(SHEETS[id].key).frameTotal > SHEETS[id].frames;
 
@@ -31,7 +33,7 @@ export const hasSheet = (scene: Phaser.Scene, id: SheetId): boolean => scene.tex
  * silhouette so it turns opaque, colours it (`core`, with an `under` outline) and, for the smash, repeats the original
  * dust (rows from `dustY` down, untouched colours). The source art is not altered; this is drawn at load time.
  */
-interface Look { keep: [number, number, number, number]; under: number; core: number; boost: number; dustY?: number; dustBoost?: number }
+interface Look { keep: [number, number, number, number]; under: number; core: number; boost: number; dustY?: number; dustBoost?: number; hot?: number }
 const LOOKS: Partial<Record<SheetId, Look>> = {
   // slash: the lower, forward half of the crescent = where the blade travels (waist to chest)
   slash_arc: { keep: [100, 70, 320, 200], under: 0x4a9be0, core: 0xeaf7ff, boost: 3 },
@@ -41,6 +43,8 @@ const LOOKS: Partial<Record<SheetId, Look>> = {
   earthbreaker_v2: { keep: [0, 0, 448, 220], under: 0x5a3a14, core: 0xf0c878, boost: 3, dustY: 120, dustBoost: 2 },
   // v0.5.2: Power Strike's painted smear was very pale on the meadow: whole frame, stacked to opaque with a dark orange edge, the original's hot centre drawn back on top
   power_strike_v2: { keep: [0, 0, 320, 240], under: 0xc2410c, core: 0xff9f2e, boost: 4, dustY: 0, dustBoost: 2 },
+  // v0.5.90: the whole crescent of the slash arc as fire: ember-red edge, orange body, the arc's own soft centre redrawn pale gold (`hot`)
+  searing_slash: { keep: [0, 0, 320, 200], under: 0xb8320c, core: 0xff9a2e, boost: 3, hot: 0xffe9a0 },
 };
 const css = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 
@@ -48,7 +52,7 @@ const css = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 function texKeyOf(scene: Phaser.Scene, id: SheetId): string {
   const s = SHEETS[id], look = LOOKS[id];
   if (!look || typeof document === 'undefined') return s.key;
-  const key = `${s.key}.hot`;
+  const key = s.key === `fx.${id}` ? `${s.key}.hot` : `fx.${id}.hot`; // v0.5.90: a sheet sharing another's art gets its own copy
   if (scene.textures.exists(key)) return key;
   const src = scene.textures.get(s.key).getSourceImage() as CanvasImageSource;
   const mk = () => { const c = document.createElement('canvas'); c.width = s.w; c.height = s.h; return c; };
@@ -62,15 +66,16 @@ function texKeyOf(scene: Phaser.Scene, id: SheetId): string {
     actx.drawImage(src, i * s.w, 0, s.w, s.h, 0, 0, s.w, s.h);
     actx.clearRect(0, 0, s.w, y0); actx.clearRect(0, y1, s.w, s.h - y1);
     actx.clearRect(0, 0, x0, s.h); actx.clearRect(x1, 0, s.w - x1, s.h);
-    const paint = (color: number, offsets: [number, number][]) => {
+    const paint = (color: number, offsets: [number, number][], boost = look.boost) => {
       const t = mk(), c = t.getContext('2d')!;
-      for (const [dx, dy] of offsets) for (let n = 0; n < look.boost; n++) c.drawImage(arc, dx, dy);
+      for (const [dx, dy] of offsets) for (let n = 0; n < boost; n++) c.drawImage(arc, dx, dy);
       c.globalCompositeOperation = 'source-atop';
       c.fillStyle = css(color); c.fillRect(0, 0, s.w, s.h);
       octx.drawImage(t, i * s.w, 0);
     };
     paint(look.under, [[-2, 0], [2, 0], [0, -2], [0, 2]]);
     paint(look.core, [[0, 0]]);
+    if (look.hot != null) paint(look.hot, [[0, 0]], 1); // single pass: only the dense middle of the stroke turns pale gold
     if (look.dustY != null) {
       for (let n = 0; n < (look.dustBoost ?? 1); n++) octx.drawImage(src, i * s.w, look.dustY, s.w, s.h - look.dustY, i * s.w, look.dustY, s.w, s.h - look.dustY);
     }

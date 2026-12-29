@@ -484,63 +484,7 @@ export function axeSwing(scene: SC, ox: number, oy: number, facing: number, rang
   });
 }
 
-/** How long the Flame Cleave fire front takes to reach a target `dist` px away (range = the skill's full reach). */
-export function flameArrivalMs(dist: number, range: number): number {
-  return FX.flameMs * Phaser.Math.Clamp(dist / Math.max(1, range), 0.1, 1);
-}
-
-/**
- * Flame Cleave (v0.2.6): a wide, bright fan of fire that spreads from the warrior to the far edge of `range`.
- * Layered wedges (deep red edge, orange body, yellow-white core) keep it readable on grass and on dirt;
- * embers trail behind the front, and a scorch lingers on the ground for a moment afterwards.
- */
-export function flameFan(scene: SC, ox: number, oy: number, facing: number, range: number, groundY: number): void {
-  const f = facing || 1;
-  const gfx = g(scene, 13);
-  const spread = Phaser.Math.DegToRad(38);
-  const wedge = (r: number, k: number, color: number, alpha: number) => {
-    const aUp = -spread * k, aDn = spread * k * 0.7;
-    gfx.fillStyle(color, alpha);
-    gfx.beginPath();
-    gfx.moveTo(ox + f * 6, oy);
-    const steps = 9;
-    for (let i = 0; i <= steps; i++) {
-      const a = aUp + ((aDn - aUp) * i) / steps;
-      const wob = 1 + Math.sin(i * 1.7 + r * 0.11) * 0.06;
-      gfx.lineTo(ox + f * Math.cos(a) * r * wob, oy + Math.sin(a) * r * wob);
-    }
-    gfx.closePath();
-    gfx.fillPath();
-  };
-  scene.tweens.addCounter({
-    from: 0, to: 1, duration: FX.flameMs, ease: 'Sine.easeOut',
-    onUpdate: (tw) => {
-      const t = tw.getValue() ?? 0;
-      const r = Math.max(10, range * t);
-      gfx.clear();
-      wedge(r * 1.02, 1.0, 0x7a1608, 0.55);
-      wedge(r * 0.97, 0.9, 0xff5a14, 0.82);
-      wedge(r * 0.82, 0.62, 0xffa21f, 0.9);
-      wedge(r * 0.6, 0.34, 0xfff0a0, 0.95);
-    },
-    onComplete: () => scene.tweens.add({ targets: gfx, alpha: 0, duration: 160, onComplete: () => gfx.destroy() }),
-  });
-  // embers trail behind the front
-  for (let i = 0; i < 22; i++) {
-    const at = (i / 22) * FX.flameMs * 0.95;
-    const dist = range * (0.25 + Math.random() * 0.75);
-    scene.time.delayedCall(at, () => {
-      const e = scene.add.circle(ox + f * dist * 0.5, oy + (Math.random() - 0.5) * 30, 1.8 + Math.random() * 2.4, Math.random() < 0.4 ? 0xfff0a0 : 0xff6a20, 1).setDepth(14);
-      scene.tweens.add({ targets: e, x: ox + f * (dist + 14), y: e.y - 14 - Math.random() * 34, alpha: 0, duration: 340 + Math.random() * 220, ease: 'Cubic.easeOut', onComplete: () => e.destroy() });
-    });
-  }
-  // scorch lingers on the ground
-  const scorch = scene.add.ellipse(ox + f * range * 0.5, groundY - 1, range, 7, 0x2a1408, 0).setDepth(2);
-  scene.tweens.add({ targets: scorch, fillAlpha: 0.5, duration: FX.flameMs * 0.8, ease: 'Sine.easeOut',
-    onComplete: () => scene.tweens.add({ targets: scorch, fillAlpha: 0, duration: 900, delay: 350, onComplete: () => scorch.destroy() }) });
-}
-
-/** A bloom of fire that pops on a target at the moment the Flame Cleave damage lands. */
+/** A bloom of fire that pops on a target as a fire hit lands (Fire Bolt; Searing Slash without its art). v0.5.90: the wide Flame Cleave fan is gone. */
 export function fireBloom(scene: SC, x: number, y: number): void {
   const core = scene.add.circle(x, y, 7, 0xfff0a0, 0.95).setDepth(16);
   scene.tweens.add({ targets: core, scale: 24 / 7, alpha: 0, duration: 230, ease: 'Cubic.easeOut', onComplete: () => core.destroy() });

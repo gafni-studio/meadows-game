@@ -44,6 +44,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/systems/Player.ts`, `Skills.ts`, `Bar.ts`, `Passives.ts` | stats/inventory, skills and Paths, hotbar slots, passive trees; v0.5.84 attribute gates (`P.gateFor`), branch damage % (`Sk.skillDamagePct`), real cooldowns (`Sk.cooldownFor`), melee bonus (`Pa.meleeAttack`) |
 | `src/systems/Upgrade.ts`, `ui/panels/upgrade.ts` | gear upgrades (+1..+5), family synergies; data in `gear_upgrades` / `gear_materials` / `gear_synergies` |
 | `src/systems/Loot.ts`, `Combat.ts`, `Gear.ts`, `CombatFx.ts` | drops, damage/affinity, gear rolls, attack visuals (`onImpact`) |
+| `src/scenes/world/searingSlash.ts`, `world/searingTarget.ts` | v0.5.90 Searing Slash (id `flame_cleave`): one target (`pickSearingTarget`), the fire-recoloured slash arc laid over it (`searing_slash` sheet in `fxChibi.ts`) |
 | `src/systems/spiritFx.ts` | v0.5.34 code-drawn FX for Soul Drain / Soul Crush / Spirit Flow |
 | `src/systems/fxChibi.ts` | painted FX sheets (arcs, hit spark, level-up burst): frame table + `playSheet` |
 | `src/scenes/WorldScene.ts` | scene shell, combat resolution, drops |
