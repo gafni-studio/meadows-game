@@ -3,7 +3,8 @@ import { DB } from '../../data/db';
 import { AREAS } from '../../world/areas';
 import { portalNeighbors } from '../../world/neighbors';
 import { kitBackdropKeys } from './kit';
-import { warmBackdrop, trimmedFrame } from './backdrops';
+import { warmBackdrop, warmImage, trimmedFrame } from './backdrops';
+import { solhavenDecor } from './kitProps';
 import { warmText } from './textCache';
 import { mobLabel, ALERT_STYLE } from '../../entities/Monster';
 import type { WorldScene } from '../WorldScene';
@@ -16,7 +17,7 @@ import type { WorldScene } from '../WorldScene';
  * missed e.g. Whisperwood Camp from the Veil Glade). Warming starts shortly after entry (was: after 8 s plus 6 s standing still)
  * and does one small job at a time, a quarter second apart, and nothing while fighting: one mob name label, or a backdrop picture
  * decoded off the main thread and then uploaded (only while the Hero stands still, so even a slow upload never lands mid-move).
- * A backdrop that is not warm in time loads behind the entry fade, as before.
+ * A backdrop that is not warm in time loads behind the entry fade, as before. v0.5.91: Solhaven / pilgrim decor too.
  */
 
 /** Backdrop picture keys of an area's kit. */
@@ -37,6 +38,8 @@ export function warmNeighbors(scene: WorldScene, ready: () => boolean): void {
   for (const k of new Set(near.flatMap(areaBackdrops))) {
     jobs.push({ heavy: true, run: async () => { if (await warmBackdrop(scene, k) && /\.(far|near)$/.test(k)) trimmedFrame(scene, k); } });
   }
+  // v0.5.91 (issue #266): Solhaven / pilgrim decor (10 Mpx on a cold Solhaven entry) is warmed the same way
+  for (const [k, f] of new Map(near.flatMap((a) => solhavenDecor(a)))) jobs.push({ heavy: true, run: () => warmImage(scene, k, f) });
   let busy = false, stillSince = scene.time.now;
   const t0 = scene.time.now;
   const tick = () => {
