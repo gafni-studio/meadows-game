@@ -35,6 +35,7 @@ import * as Sk from '../systems/Skills';
 import * as Pa from '../systems/Passives';
 import { playSfx, playMusic } from '../systems/Sfx';
 import { perfFrame, perfEvent } from '../systems/Perf';
+import { entryStart, entryPhase } from '../systems/perfSignals';
 import { rollDrops } from '../systems/Loot';
 import { registerKill, bonusPct } from '../systems/Streak';
 import { GearInstance, displayName, isUnique } from '../systems/Gear';
@@ -180,14 +181,16 @@ export class WorldScene extends Phaser.Scene {
 
   /** v0.4.3: only this area's rigs load before play; the other areas' load in the background (see `create`). */
   preload() {
-    queueRigs(this, rigsForArea(this.areaId)); preloadSolhaven(this, this.areaId); preloadChapel(this, this.areaId);
+    entryPhase('teardown', this.areaId); // v0.5.95: zone-entry timing (perf report only)
     // v0.5.45: the big sky/hill pictures load per area, not all at boot; ones outside this area and its neighbours are freed
-    // (v0.5.86: the neighbours behind its portals, warmup.ts)
+    // (v0.5.86: the neighbours behind its portals, warmup.ts). v0.5.95: first, as queueBackdrops resets the loader's claims.
     evictBackdrops(this, keepBackdrops(this.areaId));
     queueBackdrops(this, areaBackdrops(this.areaId));
+    queueRigs(this, rigsForArea(this.areaId)); preloadSolhaven(this, this.areaId); preloadChapel(this, this.areaId);
   }
 
   create() {
+    entryPhase('load', this.areaId);
     const W = this.geo.widthTiles * TILE;
     // v0.3.0: tall areas (vertical levels) scroll up; the base ground is always at the bottom.
     const H = Math.ceil(Math.max(VIEW_H, (this.geo.heightTiles ?? 0) * TILE));
@@ -320,6 +323,7 @@ export class WorldScene extends Phaser.Scene {
       this.events.off('update', warmFrames);
       this.entryHoldUntil = this.time.now + 240;
       this.cameras.main.fadeIn(220, 0, 0, 0);
+      entryPhase('hold');
     };
     const warmFrames = (_t: number, dt: number) => {
       // the stall frames (> 80 ms) reset the count: only a run of quick frames means the uploads are done
@@ -336,6 +340,7 @@ export class WorldScene extends Phaser.Scene {
     Game.events.emit('area', DB.areas[this.areaId]?.name ?? this.areaId);
     Game.changed();
     Game.save();
+    entryPhase('create');
   }
 
   /** opts.y: surface height in tiles (default: the solid ground under x). ledge: patrol only that surface. fly: hover tiles. */
@@ -1380,6 +1385,7 @@ export class WorldScene extends Phaser.Scene {
   travel(area: string, x?: number, y?: number) {
     playSfx('portal');
     perfEvent('area-change');
+    entryStart(this.areaId, area);
     Game.events.emit('close-all');
     this.scene.restart({ area, x: x ?? AREAS[area]?.spawnX, y });
   }
