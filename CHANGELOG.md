@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.101
+- Ram and hawk quests (issue #274): nine Solhaven quests became four. **Cloaks for the Pass**: 30 Heavy Fleece from Crag Rams for Kestrel's rack of cloaks. The reward is the Wayfarer's Coat (unique torso, any build), and the cloak rack stands by the gate afterwards. **Hides for the Forge** (Lv 11 after the welcome): defeat 25 Crag Rams and 25 Ridge Hawks, search Torin's stranded supply cart on Cairn Ridge, then bring back his pattern book. It opens the forge with one free piece (shown with "Free" ribbons) and 4 Metal Scrap, and the cart then stands by the forge. New forge recipe: Ramshorn Staff (Lv 11, INT). Burrs in the Fleece asks for 15 Burr Sprigs, and Hawks over the Ridge for 20 hawks at Lv 11 after the welcome. Rewards are scaled up. Cut: Gate-Ready, Torin's Forge Order, Clear the Pilgrim's Road, Straps for the Bellows, The Herb Ledges. Cairn Ridge has 8 rams and 8 hawks. In old saves, cut quests in progress disappear, and changed ones in progress are offered again. Finished quests and an open forge stay. See docs/v0.5.101.md.
+
 ## v0.5.99
 - Forest map polish (issue #278): Whisperwood is 153 tiles (the dead end past the east portal is cut), its oaks moved out from under the boughs, the east stretch has oaks, ferns and stones, and two empty boughs got a Wisp and a sixth Moss Lurker. Veil Glade loses its three low boughs and the oak on the high bough. Briar Trail's bough oaks are small growth. The Forest Shrine is 72 tiles (was 96) with 9 Frost Moths (was 6), one chain at x 56 and lamps, ferns and stones around the Cold Altar. Whisperwood Camp's tent, oaks and mushrooms no longer overlap. See docs/v0.5.99.md.
 

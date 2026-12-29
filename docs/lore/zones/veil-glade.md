@@ -20,4 +20,4 @@ The Hollow Stag's huge hoofprints come out of this bog, "where the toads sit", a
 | The Stag's tracks start in the bog. | **Open:** why the Stag came out of the bog. |
 
 ## Related
-[Whisperwood Camp](whisperwood-camp.md) · [Alder Chapel](alder-chapel.md) · [The Drowned Hollow](../quests/the-drowned-hollow.md) · [Lights at the Shrine](../quests/lights-at-the-shrine.md) · [The Cold Altar](../quests/the-cold-altar.md) · [Gate-Ready](../quests/gate-ready.md)
+[Whisperwood Camp](whisperwood-camp.md) · [Alder Chapel](alder-chapel.md) · [The Drowned Hollow](../quests/the-drowned-hollow.md) · [Lights at the Shrine](../quests/lights-at-the-shrine.md) · [The Cold Altar](../quests/the-cold-altar.md)

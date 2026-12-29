@@ -5,6 +5,8 @@ import { caveTint } from './banks';
 import { groundAt } from '../../world/surface';
 import type { KitId } from './kit';
 import type { WorldScene } from '../WorldScene';
+import { Game } from '../../systems/GameState';
+import { QUEST_PROPS, questPropsFor, secretGone } from './ridgeProps';
 
 /**
  * v0.4.2: chibi props (art-direction/chibi/env/decor, copied to public/art/decor) for Meadow West and Town.
@@ -85,7 +87,7 @@ const GROTTO: Prop[] = [
 const PILGRIM_LAYOUT: Record<string, Prop[]> = { pilgrims_road: PILGRIMS_ROAD, sunlit_ridge: SUNLIT_RIDGE, weeping_grotto: GROTTO };
 /** The Pilgrim's Ascent areas: their painted waystone, ruin and pool (art/pilgrims) plus the Solhaven lamp / bench / banner they borrow. */
 const PILGRIM_AREAS = new Set(Object.keys(PILGRIM_LAYOUT));
-const PILGRIM_ART = ['pilgrim_waystone', 'sun_arch_ruin', 'grotto_lantern_pool'];
+const PILGRIM_ART = ['pilgrim_waystone', 'sun_arch_ruin', 'grotto_lantern_pool', 'supply_cart_stranded']; // v0.5.101: + Torin's stranded cart
 
 /** v0.5.37c: the v2 carved-sandstone sprites (flat bottoms, no padding) replace the v1 buildings, fountain and tree; the wider Hall and Apothecary scale down so their footprints stay near v1's. */
 /** v0.5.37b: painted-size multipliers (buildings 1.35-1.5x so they read against the 50-unit Hero; the dressing props are sized to the Hero). Painted order back to front: tree, banners, bench. */
@@ -133,7 +135,8 @@ export function solhavenDecor(areaId: string): [key: string, file: string][] {
       ...PILGRIM_ART.map((n): [string, string] => [`decor.${n}`, `art/pilgrims/${n}.png`])];
   }
   if (areaId !== 'solhaven' && areaId !== 'dirt_banks_east') return [];
-  return SOLHAVEN_ART.map((n): [string, string] => [`decor.solhaven_${n}`, `art/solhaven/solhaven_${n}${SOL_V2.has(n) ? '_v2' : ''}.png`]);
+  const quest = areaId === 'solhaven' ? QUEST_PROPS.map((q): [string, string] => [`decor.${q.name}`, `art/pilgrims/${q.name}.png`]) : []; // v0.5.101: small, always queued so a turn-in can show them at once
+  return [...SOLHAVEN_ART.map((n): [string, string] => [`decor.solhaven_${n}`, `art/solhaven/solhaven_${n}${SOL_V2.has(n) ? '_v2' : ''}.png`]), ...quest];
 }
 /** Queue the area's Solhaven / pilgrim decor (v0.5.91: the neighbour warm-up usually has it ready already). */
 export function preloadSolhaven(scene: Phaser.Scene, areaId: string): void {
@@ -182,14 +185,32 @@ export function kitProps(scene: WorldScene, kit: KitId, physTop: number): void {
   else if (kit === 'solhaven') for (const [name, x, h] of SOLHAVEN) put(scene, name, x * TILE, physTop - (h ?? 0) * TILE, name === 'solhaven_lamp' ? 1.7 : SOL_BEHIND.has(name) ? 1.5 : 1.6);
   // v0.5.36: hidden landmarks stand on their ground, hill or ledge (same sink as the area's other props)
   for (const sc of scene.geo.secrets ?? []) {
+    if (secretGone(sc.id)) continue; // v0.5.101: Torin's cart went home
     const y = sc.y ?? groundAt(scene.geo, sc.x), ledge = scene.geo.platforms.some((p) => p.y === y && sc.x >= p.x && sc.x <= p.x + p.w);
     put(scene, sc.prop, sc.x * TILE, physTop - y * TILE, 1.55, ledge && kit === 'whisperwood' ? 2 : GROUND_SINK);
   }
+  questProps(scene, physTop);
   if (kit === 'meadow_east') { // v0.5.33: East had no props. x in tiles; ground height from the blocks, ledge props give h. Clear of ladders, ropes and portals.
     for (const [name, x, h] of EAST) put(scene, name, x * TILE, physTop - (h ?? groundAt(scene.geo, x)) * TILE);
   }
   // v0.5.4: practice post v3 (219x198 canvas, art leans right). Placed at the area's postX; wobbles on each counted hit.
   if (scene.postX !== null) scene.postImg = scene.add.image(scene.postX, physTop + GROUND_SINK, 'decor.practice_post_v3').setOrigin(0.5, 1).setScale(ART).setDepth(1.6);
+}
+
+/** v0.5.101 (#274): the cloak rack and Torin's cart (ridgeProps.ts): drawn on entry once earned, and the moment the quest completes. */
+function questProps(scene: WorldScene, physTop: number): void {
+  const drawn = new Set<string>();
+  const draw = () => {
+    for (const q of questPropsFor(scene.areaId)) {
+      if (drawn.has(q.name) || !scene.textures.exists(`decor.${q.name}`)) continue;
+      drawn.add(q.name);
+      put(scene, q.name, q.x * TILE, physTop - groundAt(scene.geo, q.x) * TILE, 1.6);
+    }
+  };
+  draw();
+  if (!QUEST_PROPS.some((q) => q.area === scene.areaId)) return;
+  Game.events.on('quest', draw);
+  scene.events.once('shutdown', () => Game.events.off('quest', draw));
 }
 
 /** v0.5.4: hit1 70 ms, hit2 90 ms, hit3 80 ms, back to idle; mirrored when the hero hits from the right. */
