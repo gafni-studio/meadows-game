@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.98
+- Map polish (issue #277): Pilgrim's Road 120 -> 104 tiles with 12 rams (some on the big mound), a tree and a planter. Sunny Pasture 124 -> 116, Meadow East 140 -> 128, both with a few more sheep and crows. Dirt Banks gets 3 more mobs and rock dressing on the shelves, and the Dirt Cave gets rocks and a beetle in the pit. The head-high slabs in Meadow West / Pasture are low mounds. Trees are out from under ledges, and the waystones, benches, lamps, banners and signposts in Solhaven, Cairn Ridge and Pilgrim's Road sit on flat steps clear of climbs and arches. The Sunlit Hollow nook is thinned. Arrivals and the Blood Meadow reach point follow the new widths. See docs/v0.5.98.md.
+
 ## v0.5.94
 - Gear level and generated upgrade recipes (issue #258): every gear piece has an internal gear level (1-12). Upgrade costs are generated per piece from it: Copper, two commons, an uncommon from +3 on Lv 4+ gear, and Essence. Materials are hash-picked from monster drops at or below the gear level, and quantities follow a kill budget and real drop rates. Metal Scrap is never asked for, and the eight pieces that had no material row now need materials. Gear buy and sell prices come from the gear level (sell = half), with level-scaled magic, Unique and upgrade premiums; Briar Staff stays 1 Silver. Eleven low gear drops on Lv 5-8 mobs were swapped for fitting pieces at the same rate. Upgrade and forge windows show material icons and coins only. Review fixes: forged gear sells for at most half its forge Copper (no money loop), early upgrade costs at or above the old counts, capped lines scale down so they rise every step, armor uncommons vary (Earth Shard, Bone, Soul Shard, Thick Hide), aligned coin row, clean shop prices. See docs/v0.5.94.md.
 

@@ -99,24 +99,24 @@ export const AREAS: Record<string, AreaGeometry> = {
   // v0.3.1: the far-west pasture (levels 3-5). Wider, gently rolling, one or two low ledges, no climbing.
   // A dead end on its west side; tougher toward the far end (Boars).
   sunny_pasture: {
-    widthTiles: 124,
+    widthTiles: 116, // v0.5.98 (#277): was 124; the bare flat after the second hill is 8 tiles shorter (x >= 89 moved west by 8)
     sky: 0xb4e6ff,
     ground: 'grass',
     ambient: 'meadow',
     kit: 'sunny_pasture', // v0.5.6
     safe: false,
-    spawnX: 120 * 32,
+    spawnX: 112 * 32,
     blocks: [
       { x: 14, w: 20, h: 0.5 }, { x: 18, w: 12, h: 1 },
+      { x: 40, w: 6, h: 0.5 }, // v0.5.98: the head-high slab is a low grounded mound now (the 82 slab is gone)
       { x: 56, w: 22, h: 0.5 }, { x: 60, w: 14, h: 1 },
-      { x: 92, w: 18, h: 0.5 },
+      { x: 84, w: 18, h: 0.5 },
     ],
-    // v0.5.6: both ledges snap to 640 px (6.25 tiles = 128 + 256*2), same left edge
-    platforms: [{ x: 40, y: 1.5, w: 6.25 }, { x: 82, y: 1.5, w: 6.25 }],
+    platforms: [],
     decor: [], // v0.5.6: the painted props follow the kit's layout table (scenes/world/kitProps.ts)
     npcs: [],
-    portals: [{ x: 122, dir: 'east', arriveX: 3 }],
-    spawnZones: { wool_sheep: [{ x: [50, 116] }], crow: [{ x: [20, 96] }], boar: [{ x: [6, 40] }] },
+    portals: [{ x: 114, dir: 'east', arriveX: 3 }],
+    spawnZones: { wool_sheep: [{ x: [50, 108] }], crow: [{ x: [20, 90] }], boar: [{ x: [6, 40] }] },
   },
 
   // v0.3.1: the gentle starter field, now west of town and mirrored: the town gate is on its east edge.
@@ -136,9 +136,9 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 14, w: 20, h: 0.5 }, { x: 17, w: 14, h: 1 }, { x: 21, w: 6, h: 1.5 },
       { x: 44, w: 22, h: 0.5 }, { x: 47, w: 16, h: 1 }, { x: 51, w: 10, h: 1.5 },
       { x: 70, w: 14, h: 0.5 }, { x: 73, w: 8, h: 1 },
+      { x: 6, w: 6, h: 0.5 }, // v0.5.98 (#277): the head-high slab at 6 is a low grounded mound
     ],
     platforms: [
-      { x: 6, y: 1.5, w: 6.25 },
       { x: 16, y: 6, w: 13.75 }, { x: 50, y: 6, w: 13.75 }, { x: 70, y: 6, w: 8.75 },
       { x: 52, y: 11, w: 8.75 },
     ],
@@ -152,7 +152,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     // v0.5.49: the Hollow Oak moved to Meadow East's middle
     secrets: [],
     npcs: [],
-    portals: [{ x: 1, dir: 'west', arriveX: 120 }, { x: 90, dir: 'east', arriveX: 3 }],
+    portals: [{ x: 1, dir: 'west', arriveX: 112 }, { x: 90, dir: 'east', arriveX: 3 }], // v0.5.98: Sunny Pasture is 116 tiles
     spawnZones: {
       field_mouse: [{ x: [18, 29], y: 6, n: 2 }, { x: [51, 63], y: 6, n: 1 }, { x: [71, 78], y: 6, n: 1 }, { x: [56, 86] }],
       wool_sheep: [{ x: [53, 60], y: 11, n: 1 }, { x: [18, 62] }],
@@ -175,7 +175,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     platforms: [{ x: 17, y: 6, w: 11.25 }, { x: 42, y: 4, w: 6.25 }],
     climbs: [{ x: 21, y0: 1, y1: 6, kind: 'ladder' }, { x: 25, y0: 1.5, y1: 6, kind: 'ladder' }, { x: 43, y0: 0, y1: 4, kind: 'ladder' }],
     decor: [],
-    secrets: [{ id: 'hollow_oak_exit', prop: 'hollow_oak', x: 4, to: 'meadow_east', arriveX: 134, quiet: true }],
+    secrets: [{ id: 'hollow_oak_exit', prop: 'hollow_oak', x: 4, to: 'meadow_east', arriveX: 121.5, quiet: true }],
     npcs: [],
     portals: [],
     spawnZones: {
@@ -189,7 +189,7 @@ export const AREAS: Record<string, AreaGeometry> = {
   // ladders up from the hilltops. Top: the raised grove (rope) and the Whisperwood road behind it.
   // v0.3.1: Crows and Sheep on the ground, Boars on the terraces, one Angry Bull in the grove (no Old Stump).
   meadow_east: {
-    widthTiles: 140,
+    widthTiles: 128, // v0.5.98 (#277): was 140; the empty flat past the last hill is 12 tiles (was 24)
     heightTiles: 22,
     sky: 0xaee3ff,
     ground: 'grass',
@@ -219,24 +219,24 @@ export const AREAS: Record<string, AreaGeometry> = {
     decor: [
       { slot: 'deco.sign', x: 4 }, { slot: 'deco.bush', x: 9 }, { slot: 'deco.tree_round', x: 24, y: 1.5 }, { slot: 'deco.bush', x: 40 },
       { slot: 'deco.tree_tall', x: 64, y: 1.5 }, { slot: 'deco.fence', x: 84 }, { slot: 'deco.tree_round', x: 104, y: 1.5 },
-      { slot: 'deco.bush', x: 121 }, { slot: 'deco.fence', x: 130 }, { slot: 'deco.sign', x: 136 },
+      { slot: 'deco.sign', x: 118 },
       { slot: 'deco.tree_tall', x: 28, y: 6 }, { slot: 'deco.bush', x: 60, y: 6 }, { slot: 'deco.tree_round', x: 98, y: 6 },
       { slot: 'deco.tree_tall', x: 69, y: 11 }, { slot: 'deco.tree_round', x: 78, y: 11 }, { slot: 'deco.tree_tall', x: 86, y: 11 }, { slot: 'deco.sign', x: 89, y: 11 },
     ],
     // v0.5.49: the Hollow Oak (v0.5.53: far east end, on the ground): Up / E opens the hidden Sunlit Hollow, no shimmer, no prompt
-    secrets: [{ id: 'hollow_oak', prop: 'hollow_oak', x: 134, to: 'sunlit_hollow', arriveX: 4, quiet: true }],
+    secrets: [{ id: 'hollow_oak', prop: 'hollow_oak', x: 121.5, to: 'sunlit_hollow', arriveX: 4, quiet: true }], // v0.5.98: was 134 (width 140)
     npcs: [],
     portals: [
-      { x: 1, dir: 'west', arriveX: 44 }, { x: 138, dir: 'east', arriveX: 3 }, // v0.4.2: Town's east gate is at tile 46
+      { x: 1, dir: 'west', arriveX: 44 }, { x: 126, dir: 'east', arriveX: 3 }, // v0.4.2: Town's east gate is at tile 46
       { x: 92, y: 11, dir: 'north', arriveX: 4 },
     ],
     spawnZones: {
-      crow: [{ x: [30, 116], n: 3 }, { x: [119, 131], n: 1 }], // v0.5.53: one crow and a boar at the empty east end
-      wool_sheep: [{ x: [8, 120] }],
-      boar: [{ x: [19, 33], y: 6, n: 1 }, { x: [55, 75], y: 6, n: 2 }, { x: [95, 111], y: 6, n: 1 }, { x: [119, 131], n: 1 }],
+      crow: [{ x: [30, 116], n: 4 }, { x: [117, 125], n: 1 }], // v0.5.53: one crow and a boar at the east end; v0.5.98: 5 crows, 6 sheep
+      wool_sheep: [{ x: [8, 116] }],
+      boar: [{ x: [19, 33], y: 6, n: 1 }, { x: [55, 75], y: 6, n: 2 }, { x: [95, 111], y: 6, n: 1 }, { x: [117, 125], n: 1 }],
       angry_bull: [{ x: [74, 90], y: 11 }],
     },
-    namedSpawns: [{ id: 'wool_shoulder', x: 128 }],
+    namedSpawns: [{ id: 'wool_shoulder', x: 120 }],
   },
 
   // v0.3.0: the riverbank. A shallow river along the bottom, mud shelves above it, high bank ledges tied
@@ -255,7 +255,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     // v0.5.53: 96.875 tiles = the ripple run (19 x 512 kit px) + both 96 px caps exactly, so the last water section ends flush with the bank bed (was 98: it stopped ~36 units short and showed a hard edge)
     water: [{ x: 7, w: 96.875, kind: 'river' }],
     platforms: [
-      { x: 4, y: 1.5, w: 3 }, { x: 33, y: 1.5, w: 3 }, { x: 67, y: 1.5, w: 3 }, { x: 101, y: 1.5, w: 3 },
+      { x: 5, y: 1.5, w: 3 }, { x: 33, y: 1.5, w: 3 }, // v0.5.98 (#277): the first hop starts at 5 (was 4), clear of the signpost { x: 67, y: 1.5, w: 3 }, { x: 101, y: 1.5, w: 3 },
       { x: 8, y: 3, w: 22 }, { x: 37, y: 3, w: 26 }, { x: 71, y: 3, w: 30 },
       { x: 14, y: 8, w: 18 }, { x: 48, y: 8, w: 20 }, { x: 84, y: 8, w: 20 },
     ],
@@ -268,15 +268,17 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 27, y0: 0, y1: 3, kind: 'root' },
     ],
     decor: [
-      { slot: 'deco.sign', x: 4 }, { slot: 'deco.rock', x: 12, y: 3 }, { slot: 'deco.clod', x: 26, y: 3 }, { slot: 'deco.bush', x: 18, y: 8 },
-      { slot: 'deco.rock', x: 44, y: 3 }, { slot: 'deco.clod', x: 60, y: 3 }, { slot: 'deco.tree_round', x: 62, y: 8 },
-      { slot: 'deco.rock', x: 78, y: 3 }, { slot: 'deco.clod', x: 96, y: 3 }, { slot: 'deco.bush', x: 100, y: 8 }, { slot: 'deco.sign', x: 108 },
+      // v0.5.98 (#277): no meadow tree (62); more rocks and clods on the shelves and the high banks
+      { slot: 'deco.sign', x: 4 }, { slot: 'deco.rock', x: 12, y: 3 }, { slot: 'deco.clod', x: 16.5, y: 3 }, { slot: 'deco.clod', x: 24.5, y: 3 }, { slot: 'deco.bush', x: 18, y: 8 }, { slot: 'deco.rock', x: 26, y: 8 },
+      { slot: 'deco.rock', x: 44, y: 3 }, { slot: 'deco.rock', x: 50, y: 3 }, { slot: 'deco.clod', x: 60, y: 3 }, { slot: 'deco.clod', x: 52, y: 8 }, { slot: 'deco.rock', x: 64, y: 8 },
+      { slot: 'deco.rock', x: 78, y: 3 }, { slot: 'deco.clod', x: 87.5, y: 3 }, { slot: 'deco.clod', x: 96, y: 3 }, { slot: 'deco.clod', x: 88, y: 8 }, { slot: 'deco.bush', x: 100, y: 8 }, { slot: 'deco.sign', x: 108 },
     ],
     npcs: [],
-    portals: [{ x: 2, dir: 'west', arriveX: 136 }, { x: 110, dir: 'east', arriveX: 3 }],
+    portals: [{ x: 2, dir: 'west', arriveX: 124 }, { x: 110, dir: 'east', arriveX: 3 }], // v0.5.98: Meadow East is 128 tiles (east portal at 126)
     spawnZones: {
-      burrow_mole: [{ x: [2, 6], n: 1 }, { x: [106, 110], n: 1 }, { x: [9, 29], y: 3, n: 1 }, { x: [38, 62], y: 3, n: 2 }, { x: [72, 100], y: 3, n: 1 }], // v0.5.35: none in the river span (x 7-104)
-      earth_sprite: [{ x: [9, 29], y: 3, n: 1 }, { x: [72, 100], y: 3, n: 1 }, { x: [15, 31], y: 8, n: 1 }, { x: [49, 67], y: 8, n: 1 }, { x: [85, 103], y: 8, n: 1 }],
+      // v0.5.35: none in the river span (x 7-104); v0.5.98: 8 moles, 6 sprites (two more moles on the shelves, a sprite on the middle shelf)
+      burrow_mole: [{ x: [2, 6], n: 1 }, { x: [106, 110], n: 1 }, { x: [9, 29], y: 3, n: 2 }, { x: [38, 62], y: 3, n: 2 }, { x: [72, 100], y: 3, n: 2 }],
+      earth_sprite: [{ x: [9, 29], y: 3, n: 1 }, { x: [38, 62], y: 3, n: 1 }, { x: [72, 100], y: 3, n: 1 }, { x: [15, 31], y: 8, n: 1 }, { x: [49, 67], y: 8, n: 1 }, { x: [85, 103], y: 8, n: 1 }],
     },
   },
 
@@ -303,14 +305,16 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 28, y0: 4, y1: 9, kind: 'rope' }, { x: 88, y0: 4, y1: 9, kind: 'rope' }, // v0.5.24: far-end ropes
     ],
     decor: [
-      { slot: 'deco.sign', x: 4, y: 4 }, { slot: 'deco.rock', x: 12, y: 4 }, { slot: 'deco.clod', x: 30, y: 4 }, { slot: 'deco.rock', x: 44, y: 4 },
-      { slot: 'deco.rock', x: 66 }, { slot: 'deco.clod', x: 73 }, { slot: 'deco.rock', x: 88, y: 4 }, { slot: 'deco.clod', x: 104, y: 4 },
-      { slot: 'deco.rock', x: 24, y: 9 }, { slot: 'deco.rock', x: 100, y: 9 },
+      // v0.5.98 (#277): more rocks on the cave floor and galleries, one more in the pit; the rock at 88 moved off the rope
+      { slot: 'deco.sign', x: 4, y: 4 }, { slot: 'deco.rock', x: 12, y: 4 }, { slot: 'deco.clod', x: 30, y: 4 }, { slot: 'deco.rock', x: 37, y: 4 }, { slot: 'deco.rock', x: 44, y: 4 },
+      { slot: 'deco.clod', x: 64 }, { slot: 'deco.rock', x: 66.5 }, { slot: 'deco.clod', x: 73 }, { slot: 'deco.rock', x: 76 },
+      { slot: 'deco.rock', x: 84.5, y: 4 }, { slot: 'deco.rock', x: 100.5, y: 4 }, { slot: 'deco.clod', x: 104, y: 4 },
+      { slot: 'deco.rock', x: 24, y: 9 }, { slot: 'deco.clod', x: 53, y: 9 }, { slot: 'deco.rock', x: 100, y: 9 },
     ],
     npcs: [],
     portals: [{ x: 2, y: 4, dir: 'west', arriveX: 108 }, { x: 110, y: 4, dir: 'east', arriveX: 6, frame: 'solhaven_gate' }], // v0.5.37: the far-east exit is Solhaven's gate (Lv 10+)
     spawnZones: {
-      ember_beetle: [{ x: [6, 56], y: 4, n: 3 }, { x: [84, 106], y: 4, n: 1 }, { x: [9, 29], y: 9, n: 1 }, { x: [43, 57], y: 9, n: 1 }],
+      ember_beetle: [{ x: [6, 56], y: 4, n: 3 }, { x: [84, 106], y: 4, n: 1 }, { x: [9, 29], y: 9, n: 1 }, { x: [43, 57], y: 9, n: 1 }, { x: [64, 76], n: 1 }], // v0.5.98: one beetle in the pit
       spark_bug: [{ x: [20, 56], y: 4, n: 2 }, { x: [82, 106], y: 4, n: 1 }, { x: [87, 105], y: 9, n: 2 }],
       earth_sprite: [{ x: [12, 54], y: 4, n: 2 }, { x: [10, 28], y: 9, n: 1 }, { x: [88, 104], y: 9, n: 1 }],
     },
@@ -357,7 +361,8 @@ export const AREAS: Record<string, AreaGeometry> = {
   // v0.5.38: Pilgrim's Ascent, 1/3 (Lv 10-11). East of Solhaven's arch, on Solhaven's own kit (sandstone, ladders, lamps): three stone mounds
   // with ledges at 5 / 6 / 10 tiles, waystones, Crag Rams. Ledge widths keep the kit rule 128 + 256n px.
   pilgrims_road: {
-    widthTiles: 120,
+    // v0.5.98 (#277): 120 -> 104 tiles: the flats between the mounds are 4 / 6 tiles (were 14 / 12), 12 rams (was 9), some on the big mound's ground
+    widthTiles: 104,
     heightTiles: 16,
     sky: 0xf2c28a,
     ground: 'grass',
@@ -368,20 +373,23 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnX: 4 * 32,
     blocks: [
       { x: 12, w: 26, h: 0.5 }, { x: 15, w: 20, h: 1 }, { x: 19, w: 12, h: 1.5 }, { x: 23, w: 4, h: 2 },
-      { x: 52, w: 34, h: 0.5 }, { x: 55, w: 28, h: 1 }, { x: 59, w: 20, h: 1.5 }, { x: 63, w: 12, h: 2 }, { x: 67, w: 4, h: 2.5 },
-      { x: 98, w: 16, h: 0.5 }, { x: 101, w: 10, h: 1 },
+      { x: 42, w: 34, h: 0.5 }, { x: 45, w: 28, h: 1 }, { x: 49, w: 20, h: 1.5 }, { x: 53, w: 12, h: 2 }, { x: 57, w: 4, h: 2.5 },
+      { x: 82, w: 16, h: 0.5 }, { x: 85, w: 10, h: 1 },
     ],
-    platforms: [{ x: 14, y: 5, w: 13.75 }, { x: 56, y: 6, w: 21.25 }, { x: 62, y: 10, w: 11.25 }, { x: 100, y: 5, w: 8.75 }],
+    platforms: [{ x: 14, y: 5, w: 13.75 }, { x: 46, y: 6, w: 21.25 }, { x: 52, y: 10, w: 11.25 }, { x: 84, y: 5, w: 8.75 }],
     climbs: [
-      { x: 16, y0: 1, y1: 5, kind: 'ladder' }, { x: 57, y0: 1, y1: 6, kind: 'ladder' },
-      { x: 64, y0: 6, y1: 10, kind: 'ladder' }, { x: 102, y0: 1, y1: 5, kind: 'ladder' },
+      { x: 16, y0: 1, y1: 5, kind: 'ladder' }, { x: 47, y0: 1, y1: 6, kind: 'ladder' },
+      { x: 54, y0: 6, y1: 10, kind: 'ladder' }, { x: 86, y0: 1, y1: 5, kind: 'ladder' },
     ],
     decor: [],
     secrets: [],
     npcs: [],
-    portals: [{ x: 1, dir: 'west', arriveX: 124.5 }, { x: 118, dir: 'east', arriveX: 3 }],
+    portals: [{ x: 1, dir: 'west', arriveX: 124.5 }, { x: 102, dir: 'east', arriveX: 3 }],
     spawnZones: {
-      sun_ram: [{ x: [6, 50] }, { x: [88, 116] }, { x: [15, 27], y: 5, n: 1 }, { x: [57, 76], y: 6, n: 2 }, { x: [100, 108], y: 5, n: 1 }],
+      sun_ram: [
+        { x: [6, 40], n: 3 }, { x: [43, 75], n: 3 }, { x: [77, 100], n: 2 },
+        { x: [15, 27], y: 5, n: 1 }, { x: [47, 66], y: 6, n: 2 }, { x: [85, 92], y: 5, n: 1 },
+      ],
     },
   },
 
@@ -415,7 +423,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     decor: [],
     secrets: [{ id: 'sun_arch', prop: 'sun_arch_ruin', x: 75, y: 15, to: 'weeping_grotto', arriveX: 4 }],
     npcs: [],
-    portals: [{ x: 1, dir: 'west', arriveX: 116.5 }],
+    portals: [{ x: 1, dir: 'west', arriveX: 100.5 }], // v0.5.98: Pilgrim's Road is 104 tiles (east portal at 102)
     spawnZones: {
       sun_ram: [{ x: [6, 50], n: 1 }, { x: [84, 125], n: 1 }, { x: [13, 27], y: 6, n: 1 }, { x: [61, 80], y: 6, n: 1 }, { x: [107, 119], y: 6, n: 1 }],
       ridge_hawk: [

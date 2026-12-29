@@ -1,6 +1,6 @@
 {
   "tab": "map_layout",
-  "note": "v0.5.78: shrine_camp is shown as the Alder Chapel. v0.5.76: Veil Glade Shrine Wisps 5 -> 8. v0.5.44: Pilgrim's Road, Cairn Ridge, Weeping Grotto; Solhaven's east arch is open. v0.5.53: names are now Dirt Banks (was West) and Dirt Cave (was East). v0.5.34: Charred Glade became the Veil Glade (Nature + Spirit, Lv7-10); Ember Hound / Ash Golem / Bark Crawler / Cinder Wisp removed; new Stag's Hollow boss room off Whisperwood Camp; Hollow Stag moved there. DRAFT — Meadows is a set of connected side-scrolling areas, not one long strip. monster_ids must already exist on the monsters tab; spawn_counts are v0 placeholders (on-map at once, not a daily cap). connections are walking paths / portals to adjacent areas. Town is a safe hub with the NPC shop. Names are plain and low-tier. Only Meadows is laid out in v0; later worlds get their own rows. All values are placeholders. v0.2.0: Dirt Banks is playable (portal from the east pasture). Meadow Shrine and further east remain closed.  v0.2.4: Dirt Banks also spawns Spark Bug (3) and Frost Moth (3). Meadow Shrine stays closed.  v0.2.6: Frost Moth leaves the Dirt Banks (Banks 20 regulars: mole 6, sprite 5, beetle 5, spark bug 4).  v0.3.0: Sunny Pasture and Dirt Banks split into Meadow West / Meadow East and Dirt Banks / East, with vertical levels; Whisperwood branches north from Meadow East. Meadow East adds Meadow Boar 4 (terraces) and the Old Stump (grove).  v0.3.1: Sunny Pasture (3-5) returns far west; Meadow West moves west of town (mirrored); Meadow East: crow 4, wool_sheep 4, boar 5, angry_bull 1, no Old Stump.  v0.5.32: Charred Glade (8-10) branches north from Whisperwood Camp.  v0.5.36: hidden zones Sunlit Hollow and Canopy Sanctum (no connections; entered from landmarks).  v0.5.37: Solhaven (Lv 10+) east of Dirt Cave; the town shows as Sunfield (id meadow_town).",
+  "note": "v0.5.98: denser maps (#277): Sunny Pasture sheep 7 / crow 6, Meadow East crow 5 / sheep 6, Dirt Banks mole 8 / sprite 6, Dirt Cave beetle 7, Pilgrim's Road rams 12. v0.5.78: shrine_camp is shown as the Alder Chapel. v0.5.76: Veil Glade Shrine Wisps 5 -> 8. v0.5.44: Pilgrim's Road, Cairn Ridge, Weeping Grotto; Solhaven's east arch is open. v0.5.53: names are now Dirt Banks (was West) and Dirt Cave (was East). v0.5.34: Charred Glade became the Veil Glade (Nature + Spirit, Lv7-10); Ember Hound / Ash Golem / Bark Crawler / Cinder Wisp removed; new Stag's Hollow boss room off Whisperwood Camp; Hollow Stag moved there. DRAFT — Meadows is a set of connected side-scrolling areas, not one long strip. monster_ids must already exist on the monsters tab; spawn_counts are v0 placeholders (on-map at once, not a daily cap). connections are walking paths / portals to adjacent areas. Town is a safe hub with the NPC shop. Names are plain and low-tier. Only Meadows is laid out in v0; later worlds get their own rows. All values are placeholders. v0.2.0: Dirt Banks is playable (portal from the east pasture). Meadow Shrine and further east remain closed.  v0.2.4: Dirt Banks also spawns Spark Bug (3) and Frost Moth (3). Meadow Shrine stays closed.  v0.2.6: Frost Moth leaves the Dirt Banks (Banks 20 regulars: mole 6, sprite 5, beetle 5, spark bug 4).  v0.3.0: Sunny Pasture and Dirt Banks split into Meadow West / Meadow East and Dirt Banks / East, with vertical levels; Whisperwood branches north from Meadow East. Meadow East adds Meadow Boar 4 (terraces) and the Old Stump (grove).  v0.3.1: Sunny Pasture (3-5) returns far west; Meadow West moves west of town (mirrored); Meadow East: crow 4, wool_sheep 4, boar 5, angry_bull 1, no Old Stump.  v0.5.32: Charred Glade (8-10) branches north from Whisperwood Camp.  v0.5.36: hidden zones Sunlit Hollow and Canopy Sanctum (no connections; entered from landmarks).  v0.5.37: Solhaven (Lv 10+) east of Dirt Cave; the town shows as Sunfield (id meadow_town).",
   "columns": [
     "id",
     "name",
@@ -20,7 +20,7 @@
       "order": 0,
       "level_range": "3-5",
       "monster_ids": "wool_sheep, crow, boar",
-      "spawn_counts": "wool_sheep 6, crow 5, boar 2",
+      "spawn_counts": "wool_sheep 7, crow 6, boar 2",
       "connections": "east: meadow_west",
       "notes": "v0.3.1: the far-west pasture, a dead end. A wider, gently rolling meadow with two low ledges and no climbing; Boars at the far end."
     },
@@ -53,7 +53,7 @@
       "order": 3,
       "level_range": "3-7",
       "monster_ids": "crow, wool_sheep, boar, angry_bull",
-      "spawn_counts": "crow 4, wool_sheep 4, boar 5, angry_bull 1",
+      "spawn_counts": "crow 5, wool_sheep 6, boar 5, angry_bull 1",
       "connections": "west: meadow_town; east: dirt_banks_west; north: whisperwood",
       "notes": "v0.3.0: hilly. v0.3.1: Crows and Wool Sheep on the ground (Wool-Shoulder on the far ground), Boars on the terraces, one Angry Bull in the raised grove where the Old Stump was. The Whisperwood road starts behind the grove."
     },
@@ -64,7 +64,7 @@
       "order": 4,
       "level_range": "4-5",
       "monster_ids": "burrow_mole, earth_sprite",
-      "spawn_counts": "burrow_mole 6, earth_sprite 5",
+      "spawn_counts": "burrow_mole 8, earth_sprite 6",
       "connections": "west: meadow_east; east: dirt_banks_east",
       "notes": "v0.3.0: the riverbank. A shallow river along the bottom, mud shelves above it, high bank ledges tied together with root ladders. What the Banks Hide and The Cracked Stone gathering happen here."
     },
@@ -75,7 +75,7 @@
       "order": 5,
       "level_range": "4-6",
       "monster_ids": "ember_beetle, spark_bug, earth_sprite",
-      "spawn_counts": "ember_beetle 6, spark_bug 5, earth_sprite 4",
+      "spawn_counts": "ember_beetle 7, spark_bug 5, earth_sprite 4",
       "connections": "west: dirt_banks_west; east: solhaven",
       "notes": "v0.3.0: a cave. Cave floor, upper galleries by rope (Cinderback), and a lower pit you drop into (Bank-Cracker’s den). v0.5.37: the far-east gate, framed by a painted arch, leads to Solhaven (Lv 10+)."
     },
@@ -196,7 +196,7 @@
       "order": 6,
       "level_range": "10-11",
       "monster_ids": "sun_ram",
-      "spawn_counts": "sun_ram 9",
+      "spawn_counts": "sun_ram 12",
       "connections": "west: solhaven; east: sunlit_ridge",
       "notes": "v0.5.38: the road east of Solhaven's arch, on the Solhaven kit: three stone mounds with ledges and ladders, waystones. Crag Rams."
     },
