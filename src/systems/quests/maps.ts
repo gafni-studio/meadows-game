@@ -25,15 +25,12 @@ export const COLLECT: Record<string, Record<string, number>> = {
   'ql_secret_shrine:1': { wisp_glimmer: 3 }, // v0.5.36: offered at the Lantern Shrine (INSPECT), no NPC
   // v0.5.37: Solhaven
   // v0.5.92: every Solhaven gather is a quest item from the Crag Rams of Solhaven's own roads
-  'ql_sol_forge:2': { tough_hide: 6 },
-  'ql_sol_reagent:2': { burr_sprig: 6 },
+  'ql_sol_reagent:2': { burr_sprig: 15 }, // v0.5.101 (#274): was 6
   'ql_sol_nook:1': { burr_sprig: 3 }, // the rooftop nook shrine (INSPECT), no NPC
   // v0.5.43: Whisperwood and Solhaven side quests
   'ql_silk_veil:2': { wrapped_silk_parcel: 2 },
-  'ql_sol_cloaks:2': { clean_wool: 8 },
-  'ql_sol_lamps:2': { supple_ramhide: 4 }, // v0.5.92: Straps for the Bellows
+  'ql_sol_cloaks:2': { heavy_fleece: 30 }, // v0.5.101 (#274): Heavy Fleece for the Wayfarer's Coat (was 8 Clean Wool)
   // v0.5.44: Pilgrim's Ascent
-  'ql_pa_hides:2': { clean_wool: 10, tanning_scrap: 6 },
   'ql_dirt_cave:3': { cave_bug_husk: 3, glowing_cave_crystal: 3 }, // v0.5.53: quest-only items, not materials
   'ql_pa_relic:1': { grotto_wick: 1 }, // the Weeping Grotto lantern pool (INSPECT), no NPC
   'ql_wc_stones:2': { hearth_rune_fragment: 20 }, // v0.5.100: Stones That Remember (Keeper Tomas mends the core)
@@ -79,13 +76,11 @@ export const HUNT: Record<string, Record<string, number>> = {
   'ql_hunt_3:2': { moss_lurker: 10 },
   'ql_shrine_hunt:2': { shrine_wisp: 8, moss_wolf: 6 },
   'ql_secret_nod:1': { soul_silk_widow: 15, briar_boar: 20 }, // v0.5.36; issue #234: the Briar Trail
-  'ql_sol_bounty:2': { sun_ram: 6 }, // v0.5.37; v0.5.92: Pilgrim's Road
   // v0.5.43
   'ql_silk_veil:2': { soul_silk_widow: 6 },
   'ql_cold_shrine:6': { wraith: 3 }, // v0.5.74: the ambush at the relit altar
-  'ql_sol_embers:2': { sun_ram: 6, ridge_hawk: 8 }, // v0.5.92: The Herb Ledges, Cairn Ridge
-  'ql_pa_road:2': { sun_ram: 8 }, // v0.5.44: Pilgrim's Ascent
-  'ql_pa_hawks:2': { ridge_hawk: 8 },
+  'ql_pa_hawks:2': { ridge_hawk: 20 }, // v0.5.101 (#274): was 8
+  'ql_pa_hides:2': { sun_ram: 25, ridge_hawk: 25 }, // v0.5.101 (#274): clear the ridge to reach Torin's cart (was a gather)
   'ql_dirt_cave:3': { ember_beetle: 5, spark_bug: 4 }, // v0.5.53: Into the Dirt Cave (Lv 5)
   'ql_wc_watch:3': { wild_lynx: 30 }, // v0.5.100: The Cold Watch (Windcrest Ruins)
 };
@@ -95,11 +90,14 @@ export const HUNT_AREA: Record<string, string> = {
   'ql_cold_shrine:6': 'forest_shrine',
   'ql_secret_nod:1': 'briar_trail', // issue #234
   // v0.5.92: the Solhaven hunts point at the area they were planned for (kills anywhere still count)
-  'ql_sol_bounty:2': 'pilgrims_road',
-  'ql_pa_road:2': 'pilgrims_road',
   'ql_pa_hawks:2': 'sunlit_ridge',
-  'ql_sol_embers:2': 'sunlit_ridge',
-  'ql_wc_watch:3': 'windcrest_ruins',
+  'ql_pa_hides:2': 'sunlit_ridge',
+  'ql_wc_watch:3': 'windcrest_ruins', // v0.5.100
+};
+
+/** v0.5.101 (#274): a step done at a landmark (secret id) in an area: the tracker counts it and points at the area. */
+export const LANDMARK_STEP: Record<string, { secret: string; area: string; label: string }> = {
+  'ql_pa_hides:3': { secret: 'supply_cart', area: 'sunlit_ridge', label: 'Search the cart' },
 };
 
 /** Place to reach: area and optional x-range in tiles. */
@@ -124,13 +122,13 @@ export const TALKSTEP = new Set([
   'ql_warm_coat:1', 'ql_dirt_path:1', 'ql_blood:1', 'ql_dirt_keeps:1',
   'ql_mist:1', 'ql_mist:3', 'ql_lanterns:1', 'ql_branches:1', 'ql_hollow:1', 'ql_antlers:1',
   'ql_hunt_1:1', 'ql_hunt_2:1', 'ql_hunt_3:1', 'ql_shrine_hunt:1', 'ql_shrine_word:1', 'ql_shrine_word:2', 'ql_shrine_word:3', // v0.5.29
-  'ql_sol_welcome:1', 'ql_sol_welcome:2', 'ql_sol_welcome:3', 'ql_sol_welcome:4', 'ql_sol_forge:1', 'ql_sol_reagent:1', 'ql_sol_bounty:1', // v0.5.37: Solhaven
-  'ql_silk_veil:1', 'ql_cold_shrine:1', 'ql_cold_shrine:3', 'ql_cold_shrine:7', 'ql_warning_east:1', 'ql_warning_east:2', 'ql_sol_cloaks:1', 'ql_sol_lamps:1', 'ql_sol_embers:1', // v0.5.43
-  'ql_dirt_cave:1', 'ql_pa_road:1', 'ql_pa_hides:1', 'ql_pa_hawks:1', // v0.5.44: Pilgrim's Ascent
+  'ql_sol_welcome:1', 'ql_sol_welcome:2', 'ql_sol_welcome:3', 'ql_sol_welcome:4', 'ql_sol_reagent:1', // v0.5.37: Solhaven
+  'ql_silk_veil:1', 'ql_cold_shrine:1', 'ql_cold_shrine:3', 'ql_cold_shrine:7', 'ql_warning_east:1', 'ql_warning_east:2', 'ql_sol_cloaks:1', // v0.5.43
+  'ql_dirt_cave:1', 'ql_pa_hides:1', 'ql_pa_hides:4', 'ql_pa_hawks:1', // v0.5.44: Pilgrim's Ascent; v0.5.101: + the cart turn-in
   'ql_wc_watch:1', 'ql_wc_stones:1', 'ql_wc_elder:1', 'ql_wc_elder:4', // v0.5.100: Keeper Tomas
 ]);
 /** Steps where the NPC only answers "not yet" (the player is doing something). */
-export const WAIT_ONLY = new Set(['ql_cold_shrine:2', 'ql_cold_shrine:4', 'ql_cold_shrine:5', 'ql_quiet_work:2', 'ql_magician:2', 'ql_mist:2', 'ql_hollow:2', 'ql_hollow:3',
+export const WAIT_ONLY = new Set(['ql_pa_hides:3', 'ql_cold_shrine:2', 'ql_cold_shrine:4', 'ql_cold_shrine:5', 'ql_quiet_work:2', 'ql_magician:2', 'ql_mist:2', 'ql_hollow:2', 'ql_hollow:3',
   'ql_wc_watch:2', 'ql_wc_stones:3', 'ql_wc_elder:3']); // v0.5.100: the journal and the brazier
 
 /** Steps completed by something the player does. */
@@ -188,20 +186,15 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   // v0.5.37: Solhaven: the welcome starts on arrival (Lv 10+); the NPC quests follow it. v0.5.92: each opens at the bottom of
   // its area's range (Pilgrim's Road Lv 10, Cairn Ridge Lv 11); the levels match `gate_level` in skill_quests.
   ql_sol_welcome: (p) => p.level >= SOLHAVEN_LEVEL && !!p.questFlags?.visited_solhaven,
-  ql_sol_forge: (p) => p.level >= SOLHAVEN_LEVEL && isDone(p, 'ql_sol_welcome'),
   ql_sol_reagent: (p) => p.level >= SOLHAVEN_LEVEL && isDone(p, 'ql_sol_welcome'),
-  ql_sol_bounty: (p) => p.level >= SOLHAVEN_LEVEL && isDone(p, 'ql_sol_welcome'),
-  // v0.5.43: the rest of Whisperwood, the bridge to Solhaven, and four Solhaven side quests
+  // v0.5.43: the rest of Whisperwood, the bridge to Solhaven, and Kestrel's cloaks
   ql_silk_veil: (p) => p.level >= 8 && isDone(p, 'ql_branches'),
   ql_cold_shrine: (p) => p.level >= 7 && !!p.questFlags?.visited_shrine_camp, // v0.5.74: alive the moment the Hero walks into the Shrine Camp (no Lanterns gate)
   ql_warning_east: (p) => p.level >= SOLHAVEN_LEVEL && isDone(p, 'ql_cold_shrine'),
   ql_sol_cloaks: (p) => p.level >= SOLHAVEN_LEVEL && isDone(p, 'ql_sol_welcome'),
-  ql_sol_lamps: (p) => p.level >= RIDGE_LEVEL && isDone(p, 'ql_pa_hides'), // v0.5.92: Straps for the Bellows, Cairn Ridge
-  ql_sol_embers: (p) => p.level >= RIDGE_LEVEL && isDone(p, 'ql_pa_hawks'), // v0.5.92: The Herb Ledges, Cairn Ridge
-  // v0.5.44: Pilgrim's Ascent: Kestrel first (after Gate-Ready), then Torin and Lyra (Lv 11)
-  ql_pa_road: (p) => p.level >= SOLHAVEN_LEVEL && isDone(p, 'ql_sol_bounty'),
-  ql_pa_hides: (p) => p.level >= RIDGE_LEVEL && isDone(p, 'ql_pa_road'),
-  ql_pa_hawks: (p) => p.level >= RIDGE_LEVEL && isDone(p, 'ql_pa_road'),
+  // v0.5.44: Pilgrim's Ascent. v0.5.101 (#274): Torin's and Lyra's Cairn Ridge quests open right after the welcome, at Lv 11
+  ql_pa_hides: (p) => p.level >= RIDGE_LEVEL && isDone(p, 'ql_sol_welcome'),
+  ql_pa_hawks: (p) => p.level >= RIDGE_LEVEL && isDone(p, 'ql_sol_welcome'),
   // v0.5.100: Keeper Tomas's Windcrest arc (Lv 12-14); the levels match `gate_level` in skill_quests
   ql_wc_watch: (p) => p.level >= WINDCREST_LEVEL && isDone(p, 'ql_sol_welcome'),
   ql_wc_stones: (p) => p.level >= WINDCREST_LEVEL && isDone(p, 'ql_wc_watch'),

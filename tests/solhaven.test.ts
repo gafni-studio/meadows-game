@@ -13,6 +13,7 @@ import * as P from '../src/systems/Player';
 import { freshHero, talk } from './helpers';
 import { HUNT, HUNT_AREA } from '../src/systems/quests/maps';
 import { GATHER_AREA, QUEST_DROPS } from '../src/systems/quests/items';
+import * as F from '../src/systems/Forge';
 
 const clipsOf = (rig: string): string[] => Object.keys(JSON.parse(readFileSync(`animations/${rig}.json`, 'utf8')).clips);
 
@@ -112,19 +113,13 @@ describe('v0.5.37 Solhaven quests', () => {
     for (const npc of ['orion', 'lyra', 'kestrel', 'orion']) talk(p, npc);
     expect(Q.isDone(p, 'ql_sol_welcome')).toBe(true);
     Q.offerAll(p, true);
-    for (const l of ['ql_sol_forge', 'ql_sol_reagent', 'ql_sol_bounty']) expect(Q.state(p, l).step, l).toBe(1);
-    talk(p, 'torin'); P.addItem(p, 'tough_hide', 6); // v0.5.92: ram hide
-    expect(Q.markerFor(p, 'torin')).toBe('?');
-    talk(p, 'torin');
-    expect(Q.isDone(p, 'ql_sol_forge')).toBe(true);
-    talk(p, 'lyra'); P.addItem(p, 'burr_sprig', 6);
+    for (const l of ['ql_sol_reagent', 'ql_sol_cloaks']) expect(Q.state(p, l).step, l).toBe(1); // v0.5.101: Torin's quest waits for Lv 11
+    expect(Q.state(p, 'ql_pa_hides').step).toBe(0);
+    talk(p, 'lyra'); P.addItem(p, 'burr_sprig', 15);
+    expect(Q.markerFor(p, 'lyra')).toBe('?');
     talk(p, 'lyra');
     expect(Q.isDone(p, 'ql_sol_reagent')).toBe(true);
-    expect(p.inventory.town_scroll).toBe(2);
-    talk(p, 'kestrel');
-    for (let i = 0; i < 6; i++) Q.onKill(p, 'sun_ram');
-    talk(p, 'kestrel');
-    expect(Q.isDone(p, 'ql_sol_bounty')).toBe(true);
+    expect(p.inventory.town_scroll).toBe(3);
   });
   it('the rooftop nook is a hidden discovery: inspect starts it, an offering finishes it', () => {
     const { p } = freshHero();
@@ -139,7 +134,7 @@ describe('v0.5.37 Solhaven quests', () => {
 });
 
 describe('v0.5.92 Solhaven quests are local', () => {
-  const SOL = ['ql_sol_bounty:2', 'ql_sol_forge:2', 'ql_sol_reagent:2', 'ql_sol_cloaks:2', 'ql_pa_road:2', 'ql_pa_hides:2', 'ql_pa_hawks:2', 'ql_sol_lamps:2', 'ql_sol_embers:2', 'ql_sol_nook:1'];
+  const SOL = ['ql_sol_reagent:2', 'ql_sol_cloaks:2', 'ql_pa_hides:2', 'ql_pa_hawks:2', 'ql_sol_nook:1']; // v0.5.101: nine became four
   it('every Solhaven target lives in the area the tracker points at, and every gather item drops there', () => {
     for (const key of SOL) {
       const hunt = HUNT[key];
@@ -167,23 +162,25 @@ describe('v0.5.92 Solhaven quests are local', () => {
     expect(talk(p, 'orion')).not.toMatch(/I am Orion/);
     expect(Q.state(p, 'ql_sol_welcome').step).toBe(2);
   });
-  it('old saves: a changed quest in progress is offered again (the nook undiscovered); finished ones stay finished', () => {
+  it('old saves (v0.5.92 + v0.5.101): a cut quest in progress disappears, a changed one is offered again, finished ones and the forge stay', () => {
     const { p } = freshHero();
-    p.level = 10;
-    delete p.questFlags.solhaven_v0591; // an old save never had the flag
-    p.questLog = { ...p.questLog, ql_sol_welcome: { step: 4, done: true }, ql_sol_bounty: { step: 2, done: false, kills: { briar_boar: 3 } }, ql_sol_forge: { step: 2, done: true }, ql_sol_embers: { step: 2, done: false }, ql_sol_nook: { step: 1, done: false } };
+    p.level = 11;
+    delete p.questFlags.solhaven_v0591; delete p.questFlags.ridge_v0596; // an old save never had the flags
+    p.questLog = { ...p.questLog, ql_sol_welcome: { step: 4, done: true }, ql_sol_bounty: { step: 2, done: false, kills: { briar_boar: 3 } }, ql_sol_forge: { step: 2, done: true }, ql_pa_hides: { step: 2, done: true }, ql_sol_embers: { step: 2, done: false }, ql_sol_cloaks: { step: 2, done: false }, ql_sol_nook: { step: 1, done: false } };
+    p.pins = ['ql_sol_embers', 'ql_sol_cloaks']; p.pinSeen = ['ql_sol_embers', 'ql_sol_cloaks'];
     Q.migrateQuests(p);
-    expect(Q.state(p, 'ql_sol_bounty')).toMatchObject({ step: 1, done: false, pending: true }); // offered again, no old kills
-    expect(Q.state(p, 'ql_sol_bounty').kills).toBeUndefined();
-    expect(Q.isDone(p, 'ql_sol_forge')).toBe(true);
-    expect(Q.state(p, 'ql_sol_embers').step).toBe(0); // now Lv 11, after Hawks over the Ridge
+    for (const l of ['ql_sol_bounty', 'ql_sol_embers']) expect(Q.state(p, l).step, l).toBe(0); // cut: gone, no tracker or journal row
+    expect(Q.journal(p).some((j) => ['ql_sol_bounty', 'ql_sol_embers', 'ql_sol_forge'].includes(j.line))).toBe(false);
+    expect(p.pins).toEqual([]);
+    expect(Q.state(p, 'ql_sol_cloaks')).toMatchObject({ step: 1, done: false, pending: true }); // changed: offered again
+    expect(Q.isDone(p, 'ql_pa_hides') && F.forgeOpen(p)).toBe(true); // the forge stays open
     expect(Q.state(p, 'ql_sol_nook').step).toBe(0);
   });
   it('a new character keeps its Solhaven progress on reload', () => {
     const { p } = freshHero();
-    p.level = 10;
-    p.questLog = { ...p.questLog, ql_sol_welcome: { step: 4, done: true }, ql_sol_bounty: { step: 2, done: false, kills: { sun_ram: 3 } } };
+    p.level = 11;
+    p.questLog = { ...p.questLog, ql_sol_welcome: { step: 4, done: true }, ql_pa_hawks: { step: 2, done: false, kills: { ridge_hawk: 3 } } };
     Q.migrateQuests(p);
-    expect(Q.state(p, 'ql_sol_bounty')).toMatchObject({ step: 2, kills: { sun_ram: 3 } });
+    expect(Q.state(p, 'ql_pa_hawks')).toMatchObject({ step: 2, kills: { ridge_hawk: 3 } });
   });
 });

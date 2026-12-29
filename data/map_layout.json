@@ -1,6 +1,6 @@
 {
   "tab": "map_layout",
-  "note": "v0.5.100: Windcrest Ruins (Lv 12-14) east of Cairn Ridge. v0.5.78: shrine_camp is shown as the Alder Chapel. v0.5.76: Veil Glade Shrine Wisps 5 -> 8. v0.5.44: Pilgrim's Road, Cairn Ridge, Weeping Grotto; Solhaven's east arch is open. v0.5.53: names are now Dirt Banks (was West) and Dirt Cave (was East). v0.5.34: Charred Glade became the Veil Glade (Nature + Spirit, Lv7-10); Ember Hound / Ash Golem / Bark Crawler / Cinder Wisp removed; new Stag's Hollow boss room off Whisperwood Camp; Hollow Stag moved there. DRAFT — Meadows is a set of connected side-scrolling areas, not one long strip. monster_ids must already exist on the monsters tab; spawn_counts are v0 placeholders (on-map at once, not a daily cap). connections are walking paths / portals to adjacent areas. Town is a safe hub with the NPC shop. Names are plain and low-tier. Only Meadows is laid out in v0; later worlds get their own rows. All values are placeholders. v0.2.0: Dirt Banks is playable (portal from the east pasture). Meadow Shrine and further east remain closed.  v0.2.4: Dirt Banks also spawns Spark Bug (3) and Frost Moth (3). Meadow Shrine stays closed.  v0.2.6: Frost Moth leaves the Dirt Banks (Banks 20 regulars: mole 6, sprite 5, beetle 5, spark bug 4).  v0.3.0: Sunny Pasture and Dirt Banks split into Meadow West / Meadow East and Dirt Banks / East, with vertical levels; Whisperwood branches north from Meadow East. Meadow East adds Meadow Boar 4 (terraces) and the Old Stump (grove).  v0.3.1: Sunny Pasture (3-5) returns far west; Meadow West moves west of town (mirrored); Meadow East: crow 4, wool_sheep 4, boar 5, angry_bull 1, no Old Stump.  v0.5.32: Charred Glade (8-10) branches north from Whisperwood Camp.  v0.5.36: hidden zones Sunlit Hollow and Canopy Sanctum (no connections; entered from landmarks).  v0.5.37: Solhaven (Lv 10+) east of Dirt Cave; the town shows as Sunfield (id meadow_town).",
+  "note": "v0.5.100: Windcrest Ruins (Lv 12-14) east of Cairn Ridge. v0.5.101: Cairn Ridge Crag Rams 5 -> 8, Ridge Hawks 5 -> 8. v0.5.99: Whisperwood 153 tiles + 6 Moss Lurkers, Forest Shrine 72 tiles + 9 Frost Moths. v0.5.78: shrine_camp is shown as the Alder Chapel. v0.5.76: Veil Glade Shrine Wisps 5 -> 8. v0.5.44: Pilgrim's Road, Cairn Ridge, Weeping Grotto; Solhaven's east arch is open. v0.5.53: names are now Dirt Banks (was West) and Dirt Cave (was East). v0.5.34: Charred Glade became the Veil Glade (Nature + Spirit, Lv7-10); Ember Hound / Ash Golem / Bark Crawler / Cinder Wisp removed; new Stag's Hollow boss room off Whisperwood Camp; Hollow Stag moved there. DRAFT — Meadows is a set of connected side-scrolling areas, not one long strip. monster_ids must already exist on the monsters tab; spawn_counts are v0 placeholders (on-map at once, not a daily cap). connections are walking paths / portals to adjacent areas. Town is a safe hub with the NPC shop. Names are plain and low-tier. Only Meadows is laid out in v0; later worlds get their own rows. All values are placeholders. v0.2.0: Dirt Banks is playable (portal from the east pasture). Meadow Shrine and further east remain closed.  v0.2.4: Dirt Banks also spawns Spark Bug (3) and Frost Moth (3). Meadow Shrine stays closed.  v0.2.6: Frost Moth leaves the Dirt Banks (Banks 20 regulars: mole 6, sprite 5, beetle 5, spark bug 4).  v0.3.0: Sunny Pasture and Dirt Banks split into Meadow West / Meadow East and Dirt Banks / East, with vertical levels; Whisperwood branches north from Meadow East. Meadow East adds Meadow Boar 4 (terraces) and the Old Stump (grove).  v0.3.1: Sunny Pasture (3-5) returns far west; Meadow West moves west of town (mirrored); Meadow East: crow 4, wool_sheep 4, boar 5, angry_bull 1, no Old Stump.  v0.5.32: Charred Glade (8-10) branches north from Whisperwood Camp.  v0.5.36: hidden zones Sunlit Hollow and Canopy Sanctum (no connections; entered from landmarks).  v0.5.37: Solhaven (Lv 10+) east of Dirt Cave; the town shows as Sunfield (id meadow_town).",
   "columns": [
     "id",
     "name",
@@ -97,9 +97,9 @@
       "order": 6,
       "level_range": "5-10",
       "monster_ids": "wisp, thornling, moss_lurker",
-      "spawn_counts": "wisp 12, thornling 6, moss_lurker 5",
+      "spawn_counts": "wisp 12, thornling 6, moss_lurker 6",
       "connections": "south: meadow_east; east: whisperwood_camp",
-      "notes": "v0.3.0: misty forest north of Meadow East. Wren’s camp at the edge. Forest floor (Wisps at the entrance, Thornlings, Mire Toads in the bog), canopy in tiers (Moss Lurkers, Wisps), and the Hollow past the bog (Hollow Stag). Opens with Mist on the North Road. v0.5.29: the east exit past the bog leads to Whisperwood Camp. v0.5.63: the bog and the Mire Toads moved to the Veil Glade; the floor runs dry to the camp exit. Thornlings: 1 at the entrance, 2 on the upper tier by the Moss Lurkers, 3 at the east end; +3 Wisps (entrance, camp exit); a new rope in the middle. v0.5.34: Thornlings and Toads were spread along the whole floor and bog; the Hollow Stag moved to its own room off the camp."
+      "notes": "v0.5.99: 153 tiles (the old Hollow dead end past the east portal is cut); a sixth Moss Lurker and a Wisp on two empty boughs; oaks out from under the boughs. v0.3.0: misty forest north of Meadow East. Wren’s camp at the edge. Forest floor (Wisps at the entrance, Thornlings, Mire Toads in the bog), canopy in tiers (Moss Lurkers, Wisps), and the Hollow past the bog (Hollow Stag). Opens with Mist on the North Road. v0.5.29: the east exit past the bog leads to Whisperwood Camp. v0.5.63: the bog and the Mire Toads moved to the Veil Glade; the floor runs dry to the camp exit. Thornlings: 1 at the entrance, 2 on the upper tier by the Moss Lurkers, 3 at the east end; +3 Wisps (entrance, camp exit); a new rope in the middle. v0.5.34: Thornlings and Toads were spread along the whole floor and bog; the Hollow Stag moved to its own room off the camp."
     },
     {
       "id": "whisperwood_camp",
@@ -152,9 +152,9 @@
       "order": 11,
       "level_range": "8-10",
       "monster_ids": "frost_moth, wraith",
-      "spawn_counts": "frost_moth 6, wraith 2",
+      "spawn_counts": "frost_moth 9, wraith 2",
       "connections": "west: shrine_camp",
-      "notes": "v0.5.74: no Wraiths until The Cold Altar is relit (then 3 ambush Wraiths, and the normal ones haunt it). v0.5.63: no Old Stumps, fewer Wraiths; reached from the Alder Chapel. v0.5.39: (was the Meadow Shrine) an old mossy shrine east of the Veil Glade. Lv 8 Frost Moths drift in the mist, Wraiths haunt the shrine steps, and one or two Old Stumps stand in the clearing. Wood, Fiber and Dust; Rune Stone and Soul Shard from Wraiths."
+      "notes": "v0.5.99: 72 tiles (was 96; the far east bough is cut), 9 Frost Moths, lamps around the altar. v0.5.74: no Wraiths until The Cold Altar is relit (then 3 ambush Wraiths, and the normal ones haunt it). v0.5.63: no Old Stumps, fewer Wraiths; reached from the Alder Chapel. v0.5.39: (was the Meadow Shrine) an old mossy shrine east of the Veil Glade. Lv 8 Frost Moths drift in the mist, Wraiths haunt the shrine steps, and one or two Old Stumps stand in the clearing. Wood, Fiber and Dust; Rune Stone and Soul Shard from Wraiths."
     },
     {
       "id": "stag_hollow",
@@ -207,9 +207,9 @@
       "order": 7,
       "level_range": "11-12",
       "monster_ids": "sun_ram, ridge_hawk",
-      "spawn_counts": "sun_ram 5, ridge_hawk 5",
+      "spawn_counts": "sun_ram 8, ridge_hawk 8",
       "connections": "west: pilgrims_road; east: windcrest_ruins",
-      "notes": "v0.5.38: a breezy limestone ridge, three tiers of ledges and ladders, ruins on the overlooks. Crag Rams and Ridge Hawks. A hidden Overlook Arch on the high overlook opens the Weeping Grotto. v0.5.100: the far east end opens to Windcrest Ruins."
+      "notes": "v0.5.38: a breezy limestone ridge, three tiers of ledges and ladders, ruins on the overlooks. Crag Rams and Ridge Hawks. A hidden Overlook Arch on the high overlook opens the Weeping Grotto. v0.5.101 (#274): +3 Crag Rams and +3 Ridge Hawks (8 each) for the bigger hunts; Torin's stranded supply cart stands on the flat ground mid-ridge until Hides for the Forge is done. v0.5.100: the far east end opens to Windcrest Ruins."
     },
     {
       "id": "weeping_grotto",

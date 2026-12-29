@@ -89,24 +89,31 @@ describe("v0.5.44 quests and forge", () => {
   const welcomed = () => {
     const { p } = freshHero();
     p.level = 11;
-    for (const l of ['ql_sol_welcome', 'ql_sol_bounty', 'ql_sol_forge', 'ql_sol_reagent', 'ql_sol_cloaks', 'ql_sol_lamps', 'ql_sol_embers']) // the side quests come first on each NPC
+    for (const l of ['ql_sol_welcome', 'ql_sol_reagent', 'ql_sol_cloaks']) // the side quests come first on each NPC
       p.questLog = { ...p.questLog, [l]: { step: 9, done: true } };
     return p;
   };
-  it('the arc runs Kestrel, then Torin and Lyra', () => {
+  it('v0.5.101: Torin and Lyra open at Lv 11 after the welcome; Hides for the Forge clears the ridge, finds the cart, opens the forge', () => {
     const p = welcomed();
+    p.level = 10;
     Q.offerAll(p, true);
-    expect(Q.state(p, 'ql_pa_road').step).toBe(1);
     for (const l of ['ql_pa_hides', 'ql_pa_hawks']) expect(Q.state(p, l).step, l).toBe(0);
-    talk(p, 'kestrel');
-    for (let i = 0; i < 8; i++) Q.onKill(p, 'sun_ram');
-    talk(p, 'kestrel');
-    expect(Q.isDone(p, 'ql_pa_road')).toBe(true);
+    p.level = 11;
     Q.offerAll(p, true);
-    talk(p, 'torin'); P.addItem(p, 'clean_wool', 10); P.addItem(p, 'tanning_scrap', 6); talk(p, 'torin');
-    expect(Q.isDone(p, 'ql_pa_hides')).toBe(true);
+    talk(p, 'torin');
+    expect(Q.state(p, 'ql_pa_hides').step).toBe(2);
+    for (let i = 0; i < 25; i++) { Q.onKill(p, 'sun_ram'); Q.onKill(p, 'ridge_hawk'); }
+    expect(Q.state(p, 'ql_pa_hides').step).toBe(3); // the hunt moves on by itself
+    expect(Q.currentObjectives(p).find((o) => o.line === 'ql_pa_hides')?.hint).toBe('On Cairn Ridge');
+    talk(p, 'torin'); // only "not yet"
+    expect(Q.state(p, 'ql_pa_hides').step).toBe(3);
+    Q.onInspect(p, 'supply_cart');
+    expect(Q.markerFor(p, 'torin')).toBe('?');
+    talk(p, 'torin');
+    expect(Q.isDone(p, 'ql_pa_hides') && F.forgeOpen(p) && F.freeForge(p)).toBe(true);
+    expect(p.inventory.metal_scrap).toBe(4);
     talk(p, 'lyra');
-    for (let i = 0; i < 8; i++) Q.onKill(p, 'ridge_hawk');
+    for (let i = 0; i < 20; i++) Q.onKill(p, 'ridge_hawk');
     talk(p, 'lyra');
     expect(Q.isDone(p, 'ql_pa_hawks')).toBe(true);
   });
@@ -125,7 +132,7 @@ describe("v0.5.44 quests and forge", () => {
   });
   it('Torin forges the gear only after Hides for the Forge, for materials and copper, at its level', () => {
     const p = welcomed();
-    expect(F.RECIPES.map((r) => r.itemId)).toEqual(['sunstone_blade', 'sunstone_vest', 'amber_charm']);
+    expect(F.RECIPES.map((r) => r.itemId)).toEqual(['sunstone_blade', 'ramshorn_staff', 'sunstone_vest', 'amber_charm']);
     for (const r of F.RECIPES) { expect(DB.gear[r.itemId], r.itemId).toBeTruthy(); for (const [m] of r.mats) expect(DB.items[m], m).toBeTruthy(); }
     expect(F.craft(p, 'forge_sunstone_blade')).toMatch(/not shown/);
     p.questLog = { ...p.questLog, ql_pa_hides: { step: 2, done: true } };
@@ -137,11 +144,17 @@ describe("v0.5.44 quests and forge", () => {
     expect(p.coins).toBe(500 - F.RECIPES[0].copper);
     p.level = 11;
     expect(F.craft(p, 'forge_amber_charm')).toMatch(/level 12/);
+    F.grantFreeForge(p); p.coins = 0; // v0.5.101: the first piece after Hides for the Forge is free, once
+    expect(F.craft(p, 'forge_amber_charm')).toMatch(/level 12/);
+    expect(F.craft(p, 'forge_ramshorn_staff')).toBeNull();
+    expect(F.freeForge(p)).toBe(false);
+    expect(F.craft(p, 'forge_ramshorn_staff')).toMatch(/Copper/);
   });
   it('The forged gear sits above the Lv 9-10 gear, conservatively', () => {
     expect(DB.gear.sunstone_blade.weapon_damage).toBeGreaterThan(DB.gear.steel_sword.weapon_damage);
     expect(DB.gear.sunstone_blade.weapon_damage).toBeLessThanOrEqual(DB.gear.staghorn_blade.weapon_damage + 2);
     expect(DB.gear.sunstone_vest.defense).toBeGreaterThan(DB.gear.moss_woven_mantle.defense);
     expect(DB.gear.sunstone_vest.defense).toBeLessThanOrEqual(7);
+    expect(DB.gear.ramshorn_staff.magic_attack ?? 0).toBeGreaterThan(DB.gear.briar_staff.magic_attack ?? 0); // v0.5.101
   });
 });

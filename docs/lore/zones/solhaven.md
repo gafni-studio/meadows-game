@@ -20,7 +20,7 @@ The first large city, reached east through the [Dirt Cave](dirt-cave.md) once th
 - [Elder Orion](../npcs/elder-orion.md): Council Elder, keeper of the old stories and of the chapel records.
 - [Master Torin](../npcs/master-torin.md): master smith.
 - [Lyra](../npcs/lyra.md): apothecary and arcane merchant.
-- [Captain Kestrel](../npcs/captain-kestrel.md): gatewarden, bounty captain, travel contact.
+- [Captain Kestrel](../npcs/captain-kestrel.md): gatewarden and travel contact; a rack of fleece cloaks stands by the gate once [Cloaks for the Pass](../quests/cloaks-for-the-pass.md) is done.
 - [Keeper Tomas](../npcs/keeper-tomas.md): retired beacon watchman; waits at the foot of the east stairs until he goes back up to the Watchman's Shelter.
 - Billy's cousin (approved, not yet built). **Open:** which resident.
 - No creatures.
@@ -33,4 +33,4 @@ The first large city, reached east through the [Dirt Cave](dirt-cave.md) once th
 | A rooftop lantern with old offerings. | **Open:** who leaves them. |
 
 ## Related
-[Dirt Cave](dirt-cave.md) · [Pilgrim's Road](pilgrims-road.md) · [Welcome to Solhaven](../quests/welcome-to-solhaven.md) · [The Nook Above the Roofs](../quests/the-nook-above-the-roofs.md) · [Gate-Ready](../quests/gate-ready.md) · [Torin's Forge Order](../quests/torins-forge-order.md) · [Burrs in the Fleece](../quests/burrs-in-the-fleece.md) · [Cloaks for the Pass](../quests/cloaks-for-the-pass.md) · [Straps for the Bellows](../quests/straps-for-the-bellows.md) · [The Herb Ledges](../quests/the-herb-ledges.md)
+[Dirt Cave](dirt-cave.md) · [Pilgrim's Road](pilgrims-road.md) · [Welcome to Solhaven](../quests/welcome-to-solhaven.md) · [The Nook Above the Roofs](../quests/the-nook-above-the-roofs.md) · [Burrs in the Fleece](../quests/burrs-in-the-fleece.md) · [Cloaks for the Pass](../quests/cloaks-for-the-pass.md) · [Hides for the Forge](../quests/hides-for-the-forge.md)
