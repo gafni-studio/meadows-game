@@ -24,6 +24,11 @@
  * affixes; buffs are cast at t=0 and last the whole fight (Mana Shield is still a finite layer); Thorn Volley counts all
  * 3 thorns; burns are 35% of the hit over the burn time in 0.5 s ticks, a new burn replaces the old one (applyBurn);
  * Soul Drain heals 15% / restores 6% MP of its hit (siphon); impact delays are ignored.
+ * Weapons (issue #218): the weapon is per build (a variant may override it). Default = the basic tier (Wooden Sword for
+ * Warrior + Hybrid, Oak Wand for the Magician); section 1e re-runs every spread with its build's `tierWeapon`. A
+ * variant whose weapon it cannot equip (min stat) is an error, not a warning.
+ * Equal exposure (issue #218): every scenario also gets a survival run where all builds take every Stag swing
+ * (fraction 1.0, same 50% dodge), with and without Dews, so toughness compares without the ranged discount (section 1f).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -76,23 +81,34 @@ const BUFF_COMBOS: string[][] = [
 ];
 
 type StatKey = 'STR' | 'INT' | 'AGI' | 'SPI';
-interface Variant { name: string; kind: 'all-in' | 'balanced' | 'defensive'; stats: Partial<Record<StatKey, number>> }
-/** `path` = the skills this build is meant to use; section 3 compares skills only within it. */
-interface Build { name: string; stance: Stance; buffs: string[]; path: string[]; gear: string[]; variants: Variant[] }
+/** `weapon` overrides the build's weapon for this spread (issue #218: the Rusty Dagger AGI Warrior). */
+interface Variant { name: string; kind: 'all-in' | 'balanced' | 'defensive'; stats: Partial<Record<StatKey, number>>; weapon?: string }
+/**
+ * `path` = the skills this build is meant to use; section 3 compares skills only within it.
+ * issue #218: `weapon` = the default (basic-tier) weapon, `tierWeapon` = the higher-tier weapon section 1e compares it
+ * with, `armor` = the other five slots (unchanged between the two).
+ */
+interface Build { name: string; stance: Stance; buffs: string[]; path: string[]; weapon: string; tierWeapon: string; armor: string[]; variants: Variant[] }
 /** issue #216: melee = every swing, ranged = RANGED_HIT_FRACTION, mixed = per action (bolt = ranged, else melee). */
 type Stance = 'melee' | 'ranged' | 'mixed';
 // Stat points at Lv 10 = player_points_per_level x level (30). Each variant must spend them all (checked below).
 const BUILDS: Build[] = [
   { name: 'Warrior', stance: 'melee', buffs: ['rage', 'dig_in'], path: WARRIOR_SKILLS,
-    gear: ['sunstone_blade', 'hide_cap', 'sunstone_vest', 'hide_pants', 'hide_gloves', 'hide_boots'],
+    weapon: 'wooden_sword', tierWeapon: 'sunstone_blade',
+    armor: ['hide_cap', 'sunstone_vest', 'hide_pants', 'hide_gloves', 'hide_boots'],
     variants: [
       { name: 'STR 30', kind: 'all-in', stats: { STR: 30 } },
       { name: 'STR 22 / SPI 8', kind: 'balanced', stats: { STR: 22, SPI: 8 } },
       { name: 'STR 18 / AGI 12', kind: 'defensive', stats: { STR: 18, AGI: 12 } },
       { name: 'STR 15 / AGI 10 / SPI 5', kind: 'defensive', stats: { STR: 15, AGI: 10, SPI: 5 } },
+      // issue #218: AGI-heavy spreads; STR stays >= the Sunstone Blade's STR 9 so section 1e can run them too
+      { name: 'STR 15 / AGI 15', kind: 'defensive', stats: { STR: 15, AGI: 15 } },
+      { name: 'STR 12 / AGI 18', kind: 'defensive', stats: { STR: 12, AGI: 18 } },
+      { name: 'STR 12 / AGI 18 dagger', kind: 'defensive', stats: { STR: 12, AGI: 18 }, weapon: 'rusty_dagger' },
     ] },
   { name: 'Magician', stance: 'ranged', buffs: ['mana_shield', 'spirit_flow'], path: MAGE_SKILLS,
-    gear: ['briar_staff', 'linen_cap', 'linen_vest', 'linen_pants', 'linen_gloves', 'linen_boots'],
+    weapon: 'oak_wand', tierWeapon: 'briar_staff',
+    armor: ['linen_cap', 'linen_vest', 'linen_pants', 'linen_gloves', 'linen_boots'],
     variants: [
       { name: 'INT 30', kind: 'all-in', stats: { INT: 30 } },
       { name: 'INT 20 / SPI 10', kind: 'balanced', stats: { INT: 20, SPI: 10 } },
@@ -100,7 +116,8 @@ const BUILDS: Build[] = [
       { name: 'INT 15 / STR 10 / AGI 5', kind: 'defensive', stats: { INT: 15, STR: 10, AGI: 5 } },
     ] },
   { name: 'Hybrid', stance: 'mixed', buffs: ['rage', 'dig_in', 'mana_shield', 'spirit_flow'], path: ALL_SKILLS,
-    gear: ['magic_sword', 'hide_cap', 'sunstone_vest', 'linen_pants', 'hide_gloves', 'linen_boots'],
+    weapon: 'wooden_sword', tierWeapon: 'magic_sword',
+    armor: ['hide_cap', 'sunstone_vest', 'linen_pants', 'hide_gloves', 'linen_boots'],
     variants: [
       { name: 'STR 20 / INT 10', kind: 'all-in', stats: { STR: 20, INT: 10 } },
       { name: 'STR 15 / INT 15', kind: 'balanced', stats: { STR: 15, INT: 15 } },
@@ -109,6 +126,8 @@ const BUILDS: Build[] = [
       { name: 'INT 20 / STR 10', kind: 'all-in', stats: { INT: 20, STR: 10 } },
     ] },
 ];
+/** issue #218: other Warrior blades, replayed in section 1e next to the Sunstone Blade for scale. */
+const WARRIOR_REF_WEAPONS = ['greatsword', 'staghorn_blade', 'steel_sword'];
 // ───────────────────────────────────────────────────────────────────────────────────────
 const T0 = Date.now();
 
@@ -165,12 +184,15 @@ function quad(fn: () => number, critPct = 0, drawsBeforeCrit = 1): number {
   } finally { Math.random = orig; }
 }
 
-function makePlayer(b: Build, v: Variant): PlayerData {
+const weaponOf = (b: Build, v: Variant) => v.weapon ?? b.weapon;
+/** actions() cache key: build, spread and weapon (the same spread runs with more than one weapon). */
+const keyOf = (b: Build, v: Variant, weapon = weaponOf(b, v)) => `${b.name}|${v.name}|${weapon}`;
+function makePlayer(b: Build, v: Variant, weapon = weaponOf(b, v)): PlayerData {
   const p = P.newPlayer();
   p.level = LEVEL;
   p.equipment = {}; p.gearItems = {};
   for (const k of ['STR', 'INT', 'AGI', 'SPI'] as const) p.stats[k] = v.stats[k] ?? 0;
-  for (const id of b.gear) {
+  for (const id of [weapon, ...b.armor]) {
     const g = makeGear(id, { mode: 'mid', magic: false });
     p.gearItems[g.uid] = g;
     p.equipment[DB.gear[id].slot as EquipSlot] = g.uid;
@@ -325,34 +347,46 @@ function fight(p: PlayerData, key: string, buffs: string[], order: string[], bos
 
 // ── scenario matrix ──
 interface Row {
-  build: string; spread: string; kind: string; buffs: string[]; rotation: string; order: string[];
+  build: string; spread: string; kind: string; weapon: string; buffs: string[]; rotation: string; order: string[];
   hp: number; mp: number; def: number; hitsSurvived: number; exposure: number; takenPerS: number;
   /** time to die vs an unkillable Stag: with the Dews (Infinity = alive at SURVIVE_CAP_S), and with none */
   surviveS: number; surviveNoPotS: number; surviveHpPots: number; surviveMpPots: number;
+  /** issue #218: the same survival runs at equal exposure (every swing, fraction 1.0) */
+  surviveEqS: number; surviveEqNoPotS: number;
   ttkNormal: number; ttkHalf: number; deathS: number; hpPots: number; mpPots: number; dmgBy: Record<string, number>; rageBy: Record<string, number>; casts: Record<string, number>;
 }
 const pts = f('player_points_per_level') * LEVEL;
 const rotations = [...SPAM.map((id) => ({ name: `spam ${id}`, order: [id] })), ...MIXES];
 const combosOf = (b: Build) => BUFF_COMBOS.filter((c) => c.every((x) => b.buffs.includes(x)));
-function scenario(b: Build, v: Variant, p: PlayerData, key: string, buffs: string[], r: { name: string; order: string[] }): Row {
+function scenario(b: Build, v: Variant, weapon: string, p: PlayerData, key: string, buffs: string[], r: { name: string; order: string[] }): Row {
   const inc = incoming(p, buffs);
   const opt: FightOpt = { stance: b.stance };
   const [n, h] = HP_CASES.map((c) => fight(p, key, buffs, r.order, stag.hp * c.mul, inc, opt));
   const s = fight(p, key, buffs, r.order, Infinity, inc, opt);
   const s0 = fight(p, key, buffs, r.order, Infinity, inc, { ...opt, dews: { hp: 0, mp: 0 } });
-  return { build: b.name, spread: v.name, kind: v.kind, buffs, rotation: r.name, order: r.order, hp: P.maxHp(p), mp: P.maxMp(p), def: P.defense(p),
+  const e = fight(p, key, buffs, r.order, Infinity, inc, { ...opt, fraction: 1 });
+  const e0 = fight(p, key, buffs, r.order, Infinity, inc, { ...opt, fraction: 1, dews: { hp: 0, mp: 0 } });
+  return { build: b.name, spread: v.name, kind: v.kind, weapon, buffs, rotation: r.name, order: r.order, hp: P.maxHp(p), mp: P.maxMp(p), def: P.defense(p),
     hitsSurvived: inc.hits, exposure: n.exposure, takenPerS: (inc.perSwing * n.exposure * 1000) / STAG_SWING_MS,
-    surviveS: s.deathS, surviveNoPotS: s0.deathS, surviveHpPots: s.hpPots, surviveMpPots: s.mpPots,
+    surviveS: s.deathS, surviveNoPotS: s0.deathS, surviveHpPots: s.hpPots, surviveMpPots: s.mpPots, surviveEqS: e.deathS, surviveEqNoPotS: e0.deathS,
     ttkNormal: n.ttk, ttkHalf: h.ttk, deathS: n.deathS, hpPots: n.hpPots, mpPots: n.mpPots, dmgBy: n.dmgBy, rageBy: n.rageBy, casts: n.casts };
+}
+/** Every buff combo x rotation for one spread + weapon. issue #218: a weapon the spread cannot equip is an error. */
+function runSpread(b: Build, v: Variant, weapon: string): Row[] {
+  const p = makePlayer(b, v, weapon);
+  const cw = P.canEquip(p, weapon);
+  if (!cw.ok) throw new Error(`${b.name} / ${v.name}: cannot equip ${weapon} (${cw.reason})`);
+  for (const id of b.armor) { const c = P.canEquip(p, id); if (!c.ok) console.log(`! ${b.name} / ${v.name}: ${id} ${c.reason}`); }
+  const out: Row[] = [];
+  for (const buffs of combosOf(b)) for (const r of rotations) out.push(scenario(b, v, weapon, p, keyOf(b, v, weapon), buffs, r));
+  return out;
 }
 const rows: Row[] = [];
 for (const b of BUILDS) {
   for (const v of b.variants) {
     const spent = Object.values(v.stats).reduce((a, n) => a + (n ?? 0), 0);
     if (spent !== pts) throw new Error(`${b.name} / ${v.name} spends ${spent} points, expected ${pts}`);
-    const p = makePlayer(b, v);
-    for (const id of b.gear) { const c = P.canEquip(p, id); if (!c.ok) console.log(`! ${b.name} / ${v.name}: ${id} ${c.reason}`); }
-    for (const buffs of combosOf(b)) for (const r of rotations) rows.push(scenario(b, v, p, `${b.name}|${v.name}`, buffs, r));
+    rows.push(...runSpread(b, v, weaponOf(b, v)));
   }
 }
 
@@ -383,10 +417,12 @@ console.log(`            shared cooldown ${POTION_CD_MS} ms (ASSUME.potionCooldo
 console.log(`            MP Dew when MP < the next wanted skill's cost; a type stops when it runs out`);
 console.log(`  exposure  RANGED_HIT_FRACTION = ${RANGED_HIT_FRACTION}${process.env.RANGED_HIT_FRACTION ? ' (env)' : ' (default; env RANGED_HIT_FRACTION=0.5 npm run balance)'}: melee takes every Stag swing, ranged ${expTxt(RANGED_HIT_FRACTION)} of them;`);
 console.log(`            ${BUILDS.map((b) => `${b.name} ${b.stance}`).join(', ')} (mixed: after a bolt at range, after anything else in melee)`);
+console.log(`  weapons   ${BUILDS.map((b) => `${b.name} ${b.weapon}`).join(', ')} (basic tier; per-spread override shown in its name); section 1e: ${BUILDS.map((b) => `${b.name} ${b.tierWeapon}`).join(', ')}`);
 console.log(`  dodge     ${DODGE_PCT}% of the Stag's landed hits are dodged; Stag swings every ${STAG_SWING_MS} ms (expected damage per swing)`);
 console.log(`  recovery  Power Strike = attack interval, bolts ${BOLT_RECOVERY_MS} ms, strikes ${STRIKE_RECOVERY_MS} ms, basics = 3-hit chain (chainRecoveryMs); buffs 0 ms`);
 console.log(`  cooldowns Sk.cooldownOf x ${TWO_HAND_CD_MUL} on a two-hander; affinity ${JSON.stringify(AFFINITY[BOSS_ID] ?? 'none')}; buffs cast at t=0, last the fight`);
-console.log(`  survival  'die s' = time to die vs a Stag that never dies, with the Dews (>${SURVIVE_CAP_S} = still alive at the cap); 'no-dew s' = same with none`);
+console.log(`  survival  'die s' = time to die vs a Stag that never dies, with the Dews (>${SURVIVE_CAP_S} = still alive at the cap); 'no-dew s' = same with none;`);
+console.log(`            'eq' = the same at equal exposure (every build takes every swing, fraction 1.0)`);
 console.log(`  outliers  flagged when ${OUTLIER_PCT}% or more from the peer median\n`);
 
 // ── 1. builds and spreads, each at its best buffs + rotation ──
@@ -447,8 +483,9 @@ for (const name of ['Warrior', 'Magician', 'Hybrid']) {
   const b = BUILDS.find((x) => x.name === name)!;
   const cells = FRACTION_SWEEP.map((fr) => {
     const ds = bests.filter((r) => r.build === name).map((r) => {
-      const p = makePlayer(b, b.variants.find((v) => v.name === r.spread)!);
-      return survN(fight(p, bkey(r), r.buffs, r.order, Infinity, incoming(p, r.buffs), { stance: b.stance, fraction: fr }).deathS);
+      const v = b.variants.find((x) => x.name === r.spread)!;
+      const p = makePlayer(b, v);
+      return survN(fight(p, keyOf(b, v), r.buffs, r.order, Infinity, incoming(p, r.buffs), { stance: b.stance, fraction: fr }).deathS);
     });
     return `${fr}: ${survTxt(median(ds) >= SURVIVE_CAP_S ? Infinity : median(ds))} s`;
   });
@@ -497,6 +534,62 @@ for (const name of ['Warrior', 'Magician', 'Hybrid']) {
   console.log(`\n'vs Mage best' = DPS relative to the Magician's fastest scenario (+ = more DPS). Dews used = kill fight, out of ${DEWS.hp} HP + ${DEWS.mp} MP.`);
 }
 
+// ── 1e. gear tier: basic weapon vs each build's current weapon (issue #218) ──
+const tierRows: Row[] = [];
+{
+  const gearTxt = (w: string) => { const g = DB.gear[w]; return `${g.weapon_damage}${g.magic_attack ? `/m${g.magic_attack}` : ''} x${g.stat_multiplier}${isTwoHanded(w) ? ' 2H' : ''}`; };
+  const fastestPerSpread = (rs: Row[]) => { const m = new Map<string, Row>(); for (const r of [...rs].sort(byTtk)) if (!m.has(r.spread)) m.set(r.spread, r); return [...m.values()]; };
+  console.log(`\n=== 1e. Gear tier: basic weapon vs current weapon (same spreads and armor; each spread at its fastest buffs + rotation per weapon) ===`);
+  console.log(`${pad('build', 9)} ${pad('weapon', 21)} ${pad('dmg', 12)} ${pad('kill s', 7)} ${pad('dps', 6)} ${pad('vs basic', 9)} ${pad('Dews used', 15)} ${pad('lives?', 9)} ${pad('die s', 6)} ${pad('no-dew s', 9)} ${pad('eq die s', 9)} ${pad('eq no-dew', 10)} ${pad('med kill', 9)} best spread, buffs, rotation ('med kill' = median over the spreads without a weapon override)`);
+  const tops: Record<string, Record<string, Row>> = {};
+  for (const b of BUILDS) {
+    const vs = b.variants.filter((v) => !v.weapon);
+    const weapons = [b.weapon, b.tierWeapon, ...(b.name === 'Warrior' ? WARRIOR_REF_WEAPONS : [])];
+    tops[b.name] = {};
+    let basicDps = NaN;
+    for (const w of weapons) {
+      let rs: Row[];
+      if (w === b.weapon) rs = rows.filter((r) => r.build === b.name && r.weapon === w && vs.some((v) => v.name === r.spread));
+      else { rs = vs.flatMap((v) => runSpread(b, v, w)); tierRows.push(...rs); }
+      const per = fastestPerSpread(rs);
+      const top = [...per].sort(byTtk)[0];
+      tops[b.name][w] = top;
+      if (w === b.weapon) basicDps = dpsOf(top);
+      const ref = WARRIOR_REF_WEAPONS.includes(w) ? ' (ref)' : '';
+      console.log(`${pad(b.name, 9)} ${pad(w + ref, 21)} ${pad(gearTxt(w), 12)} ${pad(num(top.ttkNormal), 7)} ${pad(num(dpsOf(top), 0), 6)} ${pad(w === b.weapon ? '-' : rel(dpsOf(top), basicDps), 9)} ${pad(dewTxt(top.hpPots, top.mpPots), 15)} ${pad(livesTxt(top), 9)} ${pad(survTxt(top.surviveS), 6)} ${pad(survTxt(top.surviveNoPotS), 9)} ${pad(survTxt(top.surviveEqS), 9)} ${pad(survTxt(top.surviveEqNoPotS), 10)} ${pad(num(median(per.map((r) => r.ttkNormal))), 9)} ${top.spread}, ${top.buffs.join('+') || 'none'}, ${top.rotation}`);
+    }
+  }
+  // Is the Sunstone Blade (one-handed) out of line with the other blades?
+  const W = tops.Warrior, M = tops.Magician;
+  const sun = dpsOf(W.sunstone_blade);
+  console.log(`\nSunstone Blade (1H) ${num(sun, 0)} dps vs ${WARRIOR_REF_WEAPONS.map((w) => `${w}${isTwoHanded(w) ? ' (2H)' : ''} ${num(dpsOf(W[w]), 0)} (Sunstone ${rel(sun, dpsOf(W[w]))})`).join(', ')}; Wooden Sword ${num(dpsOf(W.wooden_sword), 0)}.`);
+  for (const w of WARRIOR_REF_WEAPONS) if (isTwoHanded(w) && sun >= dpsOf(W[w])) flag(`gear    Warrior: one-handed sunstone_blade (${num(sun, 0)} dps) matches or beats two-handed ${w} (${num(dpsOf(W[w]), 0)} dps)`);
+  // How much of the Warrior's lead over the Magician the blade buys (best spread of each, DPS).
+  const wT = dpsOf(W.sunstone_blade), wB = dpsOf(W.wooden_sword), mT = dpsOf(M.briar_staff), mB = dpsOf(M.oak_wand);
+  const lead = wT - mT, blade = wT - wB;
+  console.log(`Warrior lead over the Magician (best spreads, DPS):`);
+  console.log(`  current weapons  Warrior + Sunstone ${num(wT, 0)} vs Magician + Briar Staff ${num(mT, 0)}: lead ${num(lead, 0)} dps (${rel(wT, mT)})`);
+  console.log(`  blade's part     Sunstone vs Wooden Sword adds ${num(blade, 0)} dps = ${num((blade / lead) * 100, 0)}% of that lead; Warrior + Wooden Sword vs Magician + Briar Staff: ${rel(wB, mT)}`);
+  console.log(`  basic weapons    Warrior + Wooden Sword ${num(wB, 0)} vs Magician + Oak Wand ${num(mB, 0)}: lead ${num(wB - mB, 0)} dps (${rel(wB, mB)})`);
+}
+
+// ── 1f. equal exposure: every build takes every Stag swing (issue #218) ──
+{
+  console.log(`\n=== 1f. Survival at equal exposure (fraction 1.0 for every build, ${DODGE_PCT}% dodge; basic weapons; each spread at its fastest buffs + rotation) ===`);
+  console.log(`${pad('build | spread', 42)} ${pad('dps', 5)} ${pad('Dews used', 15)} ${pad('expo', 5)} ${pad('die s', 6)} ${pad('no-dew s', 9)} ${pad('eq die s', 9)} ${pad('eq no-dew', 10)} ${pad('HP', 4)} ${pad('DEF', 4)} toughest buffs at eq (same rotation): die / no-dew`);
+  console.log(`${pad('', 42)} ${pad('', 5)} ${pad('(kill fight)', 15)} ${pad('(normal exposure)', 21)} ${pad('(every swing)', 20)}`);
+  for (const r of bests) {
+    const alt = rows.filter((x) => bkey(x) === bkey(r) && x.rotation === r.rotation)
+      .sort((a, z) => survN(z.surviveEqNoPotS) - survN(a.surviveEqNoPotS) || survN(z.surviveEqS) - survN(a.surviveEqS))[0];
+    console.log(`${pad(bkey(r), 42)} ${pad(num(dpsOf(r), 0), 5)} ${pad(dewTxt(r.hpPots, r.mpPots), 15)} ${pad(expTxt(r.exposure), 5)} ${pad(survTxt(r.surviveS), 6)} ${pad(survTxt(r.surviveNoPotS), 9)} ${pad(survTxt(r.surviveEqS), 9)} ${pad(survTxt(r.surviveEqNoPotS), 10)} ${pad(r.hp, 4)} ${pad(r.def, 4)} ${alt.buffs.join('+') || 'none'}: ${survTxt(alt.surviveEqS)} / ${survTxt(alt.surviveEqNoPotS)} s`);
+  }
+  const eq = BUILDS.map((b) => { const own = bests.filter((r) => r.build === b.name);
+    return { b, d: median(own.map((r) => survN(r.surviveEqS))), n: median(own.map((r) => survN(r.surviveEqNoPotS))), dps: median(own.map(dpsOf)) }; });
+  console.log(`Per build (median of its spreads): ${eq.map((x) => `${x.b.name} eq die ${survTxt(x.d >= SURVIVE_CAP_S ? Infinity : x.d)} s / no-dew ${num(x.n, 0)} s at ${num(x.dps, 0)} dps`).join('; ')}`);
+  const w = eq.find((x) => x.b.name === 'Warrior')!, m = eq.find((x) => x.b.name === 'Magician')!;
+  console.log(`At equal exposure the Warrior survives ${num(w.n / m.n, 2)}x as long as the Magician without Dews (${num(w.d / m.d, 2)}x with Dews) and deals ${num(w.dps / m.dps, 2)}x the DPS.`);
+}
+
 // ── 2. +1 point of each attribute ──
 console.log('\n=== 2. Value of +1 point (every spread at its best buffs; best rotation re-picked; mean over the build\'s spreads) ===');
 console.log(`${pad('build', 10)} ${pad('stat', 7)} ${pad('+HP', 5)} ${pad('+MP', 5)} ${pad('+DEF', 5)} ${pad('kill time', 10)} ${pad('survive (no Dews)', 18)} (negative kill = faster; survival is relative, so exposure cancels out)`);
@@ -508,7 +601,7 @@ for (const b of BUILDS) {
       const r0 = best.get(`${b.name} | ${v.name}`)!;
       const p0 = makePlayer(b, v), p1 = makePlayer(b, { ...v, stats: { ...v.stats, [st]: (v.stats[st] ?? 0) + 1 } });
       const kill = (p: PlayerData, k: string) => Math.min(...rotations.map((r) => fight(p, k, r0.buffs, r.order, stag.hp, incoming(p, r0.buffs), { stance: b.stance }).ttk));
-      ks.push(relN(kill(p1, `+${st}|${b.name}|${v.name}`), kill(p0, `${b.name}|${v.name}`)));
+      ks.push(relN(kill(p1, `+${st}|${keyOf(b, v)}`), kill(p0, keyOf(b, v))));
       ss.push(relN(incoming(p1, r0.buffs).noPotS, incoming(p0, r0.buffs).noPotS));
       dHp.push(P.maxHp(p1) - P.maxHp(p0)); dMp.push(P.maxMp(p1) - P.maxMp(p0)); dDef.push(P.defense(p1) - P.defense(p0));
     }
@@ -536,8 +629,9 @@ console.log('\n=== 3. Skills on each build\'s path: spam each one alone (basic f
 console.log(`${pad('build', 10)} ${pad('skill', 13)} ${pad('dmg', 6)} ${pad('MP', 4)} ${pad('cd ms', 6)} ${pad('rec ms', 7)} ${pad('dmg/MP', 7)} ${pad('kill s', 7)} ${pad('vs med', 8)} ${pad('skill dmg %', 12)} pots H/M`);
 for (const b of BUILDS) {
   const r0 = bests.filter((r) => r.build === b.name).sort(byTtk)[0];
-  const p = makePlayer(b, b.variants.find((v) => v.name === r0.spread)!);
-  const key = `${b.name}|${r0.spread}`;
+  const v0 = b.variants.find((v) => v.name === r0.spread)!;
+  const p = makePlayer(b, v0);
+  const key = keyOf(b, v0);
   const { acts, intervalMs } = actions(p, r0.buffs.includes('rage'), key);
   const spam = rows.filter((r) => bkey(r) === bkey(r0) && r.buffs.join() === r0.buffs.join() && r.rotation.startsWith('spam ') && b.path.includes(r.order[0]));
   const medSp = median(spam.map((r) => r.ttkNormal));
@@ -585,12 +679,14 @@ if (!flags.length) console.log('  none');
 
 // ── CSV of every scenario ──
 const q = (s: string | number) => `"${String(s).replace(/"/g, '""')}"`;
-const header = 'build,spread,kind,stance,buffs,rotation,max_hp,max_mp,defense,hits_survived,exposure,taken_per_s,ttk_normal_s,dps,ttk_half_s,death_s,lives_normal,hp_dews,mp_dews,survive_dews_s,survive_hp_dews,survive_mp_dews,survive_nodew_s';
+const header = 'build,spread,kind,stance,weapon,buffs,rotation,max_hp,max_mp,defense,hits_survived,exposure,taken_per_s,ttk_normal_s,dps,ttk_half_s,death_s,lives_normal,hp_dews,mp_dews,survive_dews_s,survive_hp_dews,survive_mp_dews,survive_nodew_s,survive_eq_dews_s,survive_eq_nodew_s';
 const stanceOf = (name: string) => BUILDS.find((b) => b.name === name)!.stance;
-const csv = [header, ...rows.map((r) => [q(r.build), q(r.spread), r.kind, stanceOf(r.build), r.buffs.join('+') || 'none', q(r.rotation), r.hp, r.mp, r.def, num(r.hitsSurvived, 2),
+const allRows = [...rows, ...tierRows]; // issue #218: section 1e's tier-weapon runs too (see the weapon column)
+const fin = (x: number) => (Number.isFinite(x) ? num(x, 1) : '');
+const csv = [header, ...allRows.map((r) => [q(r.build), q(r.spread), r.kind, stanceOf(r.build), r.weapon, r.buffs.join('+') || 'none', q(r.rotation), r.hp, r.mp, r.def, num(r.hitsSurvived, 2),
   num(r.exposure, 3), num(r.takenPerS, 2), Number.isFinite(r.ttkNormal) ? num(r.ttkNormal, 1) : '', Number.isFinite(dpsOf(r)) ? num(dpsOf(r), 1) : '', Number.isFinite(r.ttkHalf) ? num(r.ttkHalf, 1) : '',
   Number.isFinite(r.deathS) ? num(r.deathS, 1) : '', r.deathS > r.ttkNormal, r.hpPots, r.mpPots,
-  Number.isFinite(r.surviveS) ? num(r.surviveS, 1) : '', r.surviveHpPots, r.surviveMpPots, Number.isFinite(r.surviveNoPotS) ? num(r.surviveNoPotS, 1) : ''].join(','))].join('\n');
+  Number.isFinite(r.surviveS) ? num(r.surviveS, 1) : '', r.surviveHpPots, r.surviveMpPots, Number.isFinite(r.surviveNoPotS) ? num(r.surviveNoPotS, 1) : '', fin(r.surviveEqS), fin(r.surviveEqNoPotS)].join(','))].join('\n');
 mkdirSync('balance-out', { recursive: true });
 writeFileSync(CSV_PATH, csv + '\n');
-console.log(`\nWrote ${rows.length} scenarios to ${CSV_PATH} in ${((Date.now() - T0) / 1000).toFixed(1)} s`);
+console.log(`\nWrote ${allRows.length} scenarios to ${CSV_PATH} in ${((Date.now() - T0) / 1000).toFixed(1)} s`);
