@@ -255,7 +255,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     // v0.5.53: 96.875 tiles = the ripple run (19 x 512 kit px) + both 96 px caps exactly, so the last water section ends flush with the bank bed (was 98: it stopped ~36 units short and showed a hard edge)
     water: [{ x: 7, w: 96.875, kind: 'river' }],
     platforms: [
-      { x: 5, y: 1.5, w: 3 }, { x: 33, y: 1.5, w: 3 }, // v0.5.98 (#277): the first hop starts at 5 (was 4), clear of the signpost { x: 67, y: 1.5, w: 3 }, { x: 101, y: 1.5, w: 3 },
+      { x: 5, y: 1.5, w: 3 }, { x: 33, y: 1.5, w: 3 }, { x: 67, y: 1.5, w: 3 }, { x: 101, y: 1.5, w: 3 }, // v0.5.98 (#277): the first hop starts at 5 (was 4), clear of the signpost
       { x: 8, y: 3, w: 22 }, { x: 37, y: 3, w: 26 }, { x: 71, y: 3, w: 30 },
       { x: 14, y: 8, w: 18 }, { x: 48, y: 8, w: 20 }, { x: 84, y: 8, w: 20 },
     ],

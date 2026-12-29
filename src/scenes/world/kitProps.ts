@@ -74,7 +74,7 @@ const SOLHAVEN: Prop[] = [
 const PILGRIMS_ROAD: Prop[] = [
   ['signpost', 4.5], ['solhaven_lamp', 7.5], ['pilgrim_waystone', 10.2], ['solhaven_bench', 21], ['solhaven_lamp', 33], ['pilgrim_waystone', 40],
   ['solhaven_lamp', 43.5], ['solhaven_planter', 59], ['pilgrim_waystone', 71], ['solhaven_tree', 79], ['pilgrim_waystone', 93.5], ['solhaven_lamp', 97], ['signpost', 99.5],
-  ['solhaven_lamp', 18.5, 5], ['pilgrim_waystone', 24.5, 5], ['solhaven_lamp', 50, 6], ['solhaven_bench', 64, 6], ['pilgrim_waystone', 58, 10], ['solhaven_lamp', 61, 10],
+  ['solhaven_lamp', 18.5, 5], ['pilgrim_waystone', 24.5, 5], ['solhaven_lamp', 50, 6], ['pilgrim_waystone', 58, 10], ['solhaven_lamp', 61, 10],
   ['solhaven_lamp', 89, 5],
 ];
 /** v0.5.98 (#277): props only (geometry and spawns kept): waystones and the bench reseated on flat steps, the overlook holds just the arch and a lamp, no banner under the east ledge. */
