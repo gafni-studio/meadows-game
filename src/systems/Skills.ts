@@ -111,7 +111,7 @@ export function unlockStatus(p: P.PlayerData, s: SkillDef): { ok: boolean; reaso
   }
   if (Q.skillLockedByQuest(s.id) && !Q.skillQuestDone(p, s.id)) {
     const name = Q.lineName(Q.lineOfSkill(s.id) ?? '');
-    return { ok: false, reason: `Complete ${name} in your journal (J)` };
+    return { ok: false, reason: `Complete ${name} first` /* v0.5.96: no key prompt (#273) */ };
   }
   // v0.5.84: attribute gate (allocated points); also blocks further ranks of a learned skill
   if (s.path_id) { const why = P.gateReason(p, skillGate(s)); return why ? { ok: false, reason: why } : { ok: true }; }

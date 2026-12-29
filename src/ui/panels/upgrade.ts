@@ -15,10 +15,11 @@ const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
 /** A material row: icon, name, have / need. */
 const matRow = (r: { id: string; name: string; have: number; need: number; ok: boolean }): Req => ({ ok: r.ok, name: r.name, have: r.have, need: r.need, icon: iconUrl(r.id) || undefined });
 /** The Copper row, laid out like the material rows: coin in the icon column, the amount on the right where the counts
- *  sit (Silver and Copper coins only for a price of a Silver or more). The wallet sits in the header. */
+ *  sit (Silver and Copper coins only for a price of a Silver or more). The wallet sits in the header.
+ *  v0.5.96 (#273): icon and amount only; the empty name span keeps the amount on the right. */
 const coinRow = (ok: boolean, copper: number): string =>
   `<div class="req coin ${ok ? 'ok' : 'miss'}"><span class="req-mark">${ok ? '✓' : '✗'}</span>`
-  + `<img class="req-ico" src="${iconUrl('copper_coin')}" alt=""><span class="req-name">Copper</span>`
+  + `<img class="req-ico" src="${iconUrl('copper_coin')}" alt="Copper"><span class="req-name"></span>`
   + `<span class="req-n">${copper >= COPPER_PER_SILVER ? priceHtml(copper, iconUrl) : copper}</span></div>`;
 /** One cost box: no title (the box is the cost), the coin row first, then one row per material. */
 const costBox = (head: string, rows: Req[]): string => `<div class="req-box cost">${head}${rows.map((r) => reqRow(r)).join('')}</div>`;
