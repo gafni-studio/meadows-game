@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.97
+- Map polish (issue #276): stepped ground now reads as one solid mass in every kit. Fill and fill caps share one world phase, and caps sit only on exposed sides (per side, so a block at x 0 keeps its right cap and Dirt Cave's cliff has its edge), running the full exposed height with no notch. Raised steps stop their fill on the step below (less overdraw). The ground fades into the Dirt Banks river and Veil Glade bog beds, and the water's end caps fade in. Cairn Ridge draws with the Solhaven kit, exactly like Pilgrim's Road (limestone ledges kept). The unused `sunlit_ridge_kit` files stay in the repo but are no longer loaded. See docs/v0.5.97.md.
+
 ## v0.5.99
 - Forest map polish (issue #278): Whisperwood is 153 tiles (the dead end past the east portal is cut), its oaks moved out from under the boughs, the east stretch has oaks, ferns and stones, and two empty boughs got a Wisp and a sixth Moss Lurker. Veil Glade loses its three low boughs and the oak on the high bough. Briar Trail's bough oaks are small growth. The Forest Shrine is 72 tiles (was 96) with 9 Frost Moths (was 6), one chain at x 56 and lamps, ferns and stones around the Cold Altar. Whisperwood Camp's tent, oaks and mushrooms no longer overlap. See docs/v0.5.99.md.
 

@@ -131,7 +131,7 @@ function ground(scene: WorldScene, p: string, x: number, w: number, line: number
   for (const [a, b] of visible(x + cl, x + w - cr, o.gaps ?? [])) run(scene, `${p}.${mid}`, a, line, b - a, o.topH ?? TOP_H, depth + 0.01, x + cl); // v0.5.5: gaps = river
   if (o.capR) img(scene, `${p}.${kind === 'ground' ? 'ground_cap_right' : 'platform_right'}`, x + w - CAP, line, depth + 0.01);
   if (kind === 'ground') {
-    const fy = line + TOP_H, fb = Math.max(fy, o.fillBottom ?? bottom);
+    const fy = line + TOP_H, fb = Math.min(bottom, Math.max(fy, (o.fillBottom ?? bottom) + BLEND * S)); // past the band of the step below
     const fill = (k: string, fx: number, y0: number, fw: number, y1: number) => {
       if (y1 <= y0 || fw <= 0) return;
       run(scene, k, fx, y0, fw, y1 - y0, depth, 0, fillPhaseY);
