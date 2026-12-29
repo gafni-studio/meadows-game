@@ -37,7 +37,6 @@ import type { JTab } from './panels/journalData';
 import { trackerHtml } from './panels/tracker';
 import * as Farm from '../systems/Farm';
 import { initStreakBadge } from './streakBadge';
-import { paintWard } from './hpWard';
 
 /**
  * DOM overlay UI: HUD, hotbar, toasts, windows and the test console.
@@ -422,7 +421,6 @@ export class Hud {
     };
     const mh = P.maxHp(p), mm = P.maxMp(p), nx = xpToNext(p.level);
     set('#hud .hp', p.hp, mh, `HP ${Math.ceil(Math.max(0, p.hp))} / ${mh}${Game.regenActive ? '  ✚ regen' : ''}`);
-    paintWard($('#hud .hp'), p.hp, mh); // #232: Mana Shield as a blue chunk after the HP fill
     // v0.5.60: class toggle only when the flag flips (it was a DOM write + style invalidation every 50 ms)
     if (this.hudCache.regen !== Game.regenActive) { this.hudCache.regen = Game.regenActive; $('#hud .hp').classList.toggle('regen', Game.regenActive); }
     set('#hud .mp', p.mp, mm, `MP ${Math.floor(p.mp)} / ${mm}`);
