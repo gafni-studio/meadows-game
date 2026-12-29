@@ -15,8 +15,14 @@
  * issue #240: with a wand or staff, basics (wand shots) and Root Lash keep it at range too (balance-sim `fight`).
  * Score = sqrt((DPS / best DPS) x (equal-exposure survival with Dews / best such survival)); survival is capped at
  * SURVIVE_CAP_S (alive at the cap = the cap). Writes balance-out/sweep.csv (gitignored).
+ * Farm (issue #242, FARM=1): every split x weapon also clears the farm zones (scripts/balance-farm.ts). Farm rotation search:
+ * each usable attack spammed under the damage buffs, every ordered rotation (up to 3) of the FARM_TOP_ATTACKS fastest, the
+ * fastest of those under every buff set (up to 2), plus the build's best-score and fastest boss rotations; the fastest
+ * (kills per minute) is the build's farm result. Farm columns go into the build tables and sweep.csv, plus a top list by farm speed.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
+import type { FarmCtx, Farm, makeFarm } from './balance-farm';
+import { farmDews, zoneTxt } from './balance-farm';
 
 type Stat = 'STR' | 'INT' | 'AGI' | 'SPI';
 type PlayerData = import('../src/systems/Player').PlayerData;
@@ -36,6 +42,8 @@ interface Ctx<I> {
   incoming: (p: PlayerData, buffs: string[]) => I;
   fight: (p: PlayerData, key: string, buffs: string[], order: string[], bossHp: number, inc: I, opt: { stance: 'mixed'; dews?: { hp: number; mp: number }; fraction?: number }) => Fight;
   T0: number;
+  /** issue #242: FARM=1 */
+  farm?: { ctx: FarmCtx; make: typeof makeFarm };
 }
 
 // ───────────── sweep config ─────────────
@@ -55,6 +63,8 @@ const TOP_PRINT = 25;
 const TOP_FOR_USAGE = 50; // "how often the top builds use it"
 const GAIN_QUARTER = 0.25; // passive gains: the strongest quarter (by DPS) of qualifying builds
 const CSV_PATH = 'balance-out/sweep.csv';
+const FARM_TOP_ATTACKS = 3; // issue #242: fastest single attacks on the farm kept for the farm rotation search
+const TOP_FARM_PRINT = 25;
 
 interface Cand {
   split: string; stats: Record<Stat, number>; weapon: string; order: string[]; buffs: string[];
@@ -65,6 +75,11 @@ interface Cand {
 export function runSweep<I>(c: Ctx<I>): void {
   const { P, Sk, Pa, DB, usable, fight, incoming } = c;
   const t0 = Date.now();
+  const F = c.farm ? c.farm.make(c.farm.ctx) : undefined;
+  /** issue #242: per split x weapon, its fastest farm (rotation, buffs, result). */
+  const farmOf = new Map<string, { order: string[]; buffs: string[]; f: Farm }>();
+  const bkey = (x: { split: string; weapon: string }) => `${x.split}|${x.weapon}`;
+  let farms = 0;
   const cap = (x: number) => (Number.isFinite(x) ? x : c.SURVIVE_CAP_S);
   const splitName = (s: Record<Stat, number>) => STATS.filter((k) => s[k]).map((k) => `${k} ${s[k]}`).join(' / ');
 
@@ -120,6 +135,8 @@ export function runSweep<I>(c: Ctx<I>): void {
     go([]);
     return out;
   };
+  /** before the global score exists: the same product, un-normalised (same order as the score) */
+  const byScoreRaw = (a: Cand, z: Cand) => z.dps * cap(z.survEq) - a.dps * cap(a.survEq) || z.dps - a.dps;
   const subsets = (xs: string[], k: number): string[][] => { const out: string[][] = [[]]; for (const x of xs) for (const s of [...out]) if (s.length < k) out.push([...s, x]); return out; };
   for (const s of splits.values()) {
     const p0 = probe(s);
@@ -174,6 +191,25 @@ export function runSweep<I>(c: Ctx<I>): void {
       all.push(...own);
     }
   }
+  // ── issue #242: farm search per split x weapon ──
+  const tf = Date.now();
+  if (F) for (const cs of perBuild.values()) {
+    const x0 = cs[0];
+    if (!x0) continue;
+    const p0 = probe(x0.stats);
+    const p = c.equipPlayer(x0.stats, [x0.weapon, ...armorFor(p0)], c.RANK);
+    const key = `sweep|${x0.split}|${x0.weapon}`;
+    const attacks = c.ALL_ATTACKS.filter((id) => usable(p, id));
+    const buffs = c.BUFFS.filter((id) => usable(p, id));
+    const dmgBuffs = buffs.filter((id) => id === 'rage' || id === 'spirit_flow');
+    const run = (order: string[], bs: string[]) => { farms++; return { order, buffs: bs, f: F.farm(p, key, order, bs, 'mixed') }; };
+    const best = (rs: { order: string[]; buffs: string[]; f: Farm }[]) => [...rs].sort((a, z) => z.f.kpm - a.f.kpm || a.f.deaths - z.f.deaths)[0];
+    const solo = attacks.map((id) => run([id], dmgBuffs)).sort((a, z) => z.f.kpm - a.f.kpm).slice(0, FARM_TOP_ATTACKS).map((r) => r.order[0]);
+    const rot = best([run([], dmgBuffs), ...perms(solo, MAX_ATTACKS).map((o) => run(o, dmgBuffs))]);
+    const byScoreHere = [...cs].sort(byScoreRaw)[0], fastest = [...cs].sort((a, z) => z.dps - a.dps)[0];
+    farmOf.set(bkey(x0), best([rot, ...subsets(buffs, MAX_BUFFS).map((bs) => run(rot.order, bs)), run(byScoreHere.order, byScoreHere.buffs), run(fastest.order, fastest.buffs)]));
+  }
+  const farmS = (Date.now() - tf) / 1000;
   // ── score (global normalisation) ──
   const bestDps = Math.max(...all.map((x) => x.dps)), bestSurv = Math.max(...all.map((x) => cap(x.survEq)));
   for (const x of all) x.score = Math.sqrt((x.dps / bestDps) * (cap(x.survEq) / bestSurv));
@@ -236,8 +272,11 @@ export function runSweep<I>(c: Ctx<I>): void {
   console.log(`  ${c.DEWS.hp} Meadow + ${c.DEWS.mp} Clear Dews, ${c.DODGE_PCT}% dodge, ranged exposure ${c.RANGED_HIT_FRACTION} (mixed rule for every build); up to ${MAX_ATTACKS} attacks + ${MAX_BUFFS} buffs`);
   console.log(`  pruning: top ${TOP_ATTACKS} single attacks per build -> every ordered rotation (never-cast skills dropped) -> fastest of the top ${TOP_ROTATIONS} distinct skill sets + fastest Soul Drain rotation x every buff set`);
   console.log(`  score = sqrt(DPS / ${num(bestDps, 1)} x eq. survival with Dews / ${num(bestSurv, 0)} s); survival capped at ${c.SURVIVE_CAP_S} s\n`);
-  const head = `${pad('#', 4)} ${pad('split', 30)} ${pad('weapon', 15)} ${pad('rotation', 38)} ${pad('buffs', 22)} ${pad('dps', 6)} ${pad('kill s', 7)} ${pad('Dews H/M', 9)} ${pad('die s', 6)} ${pad('eq die', 7)} ${pad('eq no-dew', 10)} ${pad('score', 6)} passives that contribute`;
-  const line = (x: Cand, i: number) => `${pad(i + 1, 4)} ${pad(x.split, 30)} ${pad(x.weapon, 15)} ${pad(rot(x), 38)} ${pad(x.buffs.join('+') || 'none', 22)} ${pad(num(x.dps, 1), 6)} ${pad(num(x.ttk, 1), 7)} ${pad(`${x.hpPots}/${x.mpPots}`, 9)} ${pad(surv(x.surv), 6)} ${pad(surv(x.survEq), 7)} ${pad(surv(x.survEqNoDew), 10)} ${pad(num(x.score, 3), 6)} ${x.contrib.join(', ') || '-'}`;
+  // issue #242: with FARM=1 every build line also shows its fastest farm (kills/min over all zones, clear time, deaths / near, downtime %)
+  const farmHead = F ? ` ${pad('farm k/min', 11)} ${pad('clear s', 8)} ${pad('d/near', 7)} ${pad('down%', 6)}` : '';
+  const farmCols = (x: Cand) => { const fm = farmOf.get(bkey(x)); return !F ? '' : !fm ? ` ${pad('-', 11)} ${pad('-', 8)} ${pad('-', 7)} ${pad('-', 6)}` : ` ${pad(num(fm.f.kpm, 2), 11)} ${pad(num(fm.f.clearS, 0), 8)} ${pad(`${fm.f.deaths}/${fm.f.near}`, 7)} ${pad(num(fm.f.downPct, 1), 6)}`; };
+  const head = `${pad('#', 4)} ${pad('split', 30)} ${pad('weapon', 15)} ${pad('rotation', 38)} ${pad('buffs', 22)} ${pad('dps', 6)} ${pad('kill s', 7)} ${pad('Dews H/M', 9)} ${pad('die s', 6)} ${pad('eq die', 7)} ${pad('eq no-dew', 10)} ${pad('score', 6)}${farmHead} passives that contribute`;
+  const line = (x: Cand, i: number) => `${pad(i + 1, 4)} ${pad(x.split, 30)} ${pad(x.weapon, 15)} ${pad(rot(x), 38)} ${pad(x.buffs.join('+') || 'none', 22)} ${pad(num(x.dps, 1), 6)} ${pad(num(x.ttk, 1), 7)} ${pad(`${x.hpPots}/${x.mpPots}`, 9)} ${pad(surv(x.surv), 6)} ${pad(surv(x.survEq), 7)} ${pad(surv(x.survEqNoDew), 10)} ${pad(num(x.score, 3), 6)}${farmCols(x)} ${x.contrib.join(', ') || '-'}`;
   console.log(`=== Top ${TOP_PRINT} builds by score (best candidate per split x weapon) ===`);
   console.log(head);
   bests.slice(0, TOP_PRINT).forEach((x, i) => console.log(line(x, i)));
@@ -248,6 +287,20 @@ export function runSweep<I>(c: Ctx<I>): void {
   console.log(head);
   [...bests].sort((a, z) => cap(z.survEq) - cap(a.survEq) || z.dps - a.dps).slice(0, 10).forEach((x, i) => console.log(line(x, i)));
   const wBest = WEAPONS.concat(FALLBACK_WEAPONS).map((w) => ({ w, x: bests.find((b) => b.weapon === w) })).filter((v) => v.x);
+  if (F) {
+    console.log(`\n${F.describe()}`);
+    const nz = F.zoneIds.length;
+    const fr = bests.map((x) => ({ x, fm: farmOf.get(bkey(x))! })).filter((v) => v.fm).sort((a, z) => z.fm.f.kpm - a.fm.f.kpm || a.fm.f.deaths - z.fm.f.deaths);
+    console.log(`\n=== Top ${TOP_FARM_PRINT} builds by farm speed (kills per minute, all ${nz} zones; boss columns = the build's best-score boss candidate) ===`);
+    console.log(`${pad('#', 4)} ${pad('split', 30)} ${pad('weapon', 15)} ${pad('farm rotation', 38)} ${pad('farm buffs', 22)} ${pad('k/min', 6)} ${pad('active', 7)} ${pad('clear s', 8)} ${pad('d/near', 7)} ${pad('down%', 6)} ${pad('Dews', 16)} ${pad('boss dps', 9)} ${pad('score', 6)} per zone`);
+    fr.slice(0, TOP_FARM_PRINT).forEach(({ x, fm }, i) => console.log(`${pad(i + 1, 4)} ${pad(x.split, 30)} ${pad(x.weapon, 15)} ${pad(fm.order.join('>') || 'basic only', 38)} ${pad(fm.buffs.join('+') || 'none', 22)} ${pad(num(fm.f.kpm, 2), 6)} ${pad(num(fm.f.activeKpm, 1), 7)} ${pad(num(fm.f.clearS, 0), 8)} ${pad(`${fm.f.deaths}/${fm.f.near}`, 7)} ${pad(num(fm.f.downPct, 1), 6)} ${pad(farmDews(fm.f, c.DEWS, nz), 16)} ${pad(num(x.dps, 1), 9)} ${pad(num(x.score, 3), 6)} ${zoneTxt(fm.f)}`));
+    // sanity: AoE in the farm rotation vs not, and how often a farm build rests
+    const AOE_IDS = ['earthbreaker', 'flame_cleave', 'root_lash', 'soul_drain', 'soul_crush', 'chain_spark', 'thorn_volley'];
+    const aoe = fr.filter((v) => v.fm.order.some((id) => AOE_IDS.includes(id))), single = fr.filter((v) => !v.fm.order.some((id) => AOE_IDS.includes(id)));
+    console.log(`Farm rotations with an AoE / multi-hit skill: ${aoe.length} of ${fr.length} builds, median ${num(median(aoe.map((v) => v.fm.f.kpm)), 2)} k/min (boss dps ${num(median(aoe.map((v) => v.x.dps)), 1)}); single-target: ${single.length}, median ${num(median(single.map((v) => v.fm.f.kpm)), 2)} k/min (boss dps ${num(median(single.map((v) => v.x.dps)), 1)}); top ${TOP_FARM_PRINT} by farm: ${fr.slice(0, TOP_FARM_PRINT).filter((v) => v.fm.order.some((id) => AOE_IDS.includes(id))).length} AoE`);
+    console.log(`Best farm per weapon: ${WEAPONS.concat(FALLBACK_WEAPONS).map((w) => fr.find((v) => v.x.weapon === w)).filter((v) => v).map((v) => `${v!.x.weapon} ${num(v!.fm.f.kpm, 2)} k/min (${v!.x.split}, ${v!.fm.order.join('>') || 'basic only'}, ${v!.fm.buffs.join('+') || 'none'}, down ${num(v!.fm.f.downPct, 1)}%)`).join('; ')}`);
+    console.log(`Downtime: median ${num(median(fr.map((v) => v.fm.f.downPct)), 1)}%, ${fr.filter((v) => v.fm.f.downPct > 10).length} builds over 10% (briar_staff median ${num(median(fr.filter((v) => v.x.weapon === 'briar_staff').map((v) => v.fm.f.downPct)), 1)}%); deaths in ${fr.filter((v) => v.fm.f.deaths > 0).length} builds, near-deaths in ${fr.filter((v) => v.fm.f.near > 0).length}`);
+  }
   console.log(`\nBest per weapon: ${wBest.map((v) => `${v.w} ${num(v.x!.score, 3)} (${v.x!.split}, ${num(v.x!.dps, 0)} dps)`).join('; ')}`);
 
   // ── passives and Spirit Flow: usage in the top builds, DPS gain on builds that can take them ──
@@ -278,15 +331,25 @@ export function runSweep<I>(c: Ctx<I>): void {
   // ── CSV ──
   const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
   const fin = (v: number) => (Number.isFinite(v) ? num(v, 1) : '');
-  const csvHead = 'rank_in_build,score,STR,INT,AGI,SPI,weapon,rotation,buffs,passives_contributing,passive_gains,passives_learned,dps,kill_s,hp_dews,mp_dews,exposure,survive_dews_s,survive_eq_dews_s,survive_eq_nodew_s';
+  const csvHead = 'rank_in_build,score,STR,INT,AGI,SPI,weapon,rotation,buffs,passives_contributing,passive_gains,passives_learned,dps,kill_s,hp_dews,mp_dews,exposure,survive_dews_s,survive_eq_dews_s,survive_eq_nodew_s'
+    + (F ? `,farm_rotation,farm_buffs,farm_kpm,farm_active_kpm,farm_clear_s,farm_deaths,farm_near,farm_downtime_pct,farm_hp_dews,farm_mp_dews,${F.zoneIds.flatMap((z) => [`${z}_kpm`, `${z}_clear_s`, `${z}_deaths`, `${z}_near`, `${z}_downtime_pct`, `${z}_hp_dews`, `${z}_mp_dews`]).join(',')}` : '');
+  /** issue #242: the build's farm columns (same on every row of one split x weapon) */
+  const farmCsv = (x: Cand) => {
+    if (!F) return [];
+    const fm = farmOf.get(bkey(x));
+    if (!fm) return Array(10 + F.zoneIds.length * 7).fill('');
+    return [q(fm.order.join('>') || 'basic only'), fm.buffs.join('+') || 'none', num(fm.f.kpm, 2), num(fm.f.activeKpm, 2), fin(fm.f.clearS), fm.f.deaths, fm.f.near, num(fm.f.downPct, 1), fm.f.hpDews, fm.f.mpDews,
+      ...F.zoneIds.flatMap((z) => { const v = fm.f.zones[z]; return [num(v.kpm, 2), fin(v.clearS), v.deaths, v.near, num(v.downPct, 1), v.hpDews, v.mpDews]; })];
+  };
   const lines: string[] = [];
   const rankIn = new Map<Cand, number>();
   for (const cs of perBuild.values()) [...cs].sort(byScore).forEach((x, i) => rankIn.set(x, i + 1));
   const ordered = [...csvRows].sort((a, z) => byScore(bests.find((b) => b.split === a.split && b.weapon === a.weapon)!, bests.find((b) => b.split === z.split && b.weapon === z.weapon)!) || byScore(a, z));
   for (const x of ordered) lines.push([rankIn.get(x), num(x.score, 4), x.stats.STR, x.stats.INT, x.stats.AGI, x.stats.SPI, x.weapon, q(rot(x)), x.buffs.join('+') || 'none',
-    q(x.contrib.join('+')), q(Object.entries(x.gains).map(([id, g]) => `${id} ${Number.isFinite(g) ? `${g >= 0 ? '+' : ''}${g.toFixed(1)}%` : '-'}`).join('; ')), q(x.passives.join('+')), num(x.dps, 2), fin(x.ttk), x.hpPots, x.mpPots, num(x.exposure, 3), fin(x.surv), fin(x.survEq), fin(x.survEqNoDew)].join(','));
+    q(x.contrib.join('+')), q(Object.entries(x.gains).map(([id, g]) => `${id} ${Number.isFinite(g) ? `${g >= 0 ? '+' : ''}${g.toFixed(1)}%` : '-'}`).join('; ')), q(x.passives.join('+')), num(x.dps, 2), fin(x.ttk), x.hpPots, x.mpPots, num(x.exposure, 3), fin(x.surv), fin(x.survEq), fin(x.survEqNoDew), ...farmCsv(x)].join(','));
   mkdirSync('balance-out', { recursive: true });
   writeFileSync(CSV_PATH, [csvHead, ...lines].join('\n') + '\n');
   console.log(`\nWrote ${lines.length} rows (${perBuild.size} builds: best + up to ${RUNNERS_UP} runner-up rotations + the highest-DPS candidate) to ${CSV_PATH}`);
+  if (F) console.log(`Farm: ${farms} farm runs (x ${F.zoneIds.length} zones) in ${farmS.toFixed(1)} s`);
   console.log(`Sweep: ${kills} kill fights + ${survs} survival runs in ${((Date.now() - t0) / 1000).toFixed(1)} s (total ${((Date.now() - c.T0) / 1000).toFixed(1)} s)`);
 }

@@ -43,6 +43,8 @@
  * passives whose gates it meets, including the gates of every prerequisite up the tree (`usable`); every passive it
  * qualifies for is trained to RANK_CAP. Scenarios with a gated-out skill or buff are skipped.
  * Sweep (issue #226): SWEEP=1 npm run balance runs scripts/balance-sweep.ts instead of the report (see there).
+ * Farm (issue #242): FARM=1 (with or without SWEEP=1) also clears Meadow East, Briar Trail and Veil Glade with the same
+ * builds (scripts/balance-farm.ts); ZONE=<area id> runs one zone. `actions` takes the target monster for it.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -175,7 +177,7 @@ const Sk = await import('../src/systems/Skills');
 const Pa = await import('../src/systems/Passives');
 const C = await import('../src/systems/Combat');
 const { makeGear } = await import('../src/systems/Gear');
-const { ASSUME, HIT, HIT_MONSTER, MONSTER_FEEL, MONSTER_SCALE, SKILL_SCHOOL, AFFINITY } = await import('../src/data/assumptions');
+const { ASSUME, HIT, HIT_MONSTER, MONSTER_FEEL, MONSTER_SCALE, SKILL_SCHOOL, AFFINITY, BOLT } = await import('../src/data/assumptions');
 const { isTwoHanded, TWO_HAND_CD_MUL, attackRateOf, weaponClassOf } = await import('../src/systems/weaponClass');
 const { nextChainStep, chainRecoveryMs, COMBAT } = await import('../src/systems/combatFeel');
 type PlayerData = import('../src/systems/Player').PlayerData;
@@ -272,24 +274,28 @@ function incoming(p: PlayerData, buffs: string[]): Inc {
 // ── outgoing: expected damage of one action on the Stag ──
 type Kind = 'basic' | 'swing' | 'bolt' | 'strike';
 /** `rageDmg` = the part of `dmg` that Rage adds (same hit with and without Rage's attack bonus). */
-interface Act { id: string; kind: Kind; mp: number; cdMs: number; dmg: number; rageDmg: number; burnS: number; mpBack: number; hpBack: number }
+/** issue #242: `n` = projectiles per cast (Thorn Volley 3, `dmg` is all of them); `jumps` = Chain Spark's expected jump hits (falloff). */
+interface Act { id: string; kind: Kind; mp: number; cdMs: number; dmg: number; rageDmg: number; burnS: number; mpBack: number; hpBack: number; n: number; jumps: number[] }
 const actCache = new Map<string, { acts: Act[]; intervalMs: number }>();
 /** issue #226: the cache key also carries every rank (a sweep turns single passives off to measure them). */
 const rankSig = (p: PlayerData) => JSON.stringify([p.skillRanks, p.passiveRanks]);
-function actions(p: PlayerData, rage: boolean, flow: boolean, key: string) {
-  const ck = key + (rage ? '+r' : '') + (flow ? '+f' : '') + rankSig(p);
+/** issue #242: `target` = the monster the hits land on (default the Stag; the farm benchmark passes each zone mob). */
+function actions(p: PlayerData, rage: boolean, flow: boolean, key: string, target = BOSS_ID) {
+  const ck = key + (rage ? '+r' : '') + (flow ? '+f' : '') + rankSig(p) + (target === BOSS_ID ? '' : `@${target}`);
   const hit = actCache.get(ck);
   if (hit) return hit;
   const rageAtk = (base: number) => (rage ? Math.round((base * Sk.rageNumbers(p).atkPct) / 100) : 0); // v0.5.75: % of base attack
-  const hitP = C.hitChance(P.accuracy(p), stagEva, p.level, stag.level, HIT) / 100;
+  const mob = DB.monsters[target], mobFeel = MONSTER_FEEL[target] ?? MONSTER_FEEL.default;
+  const mobEva = target === BOSS_ID ? stagEva : mobFeel.eva * MONSTER_SCALE.evaBaseMul + mob.level * MONSTER_SCALE.evaPerLevel;
+  const hitP = C.hitChance(P.accuracy(p), mobEva, p.level, mob.level, HIT) / 100;
   const crit = P.critChance(p);
   // v0.5.84 (issue #226): skill hits get Sk.skillDamagePct (gear, path passives, Spirit Flow); basics and Power Strike
   // (trySwing) get none, as in WorldScene.
   const per = (atk: number, mul: number, id: string | undefined, withRage = rage) => {
-    const aff = C.affinityOf(BOSS_ID, (id ? SKILL_SCHOOL[id] : undefined) as never);
+    const aff = C.affinityOf(target, (id ? SKILL_SCHOOL[id] : undefined) as never);
     const bonus = 1 + (id && id !== 'power_strike' ? Sk.skillDamagePct(p, id, flow) : 0) / 100;
     return hitP * quad(() => {
-      let d = C.computeHit(atk + (withRage ? rageAtk(atk) : 0), mul, stag.defense, 0, 0, p.level, stag.level).dmg; // crit weighted by quad()
+      let d = C.computeHit(atk + (withRage ? rageAtk(atk) : 0), mul, mob.defense, 0, 0, p.level, mob.level).dmg; // crit weighted by quad()
       if (aff === 'weak') d = C.weakDamage(d);
       if (aff === 'immune') d = 0;
       return Math.round(d * bonus);
@@ -297,7 +303,7 @@ function actions(p: PlayerData, rage: boolean, flow: boolean, key: string) {
   };
   const melee = Pa.meleeAttack(p); // v0.5.84: + Spot Weakness / Hunter's Spirit
   const basicDmg = per(melee, 1, undefined);
-  const acts: Act[] = [{ id: 'basic', kind: 'basic', mp: 0, cdMs: 0, dmg: basicDmg, rageDmg: rage ? basicDmg - per(melee, 1, undefined, false) : 0, burnS: 0, mpBack: 0, hpBack: 0 }];
+  const acts: Act[] = [{ id: 'basic', kind: 'basic', mp: 0, cdMs: 0, dmg: basicDmg, rageDmg: rage ? basicDmg - per(melee, 1, undefined, false) : 0, burnS: 0, mpBack: 0, hpBack: 0, n: 1, jumps: [] }];
   for (const id of Object.keys(p.skillRanks)) {
     const s = Sk.skill(id);
     if (!s || !s.damage_multiplier || !Sk.isActive(p, id)) continue;
@@ -310,7 +316,9 @@ function actions(p: PlayerData, rage: boolean, flow: boolean, key: string) {
     const kind: Kind = id === 'power_strike' ? 'swing' : BOLTS.includes(id) ? 'bolt' : 'strike';
     acts.push({ id, kind, mp: s.mp_cost, cdMs: Sk.cooldownFor(p, id), // v0.5.84: two-hander and Light Footed
       dmg, rageDmg, burnS: BURNS.includes(id) ? (s.duration_s ?? 3) : 0,
-      mpBack: id === 'soul_drain' ? dmg * 0.06 : 0, hpBack: id === 'soul_drain' ? dmg * 0.15 : 0 });
+      mpBack: id === 'soul_drain' ? dmg * 0.06 : 0, hpBack: id === 'soul_drain' ? dmg * 0.15 : 0, n,
+      // issue #242: Chain Spark jumps only after a landed hit, each BOLT.chainFalloff weaker (WorldScene.chainJump)
+      jumps: id === 'chain_spark' ? Array.from({ length: BOLT.chainJumps }, (_, k) => hitP * per(atk, Sk.damageMul(id, rk) * BOLT.chainFalloff ** (k + 1), id, false)) : [] });
   }
   const out = { acts, intervalMs: P.attackIntervalMs(p) };
   actCache.set(ck, out);
@@ -445,10 +453,14 @@ function runSpread(b: Build, v: Variant, weapon: string): Row[] {
   return out;
 }
 // ── issue #226: SWEEP=1 runs the build sweep (scripts/balance-sweep.ts) instead of the report ──
+// issue #242: FARM=1 adds the farming benchmark (scripts/balance-farm.ts) to the report or the sweep.
+const FARM = process.env.FARM === '1';
+const farmCtx = { P, Sk, C, DB, actions, DEWS, DEW, DODGE_PCT, RANGED_HIT_FRACTION, BOLT_RECOVERY_MS, STRIKE_RECOVERY_MS };
 if (process.env.SWEEP === '1') {
   const { runSweep } = await import('./balance-sweep');
   runSweep({ P, Sk, Pa, DB, LEVEL, RANK: RANK_CAP, pts, stagHp: stag.hp, SURVIVE_CAP_S, MAX_FIGHT_S, DEWS, DODGE_PCT, RANGED_HIT_FRACTION,
-    ALL_ATTACKS: SPAM, BUFFS, NEW_PASSIVES, HUNTER_PASSIVES, usable, equipPlayer, passivesOf, incoming, fight, T0 });
+    ALL_ATTACKS: SPAM, BUFFS, NEW_PASSIVES, HUNTER_PASSIVES, usable, equipPlayer, passivesOf, incoming, fight, T0,
+    farm: FARM ? { ctx: farmCtx, make: (await import('./balance-farm')).makeFarm } : undefined });
   process.exit(0);
 }
 const rows: Row[] = [];
@@ -852,3 +864,13 @@ const csv = [header, ...allRows.map((r) => [q(r.build), q(r.spread), r.kind, sta
 mkdirSync('balance-out', { recursive: true });
 writeFileSync(CSV_PATH, csv + '\n');
 console.log(`\nWrote ${allRows.length} scenarios to ${CSV_PATH} in ${((Date.now() - T0) / 1000).toFixed(1)} s`);
+if (FARM) {
+  // issue #242: every boss-matrix scenario (main spreads, current-tier weapons) also clears the farm zones
+  const { runFarmReport } = await import('./balance-farm');
+  const spreads = BUILDS.flatMap((b) => b.variants.map((v) => {
+    const weapon = weaponOf(b, v), p = makePlayer(b, v, weapon);
+    const scenarios = rows.filter((r) => r.build === b.name && r.spread === v.name).map((r) => ({ rotation: r.rotation, order: r.order, buffs: r.buffs, bossDps: dpsOf(r) }));
+    return { build: b.name, spread: v.name, weapon, stance: b.stance, p, key: keyOf(b, v, weapon), scenarios };
+  }));
+  runFarmReport(farmCtx, spreads, 'balance-out/farm.csv', T0);
+}
