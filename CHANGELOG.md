@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.86
+- Light on the whole machine (issue #229): 60 fps cap on 120 Hz+ displays (even cadence; 60 Hz untouched) and 20 fps with CSS animations paused while the window or itch.io frame is unfocused and untouched. No camera background quad, no leftover fade quad, no drawn colliders; Veil Glade's MULTIPLY wash is folded into tints; light shafts fill only their shape. Overdraw Meadow East 5.1 -> 2.75, Briar Trail 6.4 -> 3.95, Veil Glade 7.35 -> 3.9, Alder Chapel 6.3 -> 3.85. Zone entry: TileSprites share fill patterns and keep no sprite-sized canvas, no pixel readbacks, neighbour zones (by portal) warm up off-thread while the Hero stands still. FX pipelines off (-179 MB); GL textures 440 -> 253 MB. HUD points badge pulses by opacity, not box-shadow. See docs/v0.5.86.md.
+
 ## v0.5.85
 - Spirit scaling and Rage (issue #240): Spirit Attack = attack x0.6 + floor(SPI / 2) (was SPI x2). Rage's attack bonus applies to melee hits only (basic attacks, Power Strike, Earthbreaker, Flame Cleave), not to spells, Root Lash or Spirit skills. Elementalist / Nature's Blessing +8/10/12/14/16% (was 4-10%). The balance sim treats a mixed build with a wand or staff as a ranged caster. See docs/v0.5.85.md.
 

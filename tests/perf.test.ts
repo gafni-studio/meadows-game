@@ -55,3 +55,19 @@ describe('v0.5.77 render perf rules', async () => {
     expect(r[0]._depth).toBe(100); // untouched
   });
 });
+
+describe('v0.5.86 zone entry and fill rules', async () => {
+  const { washTint } = await import('../src/scenes/world/veilWash');
+  const { portalNeighbors } = await import('../src/world/neighbors');
+
+  it('the Veil wash multiplies a vertex tint per channel and keeps its alpha', () => {
+    expect(washTint(0x80ffffff, 0xc4 / 255, 0xd2 / 255, 0xee / 255)).toBe(0x80c4d2ee);
+    expect(washTint(0xff804020, 0.5, 0.5, 0.5)).toBe(0xff402010);
+  });
+
+  it('warms the areas behind the actual portals and hidden entrances', () => {
+    expect(portalNeighbors('veil_glade').sort()).toEqual(['shrine_camp', 'whisperwood_camp']);
+    expect(portalNeighbors('meadow_east')).toEqual(expect.arrayContaining(['meadow_town', 'dirt_banks_west', 'whisperwood']));
+    expect(portalNeighbors('meadow_east')).not.toContain('meadow_east');
+  });
+});
