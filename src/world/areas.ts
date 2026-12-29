@@ -394,7 +394,7 @@ export const AREAS: Record<string, AreaGeometry> = {
     ground: 'grass',
     hills: [0xd9a46a, 0xb98a5a],
     ambient: 'solhaven',
-    kit: 'solhaven', // v0.5.97: one look with Pilgrim's Road (was its own 'sunlit_ridge' kit)
+    kit: 'solhaven', // v0.5.102: one look with Pilgrim's Road (was its own 'sunlit_ridge' kit)
     safe: false,
     spawnX: 4 * 32,
     blocks: [
