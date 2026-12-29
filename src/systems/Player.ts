@@ -1,4 +1,4 @@
-import { DB, f, xpToNext, ConsumableEffect, UniqueBonus } from '../data/db';
+import { DB, f, tab, xpToNext, ConsumableEffect, UniqueBonus } from '../data/db';
 import { attackRateOf } from './weaponClass';
 import { ASSUME, PLAYER_ACC, PLAYER_EVA, REGEN } from '../data/assumptions';
 import { GearInstance, isGear, makeGear, AffixStat } from './Gear';
@@ -296,6 +296,31 @@ export function removeGear(p: PlayerData, uid: string): GearInstance | null {
 }
 export function gearCount(p: PlayerData, itemId: string): number {
   return Object.values(p.gearItems).filter((g) => g.itemId === itemId).length;
+}
+
+// ───────────── v0.5.84 attribute gates (unlock_requirements) ─────────────
+/** A level and/or one attribute a skill or passive needs. Points are the allocated ones, as in gear requirements. */
+export interface Gate { level: number; stat: Stat | null; value: number }
+interface GateRow { target_type: string; target_id: string; requirement_type: string; requirement_id: string | null; requirement_value: number }
+const GATE_ROWS = tab<GateRow>('unlock_requirements');
+/** The gate of a skill (`'skill'`) or Hunter passive (`'passive'`), or null when it has none. */
+export function gateFor(type: 'skill' | 'passive', id: string): Gate | null {
+  const rows = GATE_ROWS.filter((r) => r.target_type === type && r.target_id === id);
+  let level = 1, stat: Stat | null = null, value = 0;
+  for (const r of rows) {
+    if (r.requirement_type === 'level') level = Number(r.requirement_value) || 1;
+    if (r.requirement_type === 'stat' && STATS.includes(r.requirement_id as Stat)) { stat = r.requirement_id as Stat; value = Number(r.requirement_value) || 0; }
+  }
+  return level > 1 || stat ? { level, stat, value } : null;
+}
+export function gateLevelOk(p: PlayerData, g: Gate | null): boolean { return !g || p.level >= g.level; }
+export function gateStatOk(p: PlayerData, g: Gate | null): boolean { return !g || !g.stat || (p.stats[g.stat] ?? 0) >= g.value; }
+export function gateMet(p: PlayerData, g: Gate | null): boolean { return gateLevelOk(p, g) && gateStatOk(p, g); }
+/** Short reason for an unmet gate ("Needs 15 SPI", "Needs level 10 and 15 INT"), or null when met. */
+export function gateReason(p: PlayerData, g: Gate | null): string | null {
+  if (!g || gateMet(p, g)) return null;
+  const lv = !gateLevelOk(p, g) ? `level ${g.level}` : '', st = !gateStatOk(p, g) ? `${g.value} ${g.stat}` : '';
+  return `Needs ${[lv, st].filter(Boolean).join(' and ')}`;
 }
 
 /** Gear requirement check (gear.required_stat / required_value; "any" = total points). */

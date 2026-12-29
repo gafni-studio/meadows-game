@@ -14,3 +14,15 @@ export function reqRow(r: Req, tag = 'div'): string {
 export function reqBox(title: string, rows: Req[], cls = ''): string {
   return `<div class="req-box ${cls}"><div class="req-title">${esc(title)}</div>${rows.map((r) => reqRow(r)).join('')}</div>`;
 }
+
+/**
+ * v0.5.84: an attribute gate as compact chips ("Lv 10", "15 INT"), green when met, red when not.
+ * Allocated points count, as for gear. Empty string when there is no gate.
+ */
+export function gateChips(g: { level: number; stat: string | null; value: number } | null, p: { level: number; stats: Record<string, number> }, cls = 'pn-req'): string {
+  if (!g) return '';
+  const chips: string[] = [];
+  if (g.level > 1) chips.push(`<b class="${p.level >= g.level ? 'ok' : 'miss'}">Lv ${g.level}</b>`);
+  if (g.stat) chips.push(`<b class="${(p.stats[g.stat] ?? 0) >= g.value ? 'ok' : 'miss'}">${g.value} ${g.stat}</b>`);
+  return `<span class="${cls}">${chips.join('')}</span>`;
+}

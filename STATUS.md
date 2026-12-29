@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.84** (branch `claude/issue-224-20261229-1205`, issue #224): hybrid Hunter passives (Light Footed, Spot Weakness, Hunter's Spirit), path passives (Elementalist, Nature's Blessing), Spirit Flow rework, attribute gates on path skills. `npm run verify` + `npm run balance` + three headless Skills-window screenshots (`docs/shots-v0.5.84/`); not playtested. See `docs/v0.5.84.md`.
 - **v0.5.83** (branch `claude/issue-222-20261229-1145`, issue #222): Rage 10-18% ATK, Dig In 25-50% DEF, Root Lash on Magic Attack at 110%. `npm run verify` + `npm run balance`; not playtested. See `docs/v0.5.83.md`.
 - **v0.5.82** (branch `claude/issue-214-20261229-0936`, issue #214, refs #202, #124): Oded's hand-posed `climb_2` / `climb_still_2` wired in. Hands on the axis in both facings, playback tied to climb speed (reversed going down), weapon pinned to the torso while climbing. `npm run verify` + one cropped headless rope screenshot (`docs/shots-v0.5.82/`). See `docs/v0.5.82.md`.
 - **v0.5.81** (branch `claude/issue-202-20261229-0019`, issue #202, PR #207): climbing on the main hero rig in side profile (gear and weapon show), centred on the climbable, alternating grip and pushing legs, canvas-safe Veil Glade haze, iron chain links, no ladder pieces. `npm run verify` and screenshots **not run** in this session (npm/node blocked); poses checked in a static rig preview only. See `docs/v0.5.81.md`.
@@ -113,6 +114,7 @@ Hero (internal id `warrior`) walks two Paths: Warrior (Power Strike → Earthbre
 - v0.3.1 is released; waiting for Oded's playtest notes.
 
 ## Next
+- Follow-up to #224: extend `scripts/balance-sim.ts` with the v0.5.84 passives (`Pa.meleeAttack`, `Pa.cooldownCutPct`, `Sk.skillDamagePct`) and Spirit Flow's damage.
 - v0.4.3 playtest: mob sizes of the 16 new rigs (`MOB_RIGS.size`), the Hero's climb alignment on ladders/ropes, `HERO_MORE` timings (combo reset, land threshold).
 - Playtest v0.3.1: Boar and Angry Bull timings (`MONSTER_FEEL` / `MOB_KIND` in `assumptions.ts`), Sunny Pasture pacing 3–5, the slap, farm list and tracker readability.
 - The plan's next release: more Whisperwood maps (deeper, harder), where the Old Stump returns as a boss.

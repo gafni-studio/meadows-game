@@ -23,7 +23,7 @@ const COSTS = tab<CostRow>('passive_costs');
 
 export type TreeId = 'nature' | 'elemental';
 /** The Hunter path, in tree order. */
-export const HUNTER_NODES = ['nature_eff_drops', 'elemental_eff_drops', 'spiritual_eff_drops', 'hunters_luck']; // v0.5.65: + Spiritual Tracking
+export const HUNTER_NODES = ['nature_eff_drops', 'elemental_eff_drops', 'spiritual_eff_drops', 'hunters_luck', 'light_footed', 'spot_weakness', 'hunters_spirit']; // v0.5.65: + Spiritual Tracking; v0.5.84: + the three hybrid passives
 /** v0.5.53: the next passive tree (not built yet) opens its tab at this level. */
 export const NEXT_TREE_LEVEL = 15;
 /** v0.5.53: ids of the retired Meditation nodes (kept in passive_nodes.json as deprecated; saves are cleaned in migratePassives). */
@@ -65,7 +65,14 @@ export function nodeUnlocked(p: P.PlayerData, id: string): boolean {
 }
 /** Why a node is locked (for the panel), or null. */
 export function lockReason(p: P.PlayerData, id: string): string | null {
-  return nodeUnlocked(p, id) ? null : "Finish Wren's hunt at Whisperwood Camp (A Hunter's Start).";
+  if (!nodeUnlocked(p, id)) return "Finish Wren's hunt at Whisperwood Camp (A Hunter's Start).";
+  return P.gateReason(p, gateOf(id)); // v0.5.84
+}
+/** v0.5.84: the level / attribute gate of a Hunter passive (unlock_requirements, target_type "passive"), or null. */
+export function gateOf(id: string): P.Gate | null { return P.gateFor('passive', id); }
+/** Rank that counts in play: 0 while the tree is closed or the gate is unmet (ranks are kept). */
+export function activeRank(p: P.PlayerData, id: string): number {
+  return nodeUnlocked(p, id) && P.gateMet(p, gateOf(id)) ? rankOf(p, id) : 0;
 }
 /** Test console / debug: open the Hunter tree. */
 export function unlock(p: P.PlayerData, _what = 'hunting'): string {
@@ -110,10 +117,10 @@ export function upgradeOf(p: P.PlayerData): Upgrade | undefined { return p.huntU
 
 export function rankOf(p: P.PlayerData, id: string): number { return p.passiveRanks?.[id] ?? 0; }
 
-/** v0.2.6: a node whose every rank 1-10 lists its own recipe (a Copper row at each rank). No 1.6× scaling. */
+/** v0.2.6: a node whose every rank 1..max lists its own recipe (a Copper row at each rank). No 1.6× scaling. v0.5.84: up to its own max rank (5-rank nodes). */
 const EXPLICIT = new Set(
   [...new Set(COSTS.map((r) => r.node_id))].filter((id) =>
-    Array.from({ length: 10 }, (_, i) => i + 1).every((rk) => COSTS.some((r) => r.node_id === id && r.rank === rk && r.material_id === 'copper_coin'))),
+    Array.from({ length: node(id)?.max_rank ?? 10 }, (_, i) => i + 1).every((rk) => COSTS.some((r) => r.node_id === id && r.rank === rk && r.material_id === 'copper_coin'))),
 );
 
 export function nextCost(id: string, nextRank: number): Cost[] {
@@ -148,7 +155,8 @@ function pay(p: P.PlayerData, costs: Cost[]): boolean {
 export function startUpgrade(p: P.PlayerData, id: string, now = Date.now()): string | null {
   settle(p, now, true);
   if (!isLive(id)) return 'Not available yet';
-  if (!nodeUnlocked(p, id)) return lockReason(p, id) ?? 'Locked';
+  const why = lockReason(p, id); // v0.5.84: the quest, then the level / attribute gate
+  if (why) return why;
   const n = node(id)!;
   settle(p, now, true); // v0.5.65: a legacy timed upgrade from an old save finishes first
   const cur = rankOf(p, id);
@@ -207,6 +215,26 @@ export function dropMulFor(p: P.PlayerData, itemId: string): number {
   return 1 + TRACKING_PER_RANK * r;
 }
 
+// ───────────── v0.5.84 hybrid passives ─────────────
+/** Spot Weakness / Hunter's Spirit: share of floor(stat / 2) added to melee Attack, by rank. */
+export const HYBRID_ATK_PCT = [20, 30, 40, 50, 60];
+/** Light Footed: % cooldown cut per AGI point, by rank, and its cap. */
+export const LIGHT_FOOTED_PER_AGI = [0.2, 0.3, 0.4, 0.5, 0.6];
+export const LIGHT_FOOTED_CAP = 15;
+const atRank = (t: number[], r: number) => (r > 0 ? t[Math.min(t.length, r) - 1] : 0);
+
+/** Melee Attack added by Spot Weakness (INT) and Hunter's Spirit (SPI). Fractional on purpose: rank 1 at low stats is not rounded away. */
+export function meleeAtkBonus(p: P.PlayerData): number {
+  return (atRank(HYBRID_ATK_PCT, activeRank(p, 'spot_weakness')) * Math.floor(P.statOf(p, 'INT') / 2)
+    + atRank(HYBRID_ATK_PCT, activeRank(p, 'hunters_spirit')) * Math.floor(P.statOf(p, 'SPI') / 2)) / 100;
+}
+/** Attack for melee hits: basic attacks, Power Strike, Earthbreaker, Flame Cleave (not Root Lash or the Spirit strikes). */
+export function meleeAttack(p: P.PlayerData): number { return P.attack(p) + meleeAtkBonus(p); }
+/** Light Footed: % off every skill and spell cooldown (AGI x rank rate, at most 15%). */
+export function cooldownCutPct(p: P.PlayerData): number {
+  return Math.min(LIGHT_FOOTED_CAP, atRank(LIGHT_FOOTED_PER_AGI, activeRank(p, 'light_footed')) * Math.max(0, P.statOf(p, 'AGI')));
+}
+
 /** Chance (0–1) that a kill gets a bonus drop roll. */
 export function luckChance(p: P.PlayerData): number {
   return LUCK_PER_RANK * rankOf(p, 'hunters_luck');
@@ -217,10 +245,21 @@ export function preview(p: P.PlayerData, id: string): string {
   if (!n) return '';
   const r = rankOf(p, id);
   const max = n.max_rank ?? 10;
+  // v0.5.84: the hybrid passives show their number at the player's current stats
+  const hybrid = (rk: number): string | null => {
+    if (n.effect_type === 'cooldown') return `-${fmt(Math.min(LIGHT_FOOTED_CAP, atRank(LIGHT_FOOTED_PER_AGI, rk) * Math.max(0, P.statOf(p, 'AGI'))))}% cooldowns`;
+    if (n.effect_type === 'melee_int' || n.effect_type === 'melee_spi') {
+      return `+${fmt((atRank(HYBRID_ATK_PCT, rk) * Math.floor(P.statOf(p, n.effect_type === 'melee_int' ? 'INT' : 'SPI') / 2)) / 100)} melee attack`;
+    }
+    return null;
+  };
+  if (hybrid(1) !== null) return r >= max ? hybrid(r)! : r === 0 ? hybrid(1)! : `${hybrid(r)} → ${hybrid(r + 1)!.replace(/ .*/, '')}`;
   const pct = (rk: number) => Math.round((n.effect_type === 'luck' ? LUCK_PER_RANK : TRACKING_PER_RANK) * 100 * rk);
   const what = n.effect_type === 'luck' ? 'bonus roll chance' : 'drop rate';
   return r >= max ? `+${pct(r)}% ${what}` : `+${pct(r)}% → +${pct(r + 1)}% ${what}`;
 }
+
+const fmt = (x: number) => String(Math.round(x * 10) / 10);
 
 export function flavor(n: PassiveNode): string {
   return descOf(n) || n.desc || n.effect_per_rank;

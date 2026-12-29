@@ -175,3 +175,14 @@ canvas.doll-cv { width: 240px; height: 300px; max-width: 100%; background: trans
 #ui #p-shop .tile .price img.pc { width: 12px; height: 12px; margin: 0 0 0 1px; }
 .set-line { display: block; font-size: 14px; line-height: 1.35; }
 .set-line .set-on { color: var(--good); font-weight: bold; } .set-line .set-off { opacity: .7; }
+
+/* v0.5.84: attribute gates as compact chips (node footer + preview), green = met, red = missing; an inactive learned skill is dimmed */
+.pn-req, .pv-req { display: inline-flex; gap: 3px; justify-content: center; }
+.pn-req b, .pv-req b { font: bold 11px/14px system-ui, sans-serif; padding: 0 4px; border-radius: 4px; color: #fff8e4; white-space: nowrap; }
+.pn-req b.ok, .pv-req b.ok { background: #3f7a35; }
+.pn-req b.miss, .pv-req b.miss { background: #9a3324; }
+#p-skills .pnode .pn-req { margin-top: 1px; }
+.pv-gate { font-size: 13px; margin: 2px 0 4px; display: flex; align-items: center; gap: 6px; }
+.pnode.gated { filter: grayscale(0.7); opacity: 0.6; }
+/* v0.5.84: a long node name wraps to two lines instead of being cut off ("Nature's Blessing", "Spiritual Tracking") */
+#p-skills .pnode .pn-name.long { white-space: normal; font-size: 12px; line-height: 13px; overflow: visible; text-overflow: clip; }

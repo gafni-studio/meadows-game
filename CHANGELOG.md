@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.84
+- Hybrid passives, Spirit Flow rework, attribute gates (issue #224). New Hunter passives: Light Footed (cooldowns by AGI), Spot Weakness and Hunter's Spirit (INT / SPI add to melee Attack). New always-on path passives: Elementalist (+4-10% elemental) and Nature's Blessing (+4-10% nature). Spirit Flow no longer gives MP per kill; it raises MP regen x1.5-1.9 and Spirit damage +15-20%. Path skills are gated by allocated points of their stat (early 5 / mid 10 / late 15), shown as green / red chips. An unmet gate keeps the ranks but turns the skill off. Chain Spark scales with INT. See docs/v0.5.84.md.
+
 ## v0.5.83
 - Warrior / Root Lash rebalance (issue #222): Rage +10/12/14/16/18% attack (was 15-30%; -10% defense kept); Dig In +25/35/40/45/50% defense (was 15-30%; knockback resistance unchanged); Root Lash scales off Magic Attack at 110% (was 145% of Attack), +12% per rank from rank 2. Hide armor and Greatsword untouched. See docs/v0.5.83.md.
 
