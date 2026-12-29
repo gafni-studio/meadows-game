@@ -9,7 +9,7 @@
 /* ───── Windows ───── */
 .panel { background: none; border: 0 solid transparent; outline: 0; border-radius: 0; box-shadow: none; color: var(--ink);
   border-image: url('/art/ui-chibi/window_panel.png') 32 fill / 32px stretch; padding: 36px 28px 26px; min-width: 300px;
-  filter: drop-shadow(3px 6px 4px #3a1c0a66); }
+  box-shadow: 3px 6px 8px #3a1c0a66; } /* v0.5.76: box-shadow, not filter: drop-shadow (re-rasterised the whole window through a filter on every change) */
 .panel.top { border-color: transparent; z-index: 5; }
 .panel h3 { color: var(--ink); }
 .frame-title, #p-pause h3, #p-keys h3, #p-confirm h3, #p-drop h3, #p-rewards h3 { position: relative; display: block; text-align: center; font-size: 15px; font-weight: bold; color: var(--ink);
@@ -94,7 +94,7 @@
 
 /* ───── Toasts, preview cards, objectives: the tooltip panel ───── */
 .toast, .preview, #quest-track { border: 0 solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--ink);
-  border-image: url('/art/ui-chibi/tooltip_panel.png') 16 fill / 16px stretch; filter: drop-shadow(2px 4px 3px #3a1c0a55); }
+  border-image: url('/art/ui-chibi/tooltip_panel.png') 16 fill / 16px stretch; box-shadow: 2px 4px 6px #3a1c0a55; border-radius: 7px; } /* v0.5.76: was filter: drop-shadow (always on screen; re-filtered on every repaint) */
 .toast { padding: 10px 18px 10px 12px; } .toast .dot { background: var(--gold); } .toast img { filter: none; }
 .toast.loot { color: var(--good); } .toast.rare { color: var(--gold); box-shadow: none; } .toast.warn { color: var(--bad); } .toast.level { color: var(--gold); }
 .preview { padding: 18px 16px 14px; opacity: 1; }

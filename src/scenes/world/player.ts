@@ -15,6 +15,7 @@ import { COMBAT, classicCombat } from '../../systems/combatFeel';
 import { isAttackClip, HERO_CLIPS, HERO_MORE } from '../../anim/clipMap';
 import { slotAction } from '../../systems/Keybinds';
 import type { WorldScene } from '../WorldScene';
+import { cachedText } from './textCache';
 
 /** v0.5.2: walking pace in towns, running pace elsewhere (px/s). */
 export const moveSpeed = (scene: WorldScene): number => (scene.geo.town ? ASSUME.townSpeed : ASSUME.playerSpeed);
@@ -141,7 +142,8 @@ export function regen(scene: WorldScene, time: number, delta: number): void {
   const a = 0.25 + 0.15 * Math.sin(time / 200);
   scene.glow.fillStyle(0x7dff9b, a).fillEllipse(scene.player.x, scene.player.y - 4, 44, 12);
   if (Math.random() < delta / 250) {
-    const t = scene.add.text(scene.player.x + (Math.random() - 0.5) * 30, scene.player.y - 20, '+', { fontFamily: 'monospace', fontSize: '14px', color: '#7dff9b', stroke: '#000', strokeThickness: 3 }).setDepth(12);
+    // v0.5.76: a shared texture (was a new Text, canvas and GPU upload ~4x a second)
+    const t = cachedText(scene, scene.player.x + (Math.random() - 0.5) * 30, scene.player.y - 20, '+', { fontFamily: 'monospace', fontSize: '14px', color: '#7dff9b', stroke: '#000', strokeThickness: 3 }).setDepth(12);
     scene.tweens.add({ targets: t, y: t.y - 30, alpha: 0, duration: 800, onComplete: () => t.destroy() });
   }
 }

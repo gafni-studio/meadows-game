@@ -11,6 +11,7 @@ import { TILE } from '../../data/assumptions';
 import { Game } from '../../systems/GameState';
 import { groundAt } from '../../world/surface';
 import type { WorldScene } from '../WorldScene';
+import { VIEW_W, VIEW_H } from '../../view';
 
 
 /**
@@ -157,20 +158,40 @@ function solhaven(scene: WorldScene, mote = 0xffe2a0, petals = true): void {
 function veil(scene: WorldScene): void {
   const w = W(scene), h = H(scene);
   // Screen-fixed multiply wash: cools the green kit toward misty blue-violet (above the world, below mobs' UI labels).
+  // v0.5.76: exactly the camera's view (+1 unit each side) instead of a 4000x3000 quad zoomed 3.2x around the screen.
   const cam = scene.cameras.main;
-  scene.add.rectangle(cam.width / 2, cam.height / 2, 4000, 3000, 0xc4d2ee, 1).setScrollFactor(0).setDepth(14.5).setBlendMode(Phaser.BlendModes.MULTIPLY);
+  scene.add.rectangle(cam.width / 2, cam.height / 2, VIEW_W + 2, VIEW_H + 2, 0xc4d2ee, 1).setScrollFactor(0).setDepth(14.5).setBlendMode(Phaser.BlendModes.MULTIPLY);
   const glows: Phaser.GameObjects.Image[] = [];
   for (let x = 90; x < w; x += 300 + ((x * 11) % 140)) glows.push(scene.add.image(x, h - 20, softEllipse(scene)).setDisplaySize(340, 120).setTint(0x8ab8ff).setAlpha(0.05).setDepth(0.6).setBlendMode(Phaser.BlendModes.ADD));
   fade(scene, glows, glows.map(() => 0.05), 0.4, { duration: 3200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-  for (let i = 0; i < 60; i++) {
-    const x = Math.random() * w, y0 = h - 20 - Math.random() * (h - 60);
-    const e = scene.add.circle(x, y0, 1 + Math.random() * 1.2, Math.random() < 0.5 ? 0xbfe4ff : 0xe0c8ff, 0.85).setDepth(13).setBlendMode(Phaser.BlendModes.ADD);
-    const rise = () => {
-      e.setPosition(x + (Math.random() - 0.5) * 60, h - 10).setAlpha(0.85);
-      scene.tweens.add({ targets: e, y: 10 + Math.random() * 80, x: e.x + (Math.random() - 0.5) * 90, alpha: 0, duration: 7000 + Math.random() * 6000, ease: 'Sine.easeOut', onComplete: rise });
-    };
-    scene.tweens.add({ targets: e, y: 10, alpha: 0, duration: ((y0 - 10) / h) * 10000 + 800, ease: 'Sine.easeOut', onComplete: rise });
-  }
+  // v0.5.76: the 60 rising motes were Arcs with a tween each, restarted forever. Now baked discs on one update loop (same rise,
+  // drift, fade and Sine.easeOut timing); motes off screen are hidden and not moved.
+  const tex = glowTex(scene);
+  const ease = (u: number) => Math.sin((u * Math.PI) / 2);
+  const motes = Array.from({ length: 60 }, () => {
+    const x = Math.random() * w, y0 = h - 20 - Math.random() * (h - 60), r = 1 + Math.random() * 1.2;
+    const img = scene.add.image(x, y0, tex).setDisplaySize(r * 2, r * 2).setTint(Math.random() < 0.5 ? 0xbfe4ff : 0xe0c8ff).setAlpha(0.85).setDepth(13).setBlendMode(Phaser.BlendModes.ADD);
+    // the first rise starts where the mote was placed; later ones from the glade floor
+    return { img, home: x, x0: x, y0, x1: x, y1: 10, t0: scene.time.now, dur: ((y0 - 10) / h) * 10000 + 800 };
+  });
+  const update = () => {
+    const t = scene.time.now, v = scene.cameras.main.worldView;
+    for (const m of motes) {
+      let u = (t - m.t0) / m.dur;
+      if (u >= 1) {
+        const x = m.home + (Math.random() - 0.5) * 60;
+        Object.assign(m, { x0: x, y0: h - 10, x1: x + (Math.random() - 0.5) * 90, y1: 10 + Math.random() * 80, t0: t, dur: 7000 + Math.random() * 6000 });
+        u = 0;
+      }
+      const near = Math.max(m.x0, m.x1) > v.x - 10 && Math.min(m.x0, m.x1) < v.right + 10;
+      if (m.img.visible !== near) m.img.setVisible(near);
+      if (!near) continue;
+      const k = ease(u);
+      m.img.setPosition(m.x0 + (m.x1 - m.x0) * k, m.y0 + (m.y1 - m.y0) * k).setAlpha(0.85 * (1 - k));
+    }
+  };
+  scene.events.on('update', update);
+  scene.events.once('shutdown', () => scene.events.off('update', update));
 }
 
 /** Grass tufts along the ground and hill tops that lean with gusts of wind. */

@@ -13,6 +13,8 @@ img { image-rendering: pixelated; }
 #hud .row { margin-bottom: 4px; } #area { color: #cfe8b5; float: right; }
 .bar { position: relative; height: 16px; background: #222a; border-radius: 4px; margin: 3px 0; overflow: hidden; }
 .bar i { position: absolute; inset: 0 auto 0 0; transition: width .15s; }
+/* v0.5.76: each bar is its own layout root (definite size), so the fill's width change and its .15s transition relayout only the bar, not #ui */
+#hud .bar { contain: size layout style; }
 .bar span { position: relative; padding-left: 6px; font-size: 11px; text-shadow: 0 1px 2px #000; }
 .hp i { background: linear-gradient(#e8625a, #b83a33); } .mp i { background: linear-gradient(#5f9ae8, #2f63b8); } .xp i { background: linear-gradient(#f2d36a, #c9a232); }
 .hp.regen { box-shadow: 0 0 0 2px #7dff9b88, 0 0 10px #7dff9b; animation: regen 1.2s ease-in-out infinite; }
@@ -30,7 +32,7 @@ img { image-rendering: pixelated; }
 .hb-group { display: flex; flex-direction: column; gap: 2px; }
 .hb-label { font-size: 9px; letter-spacing: 1.2px; text-transform: uppercase; color: #c9b48a; text-align: center; text-shadow: 0 1px 0 #000; }
 .hb-slots { display: flex; gap: 4px; }
-.slot em { position: absolute; left: 0; right: 0; bottom: 0; background: #000a; }
+.slot em { position: absolute; left: 0; right: 0; bottom: 0; background: #000a; height: 100%; } /* v0.5.76: full height, cut by clip-path from the top (paint only, no layout per cooldown tick) */
 #toasts { position: absolute; left: 10px; bottom: 78px; display: flex; flex-direction: column-reverse; gap: 2px; width: 380px; }
 .toast { display: flex; align-items: center; gap: 8px; align-self: flex-start; max-width: 380px; background: linear-gradient(90deg, #1d1810ee, #2c2418cc);
   border: 1px solid #c9a46a66; border-left: 3px solid #c9a46a; padding: 4px 12px 4px 6px; border-radius: 6px; box-shadow: 0 2px 8px #0006;

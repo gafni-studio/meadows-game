@@ -6,6 +6,7 @@
  */
 import Phaser from 'phaser';
 import type { Monster } from '../Monster';
+import { cachedText } from '../../scenes/world/textCache';
 
 interface Extra { glow?: Phaser.GameObjects.Arc; throat?: Phaser.GameObjects.Ellipse; nextMote?: number; phase: number }
 const EXTRA = new WeakMap<Monster, Extra>();
@@ -186,7 +187,7 @@ export function hurt(m: Monster): void {
   }
   if (m.def.id === 'boar') {
     // v0.3.1: a squeal (the white flash is Monster's own)
-    const t = m.scene.add.text(m.x, m.y - m.displayHeight - 4, 'squee!', { fontFamily: 'monospace', fontSize: '10px', color: '#ffd0d0', stroke: '#000', strokeThickness: 2 }).setOrigin(0.5, 1).setDepth(12);
+    const t = cachedText(m.scene, m.x, m.y - m.displayHeight - 4, 'squee!', { fontFamily: 'monospace', fontSize: '10px', color: '#ffd0d0', stroke: '#000', strokeThickness: 2 }, 0.5, 1).setDepth(12); // v0.5.76: shared texture
     m.scene.tweens.add({ targets: t, y: t.y - 14, alpha: 0, duration: 500, onComplete: () => t.destroy() });
   }
   if (m.def.id === 'moss_lurker' || m.def.id === 'thornling') burst(m.scene, m.x, m.y - m.displayHeight * 0.5, 3, m.def.id === 'thornling' ? 0x7ab04a : 0x5a8a3a, { size: 2, spread: 20, ms: 350, rect: true });
