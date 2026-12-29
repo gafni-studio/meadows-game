@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { ART } from '../../view';
 import { TILE } from '../../data/assumptions';
 import { caveTint } from './banks';
+import { loadImage } from './loadClaims';
 import { groundAt } from '../../world/surface';
 import type { KitId } from './kit';
 import type { WorldScene } from '../WorldScene';
@@ -137,7 +138,7 @@ export function solhavenDecor(areaId: string): [key: string, file: string][] {
 }
 /** Queue the area's Solhaven / pilgrim decor (v0.5.91: the neighbour warm-up usually has it ready already). */
 export function preloadSolhaven(scene: Phaser.Scene, areaId: string): void {
-  for (const [k, f] of solhavenDecor(areaId)) if (!scene.textures.exists(k)) scene.load.image(k, f);
+  for (const [k, f] of solhavenDecor(areaId)) if (!scene.textures.exists(k)) loadImage(scene, k, f);
 }
 
 /** World-unit x of a layout px value. */

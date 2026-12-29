@@ -3,7 +3,7 @@ import { DB } from '../../data/db';
 import { AREAS } from '../../world/areas';
 import { portalNeighbors } from '../../world/neighbors';
 import { kitBackdropKeys } from './kit';
-import { warmBackdrop, warmImage, trimmedFrame } from './backdrops';
+import { warmBackdrop, warmImage } from './backdrops';
 import { solhavenDecor } from './kitProps';
 import { warmText } from './textCache';
 import { mobLabel, ALERT_STYLE } from '../../entities/Monster';
@@ -36,7 +36,7 @@ export function warmNeighbors(scene: WorldScene, ready: () => boolean): void {
   for (const a of near) for (const m of mobsOf(a)) { const def = DB.monsters[m]; if (def) jobs.push({ heavy: false, run: () => { warmText(scene, ...mobLabel(def)); } }); }
   jobs.push({ heavy: false, run: () => { warmText(scene, '!', ALERT_STYLE); } });
   for (const k of new Set(near.flatMap(areaBackdrops))) {
-    jobs.push({ heavy: true, run: async () => { if (await warmBackdrop(scene, k) && /\.(far|near)$/.test(k)) trimmedFrame(scene, k); } });
+    jobs.push({ heavy: true, run: () => warmBackdrop(scene, k) }); // v0.5.95: uploaded in strips, no trim readback
   }
   // v0.5.91 (issue #266): Solhaven / pilgrim decor (10 Mpx on a cold Solhaven entry) is warmed the same way
   for (const [k, f] of new Map(near.flatMap((a) => solhavenDecor(a)))) jobs.push({ heavy: true, run: () => warmImage(scene, k, f) });
