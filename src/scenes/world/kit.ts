@@ -127,6 +127,62 @@ export function kitParallax(scene: WorldScene, kit: KitId, W: number, H: number)
   distantBeacon(scene, nearKey, W, H); // v0.5.104: the relit Windcrest Beacon, far off behind Pilgrim's Road and Cairn Ridge
 }
 
+/** v0.5.105 (#286): the kits of the zones before Solhaven draw exactly as at v0.5.96: the v0.5.102 ground (shared fill phase,
+ *  per-side caps, lips, soft water ends) is only for the Solhaven-region kits (Solhaven, Pilgrim's Road, Cairn Ridge, the Grotto, Windcrest). */
+const OLD_KITS = new Set<KitId>(['meadow_east', 'meadow_west', 'meadow_town', 'dirt_banks', 'sunny_pasture', 'whisperwood']);
+
+/** v0.5.96 ground run, kept for OLD_KITS: left cap, long mid, right cap, with dirt fill below down to `bottom` and grass tips in front. */
+function groundV96(scene: WorldScene, p: string, x: number, w: number, line: number, bottom: number, depth: number, front: [number, number][], kind: 'ground' | 'platform', gaps: [number, number][] = [], topH = TOP_H): void {
+  const mid = kind === 'ground' ? 'ground_top' : 'platform_mid';
+  const capped = x > 0; // the world-edge base strip has no caps
+  const capW = capped ? CAP : 0;
+  if (capped) img(scene, `${p}.${kind === 'ground' ? 'ground_cap_left' : 'platform_left'}`, x, line, depth + 0.01);
+  for (const [a, b] of visible(x + capW, x + w - capW, gaps)) run(scene, `${p}.${mid}`, a, line, b - a, topH, depth + 0.01, x + capW); // v0.5.5: gaps = river
+  if (capped) img(scene, `${p}.${kind === 'ground' ? 'ground_cap_right' : 'platform_right'}`, x + w - CAP, line, depth + 0.01);
+  if (kind === 'ground') {
+    const fy = line + TOP_H;
+    run(scene, `${p}.ground_fill`, x + capW, fy, w - capW * 2, bottom - fy, depth, x + capW);
+    if (capped) { img(scene, `${p}.ground_fill_cap_left`, x, fy, depth); img(scene, `${p}.ground_fill_cap_right`, x + w - CAP, fy, depth); }
+  }
+  if (!NO_FRONT.has(p)) for (const [a, b] of front) run(scene, `${p}.grass_front`, a, line, b - a, 32 * S, DEPTH.front, x + capW);
+}
+
+/** v0.5.96 terrain, kept for OLD_KITS (#286): base strip, river / bog, hills and terraces as before v0.5.102. */
+function terrainV96(scene: WorldScene, kit: KitId, W: number, H: number, physTop: number): void {
+  const geo = scene.geo, p = PREFIX[kit];
+  const line0 = physTop - FEET;
+  const blocks = [...(geo.blocks ?? [])].sort((p, q) => p.h - q.h);
+  const hillCovers = blocks.map((b): [number, number] => [b.x * TILE + CAP, (b.x + b.w) * TILE - CAP]);
+  const river = kit === 'dirt_banks' ? riverSpans(scene) : [];
+  const bog = kit === 'whisperwood' ? bogSpans(scene) : [];
+  groundV96(scene, p, 0, W, line0, H, DEPTH.base, visible(0, W, [...hillCovers, ...river, ...bog]), 'ground', [...river, ...bog]);
+  if (bog.length) {
+    bogBed((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d) => img(scene, k, x, y, d), bog, line0, DEPTH.base + 0.01);
+    bogFront((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d) => img(scene, k, x, y, d), bog, line0, DEPTH.front, bogLifts(scene));
+  }
+  if (river.length) {
+    const r = (key: string, x: number, y: number, w: number, h: number, d: number, ph = x) => run(scene, key, x, y, w, h, d, ph);
+    const i = (key: string, x: number, y: number, d: number, ox = 0, oy = 0) => img(scene, key, x, y, d, ox, oy);
+    riverBed(r, i, river, line0, DEPTH.base + 0.01);
+    riverFront(scene, r, i, river, line0, DEPTH.front);
+  }
+  blocks.forEach((b, i) => {
+    const x = b.x * TILE, w = b.w * TILE, line = line0 - b.h * TILE;
+    const higher = blocks.filter((o) => o.h > b.h).map((o): [number, number] => [o.x * TILE + CAP, (o.x + o.w) * TILE - CAP]);
+    groundV96(scene, p, x, w, line, H, 1.2 + i * 0.01, visible(x + CAP, x + w - CAP, higher), 'ground');
+  });
+  for (const pl of geo.platforms) {
+    const x = pl.x * TILE, w = pl.w * TILE, line = scene.groundY - pl.y * TILE - FEET;
+    if (kit === 'dirt_banks' && pl.w <= 3) { img(scene, 'banks.ledge_hop', x, line, DEPTH.platform); continue; } // v0.5.5: hop, no underside
+    if (kit === 'whisperwood') { groundV96(scene, p, x, w, line, H, DEPTH.platform, [], 'platform', [], 117 * S); continue; } // v0.5.36: thick mossy bough
+    groundV96(scene, p, x, w, line, H, DEPTH.platform, [[x + CAP, x + w - CAP]], 'platform');
+    const uy = line + TOP_H - 16 * S;
+    img(scene, `${p}.platform_under_left`, x - 12 * S, uy, DEPTH.under);
+    run(scene, `${p}.platform_under_mid`, x + 128 * S, uy, w - 256 * S, 96 * S, DEPTH.under);
+    img(scene, `${p}.platform_under_right`, x + w - 192 * S, uy, DEPTH.under);
+  }
+}
+
 /** v0.5.102: how a ground run meets its neighbours. A side gets caps only where it is exposed (not on the map edge, not
  *  against ground as tall or taller); the exposed fill cap runs down to `stopL` / `stopR`, the foot of the wall on the
  *  ground beside it. Fill runs from the top down to `fillBottom` (the fill line of the ground it stands on).
@@ -189,6 +245,7 @@ function visible(a: number, b: number, covers: [number, number][]): [number, num
 }
 
 export function kitTerrain(scene: WorldScene, kit: KitId, W: number, H: number, physTop: number): void {
+  if (OLD_KITS.has(kit)) { terrainV96(scene, kit, W, H, physTop); return; } // v0.5.105 (#286)
   const geo = scene.geo, p = PREFIX[kit];
   const line0 = physTop - FEET;
   const blocks = [...(geo.blocks ?? [])].sort((p, q) => p.h - q.h);

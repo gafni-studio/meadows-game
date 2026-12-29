@@ -48,12 +48,12 @@ export function riverFront(scene: WorldScene, run: Run, img: Img, spans: [number
   const capsL: Phaser.GameObjects.Image[] = [], capsR: Phaser.GameObjects.Image[] = [];
   const top = line - 20 * S; // v0.5.21: water sits 8 kit px lower
   for (const [a, b] of spans) {
-    capsL.push(img('banks.river_front_cap_left_f0', a, top, depth).setAlpha(0, 1, 0, 1)); // v0.5.102: caps ramp in alpha (soft ends)
+    capsL.push(img('banks.river_front_cap_left_f0', a, top, depth));
     // v0.5.21: middle run starts at phase a + 96 S and its width snaps to a multiple of the 512 S tile, so the
     // animated caps join with no step; the right cap sits flush at the run's right edge.
     const w = Math.max(512 * S, Math.round((b - a - 192 * S) / (512 * S)) * 512 * S);
     waves.push(run('banks.river_front_ripple_f0', a + 96 * S, top, w, 80 * S, depth, a + 96 * S));
-    capsR.push(img('banks.river_front_cap_right_f0', a + 96 * S + w, top, depth).setAlpha(1, 0, 1, 0));
+    capsR.push(img('banks.river_front_cap_right_f0', a + 96 * S + w, top, depth));
     run('banks.river_lip', a + 64 * S, line + 24 * S, b - a - 128 * S, 36 * S, depth, 0);
   }
   // v0.5.7: river_front_ripple_f0..f3 move the far surface line itself (up to ~10 kit px), so the old sideways drift
