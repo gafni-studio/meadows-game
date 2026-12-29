@@ -111,12 +111,17 @@ export function synergyLine(s: SynergyState): string {
   return `${name} ${Math.min(s.count, top)}/${s.next?.pieces ?? top}: ${now}${s.next ? ` · next (${s.next.pieces}): ${s.next.label}` : ''}`;
 }
 
-/** v0.5.69: a family's set bonus tiers for gear tooltips: "Nature Set (2/3): (2) +10 Max HP · (3) +5% ...", reached tiers highlighted. */
+/**
+ * v0.5.69 / #235: a family's set bonus for gear tooltips. A header with the worn pieces as pips ("Nature Set ●○○"),
+ * then one line per tier ("② +10 max HP"), greyed until reached. Sets are a tag on ordinary gear, not a rarity.
+ */
 export function setBonusHtml(p: PlayerData, family: GearFamily): string {
   const tiers = SYNERGIES.filter((s) => s.family === family).sort((a, b) => a.pieces - b.pieces);
   if (!tiers.length) return '';
   const count = synergies(p).find((s) => s.family === family)?.count ?? 0;
   const top = tiers[tiers.length - 1].pieces;
-  const parts = tiers.map((t) => `<span class="${t.pieces <= count ? 'set-on' : 'set-off'}">(${t.pieces}) ${t.label}</span>`).join(' · ');
-  return `<span class="set-line">${FAMILY_NAME[family]} Set (${Math.min(count, top)}/${top}): ${parts}</span>`;
+  const have = Math.min(count, top);
+  const pips = `<span class="set-pips" title="${have}/${top} worn">${'●'.repeat(have)}${'○'.repeat(top - have)}</span>`;
+  const rows = tiers.map((t) => `<span class="set-tier ${t.pieces <= count ? 'set-on' : 'set-off'}"><b class="set-n">${t.pieces}</b> ${t.label}</span>`).join('');
+  return `<span class="set-line"><span class="set-head">${FAMILY_NAME[family]} Set ${pips}</span>${rows}</span>`;
 }

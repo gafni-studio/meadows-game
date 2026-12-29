@@ -246,10 +246,13 @@ export function preview(p: P.PlayerData, id: string): string {
   const r = rankOf(p, id);
   const max = n.max_rank ?? 10;
   // v0.5.84: the hybrid passives show their number at the player's current stats
+  // #227: below the gate, at the gate's stat instead (a locked node used to read "+0 melee attack")
+  const g = gateOf(id);
+  const stat = (st: P.Stat) => { const v = P.statOf(p, st); return g?.stat === st ? Math.max(v, g.value) : v; };
   const hybrid = (rk: number): string | null => {
-    if (n.effect_type === 'cooldown') return `-${fmt(Math.min(LIGHT_FOOTED_CAP, atRank(LIGHT_FOOTED_PER_AGI, rk) * Math.max(0, P.statOf(p, 'AGI'))))}% cooldowns`;
+    if (n.effect_type === 'cooldown') return `-${fmt(Math.min(LIGHT_FOOTED_CAP, atRank(LIGHT_FOOTED_PER_AGI, rk) * Math.max(0, stat('AGI'))))}% cooldowns`;
     if (n.effect_type === 'melee_int' || n.effect_type === 'melee_spi') {
-      return `+${fmt((atRank(HYBRID_ATK_PCT, rk) * Math.floor(P.statOf(p, n.effect_type === 'melee_int' ? 'INT' : 'SPI') / 2)) / 100)} melee attack`;
+      return `+${fmt((atRank(HYBRID_ATK_PCT, rk) * Math.floor(stat(n.effect_type === 'melee_int' ? 'INT' : 'SPI') / 2)) / 100)} melee attack`;
     }
     return null;
   };

@@ -102,7 +102,6 @@
 .pv-eff { color: var(--good); } .pv-stats td:last-child { color: var(--gold); } .pv-stats .warn td { color: var(--bad); } .pv-act { color: var(--gold); }
 .preview .pv-stats th, .range, .pv-chain, .equip-title, table.equip td:first-child { color: var(--ink2); }
 .t-consumable { color: var(--bad); } .t-gear { color: #2f6f9a; } .t-currency { color: #7a4aa8; } .t-material, .t-misc { color: var(--ink2); }
-.q-low, .pv-name.q-low { color: #8a7a64; } .q-avg { color: var(--ink); } .q-high, .pv-name.q-high { color: var(--good); }
 .pv-name.magic, .magic-tag { color: #2f5fa8; text-shadow: none; }
 .delta-up { color: var(--good); } .delta-down { color: var(--bad); } .delta-same { color: var(--ink2); }
 .j-steps li { color: var(--ink2); } .j-steps li.done { color: var(--good); } .j-steps li.current { color: var(--gold); } .j-counts li.ok { color: var(--good); } .j-prog { color: var(--gold); }
@@ -271,3 +270,7 @@
 /* v0.5.39: material rarity */
 .tile.r-uncommon { box-shadow: none; filter: drop-shadow(0 0 3px #2a9a90); border-color: #2a9a90 !important; } .tile.r-rare { box-shadow: none; filter: drop-shadow(0 0 3px #e0a020); border-color: #d89a18 !important; }
 .pv-type.r-uncommon { color: #1f7f76; } .pv-type.r-rare { color: #a8700a; font-weight: bold; }
+
+/* #232: Mana Shield left, a blue chunk after the HP fill (ui/hpWard.ts) */
+#hud .bar.hp .ward { position: absolute; top: 0; height: 16px; border-radius: 0 8px 8px 0; background: linear-gradient(#9fd0ff, #4a8fe0); box-shadow: inset 0 0 0 1px #ffffff55; transition: left .15s, width .15s; }
+#hud .bar.hp .ward[hidden] { display: none; }

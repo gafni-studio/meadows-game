@@ -58,6 +58,7 @@ import { buildTerrain, GROUND_H } from './world/terrain';
 import { playerInput, regen, die, letGo } from './world/player';
 import { fireShot, updateShots } from './world/projectiles';
 import { buildNpcs, updateMarkers, ensureNamed } from './world/npcs';
+import { updateTalkFrame } from './world/talkFrame'; // #211
 import { spiritBurst } from '../systems/spiritFx'; // v0.5.34
 import { buildSigns, buildBossShrine, updateBossShrine } from './world/bossShrine'; // v0.5.34
 
@@ -392,6 +393,7 @@ export class WorldScene extends Phaser.Scene {
       area: this.areaId, moving: Math.abs((this.player?.body as Phaser.Physics.Arcade.Body | undefined)?.velocity.x ?? 0) > 8,
       climbing: !!this.climbing, combat: time - this.lastCombatAt < 3000, mobs: this.monsters.filter((m) => m.alive).length,
     }));
+    updateTalkFrame(this, delta); // #211: keep the speaking NPC above the dialogue box
     const p = Game.player;
     const menu = Game.menuOpen || Game.consoleOpen || Game.debugOpen || time < this.entryHoldUntil;
     // v0.2.7: a key that closed a window (E) must not also act in the world on the next frame.
@@ -1030,11 +1032,12 @@ export class WorldScene extends Phaser.Scene {
     const defMul = 1 + (dn ? dn.defPct : 0) / 100 - (this.buffActive('rage') ? Sk.rageNumbers(p).defPct : 0) / 100;
     const matk = rollMonsterAttack(m.def.attack, m.def.attack_min, m.def.attack_max) * (contact ? CONTACT.fraction : 1) * mult;
     let dmg = p.cheats.god ? 0 : incomingDamage(matk, levelDefense(Math.max(0, P.defense(p) * defMul), m.def.level, p.level), 0, m.def.level, p.level);
+    let soaked = 0; // #232: shield absorption, shown once beside the damage number
     if (Game.shield > 0 && (Game.buffs.soul_guard ?? 0) > Date.now()) {
       const absorbed = Math.min(Game.shield, dmg);
       Game.shield -= absorbed;
       dmg -= absorbed;
-      this.floatText(this.player.x, this.player.y - 78, absorbed ? `shield -${absorbed}` : '', '#9fe0ff', 12);
+      soaked += absorbed;
       if (Game.shield <= 0) { Game.shield = 0; delete Game.buffs.soul_guard; }
     }
     // v0.5.75 Mana Shield: a layer on top of HP; damage hits it first, then HP
@@ -1042,7 +1045,7 @@ export class WorldScene extends Phaser.Scene {
       const absorbed = Math.min(Game.manaShield, dmg);
       Game.manaShield -= absorbed;
       dmg -= absorbed;
-      this.floatText(this.player.x + 18, this.player.y - 74, `ward -${absorbed} (${Game.manaShield} left)`, '#9fd0ff', 11);
+      soaked += absorbed;
       if (Game.manaShield <= 0) { Game.manaShield = 0; delete Game.buffs.mana_shield; }
     }
     p.hp -= dmg;
@@ -1058,7 +1061,13 @@ export class WorldScene extends Phaser.Scene {
     const wasClimbing = !!this.climbing;
     if (wasClimbing) { letGo(this); this.climbCooldownUntil = Game.now + 400; }
     body.setVelocity(Math.sign(this.player.x - fromX || 1) * PLAYER_HIT_KB.vx * (wasClimbing ? 0.4 : nudge) * kbMul, wasClimbing ? 0 : PLAYER_HIT_KB.vy * nudge * kbMul);
-    this.floatText(this.player.x, this.player.y - 60, p.cheats.god ? 'GOD' : `-${dmg}`, digging ? '#c4a06a' : '#ff6b6b', 16);
+    const hitTxt = p.cheats.god ? 'GOD' : `-${dmg}`;
+    this.floatText(this.player.x, this.player.y - 60, hitTxt, digging ? '#c4a06a' : '#ff6b6b', 16);
+    // #232: "8 absorbed" sits small and blue just right of the damage number (glyphs are 0.75 em wide, centred)
+    if (soaked) {
+      const tag = `${soaked} absorbed`;
+      this.floatText(this.player.x + (hitTxt.length * 16 + tag.length * 9) * 0.375 + 4, this.player.y - 58, tag, '#9fd0ff', 9);
+    }
     if (p.hp <= 0) die(this);
   }
 

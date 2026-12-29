@@ -1,7 +1,7 @@
 /** The Paths window (K): tabs, equip bar, the skill tree and the selected skill's preview (moved out of Hud). */
 import { DB, descOf } from '../../data/db';
 import { Game } from '../../systems/GameState';
-import { owned } from '../../systems/Player';
+import { owned, gateReason } from '../../systems/Player';
 import { iconUrl, skillIconUrl } from '../../art/sprites';
 import * as Sk from '../../systems/Skills';
 import { GROUP_SLOTS } from '../../systems/Bar';
@@ -9,7 +9,7 @@ import { slotKey } from '../../systems/Keybinds';
 import * as Q from '../../systems/Quests';
 import * as Farm from '../../systems/Farm';
 import * as Pa from '../../systems/Passives';
-import { hunterTreeHtml, hunterLead, renderHunterPreview } from './hunter';
+import { hunterTreeHtml, renderHunterPreview } from './hunter';
 import { esc } from '../Hud';
 import { menuTabsHtml } from '../menuTabs';
 import { gateChips, type Req } from '../req';
@@ -41,7 +41,6 @@ export function renderSkills(hud: Hud) {
     Pa.settle(p, Date.now(), true);
     $('#p-skills').innerHTML = `<div class="frame-title">Skills<button class="x" data-close="skills">×</button></div>${menuTabsHtml('skills')}
       <div class="tabs">${tabs}</div>
-      <p class="muted">${esc(hunterLead())}</p>
       <div class="split paths"><div class="treewrap">${hunterTreeHtml()}</div><div class="preview" id="skills-preview"></div></div>`;
     return;
   }
@@ -105,7 +104,7 @@ export function renderSkills(hud: Hud) {
       // v0.3.1: glow + up-arrow when the next rank is affordable; the post-Path-quest pulse on the first skill.
       const ready = Farm.readyToTrain(p, sk.id);
       const extra = `${ready ? ' ready' : ''}${hud.highlightSkill === sk.id ? ' hl' : ''}`;
-      nodes.push(`<button class="pnode st-${st} fam-${sk.branch}${st === 'available' && !afford ? ' poor' : ''}${inactive ? ' gated' : ''}${extra}" style="left:${px(pos.c)}px;top:${py(pos.r)}px" data-nav data-key="sk:${sk.id}" ${st === 'trained' && !passive ? 'draggable="true" ' : ''}${attr}>
+      nodes.push(`<button class="pnode st-${st} fam-${sk.branch}${st === 'available' && !afford ? ' poor' : ''}${inactive ? ' gated' : ''}${extra}" style="left:${px(pos.c)}px;top:${py(pos.r)}px" data-nav data-key="sk:${sk.id}" ${st === 'trained' && !passive && !inactive ? 'draggable="true" ' : ''}${attr}>
         ${ready ? '<span class="pn-up">▲</span>' : ''}<span class="pn-ico"><img src="${skillIconUrl(sk.id)}" alt=""></span>
         <span class="pn-name${sk.name.length >= 13 ? ' long' : ''}">${esc(sk.name)}</span><span class="pn-state">${label}</span>${bar.includes(sk.id) ? `<span class="pn-slot">${slotKey(bar.indexOf(sk.id))}</span>` : ''}${gate ? gateChips(gate, p) : `<span class="pn-fam">${FAMILY[sk.branch] ?? sk.branch}${passive ? ' · passive' : ''}</span>`}</button>`);
     }
@@ -144,7 +143,10 @@ export function renderSkillPreview(hud: Hud, box: HTMLElement, el: HTMLElement) 
   });
   const passive = Sk.isPassive(sk);
   const gate = Sk.skillGate(sk);
-  const act = !un.ok ? `<span class="warn">${known && !Sk.gateOk(p, id) ? 'Inactive · ' : ''}${esc(un.reason ?? 'Locked')}</span>`
+  // #227: an unmet gate is already shown as the "Requires" chips; the footer only says Inactive (no repeated "Needs 15 STR")
+  const gateOnly = !!gate && un.reason === gateReason(p, gate);
+  const active = Sk.gateOk(p, id);
+  const act = !un.ok ? (gateOnly ? (known ? '<span class="warn">Inactive</span>' : '') : `<span class="warn">${known && !active ? 'Inactive · ' : ''}${esc(un.reason ?? 'Locked')}</span>`)
     : r >= max ? 'Max rank'
     : Sk.canAfford(p, costs) ? `Enter: ${known ? 'train' : 'learn'} rank ${r + 1}` : '<span class="warn">Missing materials</span>';
   const bound = Sk.barOf(p).indexOf(id);
@@ -159,5 +161,5 @@ export function renderSkillPreview(hud: Hud, box: HTMLElement, el: HTMLElement) 
     ${r < max && un.ok ? costChips(`Cost for rank ${r + 1}`, costRows, hud.highlightSkill === id ? 'hl' : '') : ''}
     ${r < max && un.ok ? `<div class="pv-btns"><button data-train="${id}" class="train${Sk.canAfford(p, costs) ? '' : ' poor'}">${known ? 'Train' : 'Learn'} rank ${r + 1}</button></div>` : ''}
     ${r < max && un.ok ? `<div class="pv-farm"><button data-farm="${id}" class="${Farm.has(p, id) ? 'on' : ''}">${Farm.has(p, id) ? '✓ On the farm list (click to remove)' : 'Add to farm list'}</button></div>` : ''}
-    <div class="pv-act">${act}${known && !passive ? ` · ${slotsHint}` : ''}</div>`;
+    <div class="pv-act">${[act, known && !passive && active ? slotsHint : ''].filter(Boolean).join(' · ')}</div>`;
 }
