@@ -137,7 +137,8 @@ export const DROP_SIZE = 26;
 // v0.4.9: Leather and Hide gear use the leather2_* / hide2_* icons
 // v0.5.12: Unique gear reuses existing chibi icons (no new art)
 // v0.5.28: the 11 unique-item icons now ship in icons-chibi, so only short_sword still borrows one
-const ICON_ALIAS: Record<string, string> = { short_sword: 'wooden_sword', briar_staff: 'briar_staff_v2', town_scroll: 'town_scroll_v2' }; // v0.5.34: v2 icons
+// v0.5.91: the two new Solhaven quest items borrow existing art (burrs from the seed pods; ramhide from the retired Boar Pelt)
+const ICON_ALIAS: Record<string, string> = { short_sword: 'wooden_sword', briar_staff: 'briar_staff_v2', town_scroll: 'town_scroll_v2', burr_sprig: 'clinging_seed_pods', supple_ramhide: 'boar_pelt' }; // v0.5.34: v2 icons
 const iconName = (id: string) => ICON_ALIAS[id] ?? (DB.gear[id] ? id.replace(/^(leather|hide)_/, (_, s) => `${s}2_`) : id);
 for (const id of Object.keys(DB.items)) {
   SPRITES[`icon.${id}`] = { w: DROP_SIZE, h: DROP_SIZE, color: 0xbdbdbd, file: iconData(iconName(id)) }; // v0.4.3: chibi icons

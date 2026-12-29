@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.91
+- Solhaven quests and dialogue (issue #257; fixes #254, #255, #256): every Solhaven quest now targets Crag Rams on Pilgrim's Road (Lv 10) or Crag Rams and Ridge Hawks on Cairn Ridge (Lv 11), with the tracker pointing there. New quest items Burr Sprig and Supple Ramhide; Burrs in the Fleece, Straps for the Bellows and The Herb Ledges replace Lyra's Spirit Reagents, Lamp-Post Repairs and Embers in the North (same line ids, same rewards). Talking to an NPC now always advances or turns in an accepted quest before offering a new one. Elder Orion meets the Hero for the first time on whichever of Carry the Warning East / Welcome to Solhaven comes first. Lyra's new greeting line, Orion knows the east arch is open, repeated stock lines varied. Unfinished changed quests in old saves are offered again. See docs/v0.5.91.md.
+
 ## v0.5.89
 - Skill trees and FX (issues #247, #248): Elementalist follows Chain Spark (Fire Bolt -> Chain Spark -> Elementalist). The Hunter tree is rooted at Hunter's Luck and splits into the Tracking line and Light Footed -> Spot Weakness -> Hunter's Spirit -> next tree; each node needs the previous one to train, learned ranks keep working. Earthbreaker no longer shakes the screen. Soul Drain's arc faces and stays in front of a left-facing Hero. No skill numbers changed. See docs/v0.5.89.md.
 

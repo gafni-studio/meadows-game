@@ -35,7 +35,8 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `data/*.json` | all tabulated design: items, monsters, drops, skills, costs, gear, quests (`skill_quests`), dialogue (`quest_dialogue`), NPCs, map spawns, formulas |
 | `src/data/db.ts` | typed access to the JSON |
 | `src/data/assumptions.ts` | numbers the sheet never had: cooldowns, mob speed/AI, contact, projectiles, knockback |
-| `src/systems/Quests.ts`, `quests/maps.ts`, `quests/state.ts` | quest engine: start/advance/complete, step mechanics (`TALKSTEP`, `HUNT`, `COLLECT`, `REACH`, ...), quest state (`setState`) |
+| `src/systems/Quests.ts`, `quests/maps.ts`, `quests/state.ts` | quest engine: start/advance/complete, step mechanics (`TALKSTEP`, `HUNT`, `COLLECT`, `REACH`, ...), quest state (`setState`); v0.5.91: `talk` puts accepted steps before offers, `PAGE_VARIANT` (e.g. Orion's `:met` pages), `HUNT_AREA` / `GATHER_AREA` tracker areas |
+| `src/systems/quests/greetings.ts` | v0.5.91 NPC chat lines (`GREETINGS`, moved out of `Quests.ts`) |
 | `src/systems/solhaven.ts` | v0.5.37 Solhaven rules: Lv 10 gate (`gateOpen`), the four sealed spoke arches (`SPOKES`); geometry is `AREAS.solhaven` (`terraces()` builds the stair blocks), `ql_sol_*` quests |
 | `src/systems/Forge.ts` | v0.5.44 Torin's forge: Pilgrim's gear recipes (`data/forge_recipes.json`), opens after `ql_pa_hides`; window is `ui/panels/upgrade.ts` |
 | `src/systems/shop.ts`, `ui/panels/shopActions.ts` | v0.5.76 shop rules: one-time stock (`stock: "once"`, `p.shopOnce` per vendor), quest-starter sell rules; the shop's Buy / Sell clicks |

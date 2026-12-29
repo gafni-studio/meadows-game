@@ -123,7 +123,8 @@ describe('quests and dialogue', () => {
 
 describe('art exists for what the data references', () => {
   it('v0.4.3: every item has a chibi icon, every mob shot its picture', () => {
-    expect(Object.keys(DB.items).filter((id) => id !== 'ember_wand' /* v0.5.27: aliased to oak_wand in sprites.ts */ && !DB.gear[id]?.unique && !existsSync(`src/art/icons-chibi/${id}.png`))).toEqual([]);
+    const ALIAS: Record<string, string> = { burr_sprig: 'clinging_seed_pods', supple_ramhide: 'boar_pelt' }; // v0.5.91: as ICON_ALIAS in sprites.ts
+    expect(Object.keys(DB.items).filter((id) => id !== 'ember_wand' /* v0.5.27: aliased to oak_wand in sprites.ts */ && !DB.gear[id]?.unique && !existsSync(`src/art/icons-chibi/${ALIAS[id] ?? id}.png`))).toEqual([]);
     for (const m of Object.keys(SHOT_KIND)) expect(existsSync(`public/art/fx-chibi/${m}_shot.png`), m).toBe(true);
   });
   it('v0.4.4: every skill and passive has a chibi icon; chest, East v2 hills and FX sheets are in public/art', () => {

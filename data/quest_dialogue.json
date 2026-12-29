@@ -1,6 +1,6 @@
 {
   "tab": "quest_dialogue",
-  "note": "Issue #234: A Quiet Nod pages tell of the choking Briar Trail, no counts. v0.5.78: The Cold Altar pages carry the Alder Chapel lore (woodcutters, ring and wax, wisp candles, warm floor, records that never name the guardian). NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.  v0.5.43: pages for Silk in the Veil, The Cold Shrine, Carry the Warning East and the four Solhaven side quests.  v0.5.76: no key prompts in dialogue (Cold Shrine altar pages, Hunter Path turn-in); pages stay story-only.",
+  "note": "v0.5.91: Solhaven pages rewritten for local Crag Rams and Ridge Hawks; Orion's first meeting is whichever of Carry the Warning East / Welcome to Solhaven comes first (`:met` pages when he already knows the Hero); repeated stock lines varied. Issue #234: A Quiet Nod pages tell of the choking Briar Trail, no counts. v0.5.78: The Cold Altar pages carry the Alder Chapel lore (woodcutters, ring and wax, wisp candles, warm floor, records that never name the guardian). NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.  v0.5.43: pages for Silk in the Veil, The Cold Shrine, Carry the Warning East and the four Solhaven side quests.  v0.5.76: no key prompts in dialogue (Cold Shrine altar pages, Hunter Path turn-in); pages stay story-only.",
   "columns": [
     "key",
     "lines"
@@ -139,7 +139,7 @@
       "key": "ql_dirt_path:4:wait",
       "lines": [
         "Moles and sprites, Hero. The Banks don’t hurry, and neither should you.",
-        "Five moles, five earth sprites. Then come and tell me what you saw."
+        "Moles and earth sprites, down on the Banks. Then I want to hear what you saw."
       ]
     },
     {
@@ -520,14 +520,14 @@
     {
       "key": "ql_shrine_hunt:2:wait",
       "lines": [
-        "The lights are still restless. So are the wolves."
+        "The wisps are restless tonight, and the wolves with them."
       ]
     },
     {
       "key": "ql_shrine_hunt:2:done",
       "lines": [
         "The shrine is quiet again. Thank you.",
-        "Take this, and light a candle for the road before you go."
+        "This is for you. Light a candle for the road before you go."
       ]
     },
     {
@@ -627,17 +627,25 @@
     {
       "key": "ql_sol_welcome:1:ok",
       "lines": [
-        "You’ve grown strong, and you found our gate. Welcome to Solhaven.",
-        "I am Orion. I keep the Council Hall and the city's old stories.",
+        "A new face at the Council Hall. Come in, the steps are steep.",
+        "I am Orion. I keep this hall and the city's old stories.",
         "Lyra keeps the Apothecary, just up the terrace. Captain Kestrel keeps the west gate. Go and say hello."
+      ]
+    },
+    {
+      "key": "ql_sol_welcome:1:ok:met",
+      "lines": [
+        "That is enough grim news for one evening. You walked a long way to bring it.",
+        "Let the city greet you properly. Solhaven is kinder than the tidings you carried.",
+        "Lyra keeps the Apothecary, just up the terrace. Captain Kestrel keeps the west gate. Say hello, then come back to me."
       ]
     },
     {
       "key": "ql_sol_welcome:2:ok",
       "lines": [
-        "Orion sent you? Good. He sends everyone.",
+        "If Orion sent you, I'll give you good prices.",
         "Draughts, scrolls, and anything that glows. That is my shelf.",
-        "Now go on to the gate. Kestrel likes to size people up."
+        "Now off to the gate. Kestrel likes to size people up."
       ]
     },
     {
@@ -660,43 +668,43 @@
       "key": "ql_sol_forge:1:ok",
       "lines": [
         "Hot iron waits for nobody.",
-        "I need Rough Scrap and Forge Stone. Six scrap, eight stone.",
-        "Bring them and I will show you what my anvil can do for your gear."
+        "My bench wants thick hide for grips and aprons, and the rams on the east road wear the thickest I know.",
+        "Bring me good panels of it and I will show you what my anvil can do for your gear."
       ]
     },
     {
       "key": "ql_sol_forge:2:wait",
       "lines": [
-        "Six Rough Scrap, eight Forge Stone. The anvil is cold until then."
+        "Ram hide, thick panels, no holes. The anvil is cold until then."
       ]
     },
     {
       "key": "ql_sol_forge:2:done",
       "lines": [
-        "Good stock. Clean, and heavy.",
+        "Good hide. Thick, and cut clean.",
         "My anvil is yours: bring me gear and I will temper it for copper and materials.",
-        "Take these draughts. Smithing is thirsty work."
+        "A few draughts for you. Smithing is thirsty work."
       ]
     },
     {
       "key": "ql_sol_reagent:1:ok",
       "lines": [
         "Oh, good, a pair of hands.",
-        "My shelf is bare. Spirit Motes, six. Bottled Spirit, three.",
-        "The wisps of the road carry both."
+        "The rams out on the east road come home with their fleece full of burrs. Little green sprigs, best thing there is for a cough draught.",
+        "Pick me a good handful? Mind the horns."
       ]
     },
     {
       "key": "ql_sol_reagent:2:wait",
       "lines": [
-        "Six Spirit Motes and three Bottled Spirit. The kettle is waiting."
+        "Burrs, burrs! The rams out east carry them in their wool. The kettle is waiting."
       ]
     },
     {
       "key": "ql_sol_reagent:2:done",
       "lines": [
-        "Bright, and not even singed. Lovely.",
-        "Take these Town Scrolls. They carry you to the nearest safe place.",
+        "Oh, these are lovely, and hardly squashed.",
+        "Town Scrolls for you. They carry you to the nearest safe place.",
         "Read one when the road turns sour."
       ]
     },
@@ -704,28 +712,27 @@
       "key": "ql_sol_bounty:1:ok",
       "lines": [
         "Past my gate is a lot of road.",
-        "Before I wave anyone on, I want to know they can hold it.",
-        "Six Briar Boars on the Briar Trail, six Moss Wolves in the Veil Glade."
+        "Before I wave anyone further on, I want to see them hold the first stretch.",
+        "Rams have the old road past the east arch. Show me you can stand your ground."
       ]
     },
     {
       "key": "ql_sol_bounty:2:wait",
       "lines": [
-        "The trail is still thick with boars and wolves. Six of each."
+        "The rams still own the road out east. Go and change that."
       ]
     },
     {
       "key": "ql_sol_bounty:2:done",
       "lines": [
-        "Twelve down. The roads are a little safer.",
-        "You are ready, in my book. When the arches open, you will be first to know.",
-        "Here, for the trouble."
+        "You held your ground. That is what I needed to see.",
+        "Something for the trouble. Come back when you want real work."
       ]
     },
     {
       "key": "ql_sol_nook:1:done",
       "lines": [
-        "The little lantern brightens, warm as a hearth.",
+        "The little lantern flickers, then settles into a steady glow.",
         "Somebody has been leaving offerings up here for a long time.",
         "A gift waits at its foot."
       ]
@@ -819,104 +826,117 @@
     {
       "key": "ql_warning_east:2:done",
       "lines": [
-        "The Keeper sent you? Sit, then. Tell me.",
+        "Dust from the cave on your boots, and a heavy look. Come in.",
+        "I am Orion. I keep this hall and its old stories. You carry news, I think.",
+        "From the chapel in the alders? Sit, then. Say it plainly.",
         "A cold altar, a flare, and wraiths that came for it.",
-        "It is what I feared. Solhaven will hear of it. You have done well to carry it."
+        "It is what I feared. Solhaven will hear of it. You did well to carry it this far."
+      ]
+    },
+    {
+      "key": "ql_warning_east:2:done:met",
+      "lines": [
+        "You have the look of someone carrying a weight. Sit, and set it down.",
+        "From the chapel in the alders? Tell me plainly.",
+        "A cold altar, a flare, and wraiths that came for it.",
+        "It is what I feared. Solhaven will hear of it. Thank you for bringing it to me first."
       ]
     },
     {
       "key": "ql_sol_cloaks:1:ok",
       "lines": [
         "Travelers go up into the highland pass in thin coats. They come back in worse.",
-        "Bring me eight Clean Wool, eight Boar Pelts and two Tough Hide Panels. Boars and bulls carry the hide."
+        "The rams on the east road grow wool fit for a cloak. Bring me a good load of it, clean."
       ]
     },
     {
       "key": "ql_sol_cloaks:2:wait",
       "lines": [
-        "Eight Clean Wool, eight Boar Pelts, two Tough Hide Panels. The pass is cold."
+        "Wool from the rams out east. The pass is cold."
       ]
     },
     {
       "key": "ql_sol_cloaks:2:done",
       "lines": [
         "Warm stuff. That will keep a traveler alive.",
-        "Take these. You have earned a good draught."
+        "A good draught for you. You walked for it."
       ]
     },
     {
       "key": "ql_sol_lamps:1:ok",
       "lines": [
-        "The eastern lamps flicker every night. It is the old fittings.",
-        "Eight Forge Stone and four Lamp Flints, and I will mend them."
+        "Hear that wheeze? My bellows straps are cracking.",
+        "Old leather won't do. I want soft ramhide, the kind only the rams on the windy heights grow.",
+        "Bring me a few good pieces and the fire will breathe easy again."
       ]
     },
     {
       "key": "ql_sol_lamps:2:wait",
       "lines": [
-        "Eight Forge Stone, four Lamp Flints. The lamps will keep."
+        "Supple ramhide, from the rams on the heights. The bellows can wheeze a little longer."
       ]
     },
     {
       "key": "ql_sol_lamps:2:done",
       "lines": [
-        "Good stone, clean flint. The lamps will burn steady now.",
-        "Take these. Thirsty work, mending."
+        "Soft as a glove, strong as rope. That will hold.",
+        "Listen. Not a wheeze. Some draughts for your next climb."
       ]
     },
     {
       "key": "ql_sol_embers:1:ok",
       "lines": [
-        "Embers have been drifting down from the northern ruins. They scorch my shelves.",
-        "Ten Ember Beetles should thin the glow. Tell me when it is done."
+        "My best herbs grow on the ledges along the high path. Thyme, bitterwort, a little silverleaf.",
+        "But the rams graze them flat, and the hawks dive at anyone who kneels to pick.",
+        "Clear the ledges for me? I'll be quick about the picking, promise."
       ]
     },
     {
       "key": "ql_sol_embers:2:wait",
       "lines": [
-        "Ten Ember Beetles. They burrow where it is warm."
+        "Rams on my ledges, hawks over them. My herbs are getting nibbled."
       ]
     },
     {
       "key": "ql_sol_embers:2:done",
       "lines": [
-        "The air smells cleaner already.",
-        "Here. A little something for your pack."
+        "Clear ledges! I can almost smell the thyme from here.",
+        "A little something for your pack, fresh from the kettle."
       ]
     },
     {
       "key": "ql_pa_road:1:ok",
       "lines": [
-        "The arch is open. Pilgrim's Road runs east, over the stone mounds.",
-        "Crag Rams have claimed it. They charge anything that walks by.",
-        "Eight of them, and the pilgrims can pass again."
+        "You held a stretch. Now I want the whole road.",
+        "The rams have claimed every mound past the east arch. Travelers turn back at the first one.",
+        "Drive them off it, and the road is ours again."
       ]
     },
     {
       "key": "ql_pa_road:2:wait",
       "lines": [
-        "Eight Crag Rams on Pilgrim's Road. The pilgrims are waiting."
+        "The rams still charge anyone on the mounds. The travelers are waiting."
       ]
     },
     {
       "key": "ql_pa_road:2:done",
       "lines": [
         "The road is quiet. I could almost hear it breathe out.",
-        "Take these draughts. And go further east, if you dare: Cairn Ridge."
+        "A few draughts to carry. And if you dare, keep going east, up to the cairns."
       ]
     },
     {
       "key": "ql_pa_hides:1:ok",
       "lines": [
-        "The pilgrim rams grow good wool and good hide.",
-        "Bring me twelve Clean Wool and eight Tanning Scraps.",
+        "The rams that graze up among the cairns grow heavier than the roadside ones. Better wool, better hide.",
+        "Bring me wool and tanning scraps from them.",
         "Then I will show you what my anvil can make."
       ]
     },
     {
       "key": "ql_pa_hides:2:wait",
       "lines": [
-        "Twelve Clean Wool and eight Tanning Scraps. The anvil is ready when you are."
+        "Wool and scraps from the heavier rams, further east. The anvil is ready when you are."
       ]
     },
     {
@@ -930,21 +950,21 @@
     {
       "key": "ql_pa_hawks:1:ok",
       "lines": [
-        "The hawks of Cairn Ridge stoop at anyone on the high path, and the pilgrims turn back.",
-        "Eight of them should thin the flock. They glide low before they stoop, so a good swing reaches them."
+        "The hawks on Cairn Ridge stoop at anyone on the high path, and travelers turn back.",
+        "Thin the flock for me? They glide low before they stoop, so a good swing reaches them."
       ]
     },
     {
       "key": "ql_pa_hawks:2:wait",
       "lines": [
-        "Eight Ridge Hawks. The sky over the ridge is still too full of wings."
+        "The sky out there is still too full of wings."
       ]
     },
     {
       "key": "ql_pa_hawks:2:done",
       "lines": [
         "The path is quiet again, as it should be.",
-        "Here, something for the road. You have earned a rest."
+        "Something for the road. Now go and sit somewhere without wings."
       ]
     },
     {
@@ -971,7 +991,7 @@
       "key": "ql_dirt_cave:3:done",
       "lines": [
         "Husks and glow-crystals. The cave is not so quiet after all.",
-        "Take this for the walk. Not every road pays, but this one does."
+        "Something for the walk. Not every road pays, but this one does."
       ]
     }
   ]

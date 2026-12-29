@@ -102,7 +102,7 @@ describe("v0.5.44 quests and forge", () => {
     talk(p, 'kestrel');
     expect(Q.isDone(p, 'ql_pa_road')).toBe(true);
     Q.offerAll(p, true);
-    talk(p, 'torin'); P.addItem(p, 'clean_wool', 12); P.addItem(p, 'tanning_scrap', 8); talk(p, 'torin');
+    talk(p, 'torin'); P.addItem(p, 'clean_wool', 10); P.addItem(p, 'tanning_scrap', 6); talk(p, 'torin');
     expect(Q.isDone(p, 'ql_pa_hides')).toBe(true);
     talk(p, 'lyra');
     for (let i = 0; i < 8; i++) Q.onKill(p, 'ridge_hawk');

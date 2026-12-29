@@ -22,4 +22,4 @@ Creatures draw toward the towers. Agreed: **Stone Sentinels** and **Fire Imps**.
 **Proposed, not approved:** investigate the bells, find the broken clapper, have Master Torin help restore it, and quiet the main tower to restore the northern signal.
 
 ## Related
-[Solhaven](solhaven.md) · [Sunken Catacombs](sunken-catacombs.md) · [Embers in the North](../quests/embers-in-the-north.md) · [Cloaks for the Pass](../quests/cloaks-for-the-pass.md)
+[Solhaven](solhaven.md) · [Sunken Catacombs](sunken-catacombs.md) · [Lyra](../npcs/lyra.md) (the northern embers, in chat) · [Cloaks for the Pass](../quests/cloaks-for-the-pass.md)
