@@ -36,7 +36,7 @@ export function renderSkills(hud: Hud) {
   const path = paths.find((x) => x.id === hud.pathTab) ?? paths[0];
   hud.pathTab = onHunter ? 'hunter' : path.id;
   const tabs = paths.map((x) => `<button data-nav data-key="ptab:${x.id}" data-ptab="${x.id}" class="${!onHunter && x.id === path.id ? 'on' : ''}">${esc(x.name)}</button>`).join('')
-    + (hunter ? `<button data-nav data-key="ptab:hunter" data-ptab="hunter" class="${onHunter ? 'on' : ''}">Hunter</button>` : '');
+    + (hunter ? `<button data-nav data-key="ptab:hunter" data-ptab="hunter" class="${onHunter ? 'on' : ''}">Hunter Path</button>` : '');
   if (onHunter) {
     Pa.settle(p, Date.now(), true);
     $('#p-skills').innerHTML = `<div class="frame-title">Skills<button class="x" data-close="skills">×</button></div>${menuTabsHtml('skills')}

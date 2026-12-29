@@ -5,7 +5,6 @@ import type { WorldScene } from '../WorldScene';
 import { caveTint, preloadBanks, riverSpans, riverBed, riverFront } from './banks';
 import { deferBackdrop, trimmedFrame } from './backdrops';
 import { preloadWood, bogSpans, bogLifts, bogBed, bogFront, vineClimb } from './wood';
-import { FILL_BELOW } from './talkFrame';
 import { ensureChainTextures, CHAIN_MID, CHAIN_TOP, CHAIN_TOP_H, CHAIN_W } from './chains';
 
 /**
@@ -146,8 +145,7 @@ export function kitTerrain(scene: WorldScene, kit: KitId, W: number, H: number, 
   const hillCovers = blocks.map((b): [number, number] => [b.x * TILE + CAP, (b.x + b.w) * TILE - CAP]);
   const river = kit === 'dirt_banks' ? riverSpans(scene) : [];
   const bog = kit === 'whisperwood' ? bogSpans(scene) : []; // v0.5.6
-  // #211: the base fill reaches FILL_BELOW under the world so the view lifted for a conversation (talkFrame.ts) shows ground, not sky
-  ground(scene, p, 0, W, line0, H + FILL_BELOW, DEPTH.base, visible(0, W, [...hillCovers, ...river, ...bog]), 'ground', [...river, ...bog]);
+  ground(scene, p, 0, W, line0, H, DEPTH.base, visible(0, W, [...hillCovers, ...river, ...bog]), 'ground', [...river, ...bog]);
   if (bog.length) {
     bogBed((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d) => img(scene, k, x, y, d), bog, line0, DEPTH.base + 0.01);
     bogFront((k, x, y, w, h, d, ph = x) => run(scene, k, x, y, w, h, d, ph), (k, x, y, d) => img(scene, k, x, y, d), bog, line0, DEPTH.front, bogLifts(scene));
@@ -162,7 +160,7 @@ export function kitTerrain(scene: WorldScene, kit: KitId, W: number, H: number, 
   blocks.forEach((b, i) => {
     const x = b.x * TILE, w = b.w * TILE, line = line0 - b.h * TILE;
     const higher = blocks.filter((o) => o.h > b.h).map((o): [number, number] => [o.x * TILE + CAP, (o.x + o.w) * TILE - CAP]);
-    ground(scene, p, x, w, line, H + FILL_BELOW, 1.2 + i * 0.01, visible(x + CAP, x + w - CAP, higher), 'ground');
+    ground(scene, p, x, w, line, H, 1.2 + i * 0.01, visible(x + CAP, x + w - CAP, higher), 'ground');
   });
   // Terraces: platform body + undersides tucked 5 px (16 kit px) under it. Platform physics top = groundY - y*TILE.
   for (const pl of geo.platforms) {

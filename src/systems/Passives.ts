@@ -271,11 +271,14 @@ export function preview(p: P.PlayerData, id: string): string {
   const stat = (st: P.Stat) => { const v = P.statOf(p, st); return g?.stat === st ? Math.max(v, g.value) : v; };
   const hybrid = (rk: number): string | null => {
     if (n.effect_type === 'cooldown') return `-${fmt(Math.min(LIGHT_FOOTED_CAP, atRank(LIGHT_FOOTED_PER_AGI, rk) * Math.max(0, stat('AGI'))))}% cooldowns`;
-    if (n.effect_type === 'melee_int' || n.effect_type === 'melee_spi') {
-      return `+${fmt((atRank(HYBRID_ATK_PCT, rk) * Math.floor(stat(n.effect_type === 'melee_int' ? 'INT' : 'SPI') / 2)) / 100)} melee attack`;
-    }
     return null;
   };
+  // #261 (v0.5.93): Spot Weakness / Hunter's Spirit read as a share of the stat's modifier (the flat number moved to hybridNow)
+  if (n.effect_type === 'melee_int' || n.effect_type === 'melee_spi') {
+    const st = n.effect_type === 'melee_int' ? 'INT' : 'SPI';
+    const share = r >= max ? `${atRank(HYBRID_ATK_PCT, r)}%` : r === 0 ? `${atRank(HYBRID_ATK_PCT, 1)}%` : `${atRank(HYBRID_ATK_PCT, r)}% → ${atRank(HYBRID_ATK_PCT, r + 1)}%`;
+    return `Adds ${share} of your ${st} modifier to melee attack`;
+  }
   if (hybrid(1) !== null) return r >= max ? hybrid(r)! : r === 0 ? hybrid(1)! : `${hybrid(r)} → ${hybrid(r + 1)!.replace(/ .*/, '')}`;
   const pct = (rk: number) => Math.round((n.effect_type === 'luck' ? LUCK_PER_RANK : TRACKING_PER_RANK) * 100 * rk);
   const what = n.effect_type === 'luck' ? 'bonus roll chance' : 'drop rate';
@@ -283,6 +286,15 @@ export function preview(p: P.PlayerData, id: string): string {
 }
 
 const fmt = (x: number) => String(Math.round(x * 10) / 10);
+
+/** #261 (v0.5.93): the small line under a Spot Weakness / Hunter's Spirit preview: what the share is worth now ('' for other nodes). */
+export function hybridNow(p: P.PlayerData, id: string): string {
+  const n = node(id);
+  if (!n || (n.effect_type !== 'melee_int' && n.effect_type !== 'melee_spi')) return '';
+  const rk = activeRank(p, id);
+  if (!rk) return '';
+  return `Now +${fmt((atRank(HYBRID_ATK_PCT, rk) * Math.floor(P.statOf(p, n.effect_type === 'melee_int' ? 'INT' : 'SPI') / 2)) / 100)} melee attack`;
+}
 
 export function flavor(n: PassiveNode): string {
   return descOf(n) || n.desc || n.effect_per_rank;

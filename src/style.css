@@ -232,6 +232,18 @@ table.equip td:first-child { color: #c9b48a; white-space: nowrap; padding-right:
 .pathtree .ln.future { stroke-dasharray: 5 6; opacity: 0.35; }
 .fam-basic { --fam: #d4b25a; } .fam-nature { --fam: #5fb35f; } .fam-elemental { --fam: #ef7f32; } .fam-spiritual { --fam: #9a7cf0; } .fam-lightning { --fam: #6ac8ff; }
 .pathtree .ln { stroke: var(--fam); }
+/* #262 (v0.5.93): Hunter tree links are solid and cased (dark under-stroke) so the root's fork into two branches reads on parchment */
+.pathtree.htree .ln { opacity: 0.9; stroke-width: 4; stroke: #4f8f3a; }
+.pathtree.htree .ln.case { stroke: #5a3a1c; stroke-width: 8; opacity: 0.55; }
+.pathtree.htree .ln.lit { stroke: #3fae3f; stroke-width: 5; opacity: 1; }
+.pathtree.htree .ln.lit.case { stroke: #3a2410; stroke-width: 9; opacity: 0.6; }
+.pathtree.htree .ln.future { stroke-dasharray: 7 7; opacity: 0.75; }
+.pathtree.htree .ln.future.case { stroke-dasharray: none; opacity: 0.25; }
+.pathtree.htree .fork { fill: #4f8f3a; stroke: #5a3a1c; stroke-width: 3; }
+.pathtree.htree .fork.lit { fill: #ffd24a; stroke: #3a2410; }
+.pnode.root { border-color: #e0b23a !important; box-shadow: 0 0 0 3px #e0b23a55, 0 3px 8px #0006; }
+.pnode.root .pn-fam { color: #ffd24a; }
+.pv-now { font-size: 12px; opacity: 0.8; margin-top: 2px; }
 .pnode { position: absolute; width: 84px; height: 92px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; padding: 5px 3px 3px !important;
   background: #2a2216 !important; border: 3px solid var(--fam) !important; border-radius: 10px !important; color: #fff6dc; text-align: center; }
 .pnode .pn-ico { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: #0006; border-radius: 6px; }
