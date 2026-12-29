@@ -133,7 +133,9 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     if (Game.dead) { st.sitting = false; h.play(HERO_CLIPS.death, { once: true }); }
     else if (climbing) {
       st.airSince = 0; st.sitting = false;
-      h.play(Math.abs(vy) > 1 ? HERO_CLIMB.move : HERO_CLIMB.still);
+      // v0.5.82: the loop's rate follows the climb speed (1x at HERO_CLIMB.speed) and runs backwards going down; the hang pose when stopped
+      if (Math.abs(vy) > 1) { h.play(HERO_CLIMB.move); h.setSpeed(-vy / HERO_CLIMB.speed); }
+      else h.play(HERO_CLIMB.still);
     } else {
       // v0.5.21a: startDash cancels a swing already playing; one begun during the dash is kept (so no `!dashing` here)
       const dashing = Game.now < scene.dashUntil;
@@ -171,6 +173,8 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     if (key !== wornKey || !wornCache) { wornKey = key; wornCache = outfitWorn(ids); } // v0.5.21a: only when the equipped ids change
     h.worn = wornCache;
     h.weapon = eq?.weapon && gi ? gi[eq.weapon]?.itemId : undefined;
+    // v0.5.82: on the climb clips the weapon is slung on his back (pinned to the torso); back in the hand as soon as he lets go
+    h.pin = h.name === HERO_CLIMB.move || h.name === HERO_CLIMB.still ? HERO_CLIMB.weaponPin : null;
     // v0.5.4: lying on his back the body reaches ~19 px (of 160) below the feet line, into the dirt; lift it onto the walking surface
     const lie = Game.dead && h.name === HERO_CLIPS.death ? Math.min(1, Math.max(0, (h.time - 300) / 200)) * DEATH_LIFT : 0;
     h.update(delta, scene.player.x, scene.player.y - lie);
