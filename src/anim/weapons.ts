@@ -31,6 +31,7 @@ const ART_OF: Record<string, string> = {
   steel_sword: 'steel_sword', greatsword: 'greatsword', double_axe: 'double_axe',
   club: 'club', stone_club: 'club', antler_greatclub: 'club',
   magic_sword: 'steel_sword', staghorn_blade: 'steel_sword', sunstone_blade: 'steel_sword', quarterstaff: 'staff', // v0.5.34
+  ramshorn_staff: 'staff', // v0.5.101
 };
 /** Heavy weapons swing with the club's smear; the rest with the sword's. */
 const HEAVY = new Set(['club', 'greatsword', 'double_axe']);

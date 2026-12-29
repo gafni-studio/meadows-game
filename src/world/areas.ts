@@ -57,7 +57,7 @@ export interface AreaGeometry {
   signs?: { x: number; text: string }[];
   /** v0.5.36: hidden landmarks (x tiles, `y` = ledge height): Up / E at one enters `to`, an `exit` returns, an `inspect` starts a quest. No portal ring. */
   /** v0.5.37: `solhaven_gate` props are sealed spoke arches (`label` over the arch; inspecting shows its lore, see systems/solhaven.ts). */
-  secrets?: { id: string; prop: 'hollow_oak' | 'ruined_arch' | 'lantern_shrine' | 'solhaven_gate' | 'forest_shrine_altar' | 'sun_arch_ruin' | 'grotto_lantern_pool'; label?: string; x: number; y?: number; to?: string; arriveX?: number; arriveY?: number; quiet?: boolean }[];
+  secrets?: { id: string; prop: 'hollow_oak' | 'ruined_arch' | 'lantern_shrine' | 'solhaven_gate' | 'forest_shrine_altar' | 'sun_arch_ruin' | 'grotto_lantern_pool' | 'supply_cart_stranded'; label?: string; x: number; y?: number; to?: string; arriveX?: number; arriveY?: number; quiet?: boolean }[];
   // v0.5.49: `quiet` = no shimmer and no E prompt (Up / E still works): a true secret.
 }
 
@@ -421,14 +421,16 @@ export const AREAS: Record<string, AreaGeometry> = {
       { x: 108, y0: 1, y1: 6, kind: 'ladder' },
     ],
     decor: [],
-    secrets: [{ id: 'sun_arch', prop: 'sun_arch_ruin', x: 75, y: 15, to: 'weeping_grotto', arriveX: 4 }],
+    // v0.5.101 (#274): Torin's stranded supply cart on the flat ground mid-ridge (Hides for the Forge; gone once the quest is done)
+    secrets: [{ id: 'sun_arch', prop: 'sun_arch_ruin', x: 75, y: 15, to: 'weeping_grotto', arriveX: 4 }, { id: 'supply_cart', prop: 'supply_cart_stranded', x: 48 }],
     npcs: [],
     portals: [{ x: 1, dir: 'west', arriveX: 100.5 }], // v0.5.98: Pilgrim's Road is 104 tiles (east portal at 102)
     spawnZones: {
-      sun_ram: [{ x: [6, 50], n: 1 }, { x: [84, 125], n: 1 }, { x: [13, 27], y: 6, n: 1 }, { x: [61, 80], y: 6, n: 1 }, { x: [107, 119], y: 6, n: 1 }],
+      // v0.5.101 (#274): +3 rams and +3 hawks (8 each) for the bigger Hides for the Forge and Hawks over the Ridge hunts
+      sun_ram: [{ x: [6, 50], n: 2 }, { x: [84, 125], n: 2 }, { x: [13, 27], y: 6, n: 1 }, { x: [61, 80], y: 6, n: 2 }, { x: [107, 119], y: 6, n: 1 }],
       ridge_hawk: [
         { x: [14, 27], y: 6, n: 1, fly: 0.35 }, { x: [21, 30], y: 11, n: 1, fly: 0.35 }, { x: [62, 80], y: 6, n: 1, fly: 0.35 },
-        { x: [67, 79], y: 11, n: 1, fly: 0.35 }, { x: [8, 125], n: 1, fly: 0.35 },
+        { x: [67, 79], y: 11, n: 1, fly: 0.35 }, { x: [8, 125], n: 2, fly: 0.35 }, { x: [40, 58], n: 1, fly: 0.35 }, { x: [107, 119], y: 6, n: 1, fly: 0.35 },
       ],
     },
   },
