@@ -96,29 +96,21 @@ describe('v0.5.43 quests', () => {
     talk(p, 'orion');
     expect(Q.isDone(p, 'ql_warning_east')).toBe(true);
   });
-  it('the three Solhaven side quests open at their area levels and finish (v0.5.92: local rams and hawks)', () => {
+  it('v0.5.96: Cloaks for the Pass opens at Lv 10 and pays the Wayfarer\'s Coat, made from the fleece the Hero brings', () => {
     const { p } = freshHero();
     p.level = 10;
     p.questLog = { ql_sol_welcome: { step: 4, done: true } };
     Q.offerAll(p, true);
-    expect(Q.state(p, 'ql_sol_cloaks').step).toBe(1);
-    for (const l of ['ql_sol_lamps', 'ql_sol_embers']) expect(Q.state(p, l).step, l).toBe(0); // Cairn Ridge quests wait for Lv 11
-    p.level = 11;
-    p.questLog = { ...p.questLog, ql_pa_hides: { step: 2, done: true }, ql_pa_hawks: { step: 2, done: true } };
-    Q.offerAll(p, true);
-    for (const [line, npc] of [['ql_sol_cloaks', 'kestrel'], ['ql_sol_lamps', 'torin'], ['ql_sol_embers', 'lyra']]) {
-      expect(Q.state(p, line).step, line).toBe(1);
-      for (let i = 0; i < 4 && Q.state(p, line).step < 2; i++) talk(p, npc); // an NPC with several quests answers one per talk
-      expect(Q.state(p, line).step, line).toBe(2);
-    }
-    const finish = (line: string, npc: string) => { for (let i = 0; i < 4 && !Q.isDone(p, line); i++) talk(p, npc); };
-    P.addItem(p, 'clean_wool', 8);
-    finish('ql_sol_cloaks', 'kestrel');
-    P.addItem(p, 'supple_ramhide', 4);
-    finish('ql_sol_lamps', 'torin');
-    for (let i = 0; i < 6; i++) Q.onKill(p, 'sun_ram');
-    for (let i = 0; i < 8; i++) Q.onKill(p, 'ridge_hawk');
-    finish('ql_sol_embers', 'lyra');
-    for (const l of ['ql_sol_cloaks', 'ql_sol_lamps', 'ql_sol_embers']) expect(Q.isDone(p, l), l).toBe(true);
+    expect(Q.offerCard(p, 'ql_sol_cloaks').rewards.some((r) => r.id === 'wayfarers_coat')).toBe(true); // promised up front
+    talk(p, 'kestrel');
+    expect(Q.state(p, 'ql_sol_cloaks').step).toBe(2);
+    P.addItem(p, 'heavy_fleece', 29);
+    expect(Q.markerFor(p, 'kestrel')).toBe(null);
+    P.addItem(p, 'heavy_fleece', 1);
+    talk(p, 'kestrel');
+    expect(Q.isDone(p, 'ql_sol_cloaks')).toBe(true);
+    const coat = Object.values(p.gearItems).find((g) => g.itemId === 'wayfarers_coat');
+    expect(coat && DB.gear.wayfarers_coat.unique && !DB.gear.wayfarers_coat.required_value).toBeTruthy(); // any build
+    expect(p.inventory.heavy_fleece ?? 0).toBe(0);
   });
 });

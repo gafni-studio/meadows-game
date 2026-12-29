@@ -23,8 +23,10 @@ import { state, isDone, isActive, setState } from './quests/state';
 import { SPOKES } from './solhaven';
 import {
   COLLECT, PREVIEW, KILL, KILL_LINE, HUNT, REACH, DUMMY, DUMMY_MIN_DMG, TALKSTEP, WAIT_ONLY, ACTION, GIFT, AUTO_START, TALK_START, ITEM_START, STEP1_ITEM, GRANT_RANK, PATH_REVEAL, BAG_ADVANCE,
-  INSPECT, INSPECT_LEVEL, HUNT_AREA, ALT_GIVER, SECRET_TALK, PAGE_VARIANT,
+  INSPECT, INSPECT_LEVEL, HUNT_AREA, ALT_GIVER, SECRET_TALK, PAGE_VARIANT, LANDMARK_STEP,
 } from './quests/maps';
+import { migrateSolhaven } from './quests/migrate';
+import { FORGE_LINE, grantFreeForge } from './Forge';
 import { GREETINGS } from './quests/greetings';
 
 export { state, isDone, isActive };
@@ -166,6 +168,7 @@ function complete(p: P.PlayerData, line: string): void {
   const last = rowsOf(line).slice(-1)[0];
   setState(p, line, { ...s, done: true });
   if (last?.unlock_skill && GRANT_RANK.has(line)) grantSkill(p, last.unlock_skill);
+  if (line === FORGE_LINE) grantFreeForge(p); // v0.5.96 (#274): the first piece Torin forges is on him
   const xp = last?.reward_xp ?? 0;
   const coins = last?.reward_coins ?? 0;
   if (xp) {
@@ -702,6 +705,7 @@ export function countsOf(p: P.PlayerData, line: string, step: number): CountLine
     out.push({ label: DB.monsters[id]?.name ?? id, have, need: n, done: have >= n });
   }
   if (key === 'ql_cold_shrine:2') out.push({ label: 'Inspect the altar', have: 0, need: 1, done: false }); // v0.5.74
+  if (LANDMARK_STEP[key]) out.push({ label: LANDMARK_STEP[key].label, have: 0, need: 1, done: false }); // v0.5.96: Torin's cart
   return out;
 }
 
@@ -723,6 +727,8 @@ function huntHint(p: P.PlayerData, line: string, step: number): string | undefin
   const key = `${line}:${step}`;
   const gather = gatherArea(p, key, COLLECT[key] ?? PREVIEW[key]); // issue #230: gathering steps point at the map that drops the item
   if (gather) return `Hunt in ${DB.areas[gather]?.name ?? gather}`;
+  const mark = LANDMARK_STEP[key]; // v0.5.96 (#274): a landmark step points at its area
+  if (mark) return `On ${DB.areas[mark.area]?.name ?? mark.area}`;
   const hunt = HUNT[key];
   if (!hunt) return undefined;
   const pref = HUNT_AREA[key];
@@ -830,14 +836,7 @@ export function migrateQuests(p: P.PlayerData): void {
     if (log.ql_cold_shrine && !log.ql_cold_shrine.done) delete log.ql_cold_shrine;
     p.questFlags.cold_altar_v0574 = true;
   }
-  // v0.5.92: the Solhaven quests now hunt Solhaven's own rams and hawks at new levels. A changed line still in progress goes back
-  // to being offered (the nook back to undiscovered); finished lines stay finished. Clear the Pilgrim's Road and Hawks over the
-  // Ridge kept their hunts, so their progress stays.
-  if (!p.questFlags.solhaven_v0591) {
-    for (const line of ['ql_sol_bounty', 'ql_sol_forge', 'ql_sol_reagent', 'ql_sol_cloaks', 'ql_pa_hides', 'ql_sol_lamps', 'ql_sol_embers', 'ql_sol_nook'])
-      if (log[line] && !log[line].done) delete log[line];
-    p.questFlags.solhaven_v0591 = true;
-  }
+  migrateSolhaven(p); // v0.5.92 / v0.5.96: the reworked Solhaven quests (quests/migrate.ts)
   offerAll(p, true);
   // Already-held quest items start their line, where that line is open.
   for (const [id, n] of Object.entries(p.inventory ?? {})) if ((n ?? 0) > 0) onItem(p, id, true);
@@ -881,6 +880,7 @@ export function onInspect(p: P.PlayerData, id: string): void {
   const spoke = SPOKES[id]; // v0.5.37: a sealed Solhaven spoke arch
   if (spoke) { Game.toast(spoke.lore, 'info'); return; }
   if (id === 'cold_altar') { inspectAltar(p); return; }
+  if (id === 'supply_cart') { searchCart(p); return; }
   const line = INSPECT[id];
   if (!line) return;
   const need = COLLECT[`${line}:1`];
@@ -894,6 +894,17 @@ export function onInspect(p: P.PlayerData, id: string): void {
   if (!hasCollect(p, need)) { Game.toast(`The shrine wants ${collectLabel(p, need)}.`, 'info'); return; }
   for (const [item, n] of Object.entries(need)) P.removeItem(p, item, n);
   complete(p, line);
+}
+
+/** v0.5.96 (#274): Torin's stranded supply cart on Cairn Ridge (Hides for the Forge step 3): the pattern book is under the sacks. */
+function searchCart(p: P.PlayerData): void {
+  const line = 'ql_pa_hides', s = state(p, line);
+  if (isActive(p, line) && !s.pending && LANDMARK_STEP[`${line}:${s.step}`]?.secret === 'supply_cart') {
+    playSfx('pickup');
+    advance(p, line, 'Under the sacks, wrapped in oilcloth: Torin’s pattern book. Bring it to him.');
+    return;
+  }
+  Game.toast(s.done ? 'The ruts where the cart stood.' : 'A supply cart, one wheel off. A smith’s mark is burned into the side.', 'info');
 }
 
 /**

@@ -8,7 +8,7 @@ Start with **[world.md](world.md)**: the history, the forces at work, the map an
 
 ## What counts as canon
 
-- Text that is in the game: `data/quest_dialogue.json`, `data/skill_quests.json`, `data/npcs.json`, `data/items.json`, `data/monsters.json`, the greetings in `src/systems/Quests.ts` (`greeting()`), the arch text in `src/systems/solhaven.ts` and the altar toasts in `Quests.ts` (`inspectAltar`).
+- Text that is in the game: `data/quest_dialogue.json`, `data/skill_quests.json`, `data/npcs.json`, `data/items.json`, `data/monsters.json`, the greetings in `src/systems/Quests.ts` (`greeting()`), the arch text in `src/systems/solhaven.ts` and the altar and cart toasts in `Quests.ts` (`inspectAltar`, `searchCart`).
 - Lore Oded has approved, recorded in these files. Approved work that is not in the game yet is marked **(approved, not yet built)**.
 - Anything marked **Open** or **not decided** is not canon. Don't answer it in writing. Ask on the issue.
 - Later decisions override older notes. When a release changes the lore, update the files here in the same PR.
@@ -53,8 +53,8 @@ Start with **[world.md](world.md)**: the history, the forces at work, the map an
 - **Whisperwood (Wren):** [Mist on the North Road](quests/mist-on-the-north-road.md), [Lanterns That Wander](quests/lanterns-that-wander.md), [What Waits in the Branches](quests/what-waits-in-the-branches.md), [The Drowned Hollow](quests/the-drowned-hollow.md), [Antlers in the Mist](quests/antlers-in-the-mist.md), [A Hunter's Start](quests/a-hunters-start.md)
 - **Whisperwood (others):** [Silk on the Briar](quests/silk-on-the-briar.md), [Lights at the Shrine](quests/lights-at-the-shrine.md), [A Word for Bramble](quests/a-word-for-bramble.md), [The Cold Altar](quests/the-cold-altar.md), [Carry the Warning East](quests/carry-the-warning-east.md)
 - **Hidden:** [The Shrine in the Canopy](quests/the-shrine-in-the-canopy.md), [A Light Worth Mending](quests/a-light-worth-mending.md), [A Quiet Nod](quests/a-quiet-nod.md), [The Nook Above the Roofs](quests/the-nook-above-the-roofs.md), [The Lantern Pool](quests/the-lantern-pool.md)
-- **Solhaven:** [Welcome to Solhaven](quests/welcome-to-solhaven.md), [Torin's Forge Order](quests/torins-forge-order.md), [Burrs in the Fleece](quests/burrs-in-the-fleece.md), [Gate-Ready](quests/gate-ready.md), [Cloaks for the Pass](quests/cloaks-for-the-pass.md), [Straps for the Bellows](quests/straps-for-the-bellows.md), [The Herb Ledges](quests/the-herb-ledges.md), [Quiet the Catacombs](quests/quiet-the-catacombs.md)\*
-- **Pilgrim's Ascent:** [Clear the Pilgrim's Road](quests/clear-the-pilgrims-road.md), [Hides for the Forge](quests/hides-for-the-forge.md), [Hawks over the Ridge](quests/hawks-over-the-ridge.md)
+- **Solhaven:** [Welcome to Solhaven](quests/welcome-to-solhaven.md), [Burrs in the Fleece](quests/burrs-in-the-fleece.md), [Cloaks for the Pass](quests/cloaks-for-the-pass.md), [Quiet the Catacombs](quests/quiet-the-catacombs.md)\*
+- **Pilgrim's Ascent:** [Hides for the Forge](quests/hides-for-the-forge.md), [Hawks over the Ridge](quests/hawks-over-the-ridge.md)
 - **Billy's arc\*:** [Rescue Billy](quests/rescue-billy.md), [Billy's Revenge](quests/billys-revenge.md), [Billy's Final Wish](quests/billys-final-wish.md)
 - **Windcrest arc\*:** [The Cold Watch](quests/the-cold-watch.md), [Stones That Remember](quests/stones-that-remember.md), [The Elder Cairn](quests/the-elder-cairn.md)
 
