@@ -607,7 +607,9 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnZones: {
       // v0.5.63: Wolves, Wisps and Mire Toads only (Lv 7-8)
       moss_wolf: [{ x: [8, 37], n: 2 }, { x: [66, 112], n: 2 }],
-      shrine_wisp: [{ x: [10, 110], n: 4 }, { x: [47, 63], y: 5, n: 1 }], // v0.5.74: Shrine Wisps (10% Prayer Candle) instead of Wisps, next to the Shrine Camp
+      // v0.5.74: Shrine Wisps instead of Wisps, next to the Shrine Camp. v0.5.76: Prayer Candle 25%; three more on the top (y 9) boughs,
+      // ledge-bound (their zones have `y`), two on the wide one and one on the narrow one.
+      shrine_wisp: [{ x: [10, 110], n: 4 }, { x: [47, 63], y: 5, n: 1 }, { x: [52, 69], y: 9, n: 2 }, { x: [90, 100], y: 9, n: 1 }],
       mire_toad: [{ x: [42, 59], n: 3 }],
     },
   },

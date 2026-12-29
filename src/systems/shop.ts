@@ -2,8 +2,9 @@
  * v0.5.76: shop rules the Hud shop window asks about (pure, no DOM):
  *  - one-time stock: an `npc_shop` row with `stock: "once"` can be bought a single time per shop, ever. The flag lives in
  *    `p.shopOnce["<vendor>:<item>"]`, so a later shop (Solhaven) can stock its own copy. Old saves have no field = nothing bought.
- *  - quest-starter items (Cracked Bank Stone, Smoldering Scale): shown as "Begins a quest", never junk. Once their line has
- *    started, copies beyond the one the quest still needs sell for a few copper (`items.sell_price`).
+ *  - quest-starter items (Cracked Bank Stone, Smoldering Scale): a quest starter until their line has begun. Once it has started
+ *    or finished they read as a plain trinket and every copy the quest does not still need sells to any vendor for a few copper
+ *    (`items.sell_price`). The rule reads the quest log, so copies already in old saves become sellable with no migration.
  */
 import { DB, vendorBuyPrice } from '../data/db';
 import type { PlayerData } from './Player';
@@ -51,6 +52,9 @@ export function starterLineStarted(p: PlayerData, itemId: string): boolean {
   const s = state(p, line);
   return s.done || s.step >= 1;
 }
+
+/** v0.5.76: a starter whose line has not begun yet: the only time it wears the quest look. */
+export const starterPending = (p: PlayerData, itemId: string): boolean => isQuestStarter(itemId) && !starterLineStarted(p, itemId);
 
 /** How many of this starter the Hero must keep: one while the line still waits for it to be handed over (step 1). */
 function starterKeep(p: PlayerData, itemId: string): number {

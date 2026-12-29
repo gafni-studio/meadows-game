@@ -175,4 +175,3 @@ canvas.doll-cv { width: 240px; height: 300px; max-width: 100%; background: trans
 #ui #p-shop .tile .price img.pc { width: 12px; height: 12px; margin: 0 0 0 1px; }
 .set-line { display: block; font-size: 14px; line-height: 1.35; }
 .set-line .set-on { color: var(--good); font-weight: bold; } .set-line .set-off { opacity: .7; }
-.rar-pill.qs-tag { margin-left: 6px; text-transform: none; } /* v0.5.76: "Begins a quest" on quest-starter items */

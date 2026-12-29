@@ -64,7 +64,7 @@ const TYPE_ORDER = ['consumable', 'gear', 'currency', 'material', 'misc'];
 /** v0.5.39: 'uncommon' | 'rare' for materials, else ''. Commons stay plain. */
 const matRarity = (it?: { item_type: string; rarity?: string | null } | null): string => (it?.item_type === 'material' && (it.rarity === 'uncommon' || it.rarity === 'rare') ? it.rarity : '');
 const typeLabel = (it: { id?: string; item_type: string; rarity?: string | null }): string => {
-  if (it.id && Shop.isQuestStarter(it.id)) return 'Quest Starter'; // v0.5.76: not junk
+  if (it.id && Shop.isQuestStarter(it.id)) return Shop.starterLineStarted(Game.player, it.id) ? 'Junk' : 'Quest Starter'; // v0.5.76: a plain trinket once its line has begun
   if (it.item_type === 'misc' && it.id && Q.isQuestItem(it.id)) return 'Quest Item';
   const base = TYPE_LABEL[it.item_type] ?? it.item_type;
   return it.item_type === 'material' && it.rarity ? `${it.rarity[0].toUpperCase()}${it.rarity.slice(1)} ${base}` : base;
@@ -974,7 +974,7 @@ export class Hud {
     const magic = uni ? ' unique' : inst?.magic ? ' magic' : '';
     const rar = matRarity(it) ? ` r-${matRarity(it)}` : ''; // v0.5.39: uncommon / rare materials get a tint
     const locked = !!itemId && mode !== 'equipped' && mode !== 'buy' && !!DB.gear[itemId] && !P.canEquip(Game.player, itemId).ok; // v0.5.42
-    const ro = itemId ? ` ro-${rarityOf(itemId, inst, Q.questNeedsItem(Game.player, itemId) || Shop.isQuestStarter(itemId))}` : ''; // v0.5.42: outline colour = rarity
+    const ro = itemId ? ` ro-${rarityOf(itemId, inst, Q.questNeedsItem(Game.player, itemId) || Shop.starterPending(Game.player, itemId))}` : ''; // v0.5.42: outline colour = rarity
     return `<button class="tile${dim ? ' dim' : ''}${magic}${rar}${ro}${locked ? ' locked' : ''}${q ? ` q-${q}` : ''} t-${it?.item_type ?? 'empty'}" data-nav data-key="${key}" data-item="${itemId ?? ''}" data-mode="${mode}" ${extraAttr}>
       ${it ? `<img src="${iconUrl(itemId!)}" alt="">` : '<span class="empty"></span>'}
       ${locked ? '<span class="lockmark" title="Requirement not met">🔒</span>' : ''}
@@ -1057,8 +1057,8 @@ export class Hud {
       if (tab === 'gear') return ty === 'gear';
       if (tab === 'consumable') return ty === 'consumable';
       if (tab === 'material') return ty === 'material' || ty === 'currency' || ref === P.HB_ID; // v0.5.73: the Hunting Bag sits under Materials
-      if (tab === 'misc') return ty === 'misc' && ref !== P.HB_ID && !Shop.isQuestStarter(id); // v0.5.76: quest starters are not junk
-      if (tab === 'quest') return Q.questNeedsItem(p, id) || Shop.isQuestStarter(id);
+      if (tab === 'misc') return ty === 'misc' && ref !== P.HB_ID && !Shop.starterPending(p, id); // v0.5.76: a quest starter is junk only once its line has begun
+      if (tab === 'quest') return Q.questNeedsItem(p, id) || Shop.starterPending(p, id);
       return true;
     };
   }
@@ -1222,7 +1222,7 @@ export class Hud {
     }
     const action: Record<string, string> = {
       buy: buy !== null ? (C.walletCopper(p) >= buy ? '' : '<span class="warn">Not enough copper</span>') : '',
-      sell: Shop.sellPrice(p, id, piece) !== null ? '' : Shop.isQuestStarter(id) ? '<span class="warn">Keep it: it begins a quest</span>' // v0.5.76
+      sell: Shop.sellPrice(p, id, piece) !== null ? '' : Shop.isQuestStarter(id) ? `<span class="warn">${Shop.starterLineStarted(p, id) ? 'Keep it: the quest still needs it' : 'Keep it: it begins a quest'}</span>` // v0.5.76
         : `<span class="warn">${this.shopVendor === 'bramble' ? 'Bramble' : this.shopVendor === 'lyra' ? 'Lyra' : 'Mara'} does not buy this</span>`,
       inv: '',
       equipped: '',
@@ -1230,11 +1230,11 @@ export class Hud {
       bagstore: '',
     };
     const name = piece ? displayName(piece) : it.name;
-    const rar = rarityOf(id, piece, Q.questNeedsItem(p, id) || Shop.isQuestStarter(id)); // v0.5.76: quest starters wear the quest look
+    const rar = rarityOf(id, piece, Q.questNeedsItem(p, id) || Shop.starterPending(p, id)); // v0.5.76: quest look only until the line begins
     const ownedGear = isGear(id) ? P.gearCount(p, id) : 0;
     const worn = piece && Object.values(p.equipment).includes(piece.uid);
     box.innerHTML = `<div class="pv-head"><img src="${iconUrl(id)}"><div><div class="pv-name${isUnique(id) ? ' unique' : piece?.magic ? ' magic' : ''}${piece ? ` q-${instanceQuality(piece)}` : ''}">${esc(name)}</div><div class="pv-type t-${it.item_type}${matRarity(it) ? ` r-${matRarity(it)}` : ''}">${typeLabel(it)}</div>
-      <span class="rar-pill rp-${rar}">${rar}</span>${Shop.isQuestStarter(id) && !Shop.starterLineStarted(p, id) ? '<span class="rar-pill rp-quest qs-tag">Begins a quest</span>' : ''}</div></div>
+      <span class="rar-pill rp-${rar}">${rar}</span></div></div>
       ${chipsHtml ? `<div class="chips">${chipsHtml}</div>` : ''}${lockHtml}
       <p>${esc(descOf(it))}</p>
       ${lines.length ? `<div class="pv-eff">${lines.join('<br>')}</div>` : ''}
