@@ -20,8 +20,8 @@
  * Warrior = melee, Magician = ranged, Hybrid = by its last action: a bolt puts it at range, anything else (basics,
  * Power Strike, strikes such as Earthbreaker / Root Lash) puts it in melee, so its exposure is its ranged-action share.
  * Issue #240: a mixed build whose weapon is a wand or staff counts as a ranged caster: basics (wand shots) and Root Lash
- * keep it at range too; only Power Strike / Earthbreaker / Flame Cleave / Soul Drain / Soul Crush put it in melee.
- * Rage (issue #240) adds its attack % to basics and melee skills only (Power Strike, Earthbreaker, Flame Cleave).
+ * keep it at range too; only Power Strike / Earthbreaker / Searing Slash / Soul Drain / Soul Crush put it in melee.
+ * Rage (issue #240) adds its attack % to basics and melee skills only (Power Strike, Earthbreaker, Searing Slash).
  * Simplifications: the Stag trades blows in melee at one swing per STAG_SWING_MS and never leaves reach; incoming
  * damage is the expected value per swing (hit chance x (1 - dodge) x avg hit); no stagger, knockback or gear affixes; buffs are cast at t=0 and last the whole fight (Mana Shield is still a finite layer); Thorn Volley counts all
  * 3 thorns; burns are 35% of the hit over the burn time in 0.5 s ticks, a new burn replaces the old one (applyBurn);
@@ -37,11 +37,13 @@
  * every skill cooldown x TWO_HAND_CD_MUL. The run prints this note with the real intervals.
  * Equal exposure (issue #218): every scenario also gets a survival run where all builds take every Stag swing
  * (fraction 1.0, same 50% dodge), with and without Dews, so toughness compares without the ranged discount (section 1f).
- * v0.5.84 passives and gates (issue #226): the real helpers. Pa.meleeAttack (basics + Power Strike / Earthbreaker / Flame
- * Cleave), Sk.skillDamagePct (Elementalist, Nature's Blessing, Spirit Flow damage, gear), Sk.cooldownFor (two-hander,
+ * v0.5.84 passives and gates (issue #226): the real helpers. Pa.meleeAttack (basics + Power Strike / Earthbreaker /
+ * Searing Slash), Sk.skillDamagePct (Elementalist, Nature's Blessing, Spirit Flow damage, gear), Sk.cooldownFor (two-hander,
  * Light Footed), Sk.spiritFlow (regen). The sim Hero has the Hunter tree open. A build only gets the skills, buffs and
  * passives whose gates it meets, including the gates of every prerequisite up the tree (`usable`); every passive it
  * qualifies for is trained to RANK_CAP. Scenarios with a gated-out skill or buff are skipped.
+ * v0.5.90 (issue #251): Searing Slash (id flame_cleave) is single-target (not in the farm AoE lists); Soul Crush 221% +8.5% a
+ * rank, 2.88 s; Spirit Attack = attack x0.6 + SPI. All read from the game (DB, Sk.damageMul, Sk.cooldownFor, P.spiritAttack).
  * Sweep (issue #226): SWEEP=1 npm run balance runs scripts/balance-sweep.ts instead of the report (see there).
  * Farm (issue #242): FARM=1 (with or without SWEEP=1) also clears Meadow East, Briar Trail and Veil Glade with the same
  * builds (scripts/balance-farm.ts); ZONE=<area id> runs one zone. `actions` takes the target monster for it.
@@ -73,7 +75,7 @@ const BOLTS = ['magic_bolt', 'fire_bolt', 'thorn_volley', 'chain_spark']; // cas
 /** Skills that scale off Magic Attack. v0.5.83: Root Lash too (a strike, not a bolt). */
 const MAGIC_SKILLS = [...BOLTS, 'root_lash'];
 const SPIRIT_SKILLS = ['soul_drain', 'soul_crush'];
-/** issue #226: melee hits read Pa.meleeAttack (+ Spot Weakness / Hunter's Spirit): basics, Power Strike, Earthbreaker, Flame Cleave. */
+/** issue #226: melee hits read Pa.meleeAttack (+ Spot Weakness / Hunter's Spirit): basics, Power Strike, Earthbreaker, Searing Slash (id flame_cleave). */
 const MELEE_SKILLS = ['power_strike', 'earthbreaker', 'flame_cleave'];
 /** issue #226 (v0.5.84): always-on path passives (skills) and the Hunter passives the sim models. */
 const PATH_PASSIVES = ['elementalist', 'natures_blessing'];
@@ -530,7 +532,7 @@ console.log(`  outliers  flagged when ${OUTLIER_PCT}% or more from the peer medi
   console.log(`  attack interval = P.attackIntervalMs = 830 ms x attackRateOf(weapon) / (1 + AGI x 0.005); rates: knife ${attackRateOf('steel_dagger')}, sword ${attackRateOf('sunstone_blade')}, wand/staff ${attackRateOf('briar_staff')}, two-hander ${attackRateOf('greatsword')}`);
   console.log(`  ${ws.map((w) => `${w} (${weaponClassOf(w)}) ${num(at(w, 0), 0)} ms at AGI 0, ${num(at(w, 18), 0)} ms at AGI 18`).join('; ')}`);
   console.log(`  SET by weapon speed:  basic attacks (3-hit chain: links ${COMBAT.chainLinkMs}/830 of the interval, finisher the full interval) and Power Strike (full interval, trySwing)`);
-  console.log(`  NOT set by it:        bolts ${BOLT_RECOVERY_MS} ms (Magic Bolt, Fire Bolt, Thorn Volley, Chain Spark), strikes ${STRIKE_RECOVERY_MS} ms (Earthbreaker, Flame Cleave, Root Lash, Soul Drain, Soul Crush), buffs 0 ms`);
+  console.log(`  NOT set by it:        bolts ${BOLT_RECOVERY_MS} ms (Magic Bolt, Fire Bolt, Thorn Volley, Chain Spark), strikes ${STRIKE_RECOVERY_MS} ms (Earthbreaker, Searing Slash, Root Lash, Soul Drain, Soul Crush), buffs 0 ms`);
   console.log(`  two-handers also:     every skill cooldown x${TWO_HAND_CD_MUL} (TWO_HAND_CD_MUL, useSkill), Power Strike included; basics are always the smash clip`);
   console.log(`  So a knife speeds up basics and Power Strike only; skill DPS from strikes and bolts does not change with the weapon class.\n`);
 }
