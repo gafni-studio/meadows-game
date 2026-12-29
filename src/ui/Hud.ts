@@ -28,7 +28,9 @@ import { dollHtml, coreStatsHtml, derivedHtml } from './panels/charSheet';
 import { paintHeroDoll } from './heroDoll';
 import { menuTabsHtml, isMenuPanel, type MenuPanel } from './menuTabs';
 import { rarityOf, gearChips, wornFor, lockBadge } from './gearDiff';
-import { BUY_MAX, buyMax, clampQty, buyLabel, stepperHtml } from './buyQty';
+import { buyMax, clampQty, buyLabel, stepperHtml } from './buyQty';
+import * as Shop from '../systems/shop';
+import { shopBuy, shopSell } from './panels/shopActions';
 import { installListSelect, LIST_PANELS } from './select';
 import { renderJournal, journalKey, journalTab, pinLine } from './panels/journal';
 import type { JTab } from './panels/journalData';
@@ -62,6 +64,7 @@ const TYPE_ORDER = ['consumable', 'gear', 'currency', 'material', 'misc'];
 /** v0.5.39: 'uncommon' | 'rare' for materials, else ''. Commons stay plain. */
 const matRarity = (it?: { item_type: string; rarity?: string | null } | null): string => (it?.item_type === 'material' && (it.rarity === 'uncommon' || it.rarity === 'rare') ? it.rarity : '');
 const typeLabel = (it: { id?: string; item_type: string; rarity?: string | null }): string => {
+  if (it.id && Shop.isQuestStarter(it.id)) return Shop.starterLineStarted(Game.player, it.id) ? 'Junk' : 'Quest Starter'; // v0.5.76: a plain trinket once its line has begun
   if (it.item_type === 'misc' && it.id && Q.isQuestItem(it.id)) return 'Quest Item';
   const base = TYPE_LABEL[it.item_type] ?? it.item_type;
   return it.item_type === 'material' && it.rarity ? `${it.rarity[0].toUpperCase()}${it.rarity.slice(1)} ${base}` : base;
@@ -178,9 +181,18 @@ export class Hud {
     this.setupConsole();
     // v0.5.50: the HUD rebuilt its hotbar/tracker/passive strings and ran ~15 querySelectors on every rAF (60-144 Hz) next to Phaser's
     // own frame. Bars, cooldowns and timers read fine at 20 Hz, so repaint at most every 50 ms.
-    let last = 0;
-    const tick = (t: number) => { if (t - last >= 50) { last = t; this.renderHud(); } requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
+    // v0.5.77: no second rAF loop next to Phaser's; main.ts calls tick() from the game loop (one frame cadence for canvas + DOM).
+    Game.events.on('changed', () => { this.hudMarkupDirty = true; });
+  }
+
+  private lastTick = 0;
+  private lastMarkupAt = 0;
+  private hudMarkupDirty = true;
+  /** v0.5.77: called once per game step (main.ts). Bars and cooldowns repaint at 20 Hz; the hotbar / tracker / text markup is rebuilt at 4 Hz or when the game says something changed. */
+  tick(t: number): void {
+    if (t - this.lastTick < 50) return;
+    this.lastTick = t;
+    this.renderHud(t);
   }
 
   /** v0.5.26: the top-right help strip, built from the live bindings. */
@@ -289,7 +301,7 @@ export class Hud {
       if (cur?.dataset.skill && Sk.known(Game.player, cur.dataset.skill)) {
         const err = Sk.assignBar(Game.player, hbSlot, cur.dataset.skill);
         if (err) this.toast(err, 'warn');
-        else { this.toast(`Equipped ${DB.skills[cur.dataset.skill].name} in slot ${slotKey(hbSlot)}`, 'info'); Game.save(); Game.changed(); }
+        else { this.toast(`Equipped ${DB.skills[cur.dataset.skill].name} in slot ${slotKey(hbSlot)}`, 'info'); Game.saveSoon(); Game.changed(); }
       } else if (cur?.dataset.skill) this.toast('Train it first', 'warn');
       return;
     }
@@ -300,7 +312,7 @@ export class Hud {
       if (id && DB.items[id]?.item_type === 'consumable') {
         Sk.assignBar(Game.player, hbSlot, id);
         this.toast(`Bound ${DB.items[id].name} to ${slotKey(hbSlot)}`, 'info');
-        Game.save(); Game.changed();
+        Game.saveSoon(); Game.changed();
       } else if (id) {
         this.toast('Only potions and food can be bound to a consumable key', 'warn');
       }
@@ -389,9 +401,12 @@ export class Hud {
   }
 
   // ───────────────────────── HUD ─────────────────────────
-  private renderHud() {
+  private renderHud(t = -1) {
     const p = Game.player;
     if (!p) return;
+    // v0.5.77: t < 0 = an explicit repaint (key, reward), which always rebuilds the markup
+    const markup = t < 0 || this.hudMarkupDirty || t - this.lastMarkupAt >= 250;
+    if (markup && t >= 0) { this.lastMarkupAt = t; this.hudMarkupDirty = false; }
     const set = (sel: string, cur: number, max: number, label: string) => {
       // v0.5.21d: per-bar cache of label + fill permille, so the DOM is only written when something changed
       const frac = Math.max(0, Math.min(1, cur / max));
@@ -430,7 +445,7 @@ export class Hud {
     const buffTxt = buffs.join(' · ');
     if (c.buffs !== buffTxt) { c.buffs = buffTxt; $('#buffs').textContent = buffTxt; }
     const track = (c.track ??= $('#quest-track'));
-    if (track) {
+    if (track && markup) {
       // v0.3.1: count lines, ready quests and farm entries (panels/tracker.ts). Repaint only on change so ✕ clicks land.
       const html = this.trackHidden || this.stack.includes('dialog') ? '' : trackerHtml(p); // v0.5.40: hidden during dialogue
       if (track.hidden !== !html) track.hidden = !html;
@@ -457,6 +472,7 @@ export class Hud {
     const cds: number[] = [];
     const slot = (key: string, name: string, sub: string, cdMs: number, total: number, icon = '', bslot = -1) => {
       cds.push(cdMs > 0 ? Math.min(100, (cdMs / total) * 100) : 0);
+      if (!markup) return ''; // v0.5.77: cooldowns only between markup rebuilds
       return `<div class="slot${name ? '' : ' empty'}"${bslot >= 0 ? ` data-bslot="${bslot}"` : ''}><kbd>${key}</kbd><div class="s-ico">${icon ? `<img src="${icon}" alt="">` : ''}</div><div class="s-name">${esc(name || '—')}</div><small class="s-sub">${esc(sub)}</small></div>`;
     };
     const bar = Sk.barOf(p);
@@ -481,7 +497,7 @@ export class Hud {
       `<div class="hb-group"><div class="hb-label">Basic</div><div class="hb-slots">${slot(keyLabel(bindOf('attack')), 'Attack', 'hold', 0, 1)}</div></div>` +
       grp('Attacks', GROUP_SLOTS.attack) + grp('Buffs', GROUP_SLOTS.buff) + grp('Consumables', GROUP_SLOTS.potion);
     const hb = $('#hotbar');
-    if (hb.dataset.last !== html) { hb.innerHTML = html; hb.dataset.last = html; c.cds = ''; c.slots = undefined; }
+    if (markup && hb.dataset.last !== html) { hb.innerHTML = html; hb.dataset.last = html; c.cds = ''; c.slots = undefined; }
     const cdKey = cds.map((v) => Math.round(v)).join(',');
     if (c.cds !== cdKey) {
       c.cds = cdKey;
@@ -491,7 +507,7 @@ export class Hud {
         const pct = Math.round(cds[i] ?? 0);
         if (pct > 0) {
           if (!sl.em) { sl.em = document.createElement('em'); sl.el.appendChild(sl.em); sl.pct = -1; }
-          if (sl.pct !== pct) { sl.pct = pct; sl.em.style.height = `${cds[i]}%`; }
+          if (sl.pct !== pct) { sl.pct = pct; sl.em.style.clipPath = `inset(${100 - cds[i]}% 0 0 0)`; } // v0.5.77: clip, not height (no layout)
         } else if (sl.em) { sl.em.remove(); sl.em = null; sl.pct = 0; }
       });
     }
@@ -501,7 +517,7 @@ export class Hud {
 
   /** v0.2.9: every quest completion plays the banner and sound first, then the rewards screen. */
   private showRewards(r: RewardPayload) {
-    const open = () => { Game.player.pendingReward = r; Game.save(); this.rewards = r; this.sel.rewards = undefined; if (this.stack.includes('shop')) this.rewardsHeld = true; else this.open('rewards'); };
+    const open = () => { Game.player.pendingReward = r; Game.saveSoon(); this.rewards = r; this.sel.rewards = undefined; if (this.stack.includes('shop')) this.rewardsHeld = true; else this.open('rewards'); };
     this.rewardsPending = true;
     if (r.final) { this.questBanner(r.name); window.setTimeout(open, 1100); } else open();
   }
@@ -523,7 +539,7 @@ export class Hud {
     const r = pinLine(line);
     if (r === 'full') this.toast('Tracker is full (3). Unpin one first.', 'warn');
     else this.toast(r === 'pinned' ? 'Pinned to tracker' : 'Unpinned', 'info');
-    Game.save();
+    Game.saveSoon();
     this.renderPanels();
   }
 
@@ -571,7 +587,7 @@ export class Hud {
     const id = ref ? (Game.player.gearItems[ref]?.itemId ?? ref) : null;
     if (id && DB.items[id]?.item_type === 'consumable') {
       const err = Sk.assignBar(Game.player, slot, id);
-      if (err) this.toast(err, 'warn'); else { this.toast(`Bound ${DB.items[id].name} to ${slotKey(slot)}`, 'info'); Game.save(); }
+      if (err) this.toast(err, 'warn'); else { this.toast(`Bound ${DB.items[id].name} to ${slotKey(slot)}`, 'info'); Game.saveSoon(); }
     } else this.toast('Only potions and food go on a quick slot', 'warn');
     Game.changed(); this.renderPanels();
   }
@@ -587,7 +603,7 @@ export class Hud {
       const moved = P.moveSlot(Game.player, h.c, h.idx, target.dataset.c as P.Container, Number(target.dataset.idx));
       if (!moved && h.c !== target.dataset.c && target.dataset.c === 'bag') this.toast(`Inventory full (${P.bagUsed(Game.player)}/${P.BAG_CAP})`, 'warn');
       if (h.c !== target.dataset.c && moved) Q.onAction(Game.player, target.dataset.c === 'storage' ? 'chest_put' : 'chest_take');
-      Game.save();
+      Game.saveSoon();
       const panel = this.stack[this.stack.length - 1];
       if (panel) this.keepSel(panel, target.dataset.c as P.Container, Number(target.dataset.idx));
     }
@@ -600,7 +616,7 @@ export class Hud {
     const to: P.Container = from === 'bag' ? 'storage' : 'bag';
     if (!P.moveSlot(Game.player, from, Number(el.dataset.idx), to, -1, qty)) { this.toast(to === 'bag' ? `Inventory full (${P.bagUsed(Game.player)}/${P.BAG_CAP})` : 'Storage is full', 'warn'); return; }
     if (from !== to) Q.onAction(Game.player, to === 'storage' ? 'chest_put' : 'chest_take');
-    Game.save();
+    Game.saveSoon();
     this.keepSel('storage', from, Number(el.dataset.idx));
     Game.changed();
   }
@@ -625,7 +641,7 @@ export class Hud {
     const n = C.respec(p);
     playSfx('add_attribute');
     this.toast(n ? `Attributes reset: ${n} point${n > 1 ? 's' : ''} refunded` : 'Book used. No points were spent', 'loot', C.BOOK_ID);
-    Game.save();
+    Game.saveSoon();
   }
 
   private requestDrop(id: string, uid?: string) {
@@ -670,7 +686,7 @@ export class Hud {
         const slot = (e.target as HTMLElement).closest<HTMLElement>('[data-bslot]');
         if (slot) {
           const err = Sk.assignBar(Game.player, Number(slot.dataset.bslot), id);
-          if (err) this.toast(err, 'warn'); else { this.toast(`Bound ${DB.skills[id].name} to ${slotKey(Number(slot.dataset.bslot))}`, 'info'); Game.save(); }
+          if (err) this.toast(err, 'warn'); else { this.toast(`Bound ${DB.skills[id].name} to ${slotKey(Number(slot.dataset.bslot))}`, 'info'); Game.saveSoon(); }
           Game.changed(); this.renderPanels();
         }
         return;
@@ -736,10 +752,10 @@ export class Hud {
   private close(p: Panel) {
     if (p === 'inventory') this.hbOpen = false;
     if (p === 'skills') this.atCalden = false;
-    if (p === 'welcome' && !Game.player.welcomed) { Game.player.welcomed = true; Game.save(); } // v0.5.15
+    if (p === 'welcome' && !Game.player.welcomed) { Game.player.welcomed = true; Game.saveSoon(); } // v0.5.15
     if (p === 'dialog') { this.tw.stop(); this.dialogTalk = null; this.dlgMode = 'info'; this.enterGuardUntil = performance.now() + 350; }
     if (p === 'skills') this.highlightSkill = null;
-    if (p === 'rewards') { const r = this.rewards; this.rewards = null; Game.player.pendingReward = null; Game.save(); this.rewardsPending = false; if (r) this.afterRewards(r); }
+    if (p === 'rewards') { const r = this.rewards; this.rewards = null; Game.player.pendingReward = null; Game.saveSoon(); this.rewardsPending = false; if (r) this.afterRewards(r); }
     if (this.stack.includes(p)) playSfx('ui_close');
     this.stack = this.stack.filter((x) => x !== p);
     if (p === 'shop' && this.rewardsHeld && this.rewards) { this.rewardsHeld = false; this.stack.push('rewards'); }
@@ -971,7 +987,7 @@ export class Hud {
     const magic = uni ? ' unique' : inst?.magic ? ' magic' : '';
     const rar = matRarity(it) ? ` r-${matRarity(it)}` : ''; // v0.5.39: uncommon / rare materials get a tint
     const locked = !!itemId && mode !== 'equipped' && mode !== 'buy' && !!DB.gear[itemId] && !P.canEquip(Game.player, itemId).ok; // v0.5.42
-    const ro = itemId ? ` ro-${rarityOf(itemId, inst, Q.questNeedsItem(Game.player, itemId))}` : ''; // v0.5.42: outline colour = rarity
+    const ro = itemId ? ` ro-${rarityOf(itemId, inst, Q.questNeedsItem(Game.player, itemId) || Shop.starterPending(Game.player, itemId))}` : ''; // v0.5.42: outline colour = rarity
     return `<button class="tile${dim ? ' dim' : ''}${magic}${rar}${ro}${locked ? ' locked' : ''}${q ? ` q-${q}` : ''} t-${it?.item_type ?? 'empty'}" data-nav data-key="${key}" data-item="${itemId ?? ''}" data-mode="${mode}" ${extraAttr}>
       ${it ? `<img src="${iconUrl(itemId!)}" alt="">` : '<span class="empty"></span>'}
       ${locked ? '<span class="lockmark" title="Requirement not met">🔒</span>' : ''}
@@ -984,13 +1000,13 @@ export class Hud {
     const p = Game.player;
     let tiles = '';
     if (this.shopTab === 'buy') {
-      for (const s of DB.shop.filter((s) => s.role === 'sell' && DB.items[s.item_id] && (s.vendor ?? 'mara') === this.shopVendor)) {
+      for (const s of DB.shop.filter((s) => s.role === 'sell' && DB.items[s.item_id] && (s.vendor ?? 'mara') === this.shopVendor && !Shop.soldOut(p, s.item_id, this.shopVendor))) { // v0.5.76: one-time stock leaves the shelf
         const price = shopPrice(s.item_id, this.shopVendor)!;
         tiles += this.tile(`buy:${s.item_id}`, s.item_id, 'buy', '', C.priceHtml(price, iconUrl), C.walletCopper(p) < price, `data-buy="${s.item_id}"`);
       }
     } else {
       for (const id of this.sortedInv()) {
-        const price = vendorBuyPrice(id);
+        const price = Shop.sellPrice(p, id); // v0.5.76: quest starters sell once their line has begun
         tiles += this.tile(`sell:${id}`, id, 'sell', `${p.inventory[id]}`, price !== null ? C.priceHtml(price, iconUrl) : '—', price === null, price !== null ? `data-sell="${id}"` : '');
       }
       for (const g of Object.values(p.gearItems).filter((g) => g.container === 'bag' && !Object.values(p.equipment).includes(g.uid))) {
@@ -1054,8 +1070,8 @@ export class Hud {
       if (tab === 'gear') return ty === 'gear';
       if (tab === 'consumable') return ty === 'consumable';
       if (tab === 'material') return ty === 'material' || ty === 'currency' || ref === P.HB_ID; // v0.5.73: the Hunting Bag sits under Materials
-      if (tab === 'misc') return ty === 'misc' && ref !== P.HB_ID;
-      if (tab === 'quest') return Q.questNeedsItem(p, id);
+      if (tab === 'misc') return ty === 'misc' && ref !== P.HB_ID && !Shop.starterPending(p, id); // v0.5.76: a quest starter is junk only once its line has begun
+      if (tab === 'quest') return Q.questNeedsItem(p, id) || Shop.starterPending(p, id);
       return true;
     };
   }
@@ -1094,7 +1110,7 @@ export class Hud {
   /** v0.5.73: move a material stack between the bag and the Hunting Bag. */
   private hbTransfer(id: string, toHB: boolean) {
     if (!P.hbMove(Game.player, id, toHB)) { this.toast(toHB ? (P.hasHB(Game.player) && DB.items[id]?.item_type === 'material' ? 'Hunting Bag is full' : 'Materials only') : `Inventory full (${P.bagUsed(Game.player)}/${P.BAG_CAP})`, 'warn'); return; }
-    Game.save(); Game.changed();
+    Game.saveSoon(); Game.changed();
   }
 
   /** Tiles for every slot of a container (filled stacks + empty slots, all selectable and draggable). */
@@ -1189,16 +1205,18 @@ export class Hud {
     let buyStepper = '';
     if (mode === 'buy' && buy !== null) {
       if (this.buyFor !== id) { this.buyFor = id; this.buyQty = 1; } // v0.5.63: switching items resets to 1
-      const max = buyMax(p, id, buy, isGear(id));
+      const max = Shop.stockCap(p, id, this.shopVendor, buyMax(p, id, buy, isGear(id))); // v0.5.76: one-time stock: one at a time
       this.buyQty = clampQty(this.buyQty, max);
-      buyStepper = stepperHtml(id, this.buyQty, buy);
+      const once = Shop.isOnceStock(id, this.shopVendor); // v0.5.76: one copy only, so no stepper
+      buyStepper = once ? '' : stepperHtml(id, this.buyQty, buy);
+      if (once) lines.push('Only one in stock. It will not come back.');
       btns.push(`<button data-buy="${id}" data-qty="${this.buyQty}"${max < 1 ? ' disabled' : ''}>${buyLabel(this.buyQty, buy)}</button>`);
     }
-    if (mode === 'sell' && vendorBuyPrice(id, piece) !== null) {
-      const have = piece ? 1 : (p.inventory[id] ?? 0);
+    if (mode === 'sell' && Shop.sellPrice(p, id, piece) !== null) {
+      const have = piece ? 1 : Shop.isQuestStarter(id) ? Shop.starterSellable(p, id) : (p.inventory[id] ?? 0); // v0.5.76: a starter sells only its extra copies
       if (this.sellFor !== id) { this.sellFor = id; this.sellQty = 1; }
       this.sellQty = Math.max(1, Math.min(have, this.sellQty));
-      const unit = vendorBuyPrice(id, piece)!;
+      const unit = Shop.sellPrice(p, id, piece)!;
       // v0.5.45: a stack gets a quantity slider (default 1); the button shows the total
       if (have > 1) sellSlider = `<div class="sell-q"><button class="sq-btn secondary" data-sellstep="-1" data-sellfor="${id}" data-unit="${unit}" data-max="${have}" aria-label="Fewer">−</button><b class="sq-n">${this.sellQty}</b><button class="sq-btn secondary" data-sellstep="1" data-sellfor="${id}" data-unit="${unit}" data-max="${have}" aria-label="More">+</button></div>`; // v0.5.53: custom stepper (was a range slider)
       btns.push(`<button data-sell="${id}" data-qty="${this.sellQty}"${piece ? ` data-uid="${piece.uid}"` : ''}>Sell ${have > 1 ? `×${this.sellQty} ` : ''}(${C.priceHtml(unit * this.sellQty, iconUrl)})</button>`);
@@ -1217,22 +1235,24 @@ export class Hud {
     }
     const action: Record<string, string> = {
       buy: buy !== null ? (C.walletCopper(p) >= buy ? '' : '<span class="warn">Not enough copper</span>') : '',
-      sell: vendorBuyPrice(id, piece) !== null ? '' : `<span class="warn">${this.shopVendor === 'bramble' ? 'Bramble' : this.shopVendor === 'lyra' ? 'Lyra' : 'Mara'} does not buy this</span>`,
+      sell: Shop.sellPrice(p, id, piece) !== null ? '' : Shop.isQuestStarter(id) ? `<span class="warn">${Shop.starterLineStarted(p, id) ? 'Keep it: the quest still needs it' : 'Keep it: it begins a quest'}</span>` // v0.5.76
+        : `<span class="warn">${this.shopVendor === 'bramble' ? 'Bramble' : this.shopVendor === 'lyra' ? 'Lyra' : 'Mara'} does not buy this</span>`,
       inv: '',
       equipped: '',
       storage: '',
       bagstore: '',
     };
     const name = piece ? displayName(piece) : it.name;
+    const rar = rarityOf(id, piece, Q.questNeedsItem(p, id) || Shop.starterPending(p, id)); // v0.5.76: quest look only until the line begins
     const ownedGear = isGear(id) ? P.gearCount(p, id) : 0;
     const worn = piece && Object.values(p.equipment).includes(piece.uid);
     box.innerHTML = `<div class="pv-head"><img src="${iconUrl(id)}"><div><div class="pv-name${isUnique(id) ? ' unique' : piece?.magic ? ' magic' : ''}${piece ? ` q-${instanceQuality(piece)}` : ''}">${esc(name)}</div><div class="pv-type t-${it.item_type}${matRarity(it) ? ` r-${matRarity(it)}` : ''}">${typeLabel(it)}</div>
-      <span class="rar-pill rp-${rarityOf(id, piece, Q.questNeedsItem(p, id))}">${rarityOf(id, piece, Q.questNeedsItem(p, id))}</span></div></div>
+      <span class="rar-pill rp-${rar}">${rar}</span></div></div>
       ${chipsHtml ? `<div class="chips">${chipsHtml}</div>` : ''}${lockHtml}
       <p>${esc(descOf(it))}</p>
       ${lines.length ? `<div class="pv-eff">${lines.join('<br>')}</div>` : ''}
       <table class="pv-stats">
-        ${mode === 'sell' && vendorBuyPrice(id, piece) !== null ? `<tr><td>Sells for</td><td>${C.priceHtml(vendorBuyPrice(id, piece)!, iconUrl)}</td></tr>` : ''}
+        ${mode === 'sell' && Shop.sellPrice(p, id, piece) !== null ? `<tr><td>Sells for</td><td>${C.priceHtml(Shop.sellPrice(p, id, piece)!, iconUrl)}</td></tr>` : ''}
         <tr><td>Owned</td><td>${isGear(id) ? `${ownedGear} piece${ownedGear === 1 ? '' : 's'}${worn ? ' (this one equipped)' : ''}` : `${p.inventory[id] ?? 0}${p.storage[id] ? ` · ${p.storage[id]} in storage` : ''}`}</td></tr>
       </table>
       ${sellSlider}${buyStepper}${btns.length ? `<div class="pv-btns">${btns.join('')}</div>` : ''}
@@ -1349,7 +1369,7 @@ export class Hud {
   /** v0.5.63: set the Buy quantity and repaint the stepper + button in place (no re-render, so typing keeps focus). */
   private setBuyQty(from: HTMLElement, raw: unknown, writeInput: boolean) {
     const id = from.dataset.buyfor!, price = Number(from.dataset.price), p = Game.player;
-    const max = buyMax(p, id, price, isGear(id));
+    const max = Shop.stockCap(p, id, this.shopVendor, buyMax(p, id, price, isGear(id)));
     this.buyQty = clampQty(raw, max);
     const box = from.closest('.preview');
     const bb = box?.querySelector<HTMLButtonElement>('button[data-buy]');
@@ -1387,7 +1407,7 @@ export class Hud {
     const pinEl = (e.target as HTMLElement).closest<HTMLElement>('[data-pinrow]'); // v0.5.41: the pin icon sits inside a row button
     if (pinEl) { e.stopPropagation(); this.pinQuest(pinEl.dataset.pinrow!); return; }
     const qs = (e.target as HTMLElement).closest<HTMLElement>('.qslot[data-bslot]'); // v0.5.45: click a bound quick slot in the bag to empty it
-    if (qs) { Sk.assignBar(Game.player, Number(qs.dataset.bslot), null); Game.save(); Game.changed(); return; }
+    if (qs) { Sk.assignBar(Game.player, Number(qs.dataset.bslot), null); Game.saveSoon(); Game.changed(); return; }
     const t = (e.target as HTMLElement).closest('button') as HTMLButtonElement | null;
     if (!t) {
       if (this.dialogTalk && this.dlgMode === 'talk' && (e.target as HTMLElement).closest('#p-dialog')) this.advanceTalk();
@@ -1437,7 +1457,7 @@ export class Hud {
       const id = d.train ?? d.trainable!;
       const err = Sk.train(p, id);
       if (err) this.toast(err, 'warn');
-      else { this.toast(`Trained ${DB.skills[id].name} to rank ${Sk.rankOf(p, id)}`, 'rare'); playSfx('upgrade_success'); Game.save(); }
+      else { this.toast(`Trained ${DB.skills[id].name} to rank ${Sk.rankOf(p, id)}`, 'rare'); playSfx('upgrade_success'); Game.saveSoon(); }
     }
     else if (d.upgrade) {
       const err = Pa.startUpgrade(p, d.upgrade);
@@ -1447,12 +1467,12 @@ export class Hud {
       const g = p.gearItems[d.upg];
       const err = U.upgrade(p, d.upg);
       if (err) this.toast(err, 'warn');
-      else { this.toast(`${g ? displayName(g) : 'Gear'} upgraded`, 'rare'); playSfx('upgrade_success'); Game.changed(); Game.save(); }
+      else { this.toast(`${g ? displayName(g) : 'Gear'} upgraded`, 'rare'); playSfx('upgrade_success'); Game.changed(); Game.saveSoon(); }
     }
     else if (d.forge) { // v0.5.38: Torin's Pilgrim's forge
       const err = F.craft(p, d.forge);
       if (err) this.toast(err, 'warn');
-      else { this.toast(`Forged ${DB.items[F.RECIPES.find((r) => r.id === d.forge)!.itemId].name}`, 'rare'); playSfx('upgrade_success'); Game.changed(); Game.save(); }
+      else { this.toast(`Forged ${DB.items[F.RECIPES.find((r) => r.id === d.forge)!.itemId].name}`, 'rare'); playSfx('upgrade_success'); Game.changed(); Game.saveSoon(); }
     }
     else if (d.act === 'opentravel') { this.close('shop'); this.openTravel(); }
     else if (d.act === 'travel' && d.to) { const dest = Tr.destinations(p, Game.areaId).find((x) => x.id === d.to); if (dest) Game.scene?.travel(dest.id, dest.x); }
@@ -1469,8 +1489,8 @@ export class Hud {
       this.close('drop');
       if (id) { this.doDrop(id, d.act === 'drop1' ? 1 : (this.dropUid ? 1 : Game.player.inventory[id] ?? 0), this.dropUid); this.dropUid = null; }
     }
-    else if (d.farm) { const on = Farm.toggle(p, d.farm); this.toast(on ? `Added ${DB.skills[d.farm].name} to the farm list` : 'Removed from the farm list', 'info'); Game.save(); }
-    else if (d.farmx) { Farm.remove(p, d.farmx); Game.save(); }
+    else if (d.farm) { const on = Farm.toggle(p, d.farm); this.toast(on ? `Added ${DB.skills[d.farm].name} to the farm list` : 'Removed from the farm list', 'info'); Game.saveSoon(); }
+    else if (d.farmx) { Farm.remove(p, d.farmx); Game.saveSoon(); }
     else if (d.ptab) { this.pathTab = d.ptab; this.sel.skills = undefined; }
     else if (d.invtab) { this.invTab = d.invtab as typeof this.invTab; this.sel.inventory = undefined; this.sel.storage = undefined; }
     else if (d.act === 'hbmove' && d.item) { this.hbTransfer(d.item, d.to === 'in'); this.sel.inventory = 'none'; this.renderPanels(); }
@@ -1479,11 +1499,11 @@ export class Hud {
       if (DB.items[d.item]?.item_type === 'consumable') {
         Sk.assignBar(p, Number(d.slot) - 1, d.item);
         this.toast(`Bound ${DB.items[d.item].name} to ${slotKey(Number(d.slot) - 1)}`, 'info');
-        Game.save();
+        Game.saveSoon();
       }
     }
     else if (d.tab) { this.shopTab = d.tab as 'buy' | 'sell'; this.sel.shop = d.tab === 'sell' ? 'none' : undefined; }
-    else if (d.stat) { if (p.unspent > 0) { P.spendPoint(p, d.stat as P.Stat); playSfx('add_attribute'); Q.onAction(p, 'spend_point'); Game.save(); } }
+    else if (d.stat) { if (p.unspent > 0) { P.spendPoint(p, d.stat as P.Stat); playSfx('add_attribute'); Q.onAction(p, 'spend_point'); Game.saveSoon(); } }
     else if (d.use) Game.events.emit('use-item', d.use);
     else if (d.equip) {
       const err = P.equip(p, d.equip);
@@ -1496,29 +1516,14 @@ export class Hud {
     else if (d.unequip) P.unequip(p, d.unequip as P.EquipSlot);
     else if (d.act === 'c2s' || d.act === 's2c') {
       const n = d.act === 'c2s' ? C.toSilver(p, 1) : C.toCopper(p, 1); // v0.5.59: one Silver per click
-      if (n) { playSfx('buy'); this.toast(d.act === 'c2s' ? '1,000 Copper → 1 Silver' : '1 Silver → 1,000 Copper', 'loot'); Game.save(); }
+      if (n) { playSfx('buy'); this.toast(d.act === 'c2s' ? '1,000 Copper → 1 Silver' : '1 Silver → 1,000 Copper', 'loot'); Game.saveSoon(); }
       else this.toast(d.act === 'c2s' ? 'Need 1,000 Copper' : 'No Silver to convert', 'warn');
     }
-    else if (d.buy) {
-      const price = shopPrice(d.buy, this.shopVendor);
-      const gear = isGear(d.buy);
-      const want = clampQty(d.qty ?? this.buyQty, BUY_MAX); // v0.5.63: N units, N * price
-      if (price !== null && !P.canCarry(p, d.buy, gear)) this.toast(`Inventory full (${P.bagUsed(p)}/${P.BAG_CAP})`, 'warn');
-      else if (price !== null && gear && want > P.BAG_CAP - P.bagUsed(p)) this.toast(`Inventory full (${P.bagUsed(p)}/${P.BAG_CAP})`, 'warn');
-      else if (price !== null && C.pay(p, price * want)) { if (gear) for (let i = 0; i < want; i++) P.addGear(p, makeGear(d.buy, { mode: 'typical', magic: false })); else P.addItem(p, d.buy, want); this.toast(`Bought ${want > 1 ? `${want}× ` : ''}${DB.items[d.buy].name}`, 'loot'); playSfx('buy'); for (let i = 0; i < want; i++) Q.onAction(p, 'buy', d.buy); Game.save(); }
-      else this.toast('Not enough copper', 'warn');
-    } else if (d.sell && isQuestItem(p, d.sell)) {
-      this.toast('Quest item: keep it', 'warn'); // v0.5.54
+    else if (d.buy) { // v0.5.76: buy / sell rules live in panels/shopActions.ts
+      if (shopBuy(d.buy, d.qty ?? this.buyQty, this.shopVendor, (m, k) => this.toast(m, k))) this.sel.shop = 'none';
     } else if (d.sell) {
-      const uid = d.uid;
-      const unit = vendorBuyPrice(d.sell, uid ? P.inst(p, uid) : undefined);
-      const qty = uid ? 1 : Math.max(1, Math.min(Number(d.qty) || 1, p.inventory[d.sell] ?? 0));
-      const ok = unit !== null && (uid ? !!P.removeGear(p, uid) : P.removeItem(p, d.sell, qty));
-      if (ok && unit !== null) {
-        p.coins += unit * qty; this.toast(`Sold ${DB.items[d.sell].name}${qty > 1 ? ` ×${qty}` : ''} for ${C.priceText(unit * qty)}`, 'loot'); playSfx('sell'); Game.save();
-        // v0.5.45: safe selling: once the tile is gone nothing is selected, so a fast double click cannot sell the next item
-        if (uid || !(p.inventory[d.sell] > 0)) this.sel.shop = 'none'; else this.sellQty = 1;
-      }
+      const r = shopSell(d.sell, d.qty, d.uid, (m, k) => this.toast(m, k));
+      if (r === 'none') this.sel.shop = 'none'; else if (r === 'more') this.sellQty = 1;
     } else if (d.act === 'save') { Game.save(); this.toast('Saved', 'info'); }
     else if (d.act === 'import') {
       const inp = document.createElement('input');

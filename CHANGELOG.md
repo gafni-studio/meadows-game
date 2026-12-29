@@ -2,8 +2,17 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.79
+- Hero climbs on the main rig in side profile (issue #202), so worn gear and the weapon show. New `climb_1` / `climb_still_1` clips: body centred on the rope, vine or chain; hands swap between head height and belly; one knee up with the boot on the climbable, the other leg pushing down. The climber draws in front of vines. Veil Glade's multiply haze is a plain translucent veil under `?canvas`, where it hid the climber. Shrine and ruin climbs draw iron links. No ladder or root-ladder pieces are loaded or drawn. See docs/v0.5.79.md.
+
+## v0.5.78
+- Alder Chapel (issue #203): Shrine Camp shows as the Alder Chapel (id `shrine_camp` kept). Chapel, lantern post, votive shelf, flagstones and offering table replace the tent and campfire, with flickering candles and a swaying bell. The art loads only in this area. Redrawn Shrine Keeper rig and portraits; she stands by the chapel door facing west. The Cold Altar pages tell the chapel's lore with no key prompts. Lore docs added. See docs/v0.5.78.md.
+
+## v0.5.77
+- Lag root causes (issue #199): adaptive back buffer (shown size, max 1080p, 720p embedded; no depth/stencil), trimmed hill backdrops, lighter Veil Glade wash/motes, linear depth sort, shared mob-name textures, no hidden TileSprite colliders, lighter impact FX, idle-time saves, HUD on the game loop with contained bars and no drop-shadow filters. See docs/v0.5.77.md.
+
 ## v0.5.76
-- Hero climbs on the main rig in side profile (issue #202), so worn gear and the weapon show. New `climb_1` / `climb_still_1` clips: alternating chin and chest grip, knees braced on the rope. The climber draws in front of vines everywhere. Shrine and ruin climbs draw iron links instead of grey-tinted rope. No ladder or root-ladder pieces are loaded or drawn. See docs/v0.5.76.md.
+- Small fixes (issue #198): camp "Briar Trail" signpost removed; Frost Moth no longer drops Dust; Mire Toad throat overlay removed (it was left behind on death) and Wisp glow fades on rig deaths; no key prompts in dialogue; smaller coins on shop tiles; Cracked Bank Stone / Smoldering Scale are plain junk that sells for 5c at any vendor once their line has started or finished (old saves included); Briar Staff 1 Silver, Book of a Hero 2 Silver and one per shop, ever; three more Shrine Wisps on the Veil Glade's top boughs; Shrine Wisp Prayer Candle 10% -> 25%. See docs/v0.5.76.md.
 
 ## v0.5.75
 - Rage, Dig In, Mana Shield redesign (issue #193): Rage +15/20/24/27/30% ATK and -10% DEF; Dig In +15/20/24/27/30% DEF and 30-70% less knockback; Mana Shield is a shield of 25/30/35/42/50% of max MP (30s). Max rank 5 for every skill (ranks 6-10 recipes removed, rank-10 rares moved to rank 5, old saves clamped). Dig In and Soul Drain now follow Rage. See docs/v0.5.75.md.

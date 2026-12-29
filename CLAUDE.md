@@ -4,7 +4,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 
 ## Release workflow
 
-1. Read the issue and its `planning/vX.Y.Z.md`. Each release is specified by exactly one such file: build exactly that. Specs give design, rules and numbers, not implementation: interpret, and ask on the issue only when something is truly unclear or conflicts with the game.
+1. Read the issue and its `planning/vX.Y.Z.md`. For quest, NPC, dialogue or area work, read `docs/lore/` first (start with `README.md` and `world.md`). Each release is specified by exactly one such file: build exactly that. Specs give design, rules and numbers, not implementation: interpret, and ask on the issue only when something is truly unclear or conflicts with the game.
 2. Implement. Data changes go straight into `data/*.json` (see Data).
 3. Add or adjust a **fast test** only where you changed *logic* (quests, rules, data invariants). One short case per new rule.
 4. Run `npm run verify` before opening the PR. It must pass.
@@ -31,12 +31,14 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 
 | File | Owns |
 | --- | --- |
+| `docs/lore/` | world lore canon: `README.md` (index, reveal rules, open threads), `world.md`, one file per zone (`zones/`), NPC (`npcs/`) and quest (`quests/`), `creatures.md` |
 | `data/*.json` | all tabulated design: items, monsters, drops, skills, costs, gear, quests (`skill_quests`), dialogue (`quest_dialogue`), NPCs, map spawns, formulas |
 | `src/data/db.ts` | typed access to the JSON |
 | `src/data/assumptions.ts` | numbers the sheet never had: cooldowns, mob speed/AI, contact, projectiles, knockback |
 | `src/systems/Quests.ts`, `quests/maps.ts`, `quests/state.ts` | quest engine: start/advance/complete, step mechanics (`TALKSTEP`, `HUNT`, `COLLECT`, `REACH`, ...), quest state (`setState`) |
 | `src/systems/solhaven.ts` | v0.5.37 Solhaven rules: Lv 10 gate (`gateOpen`), the four sealed spoke arches (`SPOKES`); geometry is `AREAS.solhaven` (`terraces()` builds the stair blocks), `ql_sol_*` quests |
 | `src/systems/Forge.ts` | v0.5.44 Torin's forge: Pilgrim's gear recipes (`data/forge_recipes.json`), opens after `ql_pa_hides`; window is `ui/panels/upgrade.ts` |
+| `src/systems/shop.ts`, `ui/panels/shopActions.ts` | v0.5.76 shop rules: one-time stock (`stock: "once"`, `p.shopOnce` per vendor), quest-starter sell rules; the shop's Buy / Sell clicks |
 | `src/systems/travel.ts` | v0.5.29 fast travel: stops (town, Whisperwood Camp, Shrine Camp), `visited_<area>` flags, `destinations()` |
 | `src/systems/combatFeel.ts` | v0.5.18 combat feel numbers and pure rules (chain, aim, buffer, dash), `?combat=classic` switch |
 | `src/systems/Player.ts`, `Skills.ts`, `Bar.ts`, `Passives.ts` | stats/inventory, skills and Paths, hotbar slots, passive trees |
@@ -47,10 +49,13 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/scenes/WorldScene.ts` | scene shell, combat resolution, drops |
 | `src/scenes/world/secrets.ts` | v0.5.36 hidden landmarks (`AreaGeometry.secrets`: Hollow Oak, Ruined Arch, Lantern Shrine): shimmer, `E` / Up prompt; secret-quest data lives in `quests/maps.ts` (`INSPECT`, `ALT_GIVER`, `SECRET_TALK`) |
 | `src/scenes/world/coldAltar.ts` | v0.5.74 The Cold Altar: no Forest Shrine Wraiths until the altar is relit (`skipSpawn`), the relight pulse + 3 ambush Wraiths; quest steps in `Quests.ts` `inspectAltar` |
-| `src/scenes/world/chains.ts` | v0.5.76 code-drawn iron chain textures (`chain.mid`, `chain.top`) for shrine / ruin climbs; `kitClimbs` in `kit.ts` picks rope / vine / chain |
+| `src/scenes/world/chapel.ts` | v0.5.78 Alder Chapel (area id `shrine_camp`): chapel, lantern, votive shelf, flagstones, offering table, candle/bell overlays; numbers mirror `public/art/chapel/layout.json`; loads only there |
+| `src/scenes/world/chains.ts` | v0.5.79 code-drawn iron chain textures (`chain.mid`, `chain.top`) for shrine / ruin climbs; `kitClimbs` in `kit.ts` picks rope / vine / chain |
 | `src/scenes/world/lockedGate.ts` | v0.5.53 Solhaven's barred gate below Lv 10 (bars, padlock, "Gate is locked", no portal ring) |
 | `src/scenes/world/hitText.ts`, `entities/mobBars.ts` | v0.5.60 bitmap-font hit numbers (no texture upload per hit); one shared Graphics for all mob HP bars |
-| `src/scenes/world/` | `bossShrine.ts` (v0.5.34 signpost captions + boss respawn countdown), `terrain.ts`, `kit.ts` (the painted tile kit, every area; `banks.ts` / `wood.ts` hold the Dirt Banks and Whisperwood pieces; `kitProps.ts` places the chibi props, Pasture layout table with per-prop height), `puppets.ts` (Hero/NPC clip choice; v0.5.76: climbing plays `HERO_CLIMB` on the main rig), `npcs.ts`, `player.ts` (input, climbing), `ambient.ts`, `projectiles.ts` |
+| `src/scenes/world/` | `bossShrine.ts` (v0.5.34 signpost captions + boss respawn countdown), `terrain.ts`, `kit.ts` (the painted tile kit, every area; `banks.ts` / `wood.ts` hold the Dirt Banks and Whisperwood pieces; `kitProps.ts` places the chibi props, Pasture layout table with per-prop height), `puppets.ts` (Hero/NPC clip choice; v0.5.79: climbing plays `HERO_CLIMB` on the main rig), `npcs.ts`, `player.ts` (input, climbing), `ambient.ts`, `projectiles.ts` |
+| `src/renderScale.ts`, `src/phaserPatches.ts` | v0.5.77 adaptive WebGL back buffer (no depth/stencil, `?res=full`); linear display-list depth sort |
+| `src/scenes/world/textCache.ts` | v0.5.77 static in-world text (mob names, `!`) as shared textures; never `add.text` per mob or per frame |
 | `src/view.ts` | screen 1920x1080, camera `ZOOM` 3.2 (world units unchanged; 160 px Hero = 50 units) |
 | `src/anim/` | `Puppet.ts` (draws a rig from a clip), `assets.ts` (bundles `rigs/` + `animations/`, loads atlases on demand), `areaRigs.ts` (which rigs an area needs), `clipMap.ts` (clip mapping), `rig.ts` + `clip.ts` (shared with the Studio) |
 | `src/world/areas.ts`, `surface.ts` | area geometry (blocks, platforms, climbs, portals, spawns); ground/ledge queries |
@@ -76,6 +81,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 - The character is the **Hero** (internal class id `warrior`). Player text is short.
 - New item: a row in `items` (+ `gear` if equippable) and an icon `public/art/icons/<id>.png`.
 - Quests: rows in `skill_quests`, pages in `quest_dialogue`, entries in `quests/maps.ts`, one case in `tests/quests.test.ts`.
+- **Lore:** every new zone, NPC or quest gets its lore file in `docs/lore/` (zone, NPC or quest folder, plus the index in `docs/lore/README.md`) in the same PR. Keep dialogue to the reveal rules there: one small fact per interaction, no lore dumps, no technical text.
 
 ## Traps (each one cost a debugging round once)
 

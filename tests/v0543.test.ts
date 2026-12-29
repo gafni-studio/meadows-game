@@ -24,11 +24,12 @@ describe('v0.5.43 junk drops', () => {
     expect(DB.items.split_chestnut_burr.sell_price).toBe(12);
     expect(DB.items.glazed_pottery_shard.sell_price).toBe(34);
   });
-  it('they drop from the matching existing monsters at under 10% (v0.5.69)', () => {
+  it('they drop from the matching existing monsters at under 10% (v0.5.69; Shrine Wisp candle 25%, v0.5.76)', () => {
     for (const [m, i] of [['thornling', 'split_chestnut_burr'], ['old_stump', 'split_chestnut_burr'], ['moss_wolf', 'clinging_seed_pods'], ['angry_bull', 'clinging_seed_pods'],
       ['mire_toad', 'banded_snail_shell'], ['soul_silk_widow', 'wrapped_silk_parcel'], ['frost_moth', 'wrapped_silk_parcel'], ['shrine_wisp', 'prayer_candle_stub'], ['wraith', 'cracked_burial_urn']]) {
       expect(rate(m, i), `${m} ${i}`).toBeGreaterThan(0);
-      expect(rate(m, i), `${m} ${i}`).toBeLessThanOrEqual(10);
+      // v0.5.76: the Shrine Wisp's Prayer Candle feeds two quests (5 + 1), so it drops at 20-25%
+      expect(rate(m, i), `${m} ${i}`).toBeLessThanOrEqual(m === 'shrine_wisp' ? 25 : 10);
     }
   });
   it('Mire Toads drop Fiber often enough that The Drowned Hollow never stalls', () => {

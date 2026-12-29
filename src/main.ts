@@ -18,6 +18,8 @@ import { installCtrlGuard } from './systems/Controls';
 import { Game } from './systems/GameState';
 import { isWiping } from './systems/Save';
 import { SCREEN_W, SCREEN_H, ZOOM } from './view';
+import { makeContext, installRenderScale } from './renderScale';
+import { installPhaserPatches } from './phaserPatches';
 
 /** In-world text (names, damage numbers) is drawn at this share of its 960x540-era size: the zoomed world made it too big. */
 const TEXT_K = 1.4;
@@ -29,6 +31,7 @@ import { perfEvent } from './systems/Perf';
 import { DebugMenu } from './ui/debugMenu';
 
 installCtrlGuard();
+installPhaserPatches(Phaser); // v0.5.77: cheap depth sort
 
 // v0.4.0: the camera zooms the world, so in-world text is rendered at zoom resolution (and drawn at 1/ZOOM) to stay sharp.
 const G = Phaser.GameObjects.GameObjectFactory.prototype as unknown as { text: (...a: unknown[]) => Phaser.GameObjects.Text };
@@ -55,8 +58,12 @@ TextProto.renderWebGL = function (this: Phaser.GameObjects.Text, ...a: unknown[]
   try { textWebGL.apply(this, a); } finally { st.resolution = r; }
 };
 
+// v0.5.77: our own canvas + WebGL context (no depth / stencil buffer; see renderScale.ts). Falls back to Phaser's own choice.
+const glCanvas = document.createElement('canvas');
+const gl = makeContext(glCanvas, { alpha: false, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
 const game = new Phaser.Game({
-  type: new URLSearchParams(location.search).has('canvas') ? Phaser.CANVAS : Phaser.AUTO,
+  type: gl ? Phaser.WEBGL : new URLSearchParams(location.search).has('canvas') ? Phaser.CANVAS : Phaser.AUTO,
+  ...(gl ? { canvas: glCanvas, context: gl as unknown as CanvasRenderingContext2D } : {}),
   parent: 'game',
   width: SCREEN_W,
   height: SCREEN_H,
@@ -78,12 +85,16 @@ const game = new Phaser.Game({
 // v0.5.18: Phaser's delta smoothing averaged 10 frames and, for ~120 frames after load or a focus change (and on frames over 200 ms),
 // pinned the delta to the target, so the world ran slow while our timers (Date.now) ran in real time. Use the raw delta, capped at
 // 100 ms so one long frame cannot make physics jump. (`smoothDelta` is only called while `smoothStep` is on.)
+// v0.5.77: draw into a back buffer the size the canvas is shown at (device px, max 1080p; 720p when embedded on itch.io).
+if (gl) game.events.once(Phaser.Core.Events.READY, () => installRenderScale(glCanvas, gl, () => game.renderer.resize(SCREEN_W, SCREEN_H)));
+
 game.loop.smoothDelta = (delta: number) => Math.min(delta, 100);
 
 // v0.5.22: note new textures (first-use uploads) in the perf report's long frames.
 game.textures.on('addtexture', (key: string) => perfEvent(`tex:${/^[0-9a-f]{8}-/.test(key) ? 'canvas' : key}`));
 
-new Hud();
+const hud = new Hud();
+game.events.on(Phaser.Core.Events.POST_STEP, (time: number) => hud.tick(time)); // v0.5.77: the HUD's 20 Hz repaint rides the game loop
 new DebugMenu();
 fitUi();
 window.addEventListener('beforeunload', () => { if (Game.player && !isWiping()) Game.save(); });

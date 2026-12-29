@@ -6,7 +6,6 @@
  */
 import Phaser from 'phaser';
 import type { Monster } from '../../entities/Monster';
-import { ZOOM } from '../../view';
 
 /**
  * v0.5.2: the real drawn box of an in-world Text. Texts are rendered at ZOOM resolution, so Phaser's own width, displayWidth and
@@ -14,10 +13,12 @@ import { ZOOM } from '../../view';
  * v0.5.9: the pivot is placed with the *nominal* (small) size, but the quad is drawn ZOOM times larger around it (main.ts), so the
  * drawn box starts at x - displayWidth * originX and extends ZOOM * displayWidth to the right / below (it is not centred on the
  * origin). The old centred formula put tags beside their own text.
+ * v0.5.77: written in frame terms (quad = frame px x scale, from the display origin), so it also fits the cached-text Images
+ * (textCache.ts) that copy a Text's frame and display origin.
  */
-export function textBox(t: Phaser.GameObjects.Text, out?: Phaser.Geom.Rectangle): Phaser.Geom.Rectangle {
-  const w = t.displayWidth * ZOOM, h = t.displayHeight * ZOOM;
-  return (out ?? new Phaser.Geom.Rectangle()).setTo(t.x - t.displayWidth * t.originX, t.y - t.displayHeight * t.originY, w, h);
+export function textBox(t: Phaser.GameObjects.Text | Phaser.GameObjects.Image, out?: Phaser.Geom.Rectangle): Phaser.Geom.Rectangle {
+  const sx = Math.abs(t.scaleX), sy = Math.abs(t.scaleY);
+  return (out ?? new Phaser.Geom.Rectangle()).setTo(t.x - t.displayOriginX * sx, t.y - t.displayOriginY * sy, t.frame.width * sx, t.frame.height * sy);
 }
 
 // v0.5.54: scratch rects and list for declutterMobLabels (runs ~10x/s)

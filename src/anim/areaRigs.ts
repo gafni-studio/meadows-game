@@ -3,7 +3,7 @@ import { DB } from '../data/db';
 import { AREAS } from '../world/areas';
 import { MOB_RIGS, NPC_RIGS } from './clipMap';
 
-/** The Hero's rig (v0.5.76: he climbs on it too) plus every NPC and mob that can appear in the area (spawns and named foes). */
+/** The Hero's rig (v0.5.79: he climbs on it too) plus every NPC and mob that can appear in the area (spawns and named foes). */
 export function rigsForArea(areaId: string): string[] {
   const geo = AREAS[areaId];
   const ids = new Set<string>(['hero']);

@@ -63,7 +63,7 @@ export function hitSparks(scene: SC, x: number, y: number, crit = false, color =
   if (playSheet(scene, 'hit_spark', x, y, 1, { scale: crit ? 3 : 2, angle: Math.random() * 360 })) {
     if (crit) {
       const flash = scene.add.circle(x, y, 8, 0xffe066, 0.7).setDepth(15);
-      scene.tweens.add({ targets: flash, radius: 28, alpha: 0, duration: 160, ease: 'Cubic.easeOut', onComplete: () => flash.destroy() });
+      scene.tweens.add({ targets: flash, scale: 28 / 8, alpha: 0, duration: 160, ease: 'Cubic.easeOut', onComplete: () => flash.destroy() });
     }
     return;
   }
@@ -89,36 +89,25 @@ export function hitSparks(scene: SC, x: number, y: number, crit = false, color =
   }
   if (crit) {
     const flash = scene.add.circle(x, y, 8, 0xffe066, 0.7).setDepth(15);
-    scene.tweens.add({ targets: flash, radius: 28, alpha: 0, duration: 160, ease: 'Cubic.easeOut', onComplete: () => flash.destroy() });
+    scene.tweens.add({ targets: flash, scale: 28 / 8, alpha: 0, duration: 160, ease: 'Cubic.easeOut', onComplete: () => flash.destroy() });
   }
 }
 
 /** Brief white flash at the point of impact. */
 export function impactFlash(scene: SC, x: number, y: number, color = 0xffffff, r = 22): void {
   const c = scene.add.circle(x, y, 6, color, 0.85).setDepth(15);
-  scene.tweens.add({ targets: c, radius: r, alpha: 0, duration: 140, ease: 'Cubic.easeOut', onComplete: () => c.destroy() });
-  for (let i = 0; i < 4; i++) {
-    const a = (Math.PI / 2) * i + Math.PI / 4;
-    const ln = g(scene, 15);
-    ln.lineStyle(2, color, 0.9);
-    ln.lineBetween(x, y, x + Math.cos(a) * 8, y + Math.sin(a) * 8);
-    scene.tweens.add({
-      targets: ln, alpha: 0,
-      duration: 150,
-      onUpdate: () => { /* keep */ },
-      onComplete: () => ln.destroy(),
-    });
-    // stretch the lines out
-    scene.tweens.addCounter({
-      from: 8, to: 26, duration: 150, ease: 'Cubic.easeOut',
-      onUpdate: (tw) => {
-        const d = tw.getValue() ?? 0;
-        ln.clear();
-        ln.lineStyle(2, color, 1 - tw.progress);
-        ln.lineBetween(x + Math.cos(a) * 4, y + Math.sin(a) * 4, x + Math.cos(a) * d, y + Math.sin(a) * d);
-      },
-    });
-  }
+  scene.tweens.add({ targets: c, scale: r / 6, alpha: 0, duration: 140, ease: 'Cubic.easeOut', onComplete: () => c.destroy() });
+  // v0.5.77: the four rays share one Graphics and one counter tween (were 4 Graphics + 8 tweens per hit). Same rays, same timing.
+  const ln = g(scene, 15);
+  const rays = (d: number, alpha: number) => {
+    ln.clear().lineStyle(2, color, alpha);
+    for (let i = 0; i < 4; i++) { const a = (Math.PI / 2) * i + Math.PI / 4; ln.lineBetween(x + Math.cos(a) * 4, y + Math.sin(a) * 4, x + Math.cos(a) * d, y + Math.sin(a) * d); }
+  };
+  ln.lineStyle(2, color, 0.9);
+  for (let i = 0; i < 4; i++) { const a = (Math.PI / 2) * i + Math.PI / 4; ln.lineBetween(x, y, x + Math.cos(a) * 8, y + Math.sin(a) * 8); }
+  scene.tweens.add({ targets: ln, alpha: 0, duration: 150, onComplete: () => ln.destroy() });
+  // stretch the lines out
+  scene.tweens.addCounter({ from: 8, to: 26, duration: 150, ease: 'Cubic.easeOut', onUpdate: (tw) => { if (ln.scene) rays(tw.getValue() ?? 0, 1 - tw.progress); } });
 }
 
 /**
@@ -318,13 +307,14 @@ export function flameArc(scene: SC, ox: number, oy: number, facing: number, widt
     const delay = 20 + i * 12;
     const dist = 20 + Math.random() * reach;
     scene.time.delayedCall(delay, () => {
-      const e = scene.add.circle(ox + facing * dist * 0.4, oy - 6, 2 + Math.random() * 2.5, Math.random() < 0.4 ? 0xfff0a0 : 0xff7020, 1).setDepth(14);
+      const r0 = 2 + Math.random() * 2.5;
+      const e = scene.add.circle(ox + facing * dist * 0.4, oy - 6, r0, Math.random() < 0.4 ? 0xfff0a0 : 0xff7020, 1).setDepth(14);
       scene.tweens.add({
         targets: e,
         x: ox + facing * dist,
         y: oy - 10 - Math.random() * 40,
         alpha: 0,
-        radius: 1,
+        scale: 1 / r0,
         duration: 280 + Math.random() * 160,
         ease: 'Cubic.easeOut',
         onComplete: () => e.destroy(),
@@ -378,7 +368,7 @@ export function rootWhip(scene: SC, ox: number, groundY: number, facing: number,
   // dirt puffs at eruption points
   for (let i = 0; i < 6; i++) {
     const puff = scene.add.circle(ox + facing * (8 + i * 10), groundY - 2, 3, 0x6a5438, 0.7).setDepth(11);
-    scene.tweens.add({ targets: puff, y: groundY - 12, radius: 8, alpha: 0, duration: 240, delay: i * 20, onComplete: () => puff.destroy() });
+    scene.tweens.add({ targets: puff, y: groundY - 12, scale: 8 / 3, alpha: 0, duration: 240, delay: i * 20, onComplete: () => puff.destroy() });
   }
 }
 
@@ -391,7 +381,7 @@ export function rageBurst(scene: SC, x: number, y: number): void {
     onComplete: () => ring.destroy(),
   });
   const ring2 = scene.add.circle(x, y, 8, 0xff8080, 0.35).setDepth(13);
-  scene.tweens.add({ targets: ring2, radius: 46, alpha: 0, duration: 320, ease: 'Cubic.easeOut', onComplete: () => ring2.destroy() });
+  scene.tweens.add({ targets: ring2, scale: 46 / 8, alpha: 0, duration: 320, ease: 'Cubic.easeOut', onComplete: () => ring2.destroy() });
   for (let i = 0; i < 18; i++) {
     const ang = (Math.PI * 2 * i) / 18;
     const p = scene.add.rectangle(x, y, 3, 8, 0xff6060, 1).setDepth(14).setAngle(Phaser.Math.RadToDeg(ang));
@@ -553,7 +543,7 @@ export function flameFan(scene: SC, ox: number, oy: number, facing: number, rang
 /** A bloom of fire that pops on a target at the moment the Flame Cleave damage lands. */
 export function fireBloom(scene: SC, x: number, y: number): void {
   const core = scene.add.circle(x, y, 7, 0xfff0a0, 0.95).setDepth(16);
-  scene.tweens.add({ targets: core, radius: 24, alpha: 0, duration: 230, ease: 'Cubic.easeOut', onComplete: () => core.destroy() });
+  scene.tweens.add({ targets: core, scale: 24 / 7, alpha: 0, duration: 230, ease: 'Cubic.easeOut', onComplete: () => core.destroy() });
   const ring = scene.add.circle(x, y, 10, 0xff6a20, 0).setStrokeStyle(4, 0xff7a24, 0.95).setDepth(15);
   scene.tweens.add({ targets: ring, radius: 34, alpha: 0, duration: 280, ease: 'Cubic.easeOut', onUpdate: () => ring.setStrokeStyle(4 * ring.alpha + 1, 0xff7a24, ring.alpha), onComplete: () => ring.destroy() });
   for (let i = 0; i < 10; i++) {
@@ -638,9 +628,9 @@ export function boltTick(scene: SC, kind: BoltKind, head: Phaser.GameObjects.Con
 export function castFlash(scene: SC, kind: BoltKind, x: number, y: number): void {
   const col = BOLT_COLORS[kind];
   const c = scene.add.circle(x, y, 7, col.glow, 0.85).setDepth(15);
-  scene.tweens.add({ targets: c, radius: 22, alpha: 0, duration: 150, ease: 'Cubic.easeOut', onComplete: () => c.destroy() });
+  scene.tweens.add({ targets: c, scale: 22 / 7, alpha: 0, duration: 150, ease: 'Cubic.easeOut', onComplete: () => c.destroy() });
   const r = scene.add.circle(x, y, 3, col.core, 1).setDepth(16);
-  scene.tweens.add({ targets: r, radius: 8, alpha: 0, duration: 110, onComplete: () => r.destroy() });
+  scene.tweens.add({ targets: r, scale: 8 / 3, alpha: 0, duration: 110, onComplete: () => r.destroy() });
 }
 
 /** The crisp impact where a bolt lands, in the bolt's own colours. */
@@ -648,7 +638,7 @@ export function boltImpact(scene: SC, kind: BoltKind, x: number, y: number, crit
   const col = BOLT_COLORS[kind];
   if (kind === 'fire_bolt') { fireBloom(scene, x, y); return; }
   const flash = scene.add.circle(x, y, 6, col.core, 0.95).setDepth(16);
-  scene.tweens.add({ targets: flash, radius: crit ? 26 : 18, alpha: 0, duration: 170, ease: 'Cubic.easeOut', onComplete: () => flash.destroy() });
+  scene.tweens.add({ targets: flash, scale: (crit ? 26 : 18) / 6, alpha: 0, duration: 170, ease: 'Cubic.easeOut', onComplete: () => flash.destroy() });
   const ring = scene.add.circle(x, y, 8, col.glow, 0).setStrokeStyle(3, col.glow, 0.95).setDepth(15);
   scene.tweens.add({ targets: ring, radius: crit ? 30 : 22, alpha: 0, duration: 220, ease: 'Cubic.easeOut', onUpdate: () => ring.setStrokeStyle(3 * ring.alpha + 1, col.glow, ring.alpha), onComplete: () => ring.destroy() });
   const n = kind === 'thorn_volley' ? 6 : 9;

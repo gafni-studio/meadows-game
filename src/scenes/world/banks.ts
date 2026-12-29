@@ -6,7 +6,7 @@ import type { WorldScene } from '../WorldScene';
 
 /**
  * v0.5.5: Dirt Banks West (riverbank) and East (cave) on the painted Dirt Banks kit
- * (art-direction/chibi/env/dirt-banks/KIT.md). Pieces unique to this kit: ledge_hop, river (v0.5.76: the root ladder is no longer drawn or loaded; climbs are ropes).
+ * (art-direction/chibi/env/dirt-banks/KIT.md). Pieces unique to this kit: ledge_hop, river (v0.5.79: the root ladder is no longer drawn or loaded; climbs are ropes).
  * Visuals only; kit.ts calls in here. Positions are world units, S world units per kit px.
  */
 const S = ART;

@@ -38,7 +38,7 @@ export interface AreaGeometry {
   /** Water drawn over the base ground (purely visual). */
   water?: { x: number; w: number; kind: 'river' | 'bog'; lift?: number }[]; // v0.5.63: `lift` = bog surface height above the walking line in kit px (default 28)
   decor: { slot: string; x: number; y?: number }[];
-  npcs: { id: 'mara' | 'pell' | 'calden' | 'ila' | 'tamsin' | 'wren' | 'bramble' | 'shrine_keeper' | 'orion' | 'torin' | 'lyra' | 'kestrel'; name: string; x: number; role: 'shop' | 'hint' | 'soon' | 'trainer' | 'exchange' | 'path' | 'travel' | 'smith' }[];
+  npcs: { id: 'mara' | 'pell' | 'calden' | 'ila' | 'tamsin' | 'wren' | 'bramble' | 'shrine_keeper' | 'orion' | 'torin' | 'lyra' | 'kestrel'; name: string; x: number; role: 'shop' | 'hint' | 'soon' | 'trainer' | 'exchange' | 'path' | 'travel' | 'smith'; /** v0.5.78: resting facing (default: toward the area's middle) */ face?: 'west' | 'east' }[];
   /** v0.5.37: `frame` draws a painted gate (public/art/solhaven) behind the portal ring. */
   portals: { x: number; dir: 'east' | 'west' | 'north' | 'south'; arriveX: number; y?: number; arriveY?: number; frame?: 'solhaven_gate' }[];
   /** Where each monster type spawns. */
@@ -511,11 +511,11 @@ export const AREAS: Record<string, AreaGeometry> = {
     safe: true,
     spawnX: 4 * 32,
     chest: 29, // v0.5.34: the camp Stash
-    signs: [{ x: 32, text: "Briar Trail\nStag's Hollow beyond" }],
+    // v0.5.76: the "Briar Trail / Stag's Hollow beyond" signpost at x 32 is gone (caption and post)
     platforms: [],
     decor: [
       { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 6 }, { slot: 'deco.tent', x: 9 }, { slot: 'deco.fern', x: 13 }, { slot: 'deco.campfire', x: 16.5 },
-      { slot: 'deco.mushroom', x: 19 }, { slot: 'deco.market', x: 26.5 }, { slot: 'deco.sign', x: 32 }, { slot: 'deco.old_tree', x: 37 }, { slot: 'deco.mushroom', x: 39 }, { slot: 'deco.sign', x: 41 },
+      { slot: 'deco.mushroom', x: 19 }, { slot: 'deco.market', x: 26.5 }, { slot: 'deco.old_tree', x: 37 }, { slot: 'deco.mushroom', x: 39 }, { slot: 'deco.sign', x: 41 },
     ],
     npcs: [
       { id: 'wren', name: 'Wren (Woodwarden)', x: 12, role: 'hint' },
@@ -607,7 +607,9 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnZones: {
       // v0.5.63: Wolves, Wisps and Mire Toads only (Lv 7-8)
       moss_wolf: [{ x: [8, 37], n: 2 }, { x: [66, 112], n: 2 }],
-      shrine_wisp: [{ x: [10, 110], n: 4 }, { x: [47, 63], y: 5, n: 1 }], // v0.5.74: Shrine Wisps (10% Prayer Candle) instead of Wisps, next to the Shrine Camp
+      // v0.5.74: Shrine Wisps instead of Wisps, next to the Shrine Camp. v0.5.76: Prayer Candle 25%; three more on the top (y 9) boughs,
+      // ledge-bound (their zones have `y`), two on the wide one and one on the narrow one.
+      shrine_wisp: [{ x: [10, 110], n: 4 }, { x: [47, 63], y: 5, n: 1 }, { x: [52, 69], y: 9, n: 2 }, { x: [90, 100], y: 9, n: 1 }],
       mire_toad: [{ x: [42, 59], n: 3 }],
     },
   },
@@ -681,6 +683,7 @@ export const AREAS: Record<string, AreaGeometry> = {
   },
 
   // v0.5.29: a small shrine clearing with a camp. Safe. v0.5.63: between the Veil Glade (west) and the Forest Shrine (east).
+  // v0.5.78: shown as the Alder Chapel; the chapel, lantern, votive shelf, flagstones and offering table are drawn by scenes/world/chapel.ts (x 7.1-15.85).
   shrine_camp: {
     widthTiles: 40,
     sky: 0x5f7f78,
@@ -692,10 +695,10 @@ export const AREAS: Record<string, AreaGeometry> = {
     spawnX: 4 * 32,
     platforms: [],
     decor: [
-      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.fern', x: 8 }, { slot: 'deco.tent', x: 11 }, { slot: 'deco.campfire', x: 15 }, { slot: 'deco.rocks', x: 22 },
+      { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.fern', x: 5.5 }, { slot: 'deco.rocks', x: 22 }, // v0.5.78: tent and campfire gone, fern moved off the lantern
       { slot: 'deco.rock', x: 24.5 }, { slot: 'deco.rocks', x: 27 }, { slot: 'deco.old_tree', x: 31 }, { slot: 'deco.mushroom', x: 34 }, { slot: 'deco.fern', x: 36.5 },
     ],
-    npcs: [{ id: 'shrine_keeper', name: 'Shrine Keeper', x: 19, role: 'travel' }],
+    npcs: [{ id: 'shrine_keeper', name: 'Shrine Keeper', x: 14.7, role: 'travel', face: 'west' }], // v0.5.78: by the chapel door, before the offering table, facing the path in
     portals: [{ x: 1, dir: 'west', arriveX: 116 }, { x: 38, dir: 'east', arriveX: 3 }],
     spawnZones: {},
   },
