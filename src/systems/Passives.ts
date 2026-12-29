@@ -23,7 +23,16 @@ const COSTS = tab<CostRow>('passive_costs');
 
 export type TreeId = 'nature' | 'elemental';
 /** The Hunter path, in tree order. */
-export const HUNTER_NODES = ['nature_eff_drops', 'elemental_eff_drops', 'spiritual_eff_drops', 'hunters_luck', 'light_footed', 'spot_weakness', 'hunters_spirit']; // v0.5.65: + Spiritual Tracking; v0.5.84: + the three hybrid passives
+export const HUNTER_NODES = ['hunters_luck', 'nature_eff_drops', 'elemental_eff_drops', 'spiritual_eff_drops', 'light_footed', 'spot_weakness', 'hunters_spirit']; // v0.5.65: + Spiritual Tracking; v0.5.84: + the three hybrid passives; v0.5.89: Hunter's Luck first (the root)
+/**
+ * v0.5.89: the Hunter tree is rooted at Hunter's Luck and splits in two paths: Tracking (Nature -> Elemental -> Spiritual)
+ * and Light Footed -> Spot Weakness -> Hunter's Spirit. A node needs the previous node on its path at rank 1+.
+ */
+export const HUNTER_PREV: Record<string, string | null> = {
+  hunters_luck: null,
+  nature_eff_drops: 'hunters_luck', elemental_eff_drops: 'nature_eff_drops', spiritual_eff_drops: 'elemental_eff_drops',
+  light_footed: 'hunters_luck', spot_weakness: 'light_footed', hunters_spirit: 'spot_weakness',
+};
 /** v0.5.53: the next passive tree (not built yet) opens its tab at this level. */
 export const NEXT_TREE_LEVEL = 15;
 /** v0.5.53: ids of the retired Meditation nodes (kept in passive_nodes.json as deprecated; saves are cleaned in migratePassives). */
@@ -66,7 +75,16 @@ export function nodeUnlocked(p: P.PlayerData, id: string): boolean {
 /** Why a node is locked (for the panel), or null. */
 export function lockReason(p: P.PlayerData, id: string): string | null {
   if (!nodeUnlocked(p, id)) return "Finish Wren's hunt at Whisperwood Camp (A Hunter's Start).";
-  return P.gateReason(p, gateOf(id)); // v0.5.84
+  return P.gateReason(p, gateOf(id)) ?? prereqReason(p, id); // v0.5.84; v0.5.89: + the previous node on its path
+}
+/**
+ * v0.5.89: the previous node on the path must be at rank 1+ to learn this one. Only rank 1 asks: a node an old save already
+ * trained (before the tree was re-rooted) stays learned, keeps working and can keep training.
+ */
+export function prereqReason(p: P.PlayerData, id: string): string | null {
+  const prev = HUNTER_PREV[id];
+  if (!prev || rankOf(p, id) > 0 || rankOf(p, prev) > 0) return null;
+  return `Learn ${node(prev)?.name ?? prev} first`;
 }
 /** v0.5.84: the level / attribute gate of a Hunter passive (unlock_requirements, target_type "passive"), or null. */
 export function gateOf(id: string): P.Gate | null { return P.gateFor('passive', id); }

@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.89
+- Skill trees (issue #247): Magician's Elementalist now follows Chain Spark (Fire Bolt -> Chain Spark -> Elementalist), with the "later" slot under it. The Hunter tree is rooted at Hunter's Luck and splits into Tracking (Nature -> Elemental -> Spiritual) and Light Footed -> Spot Weakness -> Hunter's Spirit -> next tree; each node needs the one before it to learn. Old saves keep every rank. Earthbreaker no longer shakes the screen. No numbers changed. See docs/v0.5.89.md.
+
 ## v0.5.88
 - UI fixes (issues #232, #235, #236, #227, #211): a Mana Shield hit floats the whole hit plus a small blue "N absorbed" (never "-0"; no shield chunk on the HP bar). Set gear shows "Nature Set ●○○" with numbered tier lines, grey until active. Stat rolls no longer tint item names; only Magic and Unique keep a colour. Skills window: Hunter connectors only on the Tracking chain, locked previews at the gate stat, no repeated gate text, inactive skills cannot be equipped. While talking, the camera lifts so the NPC stands above the dialogue box. See docs/v0.5.88.md.
 

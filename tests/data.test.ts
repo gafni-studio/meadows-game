@@ -251,4 +251,17 @@ describe('v0.5.49 Bone, recipes, tree', () => {
     expect(n.chain_spark.r).toBe(n.fire_bolt.r);
     expect(n.root_lash.r).toBe(n.thorn_volley.r);
   });
+  it('v0.5.89: Elementalist follows Chain Spark, one column to its right on the same row; an old save keeps training it', async () => {
+    const Sk = await import('../src/systems/Skills');
+    const P = await import('../src/systems/Player');
+    expect(DB.skills.elementalist.prev_skill_id).toBe('chain_spark');
+    const L = Sk.TREE_LAYOUT.magician;
+    expect(L.nodes.elementalist).toEqual({ c: L.nodes.chain_spark.c + 1, r: L.nodes.chain_spark.r });
+    const cells = [...Object.values(L.nodes), ...L.future].map((x) => `${x.c},${x.r}`);
+    expect(new Set(cells).size).toBe(cells.length); // no two nodes in one slot
+    const p = P.newPlayer();
+    expect(Sk.unlockStatus(p, DB.skills.elementalist).reason).toMatch(/Chain Spark/);
+    p.skillRanks = { ...(p.skillRanks ?? {}), fire_bolt: 1, elementalist: 2 }; // learned after Fire Bolt before v0.5.89
+    expect(Sk.unlockStatus(p, DB.skills.elementalist).reason ?? '').not.toMatch(/Chain Spark/);
+  });
 });

@@ -82,7 +82,9 @@ export function renderSkills(hud: Hud) {
       const a = mid(from.c, from.r), b = mid(f.c, f.r);
       const cx = (a.rx + b.lx) / 2;
       maxC = Math.max(maxC, f.c); maxR = Math.max(maxR, f.r);
-      lines.push(`<path class="ln future fam-${f.family}" d="M ${a.rx} ${a.y} C ${cx} ${a.y}, ${cx} ${b.y}, ${b.lx} ${b.y}"/>`);
+      // v0.5.89: a slot in its parent's column hangs straight below it (bottom edge to top edge)
+      const sx = px(f.c) + NW / 2, d = from.c === f.c ? `M ${sx} ${py(from.r) + NH} L ${sx} ${py(f.r)}` : `M ${a.rx} ${a.y} C ${cx} ${a.y}, ${cx} ${b.y}, ${b.lx} ${b.y}`;
+      lines.push(`<path class="ln future fam-${f.family}" d="${d}"/>`);
       nodes.push(`<div class="pnode future fam-${f.family}" style="left:${px(f.c)}px;top:${py(f.r)}px"><span class="pn-q">?</span><span class="pn-name">${esc(f.label)}</span></div>`);
     }
     for (const sk of Sk.pathSkills(path.id)) {

@@ -104,7 +104,9 @@ export function unlockStatus(p: P.PlayerData, s: SkillDef): { ok: boolean; reaso
   // v0.2.7: a path skill needs its previous skill at rank 1+ and (where one exists) its quest. No level gate.
   if (s.path_id) {
     const prev = prevOf(s);
-    if (prev && !known(p, prev.id)) return { ok: false, reason: `Learn ${prev.name} first` };
+    // v0.5.89: only learning rank 1 needs the previous skill: a save that learned a node before the tree moved (Elementalist
+    // after Fire Bolt) keeps it and can keep training it.
+    if (prev && !known(p, s.id) && !known(p, prev.id)) return { ok: false, reason: `Learn ${prev.name} first` };
   }
   if (Q.skillLockedByQuest(s.id) && !Q.skillQuestDone(p, s.id)) {
     const name = Q.lineName(Q.lineOfSkill(s.id) ?? '');
@@ -348,11 +350,12 @@ export const TREE_LAYOUT: Record<string, { nodes: Record<string, TreeNodePos>; f
       chain_spark: { c: 3, r: 0 },
       // v0.5.39: Root Lash and Spirit Flow moved to the Magician
       spirit_flow: { c: 2, r: 1 }, root_lash: { c: 3, r: 2 },
-      // v0.5.84: Elementalist follows Fire Bolt, in the free middle slot of the fourth column
-      elementalist: { c: 3, r: 1 },
+      // v0.5.89: Elementalist follows Chain Spark (Fire Bolt -> Chain Spark -> Elementalist along the top row)
+      elementalist: { c: 4, r: 0 },
     },
     future: [
-      { c: 4, r: 0, from: 'chain_spark', label: 'later', family: 'elemental' },
+      // v0.5.89: the elemental "later" slot hangs straight under Elementalist (a vertical connector) so the tree keeps five columns
+      { c: 4, r: 1, from: 'elementalist', label: 'later', family: 'elemental' },
       { c: 4, r: 2, from: 'root_lash', label: 'later', family: 'spiritual' },
     ],
   },

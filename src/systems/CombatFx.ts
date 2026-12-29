@@ -217,7 +217,7 @@ export function overheadSmash(scene: SC, ox: number, oy: number, facing: number,
 
 /** Earthbreaker: cracks shoot along the ground over `range` px, then a shockwave. */
 export function earthShock(scene: SC, x: number, groundY: number, facing: number, range: number): void {
-  shake(scene, 160, 0.01);
+  // v0.5.89: no camera shake on Earthbreaker (cracks, ring and wave only)
   const cracks = g(scene, 12);
   const ring = scene.add.ellipse(x, groundY - 2, 16, 8, 0xc9a46a, 0.0).setStrokeStyle(3, 0xdbc08a, 0.95).setDepth(12);
   scene.tweens.add({
