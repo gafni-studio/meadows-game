@@ -173,8 +173,14 @@ canvas.doll-cv { width: 240px; height: 300px; max-width: 100%; background: trans
 .pc { width: 14px; height: 14px; vertical-align: -2px; margin-left: 2px; }
 /* v0.5.76: coins on shop tiles were drawn at the generic `.tile img` size (36px beats `.pc`); small coins, the number stays the focus */
 #ui #p-shop .tile .price img.pc { width: 12px; height: 12px; margin: 0 0 0 1px; }
-.set-line { display: block; font-size: 14px; line-height: 1.35; }
-.set-line .set-on { color: var(--good); font-weight: bold; } .set-line .set-off { opacity: .7; }
+.set-line { display: block; font-size: 14px; line-height: 1.35; margin: 2px 0; }
+/* #235: set name + worn pips, then one tier per line, greyed until active */
+.set-line .set-head { display: block; font-weight: bold; color: var(--ink); }
+.set-line .set-pips { margin-left: 4px; letter-spacing: 1px; color: var(--good); }
+.set-line .set-tier { display: block; padding-left: 4px; }
+.set-line .set-n { display: inline-block; min-width: 16px; height: 16px; line-height: 16px; margin-right: 4px; border-radius: 8px; text-align: center; font-size: 11px; background: #0002; }
+.set-line .set-on { color: var(--good); font-weight: bold; } .set-line .set-on .set-n { background: var(--good); color: #fff; }
+.set-line .set-off { color: var(--ink2); opacity: .6; }
 
 /* v0.5.84: attribute gates as compact chips (node footer + preview), green = met, red = missing; an inactive learned skill is dimmed */
 .pn-req, .pv-req { display: inline-flex; gap: 3px; justify-content: center; }

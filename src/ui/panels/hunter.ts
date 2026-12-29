@@ -1,6 +1,7 @@
 /** v0.5.53: the Hunter tree (a tab in the Skills window): Wren's passives as one path, trained over time, with the slot of the next tree. */
 import { DB } from '../../data/db';
 import { Game } from '../../systems/GameState';
+import * as P from '../../systems/Player';
 import { owned } from '../../systems/Player';
 import { iconUrl } from '../../art/sprites';
 import * as Pa from '../../systems/Passives';
@@ -10,6 +11,8 @@ import { reqBox, gateChips } from '../req';
 const NW = 100, NH = 118, GX = 134, GY = 132, PAD = 10;
 /** v0.5.84: four nodes per row (the Tracking line, then the hybrid passives), so seven nodes and the next-tree slot fit the window. */
 const PER_ROW = 4;
+/** #227: effect types of the v0.5.84 hybrid passives (Light Footed, Spot Weakness, Hunter's Spirit): independent nodes. */
+const HYBRID = new Set(['cooldown', 'melee_int', 'melee_spi']);
 
 /** The tree: Nature -> Elemental -> Spiritual Tracking -> Hunter's Luck, then Light Footed -> Spot Weakness -> Hunter's Spirit and a dashed slot for the next passive tree. */
 export function hunterTreeHtml(): string {
@@ -27,7 +30,8 @@ export function hunterTreeHtml(): string {
   const lines: string[] = [];
   const out: string[] = [];
   nodes.forEach((n, i) => {
-    if (i > 0) lines.push(link(i, `ln fam-nature${Pa.rankOf(p, nodes[i - 1].id) > 0 ? ' lit' : ''}`));
+    // #227: only the Tracking line is a chain; the hybrid passives (and the next-tree slot) stand alone, so no connector to them
+    if (i > 0 && !HYBRID.has(n.effect_type)) lines.push(link(i, `ln fam-nature${Pa.rankOf(p, nodes[i - 1].id) > 0 ? ' lit' : ''}`));
     const r = Pa.rankOf(p, n.id), max = n.max_rank ?? 10;
     const costs = r < max ? Pa.nextCost(n.id, r + 1) : [];
     const afford = costs.length > 0 && costs.every((x) => (x.itemId === 'copper_coin' ? p.coins : owned(p, x.itemId)) >= x.qty);
@@ -42,15 +46,11 @@ export function hunterTreeHtml(): string {
   });
   // room for the fourth passive tree
   const k = nodes.length;
-  lines.push(link(k, 'ln future fam-nature'));
   out.push(`<div class="pnode future fam-nature" style="left:${px(k)}px;top:${py(k)}px"><span class="pn-q">?</span><span class="pn-name">New tree · Lv ${Pa.NEXT_TREE_LEVEL}</span></div>`);
   const W = PAD + (PER_ROW - 1) * GX + NW + PAD, H = PAD + cr(k).r * GY + NH + PAD;
   return `<div class="pathtree" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${lines.join('')}</svg>${out.join('')}</div>`;
 }
 
-export function hunterLead(): string {
-  return `Passives: Tracking raises drop rates, Hunter's Luck adds bonus rolls, and the hunter's arts lend your other stats to the fight. Training is instant.`;
-}
 
 export function renderHunterPreview(box: HTMLElement, el: HTMLElement): void {
   const n = el.dataset.node ? Pa.node(el.dataset.node) : undefined;
@@ -64,7 +64,9 @@ export function renderHunterPreview(box: HTMLElement, el: HTMLElement): void {
   });
   const why = Pa.lockReason(p, n.id); // v0.5.84: level / attribute gate
   const gate = Pa.gateOf(n.id);
-  const act = why ? `<span class="warn">${r > 0 ? 'Inactive · ' : ''}${esc(why)}</span>` : r >= max ? 'Max rank' : rows.every((c) => c.ok) ? 'Enter: train' : 'Missing materials';
+  // #227: a gate reason is already the "Requires" chips; say only Inactive (trained) or nothing (locked)
+  const gateOnly = !!gate && why === P.gateReason(p, gate);
+  const act = why ? (gateOnly ? (r > 0 ? '<span class="warn">Inactive</span>' : '') : `<span class="warn">${r > 0 ? 'Inactive · ' : ''}${esc(why)}</span>`) : r >= max ? 'Max rank' : rows.every((c) => c.ok) ? 'Enter: train' : 'Missing materials';
   box.innerHTML = `<div class="pv-name">${esc(n.name)}</div>
     <div class="pv-type">Hunter · passive · rank ${r}/${max}</div>
     ${gate ? `<div class="pv-gate">Requires ${gateChips(gate, p, 'pv-req')}</div>` : ''}

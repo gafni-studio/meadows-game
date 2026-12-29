@@ -5,6 +5,7 @@
  */
 import { DB } from '../../data/db';
 import { Game } from '../../systems/GameState';
+import { isUnique } from '../../systems/Gear';
 import { iconUrl, skillIconUrl } from '../../art/sprites';
 import { iconData } from '../../art/iconData';
 import * as Q from '../../systems/Quests';
@@ -79,7 +80,7 @@ function detailHtml(p: typeof Game.player, line: string): string {
   }).join('');
   const rewards = Q.offerCard(p, line).rewards.map((r) => {
     const it = r.id ? DB.items[r.id] : undefined;
-    const rar = it?.rarity === 'uncommon' || it?.rarity === 'rare' ? ` r-${it.rarity}` : it?.item_type === 'gear' && !it.rarity ? ' r-unique' : ''; // named quest gear has no rarity: tint it unique
+    const rar = it?.rarity === 'uncommon' || it?.rarity === 'rare' ? ` r-${it.rarity}` : r.id && isUnique(r.id) ? ' r-unique' : ''; // #236: only Unique gear is tinted; common gear stays plain
     return `<span class="jr-chip${rar}">${r.id ? `<img src="${itemImg(r.id)}" alt="">` : '<i class="jr-star">✦</i>'}${esc(r.label)}</span>`;
   }).join('');
   const pin = e.status === 'active'

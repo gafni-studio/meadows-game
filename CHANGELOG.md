@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.88
+- UI fixes (issues #232, #235, #236, #227, #211): a Mana Shield hit floats the whole hit plus a small blue "N absorbed" (never "-0"; no shield chunk on the HP bar). Set gear shows "Nature Set ●○○" with numbered tier lines, grey until active. Stat rolls no longer tint item names; only Magic and Unique keep a colour. Skills window: Hunter connectors only on the Tracking chain, locked previews at the gate stat, no repeated gate text, inactive skills cannot be equipped. While talking, the camera lifts so the NPC stands above the dialogue box. See docs/v0.5.88.md.
+
 ## v0.5.87
 - Gameplay fixes (issues #230, #231, #233, #234, #237): Frost Moths always drop a Shrine Wax Seal during The Cold Altar's gathering step (was 60%), with the objective, tracker ("Hunt in Forest Shrine" / "Hunt in Veil Glade") and Keeper lines naming the right mob. Shrine Wisps hover 7 units higher (puppet only). All seven Hunter nodes follow one cost curve, each tree with its own uncommons. A Quiet Nod hunts 15 Soul Silk Widows and 20 Briar Boars on the Briar Trail, with new story pages. Anything a shop sells is bought back at half its shop price by every vendor. See docs/v0.5.87.md.
 

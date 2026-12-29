@@ -1194,7 +1194,7 @@ export class Hud {
       lock = lockBadge(p, id);
       if (lock && el.dataset.mode !== 'equipped') lockHtml = `<span class="lock-badge">🔒 ${esc(lock)}</span>`;
       if (piece && U.levelOf(piece) > 0) lines.push(`Upgrade: +${U.levelOf(piece)} / +${U.MAX_UPGRADE}`);
-      if (g.family) { lines.push(`Family: ${U.FAMILY_NAME[g.family]}`); lines.push(U.setBonusHtml(p, g.family)); } // v0.5.69
+      if (g.family) lines.push(U.setBonusHtml(p, g.family)); // v0.5.69; #235: the set block names the family, no separate line
       if (isUnique(id)) lines.push(`<span class="unique-tag">Unique</span>${uniqueLines(id).map((l) => `<br>${esc(l)}`).join('')}`);
       if (piece?.magic) lines.push(`<span class="magic-tag">Magic · ${esc(piece.prefix ?? '')}</span>`);
       lines.push(`Slot: ${g.slot}`);

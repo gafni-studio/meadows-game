@@ -160,9 +160,7 @@ img { image-rendering: pixelated; }
 .preview .pv-stats th { text-align: left; color: #c9b48a; font-weight: normal; }
 .tile.magic { box-shadow: inset 0 0 8px #7db8ff88, 0 0 6px #7db8ff55; border-color: #7db8ff !important; }
 .tile .spark { position: absolute; top: 2px; left: 3px; font-size: 10px; color: #9ec8ff; text-shadow: 0 0 4px #7db8ff; }
-.q-low, .pv-name.q-low { color: #b8b8b8; }
-.q-avg { color: #f2f0e6; }
-.q-high, .pv-name.q-high { color: #7dff9b; }
+/* #236: a stat roll never colours a name; only rarity (magic = Uncommon, unique) does */
 .pv-name.magic { color: #8ec8ff; text-shadow: 0 0 8px #7db8ff66; }
 .magic-tag { color: #8ec8ff; font-weight: bold; }
 .range { color: #c9b48a; font-size: 11px; }

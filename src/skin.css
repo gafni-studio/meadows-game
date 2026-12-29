@@ -102,7 +102,6 @@
 .pv-eff { color: var(--good); } .pv-stats td:last-child { color: var(--gold); } .pv-stats .warn td { color: var(--bad); } .pv-act { color: var(--gold); }
 .preview .pv-stats th, .range, .pv-chain, .equip-title, table.equip td:first-child { color: var(--ink2); }
 .t-consumable { color: var(--bad); } .t-gear { color: #2f6f9a; } .t-currency { color: #7a4aa8; } .t-material, .t-misc { color: var(--ink2); }
-.q-low, .pv-name.q-low { color: #8a7a64; } .q-avg { color: var(--ink); } .q-high, .pv-name.q-high { color: var(--good); }
 .pv-name.magic, .magic-tag { color: #2f5fa8; text-shadow: none; }
 .delta-up { color: var(--good); } .delta-down { color: var(--bad); } .delta-same { color: var(--ink2); }
 .j-steps li { color: var(--ink2); } .j-steps li.done { color: var(--good); } .j-steps li.current { color: var(--gold); } .j-counts li.ok { color: var(--good); } .j-prog { color: var(--gold); }
