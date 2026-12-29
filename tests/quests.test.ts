@@ -470,8 +470,8 @@ describe('v0.5.29 Hunting chain and the Shrine Camp', () => {
     expect(Q.secretOffer(p, 'bramble')).toBeNull();
     talk(p, 'ila'); // the offer is a conversation; no marker was shown
     expect(Q.state(p, 'ql_secret_nod').step).toBe(1);
-    for (let i = 0; i < 12; i++) Q.onKill(p, 'wisp');
-    for (let i = 0; i < 6; i++) Q.onKill(p, 'thornling');
+    for (let i = 0; i < 15; i++) Q.onKill(p, 'soul_silk_widow'); // issue #234: the Briar Trail hunt
+    for (let i = 0; i < 20; i++) Q.onKill(p, 'briar_boar');
     expect(Q.markerFor(p, 'wren')).toBe('?'); // either giver takes it
     talk(p, 'wren');
     expect(Q.isDone(p, 'ql_secret_nod')).toBe(true);

@@ -1,7 +1,7 @@
 import { setMobBar } from './mobBars';
 import Phaser from 'phaser';
 import { MonsterDef } from '../data/db';
-import { ANIM, ASSUME, TILE, MONSTER_FEEL, MONSTER_SCALE, STAGGER_RES, AI, RANGED, GIVE_UP_MS, MOB_JUMP, MOB_KIND, MobKind, CONTACT, STAGGER, jit } from '../data/assumptions';
+import { ANIM, ASSUME, TILE, MONSTER_FEEL, MONSTER_SCALE, STAGGER_RES, AI, RANGED, GIVE_UP_MS, MOB_JUMP, MOB_KIND, MobKind, CONTACT, PUPPET_LIFT, STAGGER, jit } from '../data/assumptions';
 import type { AreaGeometry } from '../world/areas';
 import * as Kind from './mobs/kinds';
 import * as Looks from './mobs/looks';
@@ -499,7 +499,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
     // v0.5.45: a living mob well outside the camera is not posed or drawn (hidden until it comes back in view)
     p.culled = this.uiCulled;
-    p.update(dtMs, this.x, this.y);
+    p.update(dtMs, this.x, this.y - (PUPPET_LIFT[this.def.id] ?? 0)); // issue #231: Shrine Wisps float a little higher
   }
 
   /** The stretch of ground this mob patrols: its spawn stretch, else a wide span around its spawn point. */
@@ -517,7 +517,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       return;
     }
     if (this.uiHidden) { this.uiHidden = false; this.label.setVisible(true); this.alert.setVisible(this.state === 'windup'); }
-    const top = this.y - this.visH;
+    const top = this.y - this.visH - (PUPPET_LIFT[this.def.id] ?? 0);
     this.label.setPosition(this.x, top - 12); // v0.5.0: bigger text
     this.alert.setPosition(this.x, top - 32);
     // v0.5.54: the bar only redraws when its HP or place changed (a full-HP mob has none)

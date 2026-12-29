@@ -20,4 +20,4 @@ The Hollow Stag's tracks run along it from the Veil Glade bog. Wren doesn't walk
 | A ruined arch in the branches. | It leads to a hidden lantern shrine. **Open:** who built the arch. |
 
 ## Related
-[Whisperwood Camp](whisperwood-camp.md) · [Stag's Hollow](stags-hollow.md) · [Canopy Sanctum](canopy-sanctum.md) · [Silk on the Briar](../quests/silk-on-the-briar.md) · [The Drowned Hollow](../quests/the-drowned-hollow.md) · [Gate-Ready](../quests/gate-ready.md)
+[Whisperwood Camp](whisperwood-camp.md) · [Stag's Hollow](stags-hollow.md) · [Canopy Sanctum](canopy-sanctum.md) · [Silk on the Briar](../quests/silk-on-the-briar.md) · [The Drowned Hollow](../quests/the-drowned-hollow.md) · [Gate-Ready](../quests/gate-ready.md) · [A Quiet Nod](../quests/a-quiet-nod.md)
