@@ -71,3 +71,17 @@ describe('v0.5.86 zone entry and fill rules', async () => {
     expect(portalNeighbors('meadow_east')).not.toContain('meadow_east');
   });
 });
+
+describe('v0.5.91 performance settings (issue #266)', async () => {
+  const { parsePerfSettings, effectiveSwitches, activeSwitches } = await import('../src/perfSwitches');
+  const { bufferScale } = await import('../src/renderScale');
+
+  it('switches only count while the readout is on; defaults are today', () => {
+    expect(parsePerfSettings(null)).toEqual({ show: false, cap: true, half: false, single: false });
+    expect(parsePerfSettings('{bad')).toEqual({ show: false, cap: true, half: false, single: false });
+    const s = { show: false, cap: false, half: true, single: true };
+    expect(activeSwitches(s)).toEqual([]);
+    expect(effectiveSwitches({ ...s, show: true })).toEqual({ cap: false, half: true, single: true });
+    expect(bufferScale(960, 2, true, false, true)).toBeCloseTo(0.35, 5); // itch embed at half: 672x378
+  });
+});

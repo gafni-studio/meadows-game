@@ -18,7 +18,7 @@ const give = (p: P.PlayerData, id: string, equip = true) => {
 const stock = (p: P.PlayerData, items: Record<string, number>, coins = 1000) => { p.coins = coins; for (const [k, v] of Object.entries(items)) P.addItem(p, k, v); };
 
 describe('Gear upgrades', () => {
-  it('v0.5.91: Lv 1 steps keep the old Copper / Essence and cap at +5', () => {
+  it('v0.5.93: Lv 1 steps keep the old Copper / Essence and cap at +5', () => {
     expect([1, 2, 3, 4, 5].map((l) => R.recipeFor('wooden_sword').steps[l - 1].copper)).toEqual([20, 45, 90, 160, 260]);
     expect(R.recipeFor('wooden_sword').steps[4].lines.at(-1)).toEqual(['monster_essence', 12]);
     expect(U.stepTo(6)).toBeUndefined();
@@ -29,7 +29,7 @@ describe('Gear upgrades', () => {
     const before = P.attack(p);
     const plan = U.planFor(p, w)!;
     stock(p, plan.take, 0);
-    p.silver = 1; // v0.5.91: Silver in the wallet pays, as in shops
+    p.silver = 1; // v0.5.93: Silver in the wallet pays, as in shops
     expect(U.upgrade(p, w.uid)).toBeNull();
     expect(w.upgrade).toBe(1);
     expect(p.coins + (p.silver ?? 0) * 1000).toBe(1000 - plan.copper);
@@ -63,7 +63,7 @@ describe('Gear upgrades', () => {
     expect(U.upgrade(p, w.uid)).toBeNull();
     expect(w.upgrade).toBe(3);
   });
-  it('v0.5.91: every upgradeable piece has a gear level and a stable recipe of real, droppable materials', () => {
+  it('v0.5.93: every upgradeable piece has a gear level and a stable recipe of real, droppable materials', () => {
     const pool = new Set(R.materialPool().map((m) => m.id));
     for (const [id, g] of Object.entries(DB.gear)) {
       expect(g.level, id).toBeGreaterThanOrEqual(1);

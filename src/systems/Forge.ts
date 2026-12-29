@@ -28,7 +28,7 @@ export function planFor(p: PlayerData, id: string): Plan | null {
   const recipe = RECIPES.find((r) => r.id === id);
   if (!recipe) return null;
   const needs = recipe.mats.map(([m, n]) => ({ id: m, name: DB.items[m]?.name ?? m, have: owned(p, m), need: n, ok: owned(p, m) >= n }));
-  const levelOk = p.level >= recipe.level, copperOk = walletCopper(p) >= recipe.copper; // v0.5.91: Silver counts, as in shops
+  const levelOk = p.level >= recipe.level, copperOk = walletCopper(p) >= recipe.copper; // v0.5.93: Silver counts, as in shops
   return { recipe, needs, levelOk, copperOk, ok: levelOk && copperOk && needs.every((n) => n.ok) };
 }
 

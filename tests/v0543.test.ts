@@ -96,10 +96,15 @@ describe('v0.5.43 quests', () => {
     talk(p, 'orion');
     expect(Q.isDone(p, 'ql_warning_east')).toBe(true);
   });
-  it('the three Solhaven side quests open after the welcome and finish', () => {
+  it('the three Solhaven side quests open at their area levels and finish (v0.5.92: local rams and hawks)', () => {
     const { p } = freshHero();
     p.level = 10;
     p.questLog = { ql_sol_welcome: { step: 4, done: true } };
+    Q.offerAll(p, true);
+    expect(Q.state(p, 'ql_sol_cloaks').step).toBe(1);
+    for (const l of ['ql_sol_lamps', 'ql_sol_embers']) expect(Q.state(p, l).step, l).toBe(0); // Cairn Ridge quests wait for Lv 11
+    p.level = 11;
+    p.questLog = { ...p.questLog, ql_pa_hides: { step: 2, done: true }, ql_pa_hawks: { step: 2, done: true } };
     Q.offerAll(p, true);
     for (const [line, npc] of [['ql_sol_cloaks', 'kestrel'], ['ql_sol_lamps', 'torin'], ['ql_sol_embers', 'lyra']]) {
       expect(Q.state(p, line).step, line).toBe(1);
@@ -107,11 +112,12 @@ describe('v0.5.43 quests', () => {
       expect(Q.state(p, line).step, line).toBe(2);
     }
     const finish = (line: string, npc: string) => { for (let i = 0; i < 4 && !Q.isDone(p, line); i++) talk(p, npc); };
-    P.addItem(p, 'clean_wool', 8); P.addItem(p, 'boar_pelt', 8); P.addItem(p, 'tough_hide', 2);
+    P.addItem(p, 'clean_wool', 8);
     finish('ql_sol_cloaks', 'kestrel');
-    P.addItem(p, 'lamp_flint', 4); P.addItem(p, 'forge_stone', 8);
+    P.addItem(p, 'supple_ramhide', 4);
     finish('ql_sol_lamps', 'torin');
-    for (let i = 0; i < 10; i++) Q.onKill(p, 'ember_beetle');
+    for (let i = 0; i < 6; i++) Q.onKill(p, 'sun_ram');
+    for (let i = 0; i < 8; i++) Q.onKill(p, 'ridge_hawk');
     finish('ql_sol_embers', 'lyra');
     for (const l of ['ql_sol_cloaks', 'ql_sol_lamps', 'ql_sol_embers']) expect(Q.isDone(p, l), l).toBe(true);
   });

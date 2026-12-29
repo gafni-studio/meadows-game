@@ -23,8 +23,9 @@ import { state, isDone, isActive, setState } from './quests/state';
 import { SPOKES } from './solhaven';
 import {
   COLLECT, PREVIEW, KILL, KILL_LINE, HUNT, REACH, DUMMY, DUMMY_MIN_DMG, TALKSTEP, WAIT_ONLY, ACTION, GIFT, AUTO_START, TALK_START, ITEM_START, STEP1_ITEM, GRANT_RANK, PATH_REVEAL, BAG_ADVANCE,
-  INSPECT, INSPECT_LEVEL, HUNT_AREA, ALT_GIVER, SECRET_TALK,
+  INSPECT, INSPECT_LEVEL, HUNT_AREA, ALT_GIVER, SECRET_TALK, PAGE_VARIANT,
 } from './quests/maps';
+import { GREETINGS } from './quests/greetings';
 
 export { state, isDone, isActive };
 
@@ -480,10 +481,12 @@ const TALK: Record<string, string[]> = Object.fromEntries(tab<{ key: string; lin
 
 
 /** The lines of a conversation for this step; the last step of a line uses its `done` lines. */
-function linesFor(line: string, step: number): string[] {
+function linesFor(line: string, step: number, p?: P.PlayerData): string[] {
   const key = `${line}:${step}`;
   const last = step === lastStep(line);
-  return (last ? TALK[`${key}:done`] : undefined) ?? TALK[`${key}:ok`] ?? TALK[`${key}:done`] ?? [row(line, step)?.objective ?? '…'];
+  const v = p ? PAGE_VARIANT[key]?.(p) : undefined; // v0.5.92: e.g. Orion already knows the Hero
+  const pick = (kind: string) => (v ? TALK[`${key}:${kind}:${v}`] : undefined) ?? TALK[`${key}:${kind}`];
+  return (last ? pick('done') : undefined) ?? pick('ok') ?? pick('done') ?? [row(line, step)?.objective ?? '…'];
 }
 
 /** A talk step finishes: its gift, then the next step (or the completion). */
@@ -503,6 +506,17 @@ export function talk(p: P.PlayerData, npc: string): TalkResult | null {
     P.addItem(p, 'live_ember', 1);
     Game.toast('Calden gives you a new Live Ember', 'info', 'live_ember');
   }
+  // #255: an accepted step this NPC can advance or turn in always comes first, before any new offer (row order no longer decides).
+  // A "not yet" never blocks an offer; it is only said when nothing else is on.
+  let wait: TalkResult | null = null;
+  let lineOffer: TalkResult | null = null;
+  for (const line of LINES) {
+    const r = talkLine(p, npc, line);
+    if (r) { r.line ??= line; if (r.onFinish && state(p, line).step === lastStep(line)) r.turnin = true; } // v0.5.40: for the choice menu
+    if (r?.onFinish && !r.offer) return r;
+    if (r?.onFinish) lineOffer ??= r;
+    else wait ??= r;
+  }
   // v0.5.36: a secret quest opens in conversation (no marker before): Wren or Ila, with the Antler Crown or trained Hunter passives.
   const secret = secretOffer(p, npc);
   if (secret) return { ...say(npc, TALK[`${secret}:0:start:${npc}`] ?? TALK[`${secret}:0:start`], () => start(p, secret)), offer: true, line: secret };
@@ -519,16 +533,7 @@ export function talk(p: P.PlayerData, npc: string): TalkResult | null {
       if (ready) { P.removeItem(p, item, 1); advance(p, offer); }
     }), offer: true, line: offer };
   }
-  // v0.3.0: an NPC with several quests (Pell, Wren) leads with the one that moves forward; a "not yet" only
-  // when nothing else is ready.
-  let wait: TalkResult | null = null;
-  for (const line of LINES) {
-    const r = talkLine(p, npc, line);
-    if (r) { r.line ??= line; if (r.onFinish && state(p, line).step === lastStep(line)) r.turnin = true; } // v0.5.40: for the choice menu
-    if (r?.onFinish) return r;
-    wait ??= r;
-  }
-  return wait;
+  return lineOffer ?? wait;
 }
 
 /** The conversation one quest line offers with this NPC right now (null: none). */
@@ -542,7 +547,7 @@ function talkLine(p: P.PlayerData, npc: string, line: string): TalkResult | null
     const last = s.step === lastStep(line);
 
     if (TALKSTEP.has(key)) {
-      const pages = linesFor(line, s.step);
+      const pages = linesFor(line, s.step, p);
       const r = say(npc, pages, () => finishTalkStep(p, line, s.step, pages));
       r.line = line;
       if (s.step === 1 && line !== 'ql_intro') r.offer = true; // v0.5.40: the giver's first talk ends in the Quest Offer card
@@ -566,7 +571,7 @@ function talkLine(p: P.PlayerData, npc: string, line: string): TalkResult | null
       const bring = COLLECT[key];
       if (bring && !hasCollect(p, bring)) return say(npc, TALK[`${key}:wait`] ?? [`Bring me ${collectLabel(p, bring)}.`]);
       const take = () => { for (const [id, n] of Object.entries(bring ?? {})) P.removeItem(p, id, n); };
-      if (last) return say(npc, linesFor(line, s.step), () => { take(); complete(p, line); });
+      if (last) return say(npc, linesFor(line, s.step, p), () => { take(); complete(p, line); });
       return say(npc, TALK[`${key}:ok`] ?? ['That will do.'], () => advance(p, line));
     }
 
@@ -580,12 +585,12 @@ function talkLine(p: P.PlayerData, npc: string, line: string): TalkResult | null
         for (const [id, n] of Object.entries(need)) P.removeItem(p, id, n);
         if (last) complete(p, line); else advance(p, line);
       };
-      return say(npc, linesFor(line, s.step), finish);
+      return say(npc, linesFor(line, s.step, p), finish);
     }
 
     if (KILL[key]) {
       if (!s.killed) return say(npc, TALK[`${key}:wait`] ?? [`You still have to face ${DB.monsters[KILL[key]]?.name}.`]);
-      if (last) return say(npc, linesFor(line, s.step), () => complete(p, line));
+      if (last) return say(npc, linesFor(line, s.step, p), () => complete(p, line));
       return say(npc, TALK[`${key}:ok`] ?? ['Well fought.'], () => advance(p, line));
     }
 
@@ -598,53 +603,8 @@ function talkLine(p: P.PlayerData, npc: string, line: string): TalkResult | null
 export const EXCHANGE_LEVEL = 5;
 
 export function greeting(npc: string): TalkResult | null {
-  if (npc === 'ila') {
-    return say('ila', ['Not yet. My bench is for those who have seen a little more of the world.', "Come back once you’re strong enough. Calden will see to you until then."]);
-  }
-  if (npc === 'tamsin') {
-    return say('tamsin', [
-      'Mm. One, two, three. Sorry, counting. It helps.',
-      'Four numbers hold you up. STR is the arm: heavier blows. INT is the mind: stronger spells and a deeper well of mana.',
-      'AGI is the feet: quicker, harder to catch. SPI is the quiet: it steadies the spirit and the mending. A little of each, until you know which you are.',
-      'The Magician’s Path throws things from far away and spends a great deal of mana doing it. Come back once you can swing a blade.',
-    ]);
-  }
-  if (npc === 'pell') {
-    return say('pell', [
-      'Sunfield sits easy, for now. Out the west gate is honest work — mice and sheep leave you be unless you hit them. Crows at the far end, though.',
-      'Past the west meadow is Sunny Pasture. Same grass, rougher company. A boar or two.',
-      'Out the east gate it’s all hills. Crows and sheep on the slopes, boars on the terraces, and a bull in the grove with a temper.',
-      'Past that, the Banks: moles along the river, and a cave beyond it where the beetles keep a little warmth.',
-      'Sell junk to Mara. Train with Calden. If you want something slower than a swing, Ila’s bench is the place.',
-    ]);
-  }
-  if (npc === 'wren') {
-    return say('wren', [
-      'Wind’s from the bog today. Smells like rain and old leaves.',
-      'Stay off the moss that breathes. Watch the lights. Come back before dark.',
-      'East of the Veil Glade there is a little chapel in the alders, and a keeper who has been asking about a cold altar. Worth a look.', // v0.5.78: the chapel (was a camp)
-    ]);
-  }
-  if (npc === 'shrine_keeper') {
-    return say('shrine_keeper', ['The chapel keeps its own counsel. I keep the path.', 'I can send you back to a place you have already walked to. No charge.']);
-  }
-  // v0.5.37: Solhaven
-  if (npc === 'orion') {
-    return say('orion', ['Solhaven was built in terraces so that every lantern could see the next.', 'Four old arches ring the city. The roads behind them are sealed, for now. The wardens will open them in their time.']);
-  }
-  if (npc === 'torin') {
-    return say('torin', ['Gear tells the truth about its owner. Bring me what you carry and I will make it stronger.']);
-  }
-  if (npc === 'kestrel') {
-    return say('kestrel', ['The gate is open, the road is long. Walk it well.', 'I can send you back to a place you have already walked to. No charge.']);
-  }
-  if (npc === 'calden') {
-    return say('calden', [
-      'A swing is a conversation. The post doesn’t lie, and neither do I.',
-      'Bring Monster Essence and Training Scrolls when you want a rank. Nature, Elemental, Spiritual — those want their own essence.',
-    ]);
-  }
-  return null;
+  const pages = GREETINGS[npc];
+  return pages ? say(npc, pages) : null;
 }
 
 /** True if talking to this NPC should open a quest conversation (instead of, or before, their usual window). */
@@ -870,6 +830,14 @@ export function migrateQuests(p: P.PlayerData): void {
     if (log.ql_cold_shrine && !log.ql_cold_shrine.done) delete log.ql_cold_shrine;
     p.questFlags.cold_altar_v0574 = true;
   }
+  // v0.5.92: the Solhaven quests now hunt Solhaven's own rams and hawks at new levels. A changed line still in progress goes back
+  // to being offered (the nook back to undiscovered); finished lines stay finished. Clear the Pilgrim's Road and Hawks over the
+  // Ridge kept their hunts, so their progress stays.
+  if (!p.questFlags.solhaven_v0591) {
+    for (const line of ['ql_sol_bounty', 'ql_sol_forge', 'ql_sol_reagent', 'ql_sol_cloaks', 'ql_pa_hides', 'ql_sol_lamps', 'ql_sol_embers', 'ql_sol_nook'])
+      if (log[line] && !log[line].done) delete log[line];
+    p.questFlags.solhaven_v0591 = true;
+  }
   offerAll(p, true);
   // Already-held quest items start their line, where that line is open.
   for (const [id, n] of Object.entries(p.inventory ?? {})) if ((n ?? 0) > 0) onItem(p, id, true);
@@ -918,7 +886,7 @@ export function onInspect(p: P.PlayerData, id: string): void {
   const need = COLLECT[`${line}:1`];
   if (isDone(p, line)) { Game.toast('The lantern glows, steady and warm.', 'info'); return; }
   if (state(p, line).step === 0) {
-    if (p.level < (INSPECT_LEVEL[line] ?? 0)) { Game.toast('The water shimmers, but it does not answer you yet.', 'info'); return; } // v0.5.38
+    if (p.level < (INSPECT_LEVEL[line] ?? 0)) { Game.toast(line === 'ql_pa_relic' ? 'The water shimmers, but it does not answer you yet.' : 'The little lantern flickers, but it does not answer you yet.', 'info'); return; } // v0.5.38; v0.5.92: + the nook
     start(p, line);
     Game.toast(`The shrine is dark. It wants ${collectLabel(p, need)}.`, 'rare');
     return;

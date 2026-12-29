@@ -192,7 +192,7 @@ canvas.doll-cv { width: 240px; height: 300px; max-width: 100%; background: trans
 .pnode.gated { filter: grayscale(0.7); opacity: 0.6; }
 /* v0.5.84: a long node name wraps to two lines instead of being cut off ("Nature's Blessing", "Spiritual Tracking") */
 #p-skills .pnode .pn-name.long { white-space: normal; font-size: 12px; line-height: 13px; overflow: visible; text-overflow: clip; }
-/* v0.5.91: Gear Upgrade / Forge cost rows: icons on every row, coins only for currency; five rows + the button fit at 1280x720 */
+/* v0.5.93: Gear Upgrade / Forge cost rows: icons on every row, coins only for currency; five rows + the button fit at 1280x720 */
 #ui #p-upgrade .req-box.cost { margin: 8px 0 6px; padding: 6px 8px; }
 #ui #p-upgrade .req { margin: 3px 0; padding: 3px 8px; font-size: 15px; line-height: 22px; }
 #ui #p-upgrade .req-ico { width: 24px; height: 24px; }

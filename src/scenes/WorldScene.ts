@@ -378,7 +378,7 @@ export class WorldScene extends Phaser.Scene {
     perfFrame(delta, () => ({
       area: this.areaId, moving: Math.abs((this.player?.body as Phaser.Physics.Arcade.Body | undefined)?.velocity.x ?? 0) > 8,
       climbing: !!this.climbing, combat: time - this.lastCombatAt < 3000, mobs: this.monsters.filter((m) => m.alive).length,
-    }));
+    }), this.areaId); // v0.5.91: per-zone fps / worst frame
     updateTalkFrame(this, delta); // #211: keep the speaking NPC above the dialogue box
     const p = Game.player;
     const menu = Game.menuOpen || Game.consoleOpen || Game.debugOpen || time < this.entryHoldUntil;

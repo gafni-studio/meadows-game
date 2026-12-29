@@ -1,5 +1,5 @@
 /**
- * v0.5.91 (issue #258): what a gear piece is worth, from its internal gear level (`gear.level`, never shown).
+ * v0.5.93 (issue #258): what a gear piece is worth, from its internal gear level (`gear.level`, never shown).
  * Pure numbers, no data access: db.ts feeds in the row. One buy value per piece (curve over level × slot factor,
  * fitted to the v0.5.90 shop prices); every piece sells for half of it. Magic and Unique premiums and the bonus per
  * upgrade step grow with the level instead of the old flat tables.

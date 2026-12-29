@@ -33,4 +33,4 @@ The first large city, reached east through the [Dirt Cave](dirt-cave.md) once th
 | A rooftop lantern with old offerings. | **Open:** who leaves them. |
 
 ## Related
-[Dirt Cave](dirt-cave.md) · [Pilgrim's Road](pilgrims-road.md) · [Welcome to Solhaven](../quests/welcome-to-solhaven.md) · [The Nook Above the Roofs](../quests/the-nook-above-the-roofs.md) · [Lamp-Post Repairs](../quests/lamp-post-repairs.md) · [Embers in the North](../quests/embers-in-the-north.md) · [Cloaks for the Pass](../quests/cloaks-for-the-pass.md)
+[Dirt Cave](dirt-cave.md) · [Pilgrim's Road](pilgrims-road.md) · [Welcome to Solhaven](../quests/welcome-to-solhaven.md) · [The Nook Above the Roofs](../quests/the-nook-above-the-roofs.md) · [Gate-Ready](../quests/gate-ready.md) · [Torin's Forge Order](../quests/torins-forge-order.md) · [Burrs in the Fleece](../quests/burrs-in-the-fleece.md) · [Cloaks for the Pass](../quests/cloaks-for-the-pass.md) · [Straps for the Bellows](../quests/straps-for-the-bellows.md) · [The Herb Ledges](../quests/the-herb-ledges.md)
