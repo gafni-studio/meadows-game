@@ -13,7 +13,12 @@
  * Timing follows WorldScene (issue #212): one shared action recovery (`swingReadyAt`): Power Strike = full attack
  * interval (`trySwing`), bolts 300 ms (`castBolt`), strikes 250 ms (`castStrike`), basics = the 3-hit chain recovery
  * (`chainRecoveryMs`); skill cooldowns = `Sk.cooldownOf` x `TWO_HAND_CD_MUL`; buffs set no recovery.
- * Potions: unlimited 15 HP / 15 MP (designer test values), shared `ASSUME.potionCooldownMs`, they take no action.
+ * Potions (issue #216): every fight gets DEWS.hp Meadow Dews + DEWS.mp Clear Dews, real values from `consumableEffect`
+ * (data/items.json), shared `ASSUME.potionCooldownMs`, no action cost. HP Dew when the heal fits without waste and HP is
+ * at or under half; MP Dew when MP is short of the next wanted skill. A type stops once it runs out.
+ * Exposure (issue #216): melee takes every Stag swing, ranged only RANGED_HIT_FRACTION of them (kiting / distance).
+ * Warrior = melee, Magician = ranged, Hybrid = by its last action: a bolt puts it at range, anything else (basics,
+ * Power Strike, strikes such as Earthbreaker / Root Lash) puts it in melee, so its exposure is its ranged-action share.
  * Simplifications: the Stag trades blows in melee at one swing per STAG_SWING_MS and never leaves reach; incoming
  * damage is the expected value per swing (hit chance x (1 - dodge) x avg hit); no stagger, knockback, passives or gear
  * affixes; buffs are cast at t=0 and last the whole fight (Mana Shield is still a finite layer); Thorn Volley counts all
@@ -30,9 +35,12 @@ const HP_CASES = [{ name: 'normal', mul: 1 }, { name: 'half', mul: 0.5 }]; // 0.
 const GRID = 48; // quadrature points over the hit-variance roll
 const STAG_SWING_MS = 1500; // sweep wind-up ~650 ms + rest 700-1100 ms (HollowStag.ts)
 const DODGE_PCT = 50; // issue #212: share of the Stag's landed hits the Hero dodges (on top of the evasion roll)
-const POTION = { hp: 15, mp: 15, hpBelowPct: 50 }; // issue #212 test values (real small potions: 40 HP / 30 MP); unlimited supply
+const DEWS = { hp: 15, mp: 15, hpBelowPct: 50 }; // issue #216: Dews per fight (Meadow Dew = HP, Clear Dew = MP); HP Dew at or under this % HP
+/** issue #216: share of the Stag's swings a ranged build is exposed to (melee = 1). Override: RANGED_HIT_FRACTION=0.5 npm run balance */
+const RANGED_HIT_FRACTION = Number(process.env.RANGED_HIT_FRACTION ?? 0.4);
+const FRACTION_SWEEP = [0.25, 0.4, 0.6, 1]; // Warrior-vs-Magician survival at other settings
 const MAX_FIGHT_S = 600;
-const SURVIVE_CAP_S = 300; // survival runs (Stag never dies) stop here: ">300" = the potions out-heal the Stag
+const SURVIVE_CAP_S = 300; // survival runs (Stag never dies) stop here: ">300" = still alive at the cap
 const OUTLIER_PCT = 20; // flag anything this far (%) from its peers' median
 const CSV_PATH = 'balance-out/scenarios.csv'; // gitignored
 
@@ -70,10 +78,12 @@ const BUFF_COMBOS: string[][] = [
 type StatKey = 'STR' | 'INT' | 'AGI' | 'SPI';
 interface Variant { name: string; kind: 'all-in' | 'balanced' | 'defensive'; stats: Partial<Record<StatKey, number>> }
 /** `path` = the skills this build is meant to use; section 3 compares skills only within it. */
-interface Build { name: string; buffs: string[]; path: string[]; gear: string[]; variants: Variant[] }
+interface Build { name: string; stance: Stance; buffs: string[]; path: string[]; gear: string[]; variants: Variant[] }
+/** issue #216: melee = every swing, ranged = RANGED_HIT_FRACTION, mixed = per action (bolt = ranged, else melee). */
+type Stance = 'melee' | 'ranged' | 'mixed';
 // Stat points at Lv 10 = player_points_per_level x level (30). Each variant must spend them all (checked below).
 const BUILDS: Build[] = [
-  { name: 'Warrior', buffs: ['rage', 'dig_in'], path: WARRIOR_SKILLS,
+  { name: 'Warrior', stance: 'melee', buffs: ['rage', 'dig_in'], path: WARRIOR_SKILLS,
     gear: ['sunstone_blade', 'hide_cap', 'sunstone_vest', 'hide_pants', 'hide_gloves', 'hide_boots'],
     variants: [
       { name: 'STR 30', kind: 'all-in', stats: { STR: 30 } },
@@ -81,7 +91,7 @@ const BUILDS: Build[] = [
       { name: 'STR 18 / AGI 12', kind: 'defensive', stats: { STR: 18, AGI: 12 } },
       { name: 'STR 15 / AGI 10 / SPI 5', kind: 'defensive', stats: { STR: 15, AGI: 10, SPI: 5 } },
     ] },
-  { name: 'Magician', buffs: ['mana_shield', 'spirit_flow'], path: MAGE_SKILLS,
+  { name: 'Magician', stance: 'ranged', buffs: ['mana_shield', 'spirit_flow'], path: MAGE_SKILLS,
     gear: ['briar_staff', 'linen_cap', 'linen_vest', 'linen_pants', 'linen_gloves', 'linen_boots'],
     variants: [
       { name: 'INT 30', kind: 'all-in', stats: { INT: 30 } },
@@ -89,7 +99,7 @@ const BUILDS: Build[] = [
       { name: 'INT 15 / STR 10 / SPI 5', kind: 'defensive', stats: { INT: 15, STR: 10, SPI: 5 } },
       { name: 'INT 15 / STR 10 / AGI 5', kind: 'defensive', stats: { INT: 15, STR: 10, AGI: 5 } },
     ] },
-  { name: 'Hybrid', buffs: ['rage', 'dig_in', 'mana_shield', 'spirit_flow'], path: ALL_SKILLS,
+  { name: 'Hybrid', stance: 'mixed', buffs: ['rage', 'dig_in', 'mana_shield', 'spirit_flow'], path: ALL_SKILLS,
     gear: ['magic_sword', 'hide_cap', 'sunstone_vest', 'linen_pants', 'hide_gloves', 'linen_boots'],
     variants: [
       { name: 'STR 20 / INT 10', kind: 'all-in', stats: { STR: 20, INT: 10 } },
@@ -109,7 +119,7 @@ const mem = new Map<string, string>();
   clear: () => mem.clear(), key: (i) => [...mem.keys()][i] ?? null, get length() { return mem.size; },
 } as Storage;
 
-const { DB, f } = await import('../src/data/db');
+const { DB, f, consumableEffect } = await import('../src/data/db');
 const P = await import('../src/systems/Player');
 const Sk = await import('../src/systems/Skills');
 const C = await import('../src/systems/Combat');
@@ -124,6 +134,9 @@ type EquipSlot = import('../src/systems/Player').EquipSlot;
 const BOLT_RECOVERY_MS = 300;
 const STRIKE_RECOVERY_MS = 250;
 const POTION_CD_MS = ASSUME.potionCooldownMs;
+const DEW = { hp: consumableEffect('meadow_dew').hp ?? 0, mp: consumableEffect('clear_dew').mp ?? 0 }; // 40 HP / 30 MP
+if (!DEW.hp || !DEW.mp) throw new Error(`Dew values not parsed from data/items.json: ${JSON.stringify(DEW)}`);
+if (!(RANGED_HIT_FRACTION >= 0 && RANGED_HIT_FRACTION <= 1)) throw new Error(`RANGED_HIT_FRACTION must be 0..1, got ${process.env.RANGED_HIT_FRACTION}`);
 
 const stag = DB.monsters[BOSS_ID];
 const feel = MONSTER_FEEL[BOSS_ID];
@@ -184,7 +197,8 @@ function incoming(p: PlayerData, buffs: string[]): Inc {
 
 // ── outgoing: expected damage of one action on the Stag ──
 type Kind = 'basic' | 'swing' | 'bolt' | 'strike';
-interface Act { id: string; kind: Kind; mp: number; cdMs: number; dmg: number; burnS: number; mpBack: number; hpBack: number }
+/** `rageDmg` = the part of `dmg` that Rage adds (same hit with and without Rage's attack bonus). */
+interface Act { id: string; kind: Kind; mp: number; cdMs: number; dmg: number; rageDmg: number; burnS: number; mpBack: number; hpBack: number }
 const actCache = new Map<string, { acts: Act[]; intervalMs: number }>();
 function actions(p: PlayerData, rage: boolean, key: string) {
   const ck = key + (rage ? '+r' : '');
@@ -194,24 +208,27 @@ function actions(p: PlayerData, rage: boolean, key: string) {
   const hitP = C.hitChance(P.accuracy(p), stagEva, p.level, stag.level, HIT) / 100;
   const crit = P.critChance(p);
   const cdMul = isTwoHanded(p.equipment.weapon ? p.gearItems[p.equipment.weapon].itemId : undefined) ? TWO_HAND_CD_MUL : 1;
-  const per = (atk: number, mul: number, school: string | undefined) => {
+  const per = (atk: number, mul: number, school: string | undefined, withRage = rage) => {
     const aff = C.affinityOf(BOSS_ID, school as never);
     const bonus = 1 + P.schoolDamagePct(p, school ?? 'basic') / 100;
     return hitP * quad(() => {
-      let d = C.computeHit(atk + rageAtk(atk), mul, stag.defense, 0, 0, p.level, stag.level).dmg; // crit weighted by quad()
+      let d = C.computeHit(atk + (withRage ? rageAtk(atk) : 0), mul, stag.defense, 0, 0, p.level, stag.level).dmg; // crit weighted by quad()
       if (aff === 'weak') d = C.weakDamage(d);
       if (aff === 'immune') d = 0;
       return Math.round(d * bonus);
     }, crit, 1);
   };
-  const acts: Act[] = [{ id: 'basic', kind: 'basic', mp: 0, cdMs: 0, dmg: per(P.attack(p), 1, undefined), burnS: 0, mpBack: 0, hpBack: 0 }];
+  const basicDmg = per(P.attack(p), 1, undefined);
+  const acts: Act[] = [{ id: 'basic', kind: 'basic', mp: 0, cdMs: 0, dmg: basicDmg, rageDmg: rage ? basicDmg - per(P.attack(p), 1, undefined, false) : 0, burnS: 0, mpBack: 0, hpBack: 0 }];
   for (const id of Object.keys(p.skillRanks)) {
     const s = Sk.skill(id);
     if (!s || !s.damage_multiplier) continue;
     const atk = SPIRIT_SKILLS.includes(id) ? P.spiritAttack(p) : MAGIC_SKILLS.includes(id) ? P.magicAttack(p) : P.attack(p);
-    const dmg = per(atk, Sk.damageMul(id, RANK_CAP), SKILL_SCHOOL[id]) * (id === 'thorn_volley' ? 3 : 1);
+    const n = id === 'thorn_volley' ? 3 : 1;
+    const dmg = per(atk, Sk.damageMul(id, RANK_CAP), SKILL_SCHOOL[id]) * n;
+    const rageDmg = rage ? dmg - per(atk, Sk.damageMul(id, RANK_CAP), SKILL_SCHOOL[id], false) * n : 0;
     const kind: Kind = id === 'power_strike' ? 'swing' : BOLTS.includes(id) ? 'bolt' : 'strike';
-    acts.push({ id, kind, mp: s.mp_cost, cdMs: Sk.cooldownOf(id) * cdMul, dmg, burnS: BURNS.includes(id) ? (s.duration_s ?? 3) : 0,
+    acts.push({ id, kind, mp: s.mp_cost, cdMs: Sk.cooldownOf(id) * cdMul, dmg, rageDmg, burnS: BURNS.includes(id) ? (s.duration_s ?? 3) : 0,
       mpBack: id === 'soul_drain' ? dmg * 0.06 : 0, hpBack: id === 'soul_drain' ? dmg * 0.15 : 0 });
   }
   const out = { acts, intervalMs: P.attackIntervalMs(p) };
@@ -219,34 +236,49 @@ function actions(p: PlayerData, rage: boolean, key: string) {
   return out;
 }
 
-interface Fight { ttk: number; deathS: number; hpPots: number; mpPots: number; dmgBy: Record<string, number>; casts: Record<string, number> }
+interface Fight {
+  ttk: number; deathS: number; hpPots: number; mpPots: number; dmgBy: Record<string, number>; rageBy: Record<string, number>; casts: Record<string, number>;
+  /** issue #216: mean exposure over the Stag's swings (1 = melee, RANGED_HIT_FRACTION = ranged) */
+  exposure: number;
+}
+interface FightOpt { stance: Stance; dews?: { hp: number; mp: number }; fraction?: number }
 /**
  * Event-driven fight (jumps from event to event: action ready, Stag swing, burn tick, potion ready).
  * `bossHp` = Infinity runs a survival test (stops at death or SURVIVE_CAP_S). The kill runs keep going past a death so
  * every scenario still gets a kill time for comparison; `deathS` says whether the Hero would have lived to see it.
+ * Dews are limited (`opt.dews`, default DEWS); `opt.fraction` overrides RANGED_HIT_FRACTION (the sweep).
  */
-function fight(p: PlayerData, key: string, buffs: string[], order: string[], bossHp: number, inc: Inc): Fight {
+function fight(p: PlayerData, key: string, buffs: string[], order: string[], bossHp: number, inc: Inc, opt: FightOpt): Fight {
   const { acts, intervalMs } = actions(p, buffs.includes('rage'), key);
   const byId = new Map(acts.map((a) => [a.id, a]));
   const prio = order.map((id) => byId.get(id)).filter((a): a is Act => !!a);
   const basic = byId.get('basic')!;
   const regen = (P.mpRegenPerSec(p) * (buffs.includes('spirit_flow') ? Sk.spiritFlow(RANK_CAP).regenMul : 1)) / 1000; // per ms
   const maxMp = P.maxMp(p), maxHp = P.maxHp(p);
-  const res: Fight = { ttk: Infinity, deathS: Infinity, hpPots: 0, mpPots: 0, dmgBy: {}, casts: {} };
+  const frac = opt.fraction ?? RANGED_HIT_FRACTION;
+  const res: Fight = { ttk: Infinity, deathS: Infinity, hpPots: 0, mpPots: 0, dmgBy: {}, rageBy: {}, casts: {}, exposure: NaN };
   let mp = maxMp - buffs.reduce((a, id) => a + (Sk.skill(id)?.mp_cost ?? 0), 0); // buffs at t=0, no recovery (useSkill)
   if (mp < 0) return res;
   let hp = maxHp, shield = inc.shield, left = bossHp;
+  let hpDews = (opt.dews ?? DEWS).hp, mpDews = (opt.dews ?? DEWS).mp;
+  // Mixed: the Hybrid opens in melee (buffs are cast in reach); each action then sets where it stands.
+  let ranged = opt.stance === 'ranged';
+  let swings = 0, exposed = 0;
   let t = 0, nextAct = 0, nextStag = STAG_SWING_MS, potReady = 0, chainStep = -1, lastBasic = -1e9;
-  let burn: { id: string; perTick: number; next: number; until: number } | null = null;
+  let burn: { id: string; perTick: number; ragePerTick: number; next: number; until: number } | null = null;
   const ready = new Map<string, number>();
   const capMs = (Number.isFinite(bossHp) ? MAX_FIGHT_S : SURVIVE_CAP_S) * 1000;
   const dead = () => Number.isFinite(res.deathS);
-  const add = (id: string, d: number) => { left -= d; res.dmgBy[id] = (res.dmgBy[id] ?? 0) + d; };
+  const add = (id: string, d: number, rageD: number) => {
+    left -= d; res.dmgBy[id] = (res.dmgBy[id] ?? 0) + d;
+    if (rageD) res.rageBy[id] = (res.rageBy[id] ?? 0) + rageD;
+  };
   // The skill the rotation wants next: the first ready one, else the one that comes off cooldown first.
   const wanted = (): Act | undefined => prio.find((a) => (ready.get(a.id) ?? 0) <= t)
     ?? [...prio].sort((a, b) => (ready.get(a.id) ?? 0) - (ready.get(b.id) ?? 0))[0];
-  const hpLow = () => !dead() && hp < (maxHp * POTION.hpBelowPct) / 100;
-  const mpShort = () => { const w = wanted(); return !!w && mp < w.mp && mp < maxMp; };
+  // HP Dew: the whole heal fits (no waste) and HP is at or under half, so a fight that ends early keeps its Dews.
+  const hpLow = () => hpDews > 0 && !dead() && hp <= Math.min(maxHp - DEW.hp, (maxHp * DEWS.hpBelowPct) / 100);
+  const mpShort = () => { if (mpDews <= 0) return false; const w = wanted(); return !!w && mp < w.mp && mp < maxMp; };
   while (left > 0 && t < capMs) {
     const tPot = hpLow() || mpShort() ? Math.max(potReady, t) : Infinity;
     const tBurn = burn && burn.next <= burn.until ? burn.next : Infinity;
@@ -255,22 +287,28 @@ function fight(p: PlayerData, key: string, buffs: string[], order: string[], bos
     t = tn;
     if (t >= nextStag) {
       nextStag += STAG_SWING_MS;
-      let d = inc.perSwing;
+      const ex = ranged ? frac : 1;
+      swings++; exposed += ex;
+      let d = inc.perSwing * ex;
       const ab = Math.min(shield, d); shield -= ab; d -= ab;
       hp -= d;
       if (hp <= 0 && !dead()) { res.deathS = t / 1000; if (!Number.isFinite(bossHp)) break; }
     }
-    if (burn && tBurn <= t) { add(burn.id, burn.perTick); burn.next += 500; }
+    if (burn && tBurn <= t) { add(burn.id, burn.perTick, burn.ragePerTick); burn.next += 500; }
     if (potReady <= t) { // potions take no action; HP first
-      if (hpLow()) { hp = Math.min(maxHp, hp + POTION.hp); res.hpPots++; potReady = t + POTION_CD_MS; }
-      else if (mpShort()) { mp = Math.min(maxMp, mp + POTION.mp); res.mpPots++; potReady = t + POTION_CD_MS; }
+      if (hpLow()) { hp = Math.min(maxHp, hp + DEW.hp); hpDews--; res.hpPots++; potReady = t + POTION_CD_MS; }
+      else if (mpShort()) { mp = Math.min(maxMp, mp + DEW.mp); mpDews--; res.mpPots++; potReady = t + POTION_CD_MS; }
     }
     if (nextAct <= t && left > 0) {
       const a = prio.find((x) => (ready.get(x.id) ?? 0) <= t && mp >= x.mp) ?? basic;
       mp -= a.mp;
-      add(a.id, a.dmg);
+      add(a.id, a.dmg, a.rageDmg);
       res.casts[a.id] = (res.casts[a.id] ?? 0) + 1;
-      if (a.burnS) { const ticks = Math.max(1, Math.round(a.burnS / 0.5)); burn = { id: a.id, perTick: (a.dmg * 0.35) / ticks, next: t + 500, until: t + a.burnS * 1000 }; }
+      if (opt.stance === 'mixed') ranged = a.kind === 'bolt';
+      if (a.burnS) {
+        const ticks = Math.max(1, Math.round(a.burnS / 0.5));
+        burn = { id: a.id, perTick: (a.dmg * 0.35) / ticks, ragePerTick: (a.rageDmg * 0.35) / ticks, next: t + 500, until: t + a.burnS * 1000 };
+      }
       mp = Math.min(maxMp, mp + a.mpBack);
       if (!dead()) hp = Math.min(maxHp, hp + a.hpBack);
       ready.set(a.id, t + a.cdMs);
@@ -281,25 +319,31 @@ function fight(p: PlayerData, key: string, buffs: string[], order: string[], bos
     }
   }
   if (left <= 0) res.ttk = t / 1000;
+  res.exposure = swings ? exposed / swings : opt.stance === 'ranged' ? frac : 1;
   return res;
 }
 
 // ── scenario matrix ──
 interface Row {
   build: string; spread: string; kind: string; buffs: string[]; rotation: string; order: string[];
-  hp: number; mp: number; def: number; hitsSurvived: number; takenPerS: number; surviveNoPotS: number; surviveS: number;
-  ttkNormal: number; ttkHalf: number; deathS: number; hpPots: number; mpPots: number; dmgBy: Record<string, number>;
+  hp: number; mp: number; def: number; hitsSurvived: number; exposure: number; takenPerS: number;
+  /** time to die vs an unkillable Stag: with the Dews (Infinity = alive at SURVIVE_CAP_S), and with none */
+  surviveS: number; surviveNoPotS: number; surviveHpPots: number; surviveMpPots: number;
+  ttkNormal: number; ttkHalf: number; deathS: number; hpPots: number; mpPots: number; dmgBy: Record<string, number>; rageBy: Record<string, number>; casts: Record<string, number>;
 }
 const pts = f('player_points_per_level') * LEVEL;
 const rotations = [...SPAM.map((id) => ({ name: `spam ${id}`, order: [id] })), ...MIXES];
 const combosOf = (b: Build) => BUFF_COMBOS.filter((c) => c.every((x) => b.buffs.includes(x)));
 function scenario(b: Build, v: Variant, p: PlayerData, key: string, buffs: string[], r: { name: string; order: string[] }): Row {
   const inc = incoming(p, buffs);
-  const [n, h] = HP_CASES.map((c) => fight(p, key, buffs, r.order, stag.hp * c.mul, inc));
-  const s = fight(p, key, buffs, r.order, Infinity, inc);
+  const opt: FightOpt = { stance: b.stance };
+  const [n, h] = HP_CASES.map((c) => fight(p, key, buffs, r.order, stag.hp * c.mul, inc, opt));
+  const s = fight(p, key, buffs, r.order, Infinity, inc, opt);
+  const s0 = fight(p, key, buffs, r.order, Infinity, inc, { ...opt, dews: { hp: 0, mp: 0 } });
   return { build: b.name, spread: v.name, kind: v.kind, buffs, rotation: r.name, order: r.order, hp: P.maxHp(p), mp: P.maxMp(p), def: P.defense(p),
-    hitsSurvived: inc.hits, takenPerS: (inc.perSwing * 1000) / STAG_SWING_MS, surviveNoPotS: inc.noPotS, surviveS: Number.isFinite(s.deathS) ? s.deathS : Infinity,
-    ttkNormal: n.ttk, ttkHalf: h.ttk, deathS: n.deathS, hpPots: n.hpPots, mpPots: n.mpPots, dmgBy: n.dmgBy };
+    hitsSurvived: inc.hits, exposure: n.exposure, takenPerS: (inc.perSwing * n.exposure * 1000) / STAG_SWING_MS,
+    surviveS: s.deathS, surviveNoPotS: s0.deathS, surviveHpPots: s.hpPots, surviveMpPots: s.mpPots,
+    ttkNormal: n.ttk, ttkHalf: h.ttk, deathS: n.deathS, hpPots: n.hpPots, mpPots: n.mpPots, dmgBy: n.dmgBy, rageBy: n.rageBy, casts: n.casts };
 }
 const rows: Row[] = [];
 for (const b of BUILDS) {
@@ -325,12 +369,24 @@ const flag = (s: string) => flags.push(s);
 
 console.log(`Balance sim: Lv ${LEVEL} builds compared on the ${stag.name} (HP ${stag.hp}, DEF ${stag.defense}, ATK ${stag.attack_min}-${stag.attack_max}), skills rank ${RANK_CAP}, ${pts} stat points, expected values (no random)`);
 console.log(`Scenarios: ${rows.length} (${BUILDS.reduce((a, b) => a + b.variants.length, 0)} spreads x buff combos x ${rotations.length} rotations)`);
+const survN = (x: number) => (Number.isFinite(x) ? x : SURVIVE_CAP_S); // "survives" counts as the cap for medians
+const survTxt = (x: number) => (Number.isFinite(x) ? num(x, 0) : `>${SURVIVE_CAP_S}`);
+const livesTxt = (r: Row) => (r.deathS > r.ttkNormal ? 'yes' : `dies ${num(r.deathS, 0)}s`);
+const expTxt = (x: number) => `${num(x * 100, 0)}%`;
+/** DPS = Stag HP / kill time (normal HP), so it reads straight against the kill-time columns. */
+const dpsOf = (r: Row) => (Number.isFinite(r.ttkNormal) && r.ttkNormal > 0 ? stag.hp / r.ttkNormal : NaN);
+/** Dews used in the kill fight, out of the DEWS allowance: "H 3/15 M 0/15". */
+const dewTxt = (h: number, m: number) => `H ${h}/${DEWS.hp} M ${m}/${DEWS.mp}`;
 console.log('Assumptions:');
-console.log(`  potions   ${POTION.hp} HP / ${POTION.mp} MP each, unlimited, shared cooldown ${POTION_CD_MS} ms (ASSUME.potionCooldownMs), no action cost;`);
-console.log(`            HP potion below ${POTION.hpBelowPct}% HP (first), MP potion when MP < the next wanted skill's cost`);
+console.log(`  Dews      ${DEWS.hp} Meadow Dews (+${DEW.hp} HP) and ${DEWS.mp} Clear Dews (+${DEW.mp} MP) per fight (consumableEffect, data/items.json);`);
+console.log(`            shared cooldown ${POTION_CD_MS} ms (ASSUME.potionCooldownMs), no action cost; HP Dew first, when HP <= min(max - ${DEW.hp}, ${DEWS.hpBelowPct}%),`);
+console.log(`            MP Dew when MP < the next wanted skill's cost; a type stops when it runs out`);
+console.log(`  exposure  RANGED_HIT_FRACTION = ${RANGED_HIT_FRACTION}${process.env.RANGED_HIT_FRACTION ? ' (env)' : ' (default; env RANGED_HIT_FRACTION=0.5 npm run balance)'}: melee takes every Stag swing, ranged ${expTxt(RANGED_HIT_FRACTION)} of them;`);
+console.log(`            ${BUILDS.map((b) => `${b.name} ${b.stance}`).join(', ')} (mixed: after a bolt at range, after anything else in melee)`);
 console.log(`  dodge     ${DODGE_PCT}% of the Stag's landed hits are dodged; Stag swings every ${STAG_SWING_MS} ms (expected damage per swing)`);
 console.log(`  recovery  Power Strike = attack interval, bolts ${BOLT_RECOVERY_MS} ms, strikes ${STRIKE_RECOVERY_MS} ms, basics = 3-hit chain (chainRecoveryMs); buffs 0 ms`);
 console.log(`  cooldowns Sk.cooldownOf x ${TWO_HAND_CD_MUL} on a two-hander; affinity ${JSON.stringify(AFFINITY[BOSS_ID] ?? 'none')}; buffs cast at t=0, last the fight`);
+console.log(`  survival  'die s' = time to die vs a Stag that never dies, with the Dews (>${SURVIVE_CAP_S} = still alive at the cap); 'no-dew s' = same with none`);
 console.log(`  outliers  flagged when ${OUTLIER_PCT}% or more from the peer median\n`);
 
 // ── 1. builds and spreads, each at its best buffs + rotation ──
@@ -338,36 +394,112 @@ const best = new Map<string, Row>();
 for (const r of [...rows].sort(byTtk)) if (!best.has(bkey(r))) best.set(bkey(r), r);
 const bests = [...best.values()];
 const medK = median(bests.map((r) => r.ttkNormal)), bestK = Math.min(...bests.map((r) => r.ttkNormal));
-const medS = median(bests.map((r) => r.surviveNoPotS));
-console.log('=== 1. Builds and spreads (each at its fastest buffs + rotation; kill = normal-HP Stag) ===');
-console.log(`${pad('build | spread', 42)} ${pad('kill s', 7)} ${pad('vs med', 8)} ${pad('vs best', 8)} ${pad('half s', 7)} ${pad('taken/s', 8)} ${pad('no-pot s', 9)} ${pad('vs med', 8)} ${pad('lives?', 7)} ${pad('pots H/M', 9)} buffs, rotation`);
+const medS = median(bests.map((r) => survN(r.surviveS)));
+console.log('=== 1. Builds and spreads (each at its fastest buffs + rotation; kill = normal-HP Stag; all with the Dews) ===');
+console.log(`${pad('build | spread', 42)} ${pad('kill s', 7)} ${pad('dps', 6)} ${pad('vs med', 8)} ${pad('vs best', 8)} ${pad('half s', 7)} ${pad('expo', 5)} ${pad('taken/s', 8)} ${pad('lives?', 9)} ${pad('Dews used', 15)} ${pad('die s', 6)} ${pad('vs med', 8)} ${pad('Dews H/M', 9)} ${pad('no-dew s', 9)} buffs, rotation`);
+console.log(`${pad('', 42)} ${pad('', 7)} ${pad('', 6)} ${pad('', 8)} ${pad('', 8)} ${pad('', 7)} ${pad('', 5)} ${pad('', 8)} ${pad('(kill fight)', 25)} ${pad('(survival run)', 24)}`);
 for (const r of bests) {
-  console.log(`${pad(bkey(r), 42)} ${pad(num(r.ttkNormal), 7)} ${pad(rel(r.ttkNormal, medK), 8)} ${pad(rel(r.ttkNormal, bestK), 8)} ${pad(num(r.ttkHalf), 7)} ${pad(num(r.takenPerS), 8)} ${pad(num(r.surviveNoPotS, 0), 9)} ${pad(rel(r.surviveNoPotS, medS), 8)} ${pad(r.deathS > r.ttkNormal ? 'yes' : `dies ${num(r.deathS, 0)}s`, 7)} ${pad(`${r.hpPots}/${r.mpPots}`, 9)} ${r.buffs.join('+') || 'none'}, ${r.rotation}`);
+  console.log(`${pad(bkey(r), 42)} ${pad(num(r.ttkNormal), 7)} ${pad(num(dpsOf(r), 0), 6)} ${pad(rel(r.ttkNormal, medK), 8)} ${pad(rel(r.ttkNormal, bestK), 8)} ${pad(num(r.ttkHalf), 7)} ${pad(expTxt(r.exposure), 5)} ${pad(num(r.takenPerS), 8)} ${pad(livesTxt(r), 9)} ${pad(dewTxt(r.hpPots, r.mpPots), 15)} ${pad(survTxt(r.surviveS), 6)} ${pad(rel(survN(r.surviveS), medS), 8)} ${pad(`${r.surviveHpPots}/${r.surviveMpPots}`, 9)} ${pad(survTxt(r.surviveNoPotS), 9)} ${r.buffs.join('+') || 'none'}, ${r.rotation}`);
 }
 // Spreads are judged against the other spreads of the same build; builds against each other.
 for (const b of BUILDS) {
   const own = bests.filter((r) => r.build === b.name);
-  const mk = median(own.map((r) => r.ttkNormal)), ms = median(own.map((r) => r.surviveNoPotS));
+  const mk = median(own.map((r) => r.ttkNormal)), ms = median(own.map((r) => survN(r.surviveS)));
   for (const r of own) {
-    const dk = relN(r.ttkNormal, mk), ds = relN(r.surviveNoPotS, ms);
+    const dk = relN(r.ttkNormal, mk), ds = relN(survN(r.surviveS), ms);
     if (Math.abs(dk) >= OUTLIER_PCT) flag(`spread  ${bkey(r)}: kill time ${rel(r.ttkNormal, mk)} vs the ${b.name} median (${dk < 0 ? 'strong' : 'weak'})`);
-    if (Math.abs(ds) >= OUTLIER_PCT) flag(`spread  ${bkey(r)}: survival without potions ${rel(r.surviveNoPotS, ms)} vs the ${b.name} median`);
+    if (Math.abs(ds) >= OUTLIER_PCT) flag(`spread  ${bkey(r)}: survival with Dews ${rel(survN(r.surviveS), ms)} vs the ${b.name} median`);
+    if (r.deathS <= r.ttkNormal) flag(`spread  ${bkey(r)}: dies at ${num(r.deathS, 0)} s before its ${num(r.ttkNormal)} s kill, even with ${DEWS.hp}+${DEWS.mp} Dews`);
   }
 }
 const capped = bests.filter((r) => !Number.isFinite(r.surviveS)).length;
-console.log(`With unlimited ${POTION.hp} HP potions, ${capped} / ${bests.length} spreads out-heal the Stag (> ${SURVIVE_CAP_S} s); survival is compared on 'no-pot s' (time to die with no potions) and 'taken/s' (expected HP lost per second).`)
+console.log(`With ${DEWS.hp} Meadow Dews, ${capped} / ${bests.length} spreads are still alive at ${SURVIVE_CAP_S} s vs a Stag that never dies. 'expo' = share of the Stag's swings taken (kill fight); 'taken/s' includes it.`);
 const perBuild = BUILDS.map((b) => ({ b, k: median(bests.filter((r) => r.build === b.name).map((r) => r.ttkNormal)) }));
 const medBuild = median(perBuild.map((x) => x.k));
 console.log(`\nPer build (median of its spreads): ${perBuild.map((x) => `${x.b.name} ${num(x.k)} s (${rel(x.k, medBuild)})`).join(', ')}`);
-const perBuildS = BUILDS.map((b) => ({ b, s: median(bests.filter((r) => r.build === b.name).map((r) => r.surviveNoPotS)) }));
+const perBuildS = BUILDS.map((b) => ({ b, s: median(bests.filter((r) => r.build === b.name).map((r) => survN(r.surviveS))) }));
 const medBuildS = median(perBuildS.map((x) => x.s));
-console.log(`Survival without potions (median): ${perBuildS.map((x) => `${x.b.name} ${num(x.s, 0)} s (${rel(x.s, medBuildS)})`).join(', ')}`);
+console.log(`Survival with Dews (median, cap ${SURVIVE_CAP_S}): ${perBuildS.map((x) => `${x.b.name} ${num(x.s, 0)} s (${rel(x.s, medBuildS)})`).join(', ')}`);
 for (const x of perBuild) if (Math.abs(relN(x.k, medBuild)) >= OUTLIER_PCT) flag(`build   ${x.b.name}: median kill time ${rel(x.k, medBuild)} vs the median build`);
-for (const x of perBuildS) if (Math.abs(relN(x.s, medBuildS)) >= OUTLIER_PCT) flag(`build   ${x.b.name}: median survival without potions ${rel(x.s, medBuildS)} vs the median build`);
+for (const x of perBuildS) if (Math.abs(relN(x.s, medBuildS)) >= OUTLIER_PCT) flag(`build   ${x.b.name}: median survival with Dews ${rel(x.s, medBuildS)} vs the median build`);
+
+// ── 1b. Warrior vs Magician ──
+console.log(`\n=== 1b. Warrior vs Magician (each spread at its fastest buffs + rotation; RANGED_HIT_FRACTION ${RANGED_HIT_FRACTION}) ===`);
+console.log(`${pad('build', 10)} ${pad('spreads', 8)} ${pad('kill s', 7)} ${pad('dps', 6)} ${pad('expo', 5)} ${pad('taken/s', 8)} ${pad('die s', 6)} ${pad('no-dew s', 9)} ${pad('lives kill', 11)} ${pad('Dews H/M (kill)', 16)} (medians over spreads; best spread in [ ])`);
+const vsRows: Record<string, Row[]> = {};
+for (const name of ['Warrior', 'Magician']) {
+  const own = bests.filter((r) => r.build === name);
+  vsRows[name] = own;
+  const lives = own.filter((r) => r.deathS > r.ttkNormal).length;
+  const top = [...own].sort(byTtk)[0];
+  const mH = median(own.map((r) => r.hpPots)), mM = median(own.map((r) => r.mpPots));
+  console.log(`${pad(name, 10)} ${pad(own.length, 8)} ${pad(num(median(own.map((r) => r.ttkNormal))), 7)} ${pad(num(median(own.map((r) => stag.hp / r.ttkNormal)), 0), 6)} ${pad(expTxt(median(own.map((r) => r.exposure))), 5)} ${pad(num(median(own.map((r) => r.takenPerS))), 8)} ${pad(survTxt(median(own.map((r) => survN(r.surviveS)))), 6)} ${pad(survTxt(median(own.map((r) => r.surviveNoPotS))), 9)} ${pad(`${lives}/${own.length}`, 11)} ${pad(`${num(mH, 0)}/${num(mM, 0)}`, 16)} [${top.spread}: ${num(top.ttkNormal)} s, die ${survTxt(top.surviveS)} s, ${livesTxt(top)}, Dews ${top.hpPots}/${top.mpPots}]`);
+}
+{
+  const w = median(vsRows.Warrior.map((r) => r.ttkNormal)), m = median(vsRows.Magician.map((r) => r.ttkNormal));
+  const ws = median(vsRows.Warrior.map((r) => survN(r.surviveS))), ms = median(vsRows.Magician.map((r) => survN(r.surviveS)));
+  const wt = median(vsRows.Warrior.map((r) => r.takenPerS)), mt = median(vsRows.Magician.map((r) => r.takenPerS));
+  console.log(`Warrior kills ${num(m / w, 2)}x as fast, takes ${num(wt / mt, 2)}x the damage per second and survives ${num(ws / ms, 2)}x as long (with Dews) as the Magician.`);
+}
+// The same best rows replayed at other exposure settings, so the knob's effect is visible without rerunning.
+console.log(`Survival with Dews at other RANGED_HIT_FRACTION settings (median 'die s' of the spreads; Warrior is melee, so it does not move):`);
+for (const name of ['Warrior', 'Magician', 'Hybrid']) {
+  const b = BUILDS.find((x) => x.name === name)!;
+  const cells = FRACTION_SWEEP.map((fr) => {
+    const ds = bests.filter((r) => r.build === name).map((r) => {
+      const p = makePlayer(b, b.variants.find((v) => v.name === r.spread)!);
+      return survN(fight(p, bkey(r), r.buffs, r.order, Infinity, incoming(p, r.buffs), { stance: b.stance, fraction: fr }).deathS);
+    });
+    return `${fr}: ${survTxt(median(ds) >= SURVIVE_CAP_S ? Infinity : median(ds))} s`;
+  });
+  console.log(`  ${pad(name, 9)} ${cells.join('   ')}`);
+}
+
+// ── 1c. what drives the Warrior ──
+{
+  const r = bests.filter((x) => x.build === 'Warrior').sort(byTtk)[0];
+  const tot = Object.values(r.dmgBy).reduce((x, y) => x + y, 0);
+  const rageTot = Object.values(r.rageBy).reduce((x, y) => x + y, 0);
+  const p = makePlayer(BUILDS[0], BUILDS[0].variants.find((v) => v.name === r.spread)!);
+  console.log(`\n=== 1c. Warrior's best rotation: damage share by source [${bkey(r)}, buffs ${r.buffs.join('+') || 'none'}, ${r.rotation}, kill ${num(r.ttkNormal)} s] ===`);
+  console.log(`${pad('source', 16)} ${pad('share', 7)} ${pad('dps', 6)} ${pad('casts', 6)} note`);
+  const parts = Object.entries(r.dmgBy).map(([id, d]) => ({ id, base: d - (r.rageBy[id] ?? 0), rage: r.rageBy[id] ?? 0 })).sort((a, z) => z.base - a.base);
+  for (const x of parts) {
+    const n = r.casts[x.id] ?? 0;
+    const note = (BURNS.includes(x.id) ? 'incl. burn ticks; ' : '') + (x.rage ? `Rage adds another ${num((x.rage / tot) * 100, 1)}% on top` : '');
+    console.log(`${pad(x.id, 16)} ${pad(num((x.base / tot) * 100, 1) + '%', 7)} ${pad(num(x.base / r.ttkNormal, 0), 6)} ${pad(n, 6)} ${note}`);
+  }
+  if (r.buffs.includes('rage')) console.log(`${pad('rage (buff)', 16)} ${pad(num((rageTot / tot) * 100, 1) + '%', 7)} ${pad(num(rageTot / r.ttkNormal, 0), 6)} ${pad('-', 6)} +${Sk.rageNumbers(p).atkPct}% of base attack on every hit; also -${Sk.rageNumbers(p).defPct}% defense`);
+  else console.log(`${pad('rage (buff)', 16)} not in this rotation's best buff set`);
+  if (r.buffs.includes('dig_in')) console.log(`${pad('dig_in (buff)', 16)} ${pad('0%', 7)} ${pad('0', 6)} ${pad('-', 6)} defensive only: +${Sk.digInNumbers(p).defPct}% defense`);
+  console.log(`Shares are of the ${num(tot, 0)} total damage dealt; skill rows exclude Rage's part, the rage row is Rage's part of every hit.`);
+}
+
+// ── 1d. rotations side by side: DPS and Dews per build ──
+{
+  // Each build at its fastest spread + buffs (from section 1); every rotation replayed there, so Warrior rotations read
+  // directly against the Magician's best.
+  const tops = BUILDS.map((b) => bests.filter((r) => r.build === b.name).sort(byTtk)[0]);
+  const mage = tops[BUILDS.findIndex((b) => b.name === 'Magician')];
+  const mageDps = dpsOf(mage);
+  console.log(`\n=== 1d. Rotations side by side: DPS and Dews used (each build at its best spread + buffs; Magician's best = ${num(mageDps, 0)} dps, ${num(mage.ttkNormal)} s) ===`);
+  for (const r0 of tops) {
+    console.log(`\n${r0.build}  [${r0.spread}, buffs ${r0.buffs.join('+') || 'none'}]`);
+    console.log(`  ${pad('rotation', 45)} ${pad('kill s', 7)} ${pad('dps', 6)} ${pad('vs Mage best', 13)} ${pad('Dews used', 15)} lives?`);
+    const same = rows.filter((r) => bkey(r) === bkey(r0) && r.buffs.join() === r0.buffs.join()).sort(byTtk);
+    for (const r of same.filter((x) => Number.isFinite(x.ttkNormal))) {
+      console.log(`  ${pad(r.rotation, 45)} ${pad(num(r.ttkNormal), 7)} ${pad(num(dpsOf(r), 0), 6)} ${pad(rel(dpsOf(r), mageDps), 13)} ${pad(dewTxt(r.hpPots, r.mpPots), 15)} ${livesTxt(r)}`);
+    }
+    // Rotations that cannot kill the Stag inside MAX_FIGHT_S on this build: one line instead of a table of dashes.
+    const none = same.filter((x) => !Number.isFinite(x.ttkNormal)).map((x) => x.rotation);
+    if (none.length) console.log(`  no kill in ${MAX_FIGHT_S} s: ${none.join(', ')}`);
+  }
+  console.log(`\n'vs Mage best' = DPS relative to the Magician's fastest scenario (+ = more DPS). Dews used = kill fight, out of ${DEWS.hp} HP + ${DEWS.mp} MP.`);
+}
 
 // ── 2. +1 point of each attribute ──
 console.log('\n=== 2. Value of +1 point (every spread at its best buffs; best rotation re-picked; mean over the build\'s spreads) ===');
-console.log(`${pad('build', 10)} ${pad('stat', 7)} ${pad('+HP', 5)} ${pad('+MP', 5)} ${pad('+DEF', 5)} ${pad('kill time', 10)} ${pad('survive (no pots)', 18)} (negative kill = faster)`);
+console.log(`${pad('build', 10)} ${pad('stat', 7)} ${pad('+HP', 5)} ${pad('+MP', 5)} ${pad('+DEF', 5)} ${pad('kill time', 10)} ${pad('survive (no Dews)', 18)} (negative kill = faster; survival is relative, so exposure cancels out)`);
 const statGain: { build: string; st: StatKey; k: number; s: number }[] = [];
 for (const b of BUILDS) {
   for (const st of ['STR', 'INT', 'SPI', 'AGI'] as const) {
@@ -375,7 +507,7 @@ for (const b of BUILDS) {
     for (const v of b.variants) {
       const r0 = best.get(`${b.name} | ${v.name}`)!;
       const p0 = makePlayer(b, v), p1 = makePlayer(b, { ...v, stats: { ...v.stats, [st]: (v.stats[st] ?? 0) + 1 } });
-      const kill = (p: PlayerData, k: string) => Math.min(...rotations.map((r) => fight(p, k, r0.buffs, r.order, stag.hp, incoming(p, r0.buffs)).ttk));
+      const kill = (p: PlayerData, k: string) => Math.min(...rotations.map((r) => fight(p, k, r0.buffs, r.order, stag.hp, incoming(p, r0.buffs), { stance: b.stance }).ttk));
       ks.push(relN(kill(p1, `+${st}|${b.name}|${v.name}`), kill(p0, `${b.name}|${v.name}`)));
       ss.push(relN(incoming(p1, r0.buffs).noPotS, incoming(p0, r0.buffs).noPotS));
       dHp.push(P.maxHp(p1) - P.maxHp(p0)); dMp.push(P.maxMp(p1) - P.maxMp(p0)); dDef.push(P.defense(p1) - P.defense(p0));
@@ -453,10 +585,12 @@ if (!flags.length) console.log('  none');
 
 // ── CSV of every scenario ──
 const q = (s: string | number) => `"${String(s).replace(/"/g, '""')}"`;
-const header = 'build,spread,kind,buffs,rotation,max_hp,max_mp,defense,hits_survived,survive_nopot_s,survive_pot_s,ttk_normal_s,ttk_half_s,death_s,lives_normal,hp_pots,mp_pots';
-const csv = [header, ...rows.map((r) => [q(r.build), q(r.spread), r.kind, r.buffs.join('+') || 'none', q(r.rotation), r.hp, r.mp, r.def, num(r.hitsSurvived, 2), num(r.surviveNoPotS, 1),
-  Number.isFinite(r.surviveS) ? num(r.surviveS, 1) : '', Number.isFinite(r.ttkNormal) ? num(r.ttkNormal, 1) : '', Number.isFinite(r.ttkHalf) ? num(r.ttkHalf, 1) : '',
-  Number.isFinite(r.deathS) ? num(r.deathS, 1) : '', r.deathS > r.ttkNormal, r.hpPots, r.mpPots].join(','))].join('\n');
+const header = 'build,spread,kind,stance,buffs,rotation,max_hp,max_mp,defense,hits_survived,exposure,taken_per_s,ttk_normal_s,dps,ttk_half_s,death_s,lives_normal,hp_dews,mp_dews,survive_dews_s,survive_hp_dews,survive_mp_dews,survive_nodew_s';
+const stanceOf = (name: string) => BUILDS.find((b) => b.name === name)!.stance;
+const csv = [header, ...rows.map((r) => [q(r.build), q(r.spread), r.kind, stanceOf(r.build), r.buffs.join('+') || 'none', q(r.rotation), r.hp, r.mp, r.def, num(r.hitsSurvived, 2),
+  num(r.exposure, 3), num(r.takenPerS, 2), Number.isFinite(r.ttkNormal) ? num(r.ttkNormal, 1) : '', Number.isFinite(dpsOf(r)) ? num(dpsOf(r), 1) : '', Number.isFinite(r.ttkHalf) ? num(r.ttkHalf, 1) : '',
+  Number.isFinite(r.deathS) ? num(r.deathS, 1) : '', r.deathS > r.ttkNormal, r.hpPots, r.mpPots,
+  Number.isFinite(r.surviveS) ? num(r.surviveS, 1) : '', r.surviveHpPots, r.surviveMpPots, Number.isFinite(r.surviveNoPotS) ? num(r.surviveNoPotS, 1) : ''].join(','))].join('\n');
 mkdirSync('balance-out', { recursive: true });
 writeFileSync(CSV_PATH, csv + '\n');
 console.log(`\nWrote ${rows.length} scenarios to ${CSV_PATH} in ${((Date.now() - T0) / 1000).toFixed(1)} s`);
