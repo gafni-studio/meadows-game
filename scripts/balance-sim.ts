@@ -24,9 +24,15 @@
  * affixes; buffs are cast at t=0 and last the whole fight (Mana Shield is still a finite layer); Thorn Volley counts all
  * 3 thorns; burns are 35% of the hit over the burn time in 0.5 s ticks, a new burn replaces the old one (applyBurn);
  * Soul Drain heals 15% / restores 6% MP of its hit (siphon); impact delays are ignored.
- * Weapons (issue #218): the weapon is per build (a variant may override it). Default = the basic tier (Wooden Sword for
- * Warrior + Hybrid, Oak Wand for the Magician); section 1e re-runs every spread with its build's `tierWeapon`. A
- * variant whose weapon it cannot equip (min stat) is an error, not a warning.
+ * Weapons (issue #220): the weapon is per build (a variant may override it). Default = the current tier (Sunstone Blade
+ * for the Warrior, Briar Staff for the Magician, Magic Sword for the Hybrid); every summary and the Warrior-vs-Magician
+ * comparison use it. The basic weapons (Wooden Sword / Oak Wand) are an optional section: BASIC_WEAPONS=1 npm run balance.
+ * A variant whose weapon it cannot equip (min stat) is an error, not a warning.
+ * Knife Warriors (issue #220): section 1g runs KNIFE_SPREADS x KNIFES (Bone Knife, Steel Dagger) next to the Sunstone
+ * Warrior on the same spreads. They stay out of the Warrior medians so the build comparison stays about the Sunstone tier.
+ * Weapon speed (issue #220, checked against WorldScene): P.attackIntervalMs = 830 ms x attackRateOf(weapon) / (1 + AGI x
+ * 0.005) sets the basic chain and Power Strike only; bolts, strikes and buffs have fixed recoveries; two-handers also run
+ * every skill cooldown x TWO_HAND_CD_MUL. The run prints this note with the real intervals.
  * Equal exposure (issue #218): every scenario also gets a survival run where all builds take every Stag swing
  * (fraction 1.0, same 50% dodge), with and without Dews, so toughness compares without the ranged discount (section 1f).
  */
@@ -81,33 +87,32 @@ const BUFF_COMBOS: string[][] = [
 ];
 
 type StatKey = 'STR' | 'INT' | 'AGI' | 'SPI';
-/** `weapon` overrides the build's weapon for this spread (issue #218: the Rusty Dagger AGI Warrior). */
+/** `weapon` overrides the build's weapon for this spread. */
 interface Variant { name: string; kind: 'all-in' | 'balanced' | 'defensive'; stats: Partial<Record<StatKey, number>>; weapon?: string }
 /**
  * `path` = the skills this build is meant to use; section 3 compares skills only within it.
- * issue #218: `weapon` = the default (basic-tier) weapon, `tierWeapon` = the higher-tier weapon section 1e compares it
- * with, `armor` = the other five slots (unchanged between the two).
+ * issue #220: `weapon` = the default (current-tier) weapon, `basicWeapon` = the basic-tier weapon of the optional
+ * BASIC_WEAPONS section, `armor` = the other five slots (unchanged between the two).
  */
-interface Build { name: string; stance: Stance; buffs: string[]; path: string[]; weapon: string; tierWeapon: string; armor: string[]; variants: Variant[] }
+interface Build { name: string; stance: Stance; buffs: string[]; path: string[]; weapon: string; basicWeapon: string; armor: string[]; variants: Variant[] }
 /** issue #216: melee = every swing, ranged = RANGED_HIT_FRACTION, mixed = per action (bolt = ranged, else melee). */
 type Stance = 'melee' | 'ranged' | 'mixed';
 // Stat points at Lv 10 = player_points_per_level x level (30). Each variant must spend them all (checked below).
 const BUILDS: Build[] = [
   { name: 'Warrior', stance: 'melee', buffs: ['rage', 'dig_in'], path: WARRIOR_SKILLS,
-    weapon: 'wooden_sword', tierWeapon: 'sunstone_blade',
+    weapon: 'sunstone_blade', basicWeapon: 'wooden_sword',
     armor: ['hide_cap', 'sunstone_vest', 'hide_pants', 'hide_gloves', 'hide_boots'],
     variants: [
       { name: 'STR 30', kind: 'all-in', stats: { STR: 30 } },
       { name: 'STR 22 / SPI 8', kind: 'balanced', stats: { STR: 22, SPI: 8 } },
       { name: 'STR 18 / AGI 12', kind: 'defensive', stats: { STR: 18, AGI: 12 } },
       { name: 'STR 15 / AGI 10 / SPI 5', kind: 'defensive', stats: { STR: 15, AGI: 10, SPI: 5 } },
-      // issue #218: AGI-heavy spreads; STR stays >= the Sunstone Blade's STR 9 so section 1e can run them too
+      // issue #218: AGI-heavy spreads; STR stays >= the Sunstone Blade's STR 9
       { name: 'STR 15 / AGI 15', kind: 'defensive', stats: { STR: 15, AGI: 15 } },
       { name: 'STR 12 / AGI 18', kind: 'defensive', stats: { STR: 12, AGI: 18 } },
-      { name: 'STR 12 / AGI 18 dagger', kind: 'defensive', stats: { STR: 12, AGI: 18 }, weapon: 'rusty_dagger' },
     ] },
   { name: 'Magician', stance: 'ranged', buffs: ['mana_shield', 'spirit_flow'], path: MAGE_SKILLS,
-    weapon: 'oak_wand', tierWeapon: 'briar_staff',
+    weapon: 'briar_staff', basicWeapon: 'oak_wand',
     armor: ['linen_cap', 'linen_vest', 'linen_pants', 'linen_gloves', 'linen_boots'],
     variants: [
       { name: 'INT 30', kind: 'all-in', stats: { INT: 30 } },
@@ -116,7 +121,7 @@ const BUILDS: Build[] = [
       { name: 'INT 15 / STR 10 / AGI 5', kind: 'defensive', stats: { INT: 15, STR: 10, AGI: 5 } },
     ] },
   { name: 'Hybrid', stance: 'mixed', buffs: ['rage', 'dig_in', 'mana_shield', 'spirit_flow'], path: ALL_SKILLS,
-    weapon: 'wooden_sword', tierWeapon: 'magic_sword',
+    weapon: 'magic_sword', basicWeapon: 'wooden_sword',
     armor: ['hide_cap', 'sunstone_vest', 'linen_pants', 'hide_gloves', 'linen_boots'],
     variants: [
       { name: 'STR 20 / INT 10', kind: 'all-in', stats: { STR: 20, INT: 10 } },
@@ -128,6 +133,15 @@ const BUILDS: Build[] = [
 ];
 /** issue #218: other Warrior blades, replayed in section 1e next to the Sunstone Blade for scale. */
 const WARRIOR_REF_WEAPONS = ['greatsword', 'staghorn_blade', 'steel_sword'];
+/** issue #220: knife Warriors (section 1g), every knife on every spread; each spread meets the knives' AGI and keeps STR. */
+const KNIFES = ['bone_knife', 'steel_dagger'];
+const KNIFE_SPREADS: Variant[] = [
+  { name: 'STR 20 / AGI 10', kind: 'balanced', stats: { STR: 20, AGI: 10 } },
+  { name: 'STR 15 / AGI 15', kind: 'defensive', stats: { STR: 15, AGI: 15 } },
+  { name: 'STR 12 / AGI 18', kind: 'defensive', stats: { STR: 12, AGI: 18 } },
+];
+/** issue #220: the basic-weapon section is optional (BASIC_WEAPONS=1 npm run balance); it never drives a summary. */
+const BASIC_WEAPONS = process.env.BASIC_WEAPONS === '1';
 // ───────────────────────────────────────────────────────────────────────────────────────
 const T0 = Date.now();
 
@@ -144,8 +158,8 @@ const Sk = await import('../src/systems/Skills');
 const C = await import('../src/systems/Combat');
 const { makeGear } = await import('../src/systems/Gear');
 const { ASSUME, HIT, HIT_MONSTER, MONSTER_FEEL, MONSTER_SCALE, SKILL_SCHOOL, AFFINITY } = await import('../src/data/assumptions');
-const { isTwoHanded, TWO_HAND_CD_MUL } = await import('../src/systems/weaponClass');
-const { nextChainStep, chainRecoveryMs } = await import('../src/systems/combatFeel');
+const { isTwoHanded, TWO_HAND_CD_MUL, attackRateOf, weaponClassOf } = await import('../src/systems/weaponClass');
+const { nextChainStep, chainRecoveryMs, COMBAT } = await import('../src/systems/combatFeel');
 type PlayerData = import('../src/systems/Player').PlayerData;
 type EquipSlot = import('../src/systems/Player').EquipSlot;
 
@@ -417,13 +431,27 @@ console.log(`            shared cooldown ${POTION_CD_MS} ms (ASSUME.potionCooldo
 console.log(`            MP Dew when MP < the next wanted skill's cost; a type stops when it runs out`);
 console.log(`  exposure  RANGED_HIT_FRACTION = ${RANGED_HIT_FRACTION}${process.env.RANGED_HIT_FRACTION ? ' (env)' : ' (default; env RANGED_HIT_FRACTION=0.5 npm run balance)'}: melee takes every Stag swing, ranged ${expTxt(RANGED_HIT_FRACTION)} of them;`);
 console.log(`            ${BUILDS.map((b) => `${b.name} ${b.stance}`).join(', ')} (mixed: after a bolt at range, after anything else in melee)`);
-console.log(`  weapons   ${BUILDS.map((b) => `${b.name} ${b.weapon}`).join(', ')} (basic tier; per-spread override shown in its name); section 1e: ${BUILDS.map((b) => `${b.name} ${b.tierWeapon}`).join(', ')}`);
+console.log(`  weapons   ${BUILDS.map((b) => `${b.name} ${b.weapon}`).join(', ')} (current tier, every summary); knife Warriors in 1g; basic weapons ${BASIC_WEAPONS ? 'in 1e' : 'off (BASIC_WEAPONS=1 npm run balance)'}`);
 console.log(`  dodge     ${DODGE_PCT}% of the Stag's landed hits are dodged; Stag swings every ${STAG_SWING_MS} ms (expected damage per swing)`);
 console.log(`  recovery  Power Strike = attack interval, bolts ${BOLT_RECOVERY_MS} ms, strikes ${STRIKE_RECOVERY_MS} ms, basics = 3-hit chain (chainRecoveryMs); buffs 0 ms`);
 console.log(`  cooldowns Sk.cooldownOf x ${TWO_HAND_CD_MUL} on a two-hander; affinity ${JSON.stringify(AFFINITY[BOSS_ID] ?? 'none')}; buffs cast at t=0, last the fight`);
 console.log(`  survival  'die s' = time to die vs a Stag that never dies, with the Dews (>${SURVIVE_CAP_S} = still alive at the cap); 'no-dew s' = same with none;`);
 console.log(`            'eq' = the same at equal exposure (every build takes every swing, fraction 1.0)`);
 console.log(`  outliers  flagged when ${OUTLIER_PCT}% or more from the peer median\n`);
+
+// ── weapon speed: which actions it sets (issue #220, checked against WorldScene) ──
+{
+  const wb = BUILDS.find((b) => b.name === 'Warrior')!;
+  const at = (w: string, agi: number) => P.attackIntervalMs(makePlayer(wb, { name: '', kind: 'all-in', stats: { STR: pts - agi, AGI: agi } }, w));
+  const ws = ['steel_dagger', 'sunstone_blade', 'briar_staff', 'greatsword'];
+  console.log('=== Weapon speed: what it affects (WorldScene.trySwing / castBolt / castStrike / useSkill) ===');
+  console.log(`  attack interval = P.attackIntervalMs = 830 ms x attackRateOf(weapon) / (1 + AGI x 0.005); rates: knife ${attackRateOf('steel_dagger')}, sword ${attackRateOf('sunstone_blade')}, wand/staff ${attackRateOf('briar_staff')}, two-hander ${attackRateOf('greatsword')}`);
+  console.log(`  ${ws.map((w) => `${w} (${weaponClassOf(w)}) ${num(at(w, 0), 0)} ms at AGI 0, ${num(at(w, 18), 0)} ms at AGI 18`).join('; ')}`);
+  console.log(`  SET by weapon speed:  basic attacks (3-hit chain: links ${COMBAT.chainLinkMs}/830 of the interval, finisher the full interval) and Power Strike (full interval, trySwing)`);
+  console.log(`  NOT set by it:        bolts ${BOLT_RECOVERY_MS} ms (Magic Bolt, Fire Bolt, Thorn Volley, Chain Spark), strikes ${STRIKE_RECOVERY_MS} ms (Earthbreaker, Flame Cleave, Root Lash, Soul Drain, Soul Crush), buffs 0 ms`);
+  console.log(`  two-handers also:     every skill cooldown x${TWO_HAND_CD_MUL} (TWO_HAND_CD_MUL, useSkill), Power Strike included; basics are always the smash clip`);
+  console.log(`  So a knife speeds up basics and Power Strike only; skill DPS from strikes and bolts does not change with the weapon class.\n`);
+}
 
 // ── 1. builds and spreads, each at its best buffs + rotation ──
 const best = new Map<string, Row>();
@@ -534,48 +562,72 @@ for (const name of ['Warrior', 'Magician', 'Hybrid']) {
   console.log(`\n'vs Mage best' = DPS relative to the Magician's fastest scenario (+ = more DPS). Dews used = kill fight, out of ${DEWS.hp} HP + ${DEWS.mp} MP.`);
 }
 
-// ── 1e. gear tier: basic weapon vs each build's current weapon (issue #218) ──
+// ── 1e. gear tier: each build's current weapon, other Warrior blades, the Greatsword check (issues #218, #220) ──
 const tierRows: Row[] = [];
+const gearTxt = (w: string) => { const g = DB.gear[w]; return `${g.weapon_damage}${g.magic_attack ? `/m${g.magic_attack}` : ''} x${g.stat_multiplier}${isTwoHanded(w) ? ' 2H' : ''}`; };
+/** The fastest buffs + rotation of each spread. */
+const fastestPerSpread = (rs: Row[]) => { const m = new Map<string, Row>(); for (const r of [...rs].sort(byTtk)) if (!m.has(r.spread)) m.set(r.spread, r); return [...m.values()]; };
 {
-  const gearTxt = (w: string) => { const g = DB.gear[w]; return `${g.weapon_damage}${g.magic_attack ? `/m${g.magic_attack}` : ''} x${g.stat_multiplier}${isTwoHanded(w) ? ' 2H' : ''}`; };
-  const fastestPerSpread = (rs: Row[]) => { const m = new Map<string, Row>(); for (const r of [...rs].sort(byTtk)) if (!m.has(r.spread)) m.set(r.spread, r); return [...m.values()]; };
-  console.log(`\n=== 1e. Gear tier: basic weapon vs current weapon (same spreads and armor; each spread at its fastest buffs + rotation per weapon) ===`);
-  console.log(`${pad('build', 9)} ${pad('weapon', 21)} ${pad('dmg', 12)} ${pad('kill s', 7)} ${pad('dps', 6)} ${pad('vs basic', 9)} ${pad('Dews used', 15)} ${pad('lives?', 9)} ${pad('die s', 6)} ${pad('no-dew s', 9)} ${pad('eq die s', 9)} ${pad('eq no-dew', 10)} ${pad('med kill', 9)} best spread, buffs, rotation ('med kill' = median over the spreads without a weapon override)`);
+  console.log(`\n=== 1e. Gear tier: current weapons and other Warrior blades (same spreads and armor; each spread at its fastest buffs + rotation per weapon) ===`);
+  console.log(`${pad('build', 9)} ${pad('weapon', 21)} ${pad('dmg', 12)} ${pad('int ms', 7)} ${pad('kill s', 7)} ${pad('dps', 6)} ${pad('vs current', 11)} ${pad('Dews used', 15)} ${pad('lives?', 9)} ${pad('die s', 6)} ${pad('no-dew s', 9)} ${pad('eq die s', 9)} ${pad('eq no-dew', 10)} ${pad('med kill', 9)} best spread, buffs, rotation ('int ms' = attack interval at that spread; 'med kill' = median over the spreads)`);
   const tops: Record<string, Record<string, Row>> = {};
+  const perW: Record<string, Row[]> = {};
   for (const b of BUILDS) {
     const vs = b.variants.filter((v) => !v.weapon);
-    const weapons = [b.weapon, b.tierWeapon, ...(b.name === 'Warrior' ? WARRIOR_REF_WEAPONS : [])];
+    const weapons = [b.weapon, ...(b.name === 'Warrior' ? WARRIOR_REF_WEAPONS : []), ...(BASIC_WEAPONS ? [b.basicWeapon] : [])];
     tops[b.name] = {};
-    let basicDps = NaN;
+    let curDps = NaN;
     for (const w of weapons) {
       let rs: Row[];
       if (w === b.weapon) rs = rows.filter((r) => r.build === b.name && r.weapon === w && vs.some((v) => v.name === r.spread));
       else { rs = vs.flatMap((v) => runSpread(b, v, w)); tierRows.push(...rs); }
       const per = fastestPerSpread(rs);
+      perW[`${b.name}|${w}`] = per;
       const top = [...per].sort(byTtk)[0];
       tops[b.name][w] = top;
-      if (w === b.weapon) basicDps = dpsOf(top);
-      const ref = WARRIOR_REF_WEAPONS.includes(w) ? ' (ref)' : '';
-      console.log(`${pad(b.name, 9)} ${pad(w + ref, 21)} ${pad(gearTxt(w), 12)} ${pad(num(top.ttkNormal), 7)} ${pad(num(dpsOf(top), 0), 6)} ${pad(w === b.weapon ? '-' : rel(dpsOf(top), basicDps), 9)} ${pad(dewTxt(top.hpPots, top.mpPots), 15)} ${pad(livesTxt(top), 9)} ${pad(survTxt(top.surviveS), 6)} ${pad(survTxt(top.surviveNoPotS), 9)} ${pad(survTxt(top.surviveEqS), 9)} ${pad(survTxt(top.surviveEqNoPotS), 10)} ${pad(num(median(per.map((r) => r.ttkNormal))), 9)} ${top.spread}, ${top.buffs.join('+') || 'none'}, ${top.rotation}`);
+      if (w === b.weapon) curDps = dpsOf(top);
+      const tag = WARRIOR_REF_WEAPONS.includes(w) ? ' (ref)' : w === b.basicWeapon ? ' (basic)' : '';
+      const iv = P.attackIntervalMs(makePlayer(b, vs.find((v) => v.name === top.spread)!, w));
+      console.log(`${pad(b.name, 9)} ${pad(w + tag, 21)} ${pad(gearTxt(w), 12)} ${pad(num(iv, 0), 7)} ${pad(num(top.ttkNormal), 7)} ${pad(num(dpsOf(top), 0), 6)} ${pad(w === b.weapon ? '-' : rel(dpsOf(top), curDps), 11)} ${pad(dewTxt(top.hpPots, top.mpPots), 15)} ${pad(livesTxt(top), 9)} ${pad(survTxt(top.surviveS), 6)} ${pad(survTxt(top.surviveNoPotS), 9)} ${pad(survTxt(top.surviveEqS), 9)} ${pad(survTxt(top.surviveEqNoPotS), 10)} ${pad(num(median(per.map((r) => r.ttkNormal))), 9)} ${top.spread}, ${top.buffs.join('+') || 'none'}, ${top.rotation}`);
     }
   }
-  // Is the Sunstone Blade (one-handed) out of line with the other blades?
   const W = tops.Warrior, M = tops.Magician;
   const sun = dpsOf(W.sunstone_blade);
-  console.log(`\nSunstone Blade (1H) ${num(sun, 0)} dps vs ${WARRIOR_REF_WEAPONS.map((w) => `${w}${isTwoHanded(w) ? ' (2H)' : ''} ${num(dpsOf(W[w]), 0)} (Sunstone ${rel(sun, dpsOf(W[w]))})`).join(', ')}; Wooden Sword ${num(dpsOf(W.wooden_sword), 0)}.`);
-  for (const w of WARRIOR_REF_WEAPONS) if (isTwoHanded(w) && sun >= dpsOf(W[w])) flag(`gear    Warrior: one-handed sunstone_blade (${num(sun, 0)} dps) matches or beats two-handed ${w} (${num(dpsOf(W[w]), 0)} dps)`);
-  // How much of the Warrior's lead over the Magician the blade buys (best spread of each, DPS).
-  const wT = dpsOf(W.sunstone_blade), wB = dpsOf(W.wooden_sword), mT = dpsOf(M.briar_staff), mB = dpsOf(M.oak_wand);
-  const lead = wT - mT, blade = wT - wB;
-  console.log(`Warrior lead over the Magician (best spreads, DPS):`);
-  console.log(`  current weapons  Warrior + Sunstone ${num(wT, 0)} vs Magician + Briar Staff ${num(mT, 0)}: lead ${num(lead, 0)} dps (${rel(wT, mT)})`);
-  console.log(`  blade's part     Sunstone vs Wooden Sword adds ${num(blade, 0)} dps = ${num((blade / lead) * 100, 0)}% of that lead; Warrior + Wooden Sword vs Magician + Briar Staff: ${rel(wB, mT)}`);
-  console.log(`  basic weapons    Warrior + Wooden Sword ${num(wB, 0)} vs Magician + Oak Wand ${num(mB, 0)}: lead ${num(wB - mB, 0)} dps (${rel(wB, mB)})`);
+  console.log(`\nSunstone Blade (1H) ${num(sun, 0)} dps vs ${WARRIOR_REF_WEAPONS.map((w) => `${w}${isTwoHanded(w) ? ' (2H)' : ''} ${num(dpsOf(W[w]), 0)} (Sunstone ${rel(sun, dpsOf(W[w]))})`).join(', ')}.`);
+
+  // Greatsword check (issue #220): 24 dmg two-hander vs the 23 dmg one-handed Sunstone, same spread, same buffs.
+  {
+    const gs = 'greatsword', sb = 'sunstone_blade';
+    const gsPer = perW[`Warrior|${gs}`], sbPer = perW[`Warrior|${sb}`];
+    const sp = (rs: Row[], name: string) => rs.find((r) => r.spread === name)!;
+    console.log(`\nGreatsword check: ${gs} (${gearTxt(gs)}, swing x${attackRateOf(gs)}, cooldowns x${TWO_HAND_CD_MUL}) vs ${sb} (${gearTxt(sb)}, swing x${attackRateOf(sb)}), per Warrior spread`);
+    console.log(`  ${pad('spread', 26)} ${pad('ATK GS/SB', 10)} ${pad('basic only dps', 15)} ${pad('spam PS dps', 13)} ${pad('best dps', 13)} ${pad('GS vs SB (best)', 16)} Dews used GS / SB`);
+    const deltas: number[] = [];
+    for (const r of sbPer) {
+      const v = BUILDS[0].variants.find((x) => x.name === r.spread)!;
+      const g = sp(gsPer, r.spread);
+      const rot = (w: string, rot: string) => dpsOf([...rows, ...tierRows].find((x) => x.build === 'Warrior' && x.spread === r.spread && x.weapon === w && x.rotation === rot && x.buffs.join() === r.buffs.join())!);
+      const atk = (w: string) => P.attack(makePlayer(BUILDS[0], v, w));
+      deltas.push(relN(dpsOf(g), dpsOf(r)));
+      console.log(`  ${pad(r.spread, 26)} ${pad(`${atk(gs)}/${atk(sb)}`, 10)} ${pad(`${num(rot(gs, 'basic only'), 0)} / ${num(rot(sb, 'basic only'), 0)}`, 15)} ${pad(`${num(rot(gs, 'spam power_strike'), 0)} / ${num(rot(sb, 'spam power_strike'), 0)}`, 13)} ${pad(`${num(dpsOf(g), 0)} / ${num(dpsOf(r), 0)}`, 13)} ${pad(rel(dpsOf(g), dpsOf(r)), 16)} ${dewTxt(g.hpPots, g.mpPots)} / ${dewTxt(r.hpPots, r.mpPots)}`);
+    }
+    const md = median(deltas);
+    const verdict = md < -5 ? 'UNDERPOWERED' : md < 5 ? 'no better (a two-hander that only matches a one-hander)' : 'fine (ahead of the one-hander)';
+    console.log(`  Verdict: the two-handed Greatsword is ${verdict}: median ${md >= 0 ? '+' : ''}${num(md, 1)}% DPS vs the one-handed Sunstone Blade. Its +1 weapon damage cannot pay for x${attackRateOf(gs)} swing time and x${TWO_HAND_CD_MUL} cooldowns.`);
+    if (md < 5) flag(`gear    Warrior: two-handed ${gs} (24) is ${md < -5 ? 'underpowered' : 'no better'} next to one-handed ${sb} (23): median ${num(md, 1)}% DPS over the spreads`);
+  }
+  for (const w of WARRIOR_REF_WEAPONS) if (w !== 'greatsword' && isTwoHanded(w) && sun >= dpsOf(W[w])) flag(`gear    Warrior: one-handed sunstone_blade (${num(sun, 0)} dps) matches or beats two-handed ${w} (${num(dpsOf(W[w]), 0)} dps)`);
+  const wT = dpsOf(W.sunstone_blade), mT = dpsOf(M.briar_staff);
+  console.log(`\nWarrior lead over the Magician (best spreads, current weapons): Sunstone ${num(wT, 0)} vs Briar Staff ${num(mT, 0)} dps, lead ${num(wT - mT, 0)} dps (${rel(wT, mT)})`);
+  if (BASIC_WEAPONS) {
+    const wB = dpsOf(W.wooden_sword), mB = dpsOf(M.oak_wand);
+    console.log(`  (optional) basic weapons: Warrior + Wooden Sword ${num(wB, 0)} vs Magician + Oak Wand ${num(mB, 0)}: lead ${num(wB - mB, 0)} dps (${rel(wB, mB)}); the Sunstone adds ${num(wT - wB, 0)} dps over the Wooden Sword`);
+  }
 }
 
 // ── 1f. equal exposure: every build takes every Stag swing (issue #218) ──
 {
-  console.log(`\n=== 1f. Survival at equal exposure (fraction 1.0 for every build, ${DODGE_PCT}% dodge; basic weapons; each spread at its fastest buffs + rotation) ===`);
+  console.log(`\n=== 1f. Survival at equal exposure (fraction 1.0 for every build, ${DODGE_PCT}% dodge; current weapons; each spread at its fastest buffs + rotation) ===`);
   console.log(`${pad('build | spread', 42)} ${pad('dps', 5)} ${pad('Dews used', 15)} ${pad('expo', 5)} ${pad('die s', 6)} ${pad('no-dew s', 9)} ${pad('eq die s', 9)} ${pad('eq no-dew', 10)} ${pad('HP', 4)} ${pad('DEF', 4)} toughest buffs at eq (same rotation): die / no-dew`);
   console.log(`${pad('', 42)} ${pad('', 5)} ${pad('(kill fight)', 15)} ${pad('(normal exposure)', 21)} ${pad('(every swing)', 20)}`);
   for (const r of bests) {
@@ -588,6 +640,35 @@ const tierRows: Row[] = [];
   console.log(`Per build (median of its spreads): ${eq.map((x) => `${x.b.name} eq die ${survTxt(x.d >= SURVIVE_CAP_S ? Infinity : x.d)} s / no-dew ${num(x.n, 0)} s at ${num(x.dps, 0)} dps`).join('; ')}`);
   const w = eq.find((x) => x.b.name === 'Warrior')!, m = eq.find((x) => x.b.name === 'Magician')!;
   console.log(`At equal exposure the Warrior survives ${num(w.n / m.n, 2)}x as long as the Magician without Dews (${num(w.d / m.d, 2)}x with Dews) and deals ${num(w.dps / m.dps, 2)}x the DPS.`);
+}
+
+// ── 1g. knife Warriors vs the Sunstone Warrior (issue #220) ──
+{
+  const wb = BUILDS.find((b) => b.name === 'Warrior')!;
+  const sunBest = bests.filter((r) => r.build === 'Warrior').sort(byTtk)[0];
+  console.log(`\n=== 1g. Knife Warriors vs the Sunstone Warrior (same armor; each row at its fastest buffs + rotation; Sunstone Warrior best = ${num(dpsOf(sunBest), 0)} dps, ${sunBest.spread}) ===`);
+  console.log(`${pad('spread', 17)} ${pad('weapon', 15)} ${pad('dmg', 9)} ${pad('ATK', 4)} ${pad('int ms', 7)} ${pad('kill s', 7)} ${pad('dps', 5)} ${pad('vs SB same', 11)} ${pad('vs SB best', 11)} ${pad('Dews used', 15)} ${pad('lives?', 9)} ${pad('die s', 6)} ${pad('no-dew s', 9)} ${pad('eq die s', 9)} ${pad('eq no-dew', 10)} buffs, rotation`);
+  const knifeTops: Row[] = [];
+  for (const v of KNIFE_SPREADS) {
+    const spent = Object.values(v.stats).reduce((a, n) => a + (n ?? 0), 0);
+    if (spent !== pts) throw new Error(`Warrior / ${v.name} (knife) spends ${spent} points, expected ${pts}`);
+    let sbRows = rows.filter((r) => r.build === 'Warrior' && r.spread === v.name && r.weapon === wb.weapon);
+    if (!sbRows.length) { sbRows = runSpread(wb, v, wb.weapon); tierRows.push(...sbRows); }
+    const sb = [...sbRows].sort(byTtk)[0];
+    for (const w of [wb.weapon, ...KNIFES]) {
+      let top = sb;
+      if (w !== wb.weapon) { const rs = runSpread(wb, v, w); tierRows.push(...rs); top = [...rs].sort(byTtk)[0]; knifeTops.push(top); }
+      const p = makePlayer(wb, v, w);
+      console.log(`${pad(v.name, 17)} ${pad(w, 15)} ${pad(gearTxt(w), 9)} ${pad(P.attack(p), 4)} ${pad(num(P.attackIntervalMs(p), 0), 7)} ${pad(num(top.ttkNormal), 7)} ${pad(num(dpsOf(top), 0), 5)} ${pad(w === wb.weapon ? '-' : rel(dpsOf(top), dpsOf(sb)), 11)} ${pad(rel(dpsOf(top), dpsOf(sunBest)), 11)} ${pad(dewTxt(top.hpPots, top.mpPots), 15)} ${pad(livesTxt(top), 9)} ${pad(survTxt(top.surviveS), 6)} ${pad(survTxt(top.surviveNoPotS), 9)} ${pad(survTxt(top.surviveEqS), 9)} ${pad(survTxt(top.surviveEqNoPotS), 10)} ${top.buffs.join('+') || 'none'}, ${top.rotation}`);
+    }
+  }
+  for (const k of KNIFES) {
+    const own = knifeTops.filter((r) => r.weapon === k), top = [...own].sort(byTtk)[0];
+    const d = relN(dpsOf(top), dpsOf(sunBest));
+    console.log(`${k}: best ${num(dpsOf(top), 0)} dps (${top.spread}) = ${rel(dpsOf(top), dpsOf(sunBest))} vs the best Sunstone Warrior; median eq no-dew ${num(median(own.map((r) => survN(r.surviveEqNoPotS))), 0)} s vs Sunstone ${num(median(bests.filter((r) => r.build === 'Warrior').map((r) => survN(r.surviveEqNoPotS))), 0)} s`);
+    if (d >= OUTLIER_PCT) flag(`gear    Warrior: ${k} (${top.spread}) out-damages the Sunstone Blade by ${num(d, 1)}%`);
+  }
+  console.log(`'vs SB same' = DPS vs the Sunstone Blade on the same spread; 'vs SB best' = vs the fastest Sunstone Warrior spread. Knives use the Warrior's skills; AGI shortens the swing and adds evasion.`);
 }
 
 // ── 2. +1 point of each attribute ──
@@ -681,7 +762,7 @@ if (!flags.length) console.log('  none');
 const q = (s: string | number) => `"${String(s).replace(/"/g, '""')}"`;
 const header = 'build,spread,kind,stance,weapon,buffs,rotation,max_hp,max_mp,defense,hits_survived,exposure,taken_per_s,ttk_normal_s,dps,ttk_half_s,death_s,lives_normal,hp_dews,mp_dews,survive_dews_s,survive_hp_dews,survive_mp_dews,survive_nodew_s,survive_eq_dews_s,survive_eq_nodew_s';
 const stanceOf = (name: string) => BUILDS.find((b) => b.name === name)!.stance;
-const allRows = [...rows, ...tierRows]; // issue #218: section 1e's tier-weapon runs too (see the weapon column)
+const allRows = [...rows, ...tierRows]; // sections 1e (other blades, basic weapons) and 1g (knives) too: see the weapon column
 const fin = (x: number) => (Number.isFinite(x) ? num(x, 1) : '');
 const csv = [header, ...allRows.map((r) => [q(r.build), q(r.spread), r.kind, stanceOf(r.build), r.weapon, r.buffs.join('+') || 'none', q(r.rotation), r.hp, r.mp, r.def, num(r.hitsSurvived, 2),
   num(r.exposure, 3), num(r.takenPerS, 2), Number.isFinite(r.ttkNormal) ? num(r.ttkNormal, 1) : '', Number.isFinite(dpsOf(r)) ? num(dpsOf(r), 1) : '', Number.isFinite(r.ttkHalf) ? num(r.ttkHalf, 1) : '',
