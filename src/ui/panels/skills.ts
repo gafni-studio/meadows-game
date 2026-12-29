@@ -64,25 +64,30 @@ export function renderSkills(hud: Hud) {
     const nodes: string[] = [];
     let maxC = 0, maxR = 0;
     const mid = (c: number, r: number) => ({ rx: px(c) + NW, lx: px(c), y: py(r) + NH / 2 });
+    /** A connector from node a to node b: side to side across columns; v0.5.89: bottom to top within one column (Chain Spark -> Elementalist). */
+    const link = (ac: number, ar: number, bc: number, br: number, cls: string) => {
+      if (ac === bc) {
+        const x = px(ac) + NW / 2, y0 = ar < br ? py(ar) + NH : py(ar), y1 = ar < br ? py(br) : py(br) + NH;
+        return `<path class="${cls}" d="M ${x} ${y0} L ${x} ${y1}"/>`;
+      }
+      const a = mid(ac, ar), b = mid(bc, br), cx = (a.rx + b.lx) / 2;
+      return `<path class="${cls}" d="M ${a.rx} ${a.y} C ${cx} ${a.y}, ${cx} ${b.y}, ${b.lx} ${b.y}"/>`;
+    };
     for (const sk of Sk.pathSkills(path.id)) {
       const pos = layout.nodes[sk.id];
       if (!pos) continue;
       maxC = Math.max(maxC, pos.c); maxR = Math.max(maxR, pos.r);
       const prev = Sk.prevOf(sk);
       if (prev && layout.nodes[prev.id]) {
-        const a = mid(layout.nodes[prev.id].c, layout.nodes[prev.id].r), b = mid(pos.c, pos.r);
-        const lit = Sk.known(p, prev.id);
-        const cx = (a.rx + b.lx) / 2;
-        lines.push(`<path class="ln fam-${sk.branch}${lit ? ' lit' : ''}" d="M ${a.rx} ${a.y} C ${cx} ${a.y}, ${cx} ${b.y}, ${b.lx} ${b.y}"/>`);
+        const from = layout.nodes[prev.id];
+        lines.push(link(from.c, from.r, pos.c, pos.r, `ln fam-${sk.branch}${Sk.known(p, prev.id) ? ' lit' : ''}`));
       }
     }
     for (const f of layout.future) {
       const from = layout.nodes[f.from];
       if (!from) continue;
-      const a = mid(from.c, from.r), b = mid(f.c, f.r);
-      const cx = (a.rx + b.lx) / 2;
       maxC = Math.max(maxC, f.c); maxR = Math.max(maxR, f.r);
-      lines.push(`<path class="ln future fam-${f.family}" d="M ${a.rx} ${a.y} C ${cx} ${a.y}, ${cx} ${b.y}, ${b.lx} ${b.y}"/>`);
+      lines.push(link(from.c, from.r, f.c, f.r, `ln future fam-${f.family}`));
       nodes.push(`<div class="pnode future fam-${f.family}" style="left:${px(f.c)}px;top:${py(f.r)}px"><span class="pn-q">?</span><span class="pn-name">${esc(f.label)}</span></div>`);
     }
     for (const sk of Sk.pathSkills(path.id)) {

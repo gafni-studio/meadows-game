@@ -247,6 +247,7 @@ describe('v0.5.49 Bone, recipes, tree', () => {
     const Sk = await import('../src/systems/Skills');
     expect(DB.skills.chain_spark.prev_skill_id).toBe('fire_bolt');
     expect(DB.skills.root_lash.prev_skill_id).toBe('thorn_volley');
+    expect(DB.skills.elementalist.prev_skill_id).toBe('chain_spark'); // v0.5.89: Fire Bolt -> Chain Spark -> Elementalist
     const n = Sk.TREE_LAYOUT.magician.nodes;
     expect(n.chain_spark.r).toBe(n.fire_bolt.r);
     expect(n.root_lash.r).toBe(n.thorn_volley.r);

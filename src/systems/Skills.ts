@@ -354,11 +354,11 @@ export const TREE_LAYOUT: Record<string, { nodes: Record<string, TreeNodePos>; f
       chain_spark: { c: 3, r: 0 },
       // v0.5.39: Root Lash and Spirit Flow moved to the Magician
       spirit_flow: { c: 2, r: 1 }, root_lash: { c: 3, r: 2 },
-      // v0.5.84: Elementalist follows Fire Bolt, in the free middle slot of the fourth column
+      // v0.5.84: Elementalist in the free middle slot of the fourth column; v0.5.89: it follows Chain Spark, straight below it
       elementalist: { c: 3, r: 1 },
     },
     future: [
-      { c: 4, r: 0, from: 'chain_spark', label: 'later', family: 'elemental' },
+      { c: 4, r: 1, from: 'elementalist', label: 'later', family: 'elemental' }, // v0.5.89: after Elementalist, the end of the elemental chain
       { c: 4, r: 2, from: 'root_lash', label: 'later', family: 'spiritual' },
     ],
   },
