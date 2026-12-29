@@ -1,6 +1,6 @@
 {
   "tab": "quest_dialogue",
-  "note": "NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.  v0.5.43: pages for Silk in the Veil, The Cold Shrine, Carry the Warning East and the four Solhaven side quests.  v0.5.76: no key prompts in dialogue (Cold Shrine altar pages, Hunter Path turn-in); pages stay story-only.",
+  "note": "v0.5.78: The Cold Altar pages carry the Alder Chapel lore (woodcutters, ring and wax, wisp candles, warm floor, records that never name the guardian). NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.  v0.5.43: pages for Silk in the Veil, The Cold Shrine, Carry the Warning East and the four Solhaven side quests.  v0.5.76: no key prompts in dialogue (Cold Shrine altar pages, Hunter Path turn-in); pages stay story-only.",
   "columns": [
     "key",
     "lines"
@@ -527,7 +527,7 @@
       "key": "ql_shrine_hunt:2:done",
       "lines": [
         "The shrine is quiet again. Thank you.",
-        "Take this, and sit by the fire a while."
+        "Take this, and light a candle for the road before you go."
       ]
     },
     {
@@ -753,47 +753,49 @@
     {
       "key": "ql_cold_shrine:1:ok",
       "lines": [
-        "You came in from the Veil Glade. Good. The path is yours to walk.",
-        "The Forest Shrine, east of here, once kept Whisperwood’s fog warm and gentle.",
-        "Its altar has gone cold. Frost Moths drift out of the trees to it, restless, as if they were lost.",
-        "Go and kneel at the mossy altar. Look closely. Then come back and tell me what you see."
+        "You came in from the Veil Glade. Good. Most who find this chapel were lost first.",
+        "In my grandmother’s time, the woodcutters came in out of the mist and warmed their hands here, before the long walk home.",
+        "The warmth was never ours. It came from the Forest Shrine, east of here. Its altar kept Whisperwood’s fog warm and gentle.",
+        "That altar has gone cold. Frost Moths drift out of the trees to it, restless, as if they were lost.",
+        "Go and look at it for me. Kneel by the mossy stone, then come back and tell me what the cold is hiding."
       ]
     },
     {
       "key": "ql_cold_shrine:2:wait",
       "lines": [
-        "The altar, in the Forest Shrine. Kneel beside it and look closely.",
-        "I need to know what the cold is hiding."
+        "The altar waits in the Forest Shrine, past the east path.",
+        "Look closely at the stone. I need to know what the cold is hiding."
       ]
     },
     {
       "key": "ql_cold_shrine:3:ok",
       "lines": [
         "A ward stone, cracked by frost, tucked in the roots. I feared as much.",
-        "It can be mended. Wax to seal the crack, and a flame to wake the old roots.",
-        "Bring me three Shrine Wax Seals. The Frost Moths carry them out of the cold, in the Forest Shrine.",
-        "And one Prayer Candle. The Shrine Wisps in the Veil Glade burn them down to stubs.",
-        "Then light the altar yourself. Go carefully."
+        "Every autumn, this chapel pressed its ring into warm wax, and the wax went east to mend the old stones.",
+        "The last of those seals are out there still. The Frost Moths carry them out of the cold. Bring me three Shrine Wax Seals.",
+        "And one Prayer Candle. The wisps of the Veil Glade still carry travelers’ candles. Folks say they show lost people the way back.",
+        "With wax to seal the crack and a flame to wake the roots, you can light the altar yourself. Go carefully."
       ]
     },
     {
       "key": "ql_cold_shrine:4:wait",
       "lines": [
-        "Three Shrine Wax Seals from the Frost Moths. One Prayer Candle from the Shrine Wisps.",
-        "Gather them, then take them to the altar. Do not bring them to me first."
+        "Three Shrine Wax Seals from the Frost Moths, and one Prayer Candle from the wisps of the Veil Glade.",
+        "Carry them straight to the altar. It is the stone that needs them, not me."
       ]
     },
     {
       "key": "ql_cold_shrine:5:wait",
       "lines": [
-        "You have what the altar needs. Go to the Forest Shrine and light it.",
-        "Kneel at the altar and set the flame to its roots."
+        "You have what the altar needs. I can smell the wax on you.",
+        "When it burned, its roots carried warmth all the way under this floor. The flagstones by the door were never cold.",
+        "Go and light it. I will listen for the bell."
       ]
     },
     {
       "key": "ql_cold_shrine:6:wait",
       "lines": [
-        "The wraiths are not done. Whatever came, it came for the altar. Finish them."
+        "The wraiths are not done. Whatever came, it came for the altar. Finish them, and come back to me."
       ]
     },
     {
@@ -801,9 +803,9 @@
       "lines": [
         "The altar flared? And then the wraiths?",
         "It named the Hollow Stag as its guardian. Of course. Then the ward was never only cracked.",
-        "I should not have asked you to light it. It has drawn something darker to the shrine, and I cannot hold it alone.",
-        "Elder Orion in Solhaven will know what this is. Go east, through the Dirt Cave, once the gate lets you through.",
-        "Thank you. I am sorry. Take this, and go carefully."
+        "Our old records never name the guardian. Not once, in all the years my family kept them. I always wondered at that silence.",
+        "Elder Orion keeps copies of them in Solhaven. If anyone can read what we missed, it is him. Go east, through the Dirt Cave, once the gate lets you through.",
+        "I should not have asked you to light it. Thank you. I am sorry. Take this, and go carefully."
       ]
     },
     {

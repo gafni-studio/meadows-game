@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.78
+- Alder Chapel (issue #203): Shrine Camp shows as the Alder Chapel (id `shrine_camp` kept). Chapel, lantern post, votive shelf, flagstones and offering table replace the tent and campfire, with flickering candles and a swaying bell. The art loads only in this area. Redrawn Shrine Keeper rig and portraits; she stands by the chapel door facing west. The Cold Altar pages tell the chapel's lore with no key prompts. Lore docs added. See docs/v0.5.78.md.
+
 ## v0.5.77
 - Lag root causes (issue #199): adaptive back buffer (shown size, max 1080p, 720p embedded; no depth/stencil), trimmed hill backdrops, lighter Veil Glade wash/motes, linear depth sort, shared mob-name textures, no hidden TileSprite colliders, lighter impact FX, idle-time saves, HUD on the game loop with contained bars and no drop-shadow filters. See docs/v0.5.77.md.
 
