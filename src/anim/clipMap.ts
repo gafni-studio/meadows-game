@@ -66,6 +66,7 @@ export const NPC_RIGS: Record<string, { clips: ClipSet; height: number }> = {
   bramble: { clips: NPC, height: 150 }, // v0.5.34: the camp trader, rigged (was a static sprite)
   // v0.5.37: the Shrine Keeper is rigged too (no static NPC sprites remain), plus Solhaven's four
   shrine_keeper: { clips: NPC, height: 150 }, orion: { clips: NPC, height: 150 }, torin: { clips: NPC, height: 150 },
+  // v0.5.80: Solhaven's four are chibi cutout rigs now (head/arm bones, head_blink + head_talk); same ids, clips and height
   lyra: { clips: NPC, height: 150 }, kestrel: { clips: NPC, height: 150 },
 };
 

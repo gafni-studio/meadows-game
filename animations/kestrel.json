@@ -6,60 +6,45 @@
    "loop": true,
    "keys": [
     {
-     "ms": 1800,
-     "ease": "hold",
-     "pose": {
-      "a": {},
-      "x": {
-       "body": [
-        0,
-        0
-       ]
-      }
-     }
-    },
-    {
-     "ms": 150,
-     "ease": "hold",
-     "pose": {
-      "a": {},
-      "x": {
-       "body": [
-        0,
-        0
-       ]
-      },
-      "swap": {
-       "body": "body_blink"
-      }
-     }
-    },
-    {
      "ms": 1500,
-     "ease": "hold",
+     "ease": "smooth",
      "pose": {
-      "a": {},
-      "x": {
-       "body": [
-        0,
-        0
-       ]
+      "a": {}
+     }
+    },
+    {
+     "ms": 1100,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "head": 2,
+       "shoulder_n": -2,
+       "shoulder_f": -2
       }
      }
     },
     {
-     "ms": 1400,
+     "ms": 130,
      "ease": "hold",
      "pose": {
-      "a": {},
-      "x": {
-       "body": [
-        0,
-        0
-       ]
+      "a": {
+       "head": 2,
+       "shoulder_n": -2,
+       "shoulder_f": -2
       },
       "swap": {
-       "body": "body_hips"
+       "head": "head_blink"
+      }
+     }
+    },
+    {
+     "ms": 1200,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "head": 2,
+       "shoulder_n": -2,
+       "shoulder_f": -2
       }
      }
     }
@@ -69,89 +54,51 @@
    "loop": true,
    "keys": [
     {
-     "ms": 650,
-     "ease": "hold",
+     "ms": 260,
+     "ease": "smooth",
      "pose": {
-      "a": {},
-      "x": {
-       "body": [
-        0,
-        0
-       ]
+      "a": {}
+     }
+    },
+    {
+     "ms": 280,
+     "ease": "smooth",
+     "pose": {
+      "a": {
+       "head": -4
       },
       "swap": {
-       "body": "body_talk"
+       "head": "head_talk"
       }
      }
     },
     {
-     "ms": 350,
-     "ease": "hold",
+     "ms": 260,
+     "ease": "smooth",
      "pose": {
-      "a": {},
-      "x": {
-       "body": [
-        0,
-        0
-       ]
+      "a": {
+       "head": 2
       }
      }
     },
     {
-     "ms": 650,
-     "ease": "hold",
+     "ms": 280,
+     "ease": "smooth",
      "pose": {
-      "a": {},
-      "x": {
-       "body": [
-        0,
-        0
-       ]
+      "a": {
+       "head": -2
       },
       "swap": {
-       "body": "body_wave"
+       "head": "head_talk"
       }
      }
     },
     {
-     "ms": 400,
-     "ease": "hold",
+     "ms": 320,
+     "ease": "smooth",
      "pose": {
-      "a": {},
-      "x": {
-       "body": [
-        0,
-        0
-       ]
-      }
-     }
-    },
-    {
-     "ms": 750,
-     "ease": "hold",
-     "pose": {
-      "a": {},
-      "x": {
-       "body": [
-        0,
-        0
-       ]
-      },
-      "swap": {
-       "body": "body_think"
-      }
-     }
-    },
-    {
-     "ms": 350,
-     "ease": "hold",
-     "pose": {
-      "a": {},
-      "x": {
-       "body": [
-        0,
-        0
-       ]
+      "a": {
+       "head": 3
       }
      }
     }
