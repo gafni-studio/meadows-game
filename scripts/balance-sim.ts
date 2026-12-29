@@ -12,7 +12,7 @@
  * Scenario = build x attribute spread x buff combo x rotation. Add rows to the config arrays below to extend.
  * Timing follows WorldScene (issue #212): one shared action recovery (`swingReadyAt`): Power Strike = full attack
  * interval (`trySwing`), bolts 300 ms (`castBolt`), strikes 250 ms (`castStrike`), basics = the 3-hit chain recovery
- * (`chainRecoveryMs`); skill cooldowns = `Sk.cooldownOf` x `TWO_HAND_CD_MUL`; buffs set no recovery.
+ * (`chainRecoveryMs`); skill cooldowns = `Sk.cooldownFor` (x `TWO_HAND_CD_MUL`, Light Footed); buffs set no recovery.
  * Potions (issue #216): every fight gets DEWS.hp Meadow Dews + DEWS.mp Clear Dews, real values from `consumableEffect`
  * (data/items.json), shared `ASSUME.potionCooldownMs`, no action cost. HP Dew when the heal fits without waste and HP is
  * at or under half; MP Dew when MP is short of the next wanted skill. A type stops once it runs out.
@@ -20,8 +20,7 @@
  * Warrior = melee, Magician = ranged, Hybrid = by its last action: a bolt puts it at range, anything else (basics,
  * Power Strike, strikes such as Earthbreaker / Root Lash) puts it in melee, so its exposure is its ranged-action share.
  * Simplifications: the Stag trades blows in melee at one swing per STAG_SWING_MS and never leaves reach; incoming
- * damage is the expected value per swing (hit chance x (1 - dodge) x avg hit); no stagger, knockback, passives or gear
- * affixes; buffs are cast at t=0 and last the whole fight (Mana Shield is still a finite layer); Thorn Volley counts all
+ * damage is the expected value per swing (hit chance x (1 - dodge) x avg hit); no stagger, knockback or gear affixes; buffs are cast at t=0 and last the whole fight (Mana Shield is still a finite layer); Thorn Volley counts all
  * 3 thorns; burns are 35% of the hit over the burn time in 0.5 s ticks, a new burn replaces the old one (applyBurn);
  * Soul Drain heals 15% / restores 6% MP of its hit (siphon); impact delays are ignored.
  * Weapons (issue #220): the weapon is per build (a variant may override it). Default = the current tier (Sunstone Blade
@@ -35,12 +34,19 @@
  * every skill cooldown x TWO_HAND_CD_MUL. The run prints this note with the real intervals.
  * Equal exposure (issue #218): every scenario also gets a survival run where all builds take every Stag swing
  * (fraction 1.0, same 50% dodge), with and without Dews, so toughness compares without the ranged discount (section 1f).
+ * v0.5.84 passives and gates (issue #226): the real helpers. Pa.meleeAttack (basics + Power Strike / Earthbreaker / Flame
+ * Cleave), Sk.skillDamagePct (Elementalist, Nature's Blessing, Spirit Flow damage, gear), Sk.cooldownFor (two-hander,
+ * Light Footed), Sk.spiritFlow (regen). The sim Hero has the Hunter tree open. A build only gets the skills, buffs and
+ * passives whose gates it meets, including the gates of every prerequisite up the tree (`usable`); every passive it
+ * qualifies for is trained to RANK_CAP. Scenarios with a gated-out skill or buff are skipped.
+ * Sweep (issue #226): SWEEP=1 npm run balance runs scripts/balance-sweep.ts instead of the report (see there).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 // ───────────────────────────── CONFIG: extend these arrays ─────────────────────────────
 const LEVEL = 10;
-const RANK_CAP = 2; // every skill trained to this rank
+/** Every skill and passive trained to this rank (issue #226: RANK=5 npm run balance / SWEEP=1 RANK=5 npm run balance). */
+const RANK_CAP = Number(process.env.RANK ?? 2);
 const BOSS_ID = 'hollow_stag';
 const HP_CASES = [{ name: 'normal', mul: 1 }, { name: 'half', mul: 0.5 }]; // 0.5 = Quests.STAG_QUEST_HP_MUL
 const GRID = 48; // quadrature points over the hit-variance roll
@@ -62,6 +68,13 @@ const BOLTS = ['magic_bolt', 'fire_bolt', 'thorn_volley', 'chain_spark']; // cas
 /** Skills that scale off Magic Attack. v0.5.83: Root Lash too (a strike, not a bolt). */
 const MAGIC_SKILLS = [...BOLTS, 'root_lash'];
 const SPIRIT_SKILLS = ['soul_drain', 'soul_crush'];
+/** issue #226: melee hits read Pa.meleeAttack (+ Spot Weakness / Hunter's Spirit): basics, Power Strike, Earthbreaker, Flame Cleave. */
+const MELEE_SKILLS = ['power_strike', 'earthbreaker', 'flame_cleave'];
+/** issue #226 (v0.5.84): always-on path passives (skills) and the Hunter passives the sim models. */
+const PATH_PASSIVES = ['elementalist', 'natures_blessing'];
+const HUNTER_PASSIVES = ['light_footed', 'spot_weakness', 'hunters_spirit'];
+const NEW_PASSIVES = [...HUNTER_PASSIVES, ...PATH_PASSIVES];
+const BUFFS = ['rage', 'dig_in', 'mana_shield', 'spirit_flow'];
 const BURNS = ['fire_bolt', 'flame_cleave'];
 
 /** Damage skills to spam one at a time (any build may use any of them; basic attack fills when it is not ready). */
@@ -156,6 +169,7 @@ const mem = new Map<string, string>();
 const { DB, f, consumableEffect } = await import('../src/data/db');
 const P = await import('../src/systems/Player');
 const Sk = await import('../src/systems/Skills');
+const Pa = await import('../src/systems/Passives');
 const C = await import('../src/systems/Combat');
 const { makeGear } = await import('../src/systems/Gear');
 const { ASSUME, HIT, HIT_MONSTER, MONSTER_FEEL, MONSTER_SCALE, SKILL_SCHOOL, AFFINITY } = await import('../src/data/assumptions');
@@ -202,20 +216,40 @@ function quad(fn: () => number, critPct = 0, drawsBeforeCrit = 1): number {
 const weaponOf = (b: Build, v: Variant) => v.weapon ?? b.weapon;
 /** actions() cache key: build, spread and weapon (the same spread runs with more than one weapon). */
 const keyOf = (b: Build, v: Variant, weapon = weaponOf(b, v)) => `${b.name}|${v.name}|${weapon}`;
-function makePlayer(b: Build, v: Variant, weapon = weaponOf(b, v)): PlayerData {
+/**
+ * issue #226: may this player use a skill, buff or passive? Its own gate (level + allocated points) and, for path
+ * skills, the gate of every prerequisite up the tree (prev_skill_id). The Hunter passives have no tree prerequisite.
+ */
+function usable(p: PlayerData, id: string): boolean {
+  if (HUNTER_PASSIVES.includes(id)) return P.gateMet(p, Pa.gateOf(id));
+  for (let s = Sk.skill(id); s; s = Sk.prevOf(s)) if (!Sk.gateOk(p, s.id)) return false;
+  return true;
+}
+/** Stats, gear, then every skill and passive the player qualifies for at `rank` (the rest stay at 0, as unlearned). */
+function equipPlayer(stats: Partial<Record<StatKey, number>>, gear: string[], rank = RANK_CAP): PlayerData {
   const p = P.newPlayer();
   p.level = LEVEL;
   p.equipment = {}; p.gearItems = {};
-  for (const k of ['STR', 'INT', 'AGI', 'SPI'] as const) p.stats[k] = v.stats[k] ?? 0;
-  for (const id of [weapon, ...b.armor]) {
+  for (const k of ['STR', 'INT', 'AGI', 'SPI'] as const) p.stats[k] = stats[k] ?? 0;
+  for (const id of gear) {
     const g = makeGear(id, { mode: 'mid', magic: false });
     p.gearItems[g.uid] = g;
     p.equipment[DB.gear[id].slot as EquipSlot] = g.uid;
   }
-  for (const id of ALL_SKILLS) p.skillRanks[id] = RANK_CAP; // any build may be asked to use any skill
+  p.passiveUnlock = { hunting: true }; // issue #226: the Hunter tree is open, or its passives silently do nothing
+  p.skillRanks = {}; p.passiveRanks = {};
+  for (const id of [...ALL_SKILLS, ...PATH_PASSIVES]) if (usable(p, id)) p.skillRanks[id] = rank;
+  for (const id of HUNTER_PASSIVES) if (usable(p, id)) p.passiveRanks[id] = rank;
   p.hp = P.maxHp(p); p.mp = P.maxMp(p);
   return p;
 }
+function makePlayer(b: Build, v: Variant, weapon = weaponOf(b, v)): PlayerData {
+  return equipPlayer(v.stats, [weapon, ...b.armor]);
+}
+/** issue #226: a rotation + buff set is allowed only when every skill and buff in it is usable. */
+const allowed = (p: PlayerData, order: string[], buffs: string[]) => [...order, ...buffs].every((id) => usable(p, id));
+/** Passives (path + Hunter) active on this player. */
+const passivesOf = (p: PlayerData) => NEW_PASSIVES.filter((id) => (HUNTER_PASSIVES.includes(id) ? Pa.activeRank(p, id) : Sk.activeRank(p, id)) > 0);
 
 // ── incoming: what the Stag does to the player ──
 interface Inc { avg: number; hitPct: number; perSwing: number; shield: number; hits: number; noPotS: number }
@@ -237,17 +271,20 @@ type Kind = 'basic' | 'swing' | 'bolt' | 'strike';
 /** `rageDmg` = the part of `dmg` that Rage adds (same hit with and without Rage's attack bonus). */
 interface Act { id: string; kind: Kind; mp: number; cdMs: number; dmg: number; rageDmg: number; burnS: number; mpBack: number; hpBack: number }
 const actCache = new Map<string, { acts: Act[]; intervalMs: number }>();
-function actions(p: PlayerData, rage: boolean, key: string) {
-  const ck = key + (rage ? '+r' : '');
+/** issue #226: the cache key also carries every rank (a sweep turns single passives off to measure them). */
+const rankSig = (p: PlayerData) => JSON.stringify([p.skillRanks, p.passiveRanks]);
+function actions(p: PlayerData, rage: boolean, flow: boolean, key: string) {
+  const ck = key + (rage ? '+r' : '') + (flow ? '+f' : '') + rankSig(p);
   const hit = actCache.get(ck);
   if (hit) return hit;
   const rageAtk = (base: number) => (rage ? Math.round((base * Sk.rageNumbers(p).atkPct) / 100) : 0); // v0.5.75: % of base attack
   const hitP = C.hitChance(P.accuracy(p), stagEva, p.level, stag.level, HIT) / 100;
   const crit = P.critChance(p);
-  const cdMul = isTwoHanded(p.equipment.weapon ? p.gearItems[p.equipment.weapon].itemId : undefined) ? TWO_HAND_CD_MUL : 1;
-  const per = (atk: number, mul: number, school: string | undefined, withRage = rage) => {
-    const aff = C.affinityOf(BOSS_ID, school as never);
-    const bonus = 1 + P.schoolDamagePct(p, school ?? 'basic') / 100;
+  // v0.5.84 (issue #226): skill hits get Sk.skillDamagePct (gear, path passives, Spirit Flow); basics and Power Strike
+  // (trySwing) get none, as in WorldScene.
+  const per = (atk: number, mul: number, id: string | undefined, withRage = rage) => {
+    const aff = C.affinityOf(BOSS_ID, (id ? SKILL_SCHOOL[id] : undefined) as never);
+    const bonus = 1 + (id && id !== 'power_strike' ? Sk.skillDamagePct(p, id, flow) : 0) / 100;
     return hitP * quad(() => {
       let d = C.computeHit(atk + (withRage ? rageAtk(atk) : 0), mul, stag.defense, 0, 0, p.level, stag.level).dmg; // crit weighted by quad()
       if (aff === 'weak') d = C.weakDamage(d);
@@ -255,17 +292,20 @@ function actions(p: PlayerData, rage: boolean, key: string) {
       return Math.round(d * bonus);
     }, crit, 1);
   };
-  const basicDmg = per(P.attack(p), 1, undefined);
-  const acts: Act[] = [{ id: 'basic', kind: 'basic', mp: 0, cdMs: 0, dmg: basicDmg, rageDmg: rage ? basicDmg - per(P.attack(p), 1, undefined, false) : 0, burnS: 0, mpBack: 0, hpBack: 0 }];
+  const melee = Pa.meleeAttack(p); // v0.5.84: + Spot Weakness / Hunter's Spirit
+  const basicDmg = per(melee, 1, undefined);
+  const acts: Act[] = [{ id: 'basic', kind: 'basic', mp: 0, cdMs: 0, dmg: basicDmg, rageDmg: rage ? basicDmg - per(melee, 1, undefined, false) : 0, burnS: 0, mpBack: 0, hpBack: 0 }];
   for (const id of Object.keys(p.skillRanks)) {
     const s = Sk.skill(id);
-    if (!s || !s.damage_multiplier) continue;
-    const atk = SPIRIT_SKILLS.includes(id) ? P.spiritAttack(p) : MAGIC_SKILLS.includes(id) ? P.magicAttack(p) : P.attack(p);
+    if (!s || !s.damage_multiplier || !Sk.isActive(p, id)) continue;
+    const atk = SPIRIT_SKILLS.includes(id) ? P.spiritAttack(p) : MAGIC_SKILLS.includes(id) ? P.magicAttack(p) : MELEE_SKILLS.includes(id) ? melee : P.attack(p);
     const n = id === 'thorn_volley' ? 3 : 1;
-    const dmg = per(atk, Sk.damageMul(id, RANK_CAP), SKILL_SCHOOL[id]) * n;
-    const rageDmg = rage ? dmg - per(atk, Sk.damageMul(id, RANK_CAP), SKILL_SCHOOL[id], false) * n : 0;
+    const rk = Sk.activeRank(p, id);
+    const dmg = per(atk, Sk.damageMul(id, rk), id) * n;
+    const rageDmg = rage ? dmg - per(atk, Sk.damageMul(id, rk), id, false) * n : 0;
     const kind: Kind = id === 'power_strike' ? 'swing' : BOLTS.includes(id) ? 'bolt' : 'strike';
-    acts.push({ id, kind, mp: s.mp_cost, cdMs: Sk.cooldownOf(id) * cdMul, dmg, rageDmg, burnS: BURNS.includes(id) ? (s.duration_s ?? 3) : 0,
+    acts.push({ id, kind, mp: s.mp_cost, cdMs: Sk.cooldownFor(p, id), // v0.5.84: two-hander and Light Footed
+      dmg, rageDmg, burnS: BURNS.includes(id) ? (s.duration_s ?? 3) : 0,
       mpBack: id === 'soul_drain' ? dmg * 0.06 : 0, hpBack: id === 'soul_drain' ? dmg * 0.15 : 0 });
   }
   const out = { acts, intervalMs: P.attackIntervalMs(p) };
@@ -286,11 +326,11 @@ interface FightOpt { stance: Stance; dews?: { hp: number; mp: number }; fraction
  * Dews are limited (`opt.dews`, default DEWS); `opt.fraction` overrides RANGED_HIT_FRACTION (the sweep).
  */
 function fight(p: PlayerData, key: string, buffs: string[], order: string[], bossHp: number, inc: Inc, opt: FightOpt): Fight {
-  const { acts, intervalMs } = actions(p, buffs.includes('rage'), key);
+  const { acts, intervalMs } = actions(p, buffs.includes('rage'), buffs.includes('spirit_flow'), key);
   const byId = new Map(acts.map((a) => [a.id, a]));
   const prio = order.map((id) => byId.get(id)).filter((a): a is Act => !!a);
   const basic = byId.get('basic')!;
-  const regen = (P.mpRegenPerSec(p) * (buffs.includes('spirit_flow') ? Sk.spiritFlow(RANK_CAP).regenMul : 1)) / 1000; // per ms
+  const regen = (P.mpRegenPerSec(p) * (buffs.includes('spirit_flow') ? Sk.spiritFlow(Sk.activeRank(p, 'spirit_flow')).regenMul : 1)) / 1000; // per ms
   const maxMp = P.maxMp(p), maxHp = P.maxHp(p);
   const frac = opt.fraction ?? RANGED_HIT_FRACTION;
   const res: Fight = { ttk: Infinity, deathS: Infinity, hpPots: 0, mpPots: 0, dmgBy: {}, rageBy: {}, casts: {}, exposure: NaN };
@@ -393,8 +433,15 @@ function runSpread(b: Build, v: Variant, weapon: string): Row[] {
   if (!cw.ok) throw new Error(`${b.name} / ${v.name}: cannot equip ${weapon} (${cw.reason})`);
   for (const id of b.armor) { const c = P.canEquip(p, id); if (!c.ok) console.log(`! ${b.name} / ${v.name}: ${id} ${c.reason}`); }
   const out: Row[] = [];
-  for (const buffs of combosOf(b)) for (const r of rotations) out.push(scenario(b, v, weapon, p, keyOf(b, v, weapon), buffs, r));
+  for (const buffs of combosOf(b)) for (const r of rotations) if (allowed(p, r.order, buffs)) out.push(scenario(b, v, weapon, p, keyOf(b, v, weapon), buffs, r)); // issue #226: gated-out scenarios skipped
   return out;
+}
+// ── issue #226: SWEEP=1 runs the build sweep (scripts/balance-sweep.ts) instead of the report ──
+if (process.env.SWEEP === '1') {
+  const { runSweep } = await import('./balance-sweep');
+  runSweep({ P, Sk, Pa, DB, LEVEL, RANK: RANK_CAP, pts, stagHp: stag.hp, SURVIVE_CAP_S, MAX_FIGHT_S, DEWS, DODGE_PCT, RANGED_HIT_FRACTION,
+    ALL_ATTACKS: SPAM, BUFFS, NEW_PASSIVES, HUNTER_PASSIVES, usable, equipPlayer, passivesOf, incoming, fight, T0 });
+  process.exit(0);
 }
 const rows: Row[] = [];
 for (const b of BUILDS) {
@@ -439,7 +486,8 @@ console.log(`  recovery  Power Strike = attack interval, bolts ${BOLT_RECOVERY_M
 const pctAt = (id: string) => Math.round(Sk.damageMul(id, RANK_CAP) * 100);
 console.log(`  skills    rank ${RANK_CAP}: Rage +${Sk.RAGE_ATK_PCT[RANK_CAP - 1]}% attack / -${Sk.RAGE_DEF_PCT}% defense; Dig In +${Sk.DIG_DEF_PCT[RANK_CAP - 1]}% defense; Root Lash ${pctAt('root_lash')}% (base ${Math.round((Sk.skill('root_lash')?.damage_multiplier ?? 0) * 100)}%)`);
 console.log(`            Magic Attack: ${MAGIC_SKILLS.join(', ')}; Spirit Attack: ${SPIRIT_SKILLS.join(', ')}; Attack: the rest`);
-console.log(`  cooldowns Sk.cooldownOf x ${TWO_HAND_CD_MUL} on a two-hander; affinity ${JSON.stringify(AFFINITY[BOSS_ID] ?? 'none')}; buffs cast at t=0, last the fight`);
+console.log(`  passives  v0.5.84, rank ${RANK_CAP}, Hunter tree open: every passive whose gate (and prerequisites' gates) the spread meets; gated-out skills / buffs skipped (section 1h)`);
+console.log(`  cooldowns Sk.cooldownFor: x ${TWO_HAND_CD_MUL} on a two-hander, minus Light Footed; affinity ${JSON.stringify(AFFINITY[BOSS_ID] ?? 'none')}; buffs cast at t=0, last the fight`);
 console.log(`  survival  'die s' = time to die vs a Stag that never dies, with the Dews (>${SURVIVE_CAP_S} = still alive at the cap); 'no-dew s' = same with none;`);
 console.log(`            'eq' = the same at equal exposure (every build takes every swing, fraction 1.0)`);
 console.log(`  outliers  flagged when ${OUTLIER_PCT}% or more from the peer median\n`);
@@ -676,6 +724,25 @@ const fastestPerSpread = (rs: Row[]) => { const m = new Map<string, Row>(); for 
   console.log(`'vs SB same' = DPS vs the Sunstone Blade on the same spread; 'vs SB best' = vs the fastest Sunstone Warrior spread. Knives use the Warrior's skills; AGI shortens the swing and adds evasion.`);
 }
 
+// ── 1h. v0.5.84 passives and gates per spread (issue #226) ──
+{
+  console.log(`\n=== 1h. v0.5.84 passives and gates (rank ${RANK_CAP}; each spread's fastest scenario replayed with one passive off: DPS it adds) ===`);
+  console.log(`${pad('build | spread', 42)} ${pad('dps', 5)} ${pad('passive: dps gain', 60)} gated out (skills / buffs on its path)`);
+  for (const r of bests) {
+    const b = BUILDS.find((x) => x.name === r.build)!, v = b.variants.find((x) => x.name === r.spread)!;
+    const p = makePlayer(b, v);
+    const gains = passivesOf(p).map((id) => {
+      const off = makePlayer(b, v);
+      if (HUNTER_PASSIVES.includes(id)) off.passiveRanks![id] = 0; else off.skillRanks[id] = 0;
+      const t = fight(off, keyOf(b, v), r.buffs, r.order, stag.hp, incoming(off, r.buffs), { stance: b.stance }).ttk;
+      return `${id} ${rel(dpsOf(r), stag.hp / t)}`;
+    });
+    const gated = [...b.path, ...b.buffs].filter((id, i, xs) => xs.indexOf(id) === i && !usable(p, id));
+    console.log(`${pad(bkey(r), 42)} ${pad(num(dpsOf(r), 0), 5)} ${pad(gains.join(', ') || 'none', 60)} ${gated.join(', ') || '-'}`);
+  }
+  console.log(`A passive at +0.0% is learned but does nothing in that rotation (e.g. Elementalist with no elemental skill in it).`);
+}
+
 // ── 2. +1 point of each attribute ──
 console.log('\n=== 2. Value of +1 point (every spread at its best buffs; best rotation re-picked; mean over the build\'s spreads) ===');
 console.log(`${pad('build', 10)} ${pad('stat', 7)} ${pad('+HP', 5)} ${pad('+MP', 5)} ${pad('+DEF', 5)} ${pad('kill time', 10)} ${pad('survive (no Dews)', 18)} (negative kill = faster; survival is relative, so exposure cancels out)`);
@@ -686,7 +753,7 @@ for (const b of BUILDS) {
     for (const v of b.variants) {
       const r0 = best.get(`${b.name} | ${v.name}`)!;
       const p0 = makePlayer(b, v), p1 = makePlayer(b, { ...v, stats: { ...v.stats, [st]: (v.stats[st] ?? 0) + 1 } });
-      const kill = (p: PlayerData, k: string) => Math.min(...rotations.map((r) => fight(p, k, r0.buffs, r.order, stag.hp, incoming(p, r0.buffs), { stance: b.stance }).ttk));
+      const kill = (p: PlayerData, k: string) => Math.min(...rotations.filter((r) => allowed(p, r.order, r0.buffs)).map((r) => fight(p, k, r0.buffs, r.order, stag.hp, incoming(p, r0.buffs), { stance: b.stance }).ttk));
       ks.push(relN(kill(p1, `+${st}|${keyOf(b, v)}`), kill(p0, keyOf(b, v))));
       ss.push(relN(incoming(p1, r0.buffs).noPotS, incoming(p0, r0.buffs).noPotS));
       dHp.push(P.maxHp(p1) - P.maxHp(p0)); dMp.push(P.maxMp(p1) - P.maxMp(p0)); dDef.push(P.defense(p1) - P.defense(p0));
@@ -718,7 +785,7 @@ for (const b of BUILDS) {
   const v0 = b.variants.find((v) => v.name === r0.spread)!;
   const p = makePlayer(b, v0);
   const key = keyOf(b, v0);
-  const { acts, intervalMs } = actions(p, r0.buffs.includes('rage'), key);
+  const { acts, intervalMs } = actions(p, r0.buffs.includes('rage'), r0.buffs.includes('spirit_flow'), key);
   const spam = rows.filter((r) => bkey(r) === bkey(r0) && r.buffs.join() === r0.buffs.join() && r.rotation.startsWith('spam ') && b.path.includes(r.order[0]));
   const medSp = median(spam.map((r) => r.ttkNormal));
   for (const r of spam.sort(byTtk)) {
@@ -747,11 +814,12 @@ for (const r0 of bests) {
   const same = rows.filter((r) => bkey(r) === bkey(r0) && r.buffs.join() === r0.buffs.join());
   const mix = same.filter((r) => r.rotation.startsWith('mix ')).sort(byTtk)[0];
   const spam = same.filter((r) => r.rotation.startsWith('spam ')).sort(byTtk)[0];
+  if (!mix || !spam) continue; // issue #226: every mix (or spam) gated out on this spread
   const ps = same.find((r) => r.rotation === 'spam power_strike')!, basic = same.find((r) => r.rotation === 'basic only')!;
   console.log(`${pad(bkey(r0), 42)} ${pad(mix.rotation, 45)} ${pad(num(mix.ttkNormal), 6)} ${pad(spam.rotation, 22)} ${pad(num(spam.ttkNormal), 6)} ${pad(rel(mix.ttkNormal, spam.ttkNormal), 12)} ${pad(num(ps.ttkNormal), 10)} ${num(basic.ttkNormal)}`);
   if (r0.build === 'Warrior') {
     const wmix = same.filter((r) => r.rotation.startsWith('mix ') && r.order.every((id) => WARRIOR_SKILLS.includes(id))).sort(byTtk)[0];
-    checks.push(`${bkey(r0)}: ${wmix.rotation} ${num(wmix.ttkNormal)} s vs spam power_strike ${num(ps.ttkNormal)} s -> ${wmix.ttkNormal < ps.ttkNormal ? 'mix wins' : 'SPAM WINS'} (${rel(wmix.ttkNormal, ps.ttkNormal)})`);
+    if (wmix) checks.push(`${bkey(r0)}: ${wmix.rotation} ${num(wmix.ttkNormal)} s vs spam power_strike ${num(ps.ttkNormal)} s -> ${wmix.ttkNormal < ps.ttkNormal ? 'mix wins' : 'SPAM WINS'} (${rel(wmix.ttkNormal, ps.ttkNormal)})`);
   }
   if (spam.ttkNormal < mix.ttkNormal) flag(`rotation ${bkey(r0)}: single-skill ${spam.rotation} beats every mix (${rel(spam.ttkNormal, mix.ttkNormal)})`);
 }
