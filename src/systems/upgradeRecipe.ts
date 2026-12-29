@@ -6,15 +6,18 @@
  *  - Pool: common and uncommon materials that drop from regular monsters that spawn in some area, from a monster at or
  *    below gear level + 1 (no quest items, junk, Training Scrolls, boss trophies, rares, or Metal Scrap: no source).
  *  - Shape: Copper + Essence + common A every step; common B from +2; one uncommon from +3 on gear level 4+.
- *  - Quantities follow an effort budget in kills of the best source (gear_upgrades.effort × (1 + 0.25 × (level − 1)),
- *    armor 75%), using the real drop rate and the low-weighted quantity roll.
+ *  - Quantities follow an effort budget in kills of the best source (gear_upgrades.effort × levelFactor, armor 75%),
+ *    using the real drop rate and the low-weighted quantity roll.
+ *  - PR #270 review: early gear gets a little more budget (never below the old Lv 1 counts, floor_a / floor_b), a line
+ *    that would pass its cap is scaled down as a whole so it still rises every step, and armor's uncommon varies
+ *    (hide or bone / tooth / ore for fighters, hide or a shard for spirit and caster pieces).
  */
 import { DB, tab } from '../data/db';
 import { LOOT } from '../data/assumptions';
 import { costScale } from '../data/gearValue';
 import { weaponClassOf } from './weaponClass';
 
-export interface StepRow { to_level: number; copper: number; essence: number; effort: number; weapon_damage: number; defense: number }
+export interface StepRow { to_level: number; copper: number; essence: number; effort: number; floor_a: number; floor_b: number; weapon_damage: number; defense: number }
 export const STEPS = tab<StepRow>('gear_upgrades').sort((a, b) => a.to_level - b.to_level);
 
 export interface RecipeStep { to: number; copper: number; lines: [string, number][] }
@@ -86,6 +89,14 @@ function wants(itemId: string): Tag[] {
   const t: Tag[] = c === 'club' ? ['hard', 'plant'] : ['hard'];
   return (g.magic_attack ?? 0) > 0 ? [...t, 'arcane'] : t;
 }
+/** PR #270 review: armor's uncommon is not always Thick Hide. Spirit and caster pieces (Spiritual / Elemental family,
+ *  INT or SPI gate) take hide or an arcane shard; the rest hide or something hard (Bone, Sharp Tooth, Iron Ore). */
+function wantsUncommon(itemId: string): Tag[] {
+  const g = DB.gear[itemId];
+  if (g.slot === 'weapon') return wants(itemId);
+  const caster = g.family === 'spiritual' || g.family === 'elemental' || g.required_stat === 'INT' || g.required_stat === 'SPI';
+  return caster ? ['soft', 'arcane'] : ['soft', 'hard'];
+}
 
 /** FNV-1a: a stable 32-bit hash of the item id (and a salt per pick). */
 function hash(s: string): number {
@@ -103,10 +114,19 @@ function pick(ids: string[], want: Tag[], seed: string): string | undefined {
 
 export const isArmor = (itemId: string): boolean => DB.gear[itemId]?.slot !== 'weapon';
 export const gearLevel = (itemId: string): number => Math.max(1, DB.gear[itemId]?.level ?? 1);
+/** Budget multiplier of a gear level: +25% a level, plus an early bonus (+50% at Lv 1) that fades out by Lv 10
+ *  (PR #270 review: Lv 1-3 at or above the old hand-written effort, Lv 10 unchanged at x3.25). */
+export const levelFactor = (level: number): number => 1 + 0.25 * (level - 1) + 0.5 * Math.max(0, 1 - (level - 1) / 9);
 /** Kill budget of one step (to_level 1..5) at a gear level; armor costs 75%. */
 export function effort(to: number, level: number, armor: boolean): number {
   const s = STEPS.find((x) => x.to_level === to);
-  return s ? s.effort * (1 + 0.25 * (level - 1)) * (armor ? ARMOR_SHARE : 1) : 0;
+  return s ? s.effort * levelFactor(Math.max(1, level)) * (armor ? ARMOR_SHARE : 1) : 0;
+}
+/** A line's raw per-step counts, scaled as a whole so the top step lands on the cap (never flattened at the cap). */
+function scaledLine(raw: number[], cap: number): number[] {
+  const top = Math.max(0, ...raw);
+  const k = top > cap ? cap / top : 1;
+  return raw.map((n) => n * k);
 }
 const round5 = (n: number) => Math.max(5, Math.round(n / 5) * 5);
 
@@ -138,22 +158,26 @@ export function recipeFor(itemId: string): Recipe {
   const nearest = (id: string) => Math.max(...(sources()[id] ?? []).map((x) => x.level).filter((l) => l <= level + 1));
   const near = unc.filter((m) => nearest(m.id) >= level - 3).map((m) => m.id);
   const top = Math.max(-Infinity, ...unc.map((m) => nearest(m.id)));
-  const uncommon = level >= 4 ? pick(near.length ? near : unc.filter((m) => nearest(m.id) === top).map((m) => m.id), want, `${itemId}:u`) : undefined;
+  const uncommon = level >= 4 ? pick(near.length ? near : unc.filter((m) => nearest(m.id) === top).map((m) => m.id), wantsUncommon(itemId), `${itemId}:u`) : undefined;
   const essence = essenceOf(itemId);
   const eFac = essenceFactor(essence, level) * (armor ? ARMOR_SHARE : 1);
   const rate = (id: string) => perKill(id, level + 1);
 
+  // raw counts per step, then each line scaled down as a whole to its cap
+  const kills = STEPS.map((s) => effort(s.to_level, level, armor));
+  const rawA = scaledLine(kills.map((k) => k * rate(commonA)), COMMON_CAP);
+  const rawB = scaledLine(STEPS.map((s, i) => (commonB && s.to_level >= 2 ? 0.5 * kills[i] * rate(commonB) : 0)), COMMON_CAP);
+  const rawU = scaledLine(STEPS.map((s, i) => (uncommon && s.to_level >= 3 ? 0.8 * kills[i] * rate(uncommon) : 0)), UNCOMMON_MAX);
+
   const prev: Record<string, number> = {};
   const keep = (id: string, n: number) => (prev[id] = Math.max(prev[id] ?? 0, n));
-  const steps: RecipeStep[] = STEPS.map((s) => {
-    const kills = effort(s.to_level, level, armor);
-    let a = Math.min(COMMON_CAP, Math.max(1, Math.round(kills * rate(commonA))));
-    let b = commonB && s.to_level >= 2 ? Math.min(COMMON_CAP, Math.max(1, Math.round(0.5 * kills * rate(commonB!)))) : 0;
-    let u = uncommon && s.to_level >= 3 ? Math.min(UNCOMMON_MAX, Math.max(1, Math.round(0.8 * kills * rate(uncommon)))) : 0;
-    a = keep(commonA, a);
-    if (b) b = keep(commonB!, b);
+  /** Commons rise every step (at least one more than the last), within the cap. */
+  const rise = (id: string, n: number) => (prev[id] = Math.min(COMMON_CAP, Math.max(n, (prev[id] ?? 0) + 1)));
+  const steps: RecipeStep[] = STEPS.map((s, i) => {
+    let a = rise(commonA, Math.max(1, s.floor_a ?? 0, Math.round(rawA[i])));
+    let b = commonB && s.to_level >= 2 ? rise(commonB, Math.max(1, s.floor_b ?? 0, Math.round(rawB[i]))) : 0;
+    let u = uncommon && s.to_level >= 3 ? keep(uncommon, Math.min(UNCOMMON_MAX, Math.max(1, Math.round(rawU[i])))) : 0;
     if (u) {
-      u = keep(uncommon!, u);
       // the uncommon is always the smallest line: lift a short common stack rather than drop below 1
       a = keep(commonA, Math.max(a, u + 1));
       if (b) b = keep(commonB!, Math.max(b, u + 1));

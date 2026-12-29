@@ -1,11 +1,13 @@
 {
   "tab": "gear_upgrades",
-  "note": "v0.5.91: recipes are generated per piece from its gear level (systems/upgradeRecipe.ts); gear_upgrade_mats is gone. copper and essence are the Lv 1 numbers, x(1 + 0.15 x (level - 1)); effort is the kill budget per step at Lv 1, x(1 + 0.25 x (level - 1)), armor 75%. v0.5.45: Calden's upgrade costs smoothed (copper 20 / 45 / 90 / 160 / 260, Essence 2-12, second material from +3); gains unchanged. v0.5.27: each step needs Copper, mat_a / mat_b (the piece's own two materials, gear_upgrade_mats) and Essence (Nature / Elemental / Spirit for family pieces and Uniques, Monster Essence otherwise). Gains: weapon +1 damage per level; armor +1 defense at +2 and +5. Always succeeds.",
+  "note": "v0.5.91 (PR #270 review): floor_a / floor_b are the old Lv 1 mat_a / mat_b counts, the least any piece's first / second common asks; the level budget gets +50% at Lv 1 fading out by Lv 10; a line over its cap is scaled down whole. v0.5.91: recipes are generated per piece from its gear level (systems/upgradeRecipe.ts); gear_upgrade_mats is gone. copper and essence are the Lv 1 numbers, x(1 + 0.15 x (level - 1)); effort is the kill budget per step at Lv 1, x(1 + 0.25 x (level - 1)), armor 75%. v0.5.45: Calden's upgrade costs smoothed (copper 20 / 45 / 90 / 160 / 260, Essence 2-12, second material from +3); gains unchanged. v0.5.27: each step needs Copper, mat_a / mat_b (the piece's own two materials, gear_upgrade_mats) and Essence (Nature / Elemental / Spirit for family pieces and Uniques, Monster Essence otherwise). Gains: weapon +1 damage per level; armor +1 defense at +2 and +5. Always succeeds.",
   "columns": [
     "to_level",
     "copper",
     "essence",
     "effort",
+    "floor_a",
+    "floor_b",
     "weapon_damage",
     "defense"
   ],
@@ -15,6 +17,8 @@
       "copper": 20,
       "essence": 2,
       "effort": 6,
+      "floor_a": 3,
+      "floor_b": 0,
       "weapon_damage": 1,
       "defense": 0
     },
@@ -23,6 +27,8 @@
       "copper": 45,
       "essence": 3,
       "effort": 9,
+      "floor_a": 4,
+      "floor_b": 0,
       "weapon_damage": 1,
       "defense": 1
     },
@@ -31,6 +37,8 @@
       "copper": 90,
       "essence": 5,
       "effort": 12,
+      "floor_a": 6,
+      "floor_b": 3,
       "weapon_damage": 1,
       "defense": 0
     },
@@ -39,6 +47,8 @@
       "copper": 160,
       "essence": 8,
       "effort": 16,
+      "floor_a": 8,
+      "floor_b": 4,
       "weapon_damage": 1,
       "defense": 0
     },
@@ -47,6 +57,8 @@
       "copper": 260,
       "essence": 12,
       "effort": 22,
+      "floor_a": 10,
+      "floor_b": 6,
       "weapon_damage": 1,
       "defense": 1
     }

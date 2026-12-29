@@ -15,7 +15,8 @@ export function levelCurve(level: number): number {
 /** Slot factors, fitted to Cloth (22-35), the Leather set (200-450), Short Sword 30, Oak Wand 80 and Greatsword 400. */
 export const SLOT_FACTOR: Record<string, number> = { weapon: 1.4, torso: 1.9, legs: 1.4, head: 1.1, boots: 1, gloves: 1 };
 
-const roundPrice = (n: number) => (n >= 100 ? Math.round(n / 5) * 5 : Math.round(n));
+/** Clean shop numbers (PR #270 review): multiples of 5 under 100, of 10 under 1,000, of 50 above (30, 75, 240, 1,150). */
+export const roundPrice = (n: number): number => { const step = n >= 1000 ? 50 : n >= 100 ? 10 : 5; return Math.max(step, Math.round(n / step) * step); };
 
 /** Starter armor (no defense) keeps its token price: it sells for 1 Copper. */
 const TOKEN_VALUE = 2;
@@ -23,7 +24,7 @@ const TOKEN_VALUE = 2;
 /** The curve price of a piece (a shop row with a fixed price, like the Briar Staff, wins over this). */
 export function gearBuyValue(g: ValueRow): number {
   if (g.slot !== 'weapon' && !(Number(g.defense) > 0)) return TOKEN_VALUE;
-  return Math.max(1, roundPrice(levelCurve(g.level ?? 1) * (SLOT_FACTOR[g.slot] ?? 1)));
+  return roundPrice(levelCurve(g.level ?? 1) * (SLOT_FACTOR[g.slot] ?? 1));
 }
 
 /** Copper per upgrade step and Essence share one scale: today's Lv 1 numbers, +15% per gear level. */

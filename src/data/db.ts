@@ -162,14 +162,27 @@ export function vendorBuyPrice(itemId: string, piece?: { upgrade?: number; magic
   const lv = g.level ?? 1;
   const up = (piece.upgrade ?? 0) * upgradeBonus(lv);
   if (g.unique) return base0 + uniquePremium(lv) + up;
-  if (piece.magic) return base0 + magicPremium(lv, piece.affixes?.length ?? 1) + up;
+  // PR #270 review: a forged magic roll sells for at most its forge Copper (premium capped at the other half)
+  const forge = forgeCopper(itemId);
+  if (piece.magic) return base0 + Math.min(magicPremium(lv, piece.affixes?.length ?? 1), forge != null ? Math.floor(forge / 2) : Infinity) + up;
   return base0 + up;
+}
+/** PR #270 review: Copper of Torin's forge recipe for a piece (null if it is not forged). Forged gear never sells for
+ *  more than it cost: base sell is capped at half the forge Copper, so forging is never a money loop. */
+let forgeCache: Record<string, number> | null = null;
+export function forgeCopper(itemId: string): number | null {
+  forgeCache ??= Object.fromEntries(tab<{ item_id: string; copper: number }>('forge_recipes').map((r) => [r.item_id, Number(r.copper)]));
+  return forgeCache[itemId] ?? null;
 }
 function vendorBuyPrice0(itemId: string): number | null {
   const it = DB.items[itemId];
   if (!it) return null;
   const shop = anyShopPrice(itemId);
-  if (it.item_type === 'gear') return Math.max(1, Math.floor((shop ?? gearValue(itemId) ?? 0) * 0.5));
+  if (it.item_type === 'gear') {
+    const half = Math.max(1, Math.floor((shop ?? gearValue(itemId) ?? 0) * 0.5));
+    const forge = forgeCopper(itemId);
+    return forge != null ? Math.min(half, Math.max(1, Math.floor(forge / 2))) : half;
+  }
   if (shop !== null) return Math.max(1, Math.floor(shop * 0.5));
   if (it.item_type === 'misc' && it.sellable_only) return it.sell_price ?? 0;
   if (it.item_type === 'consumable') return Math.max(1, Math.floor((it.sell_price ?? 0) * 0.5));

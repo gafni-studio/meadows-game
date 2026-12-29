@@ -79,6 +79,23 @@ describe('Gear upgrades', () => {
     expect(pool.has('metal_scrap')).toBe(false); // no drop source
     expect(pool.has('training_scroll') || pool.has('hollow_antler')).toBe(false);
   });
+  it('PR #270 review: Lv 1 at or above the old counts, common lines rise every step under the cap, armor uncommons vary', () => {
+    const w = R.recipeFor('wooden_sword').steps;
+    [3, 4, 6, 8, 10].forEach((n, i) => expect(w[i].lines[0][1]).toBeGreaterThanOrEqual(n));
+    expect(w[4].lines[1][1]).toBeGreaterThanOrEqual(6);
+    const unc = new Set<string>();
+    for (const id of Object.keys(DB.gear)) {
+      if (U.cannotUpgrade(makeGear(id, { mode: 'mid', magic: false }))) continue;
+      const r = R.recipeFor(id);
+      for (const m of [r.commonA, r.commonB]) if (m) {
+        const ns = r.steps.map((s) => s.lines.find(([x]) => x === m)?.[1]).filter((n): n is number => n != null);
+        ns.slice(1).forEach((n, i) => expect(n, `${id} ${m}`).toBeGreaterThan(ns[i]));
+        expect(Math.max(...ns)).toBeLessThanOrEqual(50);
+      }
+      if (r.uncommon && R.isArmor(id)) unc.add(r.uncommon);
+    }
+    expect(unc.size).toBeGreaterThan(1);
+  });
   it('level persists in the save; old saves load as +0', () => {
     const { p } = freshHero();
     const w = give(p, 'meadow_blade'); w.upgrade = 3;

@@ -454,6 +454,16 @@ describe('v0.5.21c economy', () => {
     expect(vendorBuyPrice('moss_woven_mantle', mk({}))).toBe(Math.floor(gearValue('moss_woven_mantle')! / 2) + V.uniquePremium(7));
     expect(vendorBuyPrice('starter_vest')).toBe(1); // token price
   });
+  it('PR #270 review: forged gear never sells for more than its forge Copper; shop prices are clean numbers', async () => {
+    const { vendorBuyPrice, gearValue, forgeCopper } = await import('../src/data/db');
+    const { RECIPES } = await import('../src/systems/Forge');
+    for (const r of RECIPES) {
+      expect(vendorBuyPrice(r.itemId), r.itemId).toBeLessThanOrEqual(Math.floor(r.copper / 2));
+      expect(vendorBuyPrice(r.itemId, { upgrade: 0, magic: true, affixes: [1, 2] }), r.itemId).toBeLessThanOrEqual(r.copper);
+      expect(forgeCopper(r.itemId)).toBe(r.copper);
+    }
+    for (const id of Object.keys(DB.gear)) { const v = gearValue(id)!; if (v > 2) expect(v % 5, id).toBe(0); }
+  });
   it('v0.5.75: Rage is +15/20/24/27/30% attack and a fixed -10% defense', () => {
     expect(Sk.RAGE_ATK_PCT).toEqual([10, 12, 14, 16, 18]);
     expect(Sk.RAGE_DEF_PCT).toBe(10);
