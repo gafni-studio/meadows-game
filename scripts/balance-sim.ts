@@ -45,7 +45,7 @@
  * v0.5.90 (issue #251): Searing Slash (id flame_cleave) is single-target (not in the farm AoE lists); Soul Crush 221% +8.5% a
  * rank, 2.88 s; Spirit Attack = attack x0.6 + SPI. All read from the game (DB, Sk.damageMul, Sk.cooldownFor, P.spiritAttack).
  * Sweep (issue #226): SWEEP=1 npm run balance runs scripts/balance-sweep.ts instead of the report (see there).
- * Farm (issue #242): FARM=1 (with or without SWEEP=1) also clears Meadow East, Briar Trail and Veil Glade with the same
+ * Farm (issue #242): FARM=1 (with or without SWEEP=1) also clears Pilgrim's Road, Cairn Ridge and Weeping Grotto (#253) with the same
  * builds (scripts/balance-farm.ts); ZONE=<area id> runs one zone. `actions` takes the target monster for it.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';

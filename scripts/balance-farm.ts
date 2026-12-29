@@ -8,13 +8,15 @@
  * Zone = the area's real roster: map_layout spawn_counts split over AREAS[area].spawnZones with the game's splitCount /
  * zoneBounds, placed like WorldScene (evenly over each zone's x-range, on its ledge height). Bosses (is_boss) and named quest
  * spawns (namedSpawns, not in spawnZones) are left out. Every mob is killed once; time to clear = travel + fights + rest.
- * Route: the ground tier left to right, then each higher tier in turn, alternating direction; consecutive mobs on one tier
- * within PULL_TILES of the pull's first mob form one pull, at most PULL_MAX (1-3 mobs). Travel = horizontal distance at
- * ASSUME.playerSpeed + vertical distance at the climb speed (scenes/world/player.ts CLIMB.speed); no jumping detours.
+ * Route: the ground tier left to right, then each higher tier in turn, alternating direction. Issue #253: every pull is
+ * exactly PULL_SIZE (3) consecutive mobs on that route, whatever their type or tier (the last pull takes what is left). The
+ * Hero walks to the pull's first mob, gathers the rest along the route and fights the pack at the last one's spot. Travel =
+ * horizontal distance at ASSUME.playerSpeed + vertical distance at the climb speed (scenes/world/player.ts CLIMB.speed).
  * Pull fight: event-driven, like the boss `fight`. Single-target actions (basics, Power Strike, Magic / Fire Bolt, v0.5.90
  * Searing Slash) hit the front mob; Thorn Volley's 3 thorns each hit the front mob still alive (a thorn that kills passes the rest on); Chain
  * Spark hits the front mob, then jumps to up to BOLT.chainJumps others at BOLT.chainFalloff per jump; Earthbreaker,
- * Root Lash, Soul Drain and Soul Crush hit every mob in the pull (the pack stands within their 80-110 px reach).
+ * Root Lash, Soul Drain and Soul Crush hit every mob in the pull (castStrike `aoe` / `wide`; the pack stands within their
+ * 80-110 px reach). The list is fixed by id (`hitsPull`), never read from skill text: Searing Slash's notes still say "wide".
  * Burns (Fire Bolt, Searing Slash) go on every mob hit that survives; Soul Drain siphons from every target.
  * Mob attacks: each alive mob swings on its expected AI cycle (Monster.ts state machine with AI / RANGED timings and the
  * mob's wind-up; feints land nothing), expected damage per swing = hit chance x (1 - dodge) x avg hit (real incomingDamage,
@@ -66,10 +68,9 @@ export function holdUntil(o: { t: number; mp: number; maxMp: number; regenMs: nu
 }
 
 // ───────────── farm config ─────────────
-/** issue #242: at least these three; ZONE=<id> runs one. */
-export const FARM_ZONES = ['meadow_east', 'briar_trail', 'veil_glade'];
-const PULL_TILES = 6; // mobs this close (tiles) to a pull's first mob on the same tier join it
-const PULL_MAX = 3;
+/** issue #253: the Lv 10-12 zones (was Meadow East / Briar Trail / Veil Glade, issue #242); ZONE=<id> runs one. */
+export const FARM_ZONES = ['pilgrims_road', 'sunlit_ridge', 'weeping_grotto'];
+const PULL_SIZE = 3; // issue #253: every pull is 3 consecutive route mobs
 const CLIMB_SPEED = 120; // px/s, scenes/world/player.ts CLIMB.speed (not exported: that module loads Phaser)
 const REST = { hpBelow: 0.5, hpTo: 0.9, mpBelow: 0.3, mpTo: 0.9 };
 const PULL_CAP_S = 120;
@@ -77,6 +78,10 @@ const NEAR_DEATH = 0.2; // a pull whose lowest HP is under this share of max HP 
 const FEINT_SPLIT = { hit: 1 - AI.feintChance, feint: AI.feintChance };
 /** Spells whose hit lands on every mob in the pull (castStrike `aoe` / `wide`). */
 const AOE = ['earthbreaker', 'root_lash', 'soul_drain', 'soul_crush']; // v0.5.90: Searing Slash (flame_cleave) is single-target
+/** Does `id` hit the whole pull? By id only (AOE), so skill text such as Searing Slash's "wide" notes can't make it AoE. */
+export const hitsPull = (id: string) => AOE.includes(id);
+/** Skills that hit more than one mob of a pull (whole pull, Chain Spark's jumps, Thorn Volley's passed-on thorns). */
+export const multiHit = (id: string) => hitsPull(id) || id === 'chain_spark' || id === 'thorn_volley';
 const BUFF_IDS = ['rage', 'dig_in', 'mana_shield', 'spirit_flow'];
 // ────────────────────────────────────────
 
@@ -98,7 +103,7 @@ export function swingCycleMs(id: string, ranged: boolean): number {
 }
 
 interface Spot { id: string; x: number; y: number }
-interface Pull { mobs: Spot[]; x: number; y: number }
+interface Pull { mobs: Spot[]; x: number; y: number } // x / y = where the pack is fought (the last mob's spot)
 interface Layout { area: string; name: string; startX: number; pulls: Pull[]; mobs: number; roster: string }
 const layouts = new Map<string, Layout>();
 /** The zone's mobs, placed as WorldScene places them (mid-slot of each zone stretch, no jitter), grouped into pulls on the route. */
@@ -122,12 +127,10 @@ export function layoutOf(DB: FarmCtx['DB'], area: string): Layout {
   const tiers = [...new Set(spots.map((s) => s.y))].sort((a, z) => a - z);
   const route = tiers.flatMap((y, i) => spots.filter((s) => s.y === y).sort((a, z) => (i % 2 ? z.x - a.x : a.x - z.x)));
   const pulls: Pull[] = [];
-  for (const s of route) {
-    const cur = pulls[pulls.length - 1];
-    if (cur && cur.mobs.length < PULL_MAX && cur.y === s.y && Math.abs(s.x - cur.mobs[0].x) <= PULL_TILES) cur.mobs.push(s);
-    else pulls.push({ mobs: [s], x: s.x, y: s.y });
+  for (let i = 0; i < route.length; i += PULL_SIZE) {
+    const mobs = route.slice(i, i + PULL_SIZE), last = mobs[mobs.length - 1];
+    pulls.push({ mobs, x: last.x, y: last.y });
   }
-  for (const pl of pulls) pl.x = pl.mobs.reduce((a, m) => a + m.x, 0) / pl.mobs.length;
   const out = { area, name: row.name, startX: geo.spawnX / TILE, pulls, mobs: spots.length, roster: roster.join(', ') };
   layouts.set(area, out);
   return out;
@@ -200,7 +203,9 @@ export function makeFarm(c: FarmCtx) {
           hp = Math.min(maxHp, hp + hpRate * hpMs);
           t += ms;
         };
-        const tr = travelMs(x, y, pull.x, pull.y);
+        // issue #253: walk to the first mob, then gather the rest along the route
+        let tr = 0;
+        for (const s of pull.mobs) { tr += travelMs(x, y, s.x, s.y); x = s.x; y = s.y; }
         pass(tr); z.travelS += tr / 1000; x = pull.x; y = pull.y;
         // PR #244 review: a farming Hero drinks before it rests. Under the rest thresholds, a Meadow Dew (HP first) or a
         // Clear Dew, same Dew pool and potion cooldown as in fights (a cooldown wait counts as downtime); rest only for what is left.
@@ -242,6 +247,7 @@ export function makeFarm(c: FarmCtx) {
         const prioIds = order.filter((id) => mobs[0].acts.has(id));
         const actOf = (id: string) => mobs[0].acts.get(id)!; // MP / cooldown / kind are the same on every target
         const prioActs = prioIds.map(actOf);
+        const wide = new Set(prioIds.filter((id) => hitsPull(id)));
         const wanted = () => prioIds.find((id) => (ready.get(id) ?? 0) <= t) ?? [...prioIds].sort((a, b) => (ready.get(a) ?? 0) - (ready.get(b) ?? 0))[0];
         const hpLow = () => hpDews > 0 && hp <= Math.min(maxHp - c.DEW.hp, (maxHp * c.DEWS.hpBelowPct) / 100);
         const mpShort = () => { if (mpDews <= 0) return false; const w = wanted(); return !!w && mp < actOf(w).mp && mp < maxMp; };
@@ -294,7 +300,7 @@ export function makeFarm(c: FarmCtx) {
             const a = actOf(id);
             mp -= a.mp;
             const f0 = front()!;
-            if (AOE.includes(id)) {
+            if (wide.has(id)) {
               for (const m of alive()) { const h = m.acts.get(id)!; hurt(m, h.dmg); burnOn(m, h, h.dmg); mp += h.mpBack; hp += h.hpBack; }
             } else if (id === 'thorn_volley') {
               for (let i = 0; i < a.n; i++) { const m = front(); if (!m) break; const h = m.acts.get(id)!; hurt(m, h.dmg / h.n); }
@@ -332,14 +338,16 @@ export function makeFarm(c: FarmCtx) {
   const num = (v: number, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '-');
   /** One-line assumptions block for both report modes. */
   const describe = () => {
-    const lines = [`Farm benchmark (issue #242): ${zoneIds.length} zone${zoneIds.length > 1 ? 's' : ''}, each cleared once per run with ${c.DEWS.hp} Meadow + ${c.DEWS.mp} Clear Dews, ${c.DODGE_PCT}% dodge, ranged exposure ${c.RANGED_HIT_FRACTION} vs melee mobs`];
+    const lines = [`Farm benchmark (issues #242, #253): ${zoneIds.length} zone${zoneIds.length > 1 ? 's' : ''}, each cleared once per run with ${c.DEWS.hp} Meadow + ${c.DEWS.mp} Clear Dews, ${c.DODGE_PCT}% dodge, ranged exposure ${c.RANGED_HIT_FRACTION} vs melee mobs`];
     for (const id of zoneIds) {
       const L = layoutOf(DB, id);
-      lines.push(`  ${L.name.padEnd(12)} ${L.mobs} mobs (${L.roster}) in ${L.pulls.length} pulls of ${L.pulls.map((q) => q.mobs.length).join('/')}`);
+      const short = L.mobs % PULL_SIZE;
+      lines.push(`  ${L.name.padEnd(14)} ${L.mobs} mobs (${L.roster}) in ${L.pulls.length} pulls of ${L.pulls.map((q) => q.mobs.length).join('/')}${short ? ` (last pull ${short}: ${L.mobs} is not a multiple of ${PULL_SIZE})` : ''}`);
+      lines.push(`  ${''.padEnd(14)} pulls: ${L.pulls.map((q) => q.mobs.map((m) => m.id).join('+')).join(' | ')}`);
     }
     const mobsSeen = [...new Set(zoneIds.flatMap((id) => layoutOf(DB, id).pulls.flatMap((q) => q.mobs.map((m) => m.id))))];
     lines.push(`  mob swing cycles (expected, Monster.ts AI): ${mobsSeen.map((m) => `${m} ${num(swingCycleMs(m, DB.monsters[m].attack_type === 'ranged') / 1000, 2)} s`).join(', ')}`);
-    lines.push(`  travel ${ASSUME.playerSpeed} px/s, climbs ${CLIMB_SPEED} px/s; pulls = up to ${PULL_MAX} mobs within ${PULL_TILES} tiles on one tier; AoE = ${AOE.join(', ')} hit the whole pull, Chain Spark jumps, Thorn Volley thorns pass on`);
+    lines.push(`  travel ${ASSUME.playerSpeed} px/s, climbs ${CLIMB_SPEED} px/s; pulls = ${PULL_SIZE} consecutive route mobs (any type / tier, gathered along the route, fought at the last one; a zone whose count is not a multiple of ${PULL_SIZE} ends on a smaller pull); AoE = ${AOE.join(', ')} hit the whole pull, Chain Spark jumps, Thorn Volley thorns pass on, the rest hit one mob`);
     lines.push(`  between pulls, under HP ${REST.hpBelow * 100}% / MP ${REST.mpBelow * 100}% drink Dews first, then rest when HP < ${REST.hpBelow * 100}% (to ${REST.hpTo * 100}%, HP regen ${REGEN.delayMs} ms after combat) or MP < ${REST.mpBelow * 100}% (to ${REST.mpTo * 100}%, only if the rotation / buffs cost MP); near-death = a pull under ${NEAR_DEATH * 100}% HP`);
     return lines.join('\n');
   };
