@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.77** (branch `claude/issue-203-20261229-0023`, issue #203): Alder Chapel (was Shrine Camp, id kept) + redrawn Shrine Keeper, Cold Altar lore pages, lore docs. `npm run verify` plus one headless screenshot of the chapel and one of the dialogue, checked by eye. See `docs/v0.5.77.md`. v0.5.76 is not in this branch.
 - **v0.5.75** (branch `claude/issue-193-20261228-2333`, issue #193): Rage / Dig In / Mana Shield redesign, max rank 5. Only `npm run verify`; not checked by eye. See `docs/v0.5.75.md`.
 - **v0.5.74** (branch `claude/issue-191-20261228-2245`, issue #191): The Cold Altar quest, Shrine Wax Seal, Forest Shrine Wraith gating, Shrine Wisps in Veil Glade. Only `npm run verify`; not checked by eye. See `docs/v0.5.74.md`.
 - **v0.5.73** (branch `claude/issue-185-20261228-2222`, issue #185): Hunting Bag. Only `npm run verify`; popover not checked by eye. See `docs/v0.5.73.md`.

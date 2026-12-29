@@ -1,6 +1,6 @@
 {
   "tab": "zones",
-  "note": "v0.3.0: Whisperwood (levels 5-10) north of Meadow East.",
+  "note": "v0.5.77: Whisperwood mentions the chapel. v0.3.0: Whisperwood (levels 5-10) north of Meadow East.",
   "columns": [
     "id",
     "name",
@@ -21,7 +21,7 @@
       "name": "Whisperwood",
       "world": "Starting World",
       "level_range": "5-10",
-      "description": "A misty forest north of the Meadows. Light in shafts through the fog, fireflies, and trees old enough to walk on. Past the bog: a camp, a briar trail and a shrine."
+      "description": "A misty forest north of the Meadows. Light in shafts through the fog, fireflies, and trees old enough to walk on. Past the bog: a camp, a briar trail, a small chapel and a shrine."
     }
   ]
 }

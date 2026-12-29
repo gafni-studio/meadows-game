@@ -6,6 +6,7 @@ import { NAME_K, VIEW_H, ZOOM, restScrollY } from '../view';
 import type { Puppet } from '../anim/Puppet';
 import { HERO_MORE, type ClipSet } from '../anim/clipMap';
 import { wobblePost, preloadSolhaven } from './world/kitProps';
+import { preloadChapel } from './world/chapel';
 import { gateOpen, GATE_CLOSED_MSG } from '../systems/solhaven';
 import { buildHero, updatePuppets, heroAttack, heroCast, heroSwordTip, heroHurt, newHeroState, type HeroState } from './world/puppets';
 import { queueRigs, ensureRigs } from '../anim/assets';
@@ -181,7 +182,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** v0.4.3: only this area's rigs load before play; the other areas' load in the background (see `create`). */
   preload() {
-    queueRigs(this, rigsForArea(this.areaId)); preloadSolhaven(this, this.areaId);
+    queueRigs(this, rigsForArea(this.areaId)); preloadSolhaven(this, this.areaId); preloadChapel(this, this.areaId);
     // v0.5.45: the big sky/hill pictures load per area, not all at boot; ones outside this area and its two neighbours are freed
     const near = neighborAreas(this.areaId);
     evictBackdrops(this, [this.areaId, ...near].flatMap(areaBackdrops));

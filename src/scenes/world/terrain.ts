@@ -8,6 +8,7 @@ import { TILE } from '../../data/assumptions';
 import { groundAt } from '../../world/surface';
 import { kitParallax, kitTerrain, kitClimbs, kitPortalKey } from './kit';
 import { kitProps } from './kitProps';
+import { placeChapel } from './chapel';
 import { textBox } from './labels';
 import { lockedGate } from './lockedGate';
 import type { WorldScene } from '../WorldScene';
@@ -41,6 +42,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
   if (geo.practicePost != null) scene.postX = geo.practicePost * TILE; // before kitProps, which draws the post
   kitTerrain(scene, kitId, W, H, groundY);
   kitProps(scene, kitId, groundY);
+  placeChapel(scene, groundY); // v0.5.77: Alder Chapel only
 
   // One-way platforms (jump up through them, land on top; down + jump drops through).
   const platforms = scene.physics.add.staticGroup();

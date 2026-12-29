@@ -621,11 +621,11 @@ export function greeting(npc: string): TalkResult | null {
     return say('wren', [
       'Wind’s from the bog today. Smells like rain and old leaves.',
       'Stay off the moss that breathes. Watch the lights. Come back before dark.',
-      'East of the Veil Glade there is a camp, and a keeper who has been asking about a cold altar. Worth a look.', // v0.5.74
+      'East of the Veil Glade there is a little chapel in the alders, and a keeper who has been asking about a cold altar. Worth a look.', // v0.5.77: the chapel (was a camp)
     ]);
   }
   if (npc === 'shrine_keeper') {
-    return say('shrine_keeper', ['The shrine keeps its own counsel. I keep the path.', 'I can send you back to a place you have already walked to. No charge.']);
+    return say('shrine_keeper', ['The chapel keeps its own counsel. I keep the path.', 'I can send you back to a place you have already walked to. No charge.']);
   }
   // v0.5.37: Solhaven
   if (npc === 'orion') {
