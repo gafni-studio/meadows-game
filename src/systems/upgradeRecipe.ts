@@ -1,5 +1,5 @@
 /**
- * v0.5.93 (issue #258): generated gear upgrade recipes. Every upgradeable piece gets its five steps from its internal
+ * v0.5.94 (issue #258): generated gear upgrade recipes. Every upgradeable piece gets its five steps from its internal
  * gear level (`gear.level`); no hand-written rows. Materials are picked once per piece by a hash of the item id, so a
  * recipe never changes across reloads, copies or steps. Pure: reads data/*.json only.
  *

@@ -33,8 +33,10 @@ export function trackerHtml(p: PlayerData): string {
   const quests = shown.map((o) => {
     const line = o.ready ? `Ready — return to ${esc(o.giver ?? 'the quest giver')}`
       : o.counts.length ? o.counts.map((c) => `<span class="qt-c${c.done ? ' ok' : ''}">${esc(countText(c))}</span>`).join(' · ') : esc(o.objective);
+    // #264 (v0.5.93): every count met but the step still waits (The Cold Altar: relight the altar): say what is left to do
+    const left = !o.ready && o.counts.length > 0 && o.counts.every((c) => c.done) ? `<div class="qt-obj qt-next">${esc(o.objective)}</div>` : '';
     return `<div class="qt-quest${o.ready ? ' ready' : ''}"><div class="qt-name">${o.ready ? '✓ ' : ''}${esc(o.name)}</div>` +
-      `<div class="qt-obj">${line}</div>${o.hint ? `<div class="qt-hint">${esc(o.hint)}</div>` : ''}</div>`;
+      `<div class="qt-obj">${line}</div>${left}${o.hint ? `<div class="qt-hint">${esc(o.hint)}</div>` : ''}</div>`;
   }).join('');
   const farms = farm.map((f) => `<div class="qt-quest farm"><div class="qt-name">Farm: ${esc(f.name)} rank ${f.rank}` +
     `<button class="qt-x" data-farmx="${f.skill}" title="Remove from farm list">✕</button></div>${countLines(f.counts)}</div>`).join('');

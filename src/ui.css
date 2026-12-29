@@ -61,6 +61,8 @@ html, body, .panel, .panel button, #hud, #quest-track, .toast, .hb-group, .slot,
 #p-rewards { width: 560px; }
 #p-rewards .btns { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 @media (max-height: 760px) { #p-dialog { bottom: 20px; } }
+/* #263 (v0.5.93): the box opens high on the screen when at the bottom it would cover the speaker or the Hero (talkFrame.ts); the camera stays put */
+#p-dialog.dlg-high { top: 104px; bottom: auto; }
 
 /* v0.5.41: open-book journal (J). The stage is 1920x1080 and scales to the window, so 1140 px reads the same at 1080p and 720p. */
 #p-journal { width: 1140px; left: 50%; transform: translateX(-50%); top: 70px; padding: 14px 22px 10px; }

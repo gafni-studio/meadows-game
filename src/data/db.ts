@@ -62,7 +62,7 @@ export interface MonsterDef {
 }
 export interface DropRow { monster_id: string; item_id: string; drop_rate: number; min_qty: number; max_qty: number; unlock_requirement_id: string | null }
 export interface ShopRow { id: string; vendor?: string; item_id: string; role: 'sell' | 'buy'; price: number | null; currency: string; stock: string; notes: string }
-export interface GearDef { item_id: string; /** v0.5.93: internal gear level (1-12), never shown */ level: number; slot: string; class_id: string; required_stat: string | null; required_value: number; stat_multiplier: number; defense: number; weapon_damage: number; /** v0.5.27: fixed Magic Attack of wands and staffs (spells only); missing = 0 */ magic_attack?: number; defense_min?: number; defense_max?: number; weapon_damage_min?: number; weapon_damage_max?: number; description?: string; desc?: string; /** v0.5.12: named monster gear, fixed bonuses, never magic. */ unique?: boolean; bonuses?: Partial<Record<UniqueBonus, number>>; /** v0.5.13: synergy + upgrade-material family. */ family?: GearFamily }
+export interface GearDef { item_id: string; /** v0.5.94: internal gear level (1-12), never shown */ level: number; slot: string; class_id: string; required_stat: string | null; required_value: number; stat_multiplier: number; defense: number; weapon_damage: number; /** v0.5.27: fixed Magic Attack of wands and staffs (spells only); missing = 0 */ magic_attack?: number; defense_min?: number; defense_max?: number; weapon_damage_min?: number; weapon_damage_max?: number; description?: string; desc?: string; /** v0.5.12: named monster gear, fixed bonuses, never magic. */ unique?: boolean; bonuses?: Partial<Record<UniqueBonus, number>>; /** v0.5.13: synergy + upgrade-material family. */ family?: GearFamily }
 export type GearFamily = 'nature' | 'elemental' | 'spiritual'
 export type UniqueBonus = 'crit' | 'hp' | 'mp' | 'mpRegen' | 'def' | 'nature' | 'elemental';
 export interface SkillDef { id: string; class_id: string; name: string; branch: string; type: 'active' | 'buff' | 'passive'; unlock_stage: string; max_rank: number; per_rank_scaling: string | null; scaling_stat: string | null; damage_multiplier: number | null; duration_s: number | null; mp_cost: number; effect: string; description: string; desc?: string; notes?: string; path_id?: string | null; prev_skill_id?: string | null }
@@ -125,12 +125,12 @@ export function buffNumbers(skillId: string): { dealtPct: number; takenPct: numb
   };
 }
 
-/** v0.5.93: a gear piece's buy value from its gear level (data/gearValue.ts). */
+/** v0.5.94: a gear piece's buy value from its gear level (data/gearValue.ts). */
 export function gearValue(itemId: string): number | null {
   const g = DB.gear[itemId];
   return g ? gearBuyValue(g) : null;
 }
-/** A shop row's price; v0.5.93: gear rows without a fixed price use the gear-level value. */
+/** A shop row's price; v0.5.94: gear rows without a fixed price use the gear-level value. */
 const rowPrice = (s: ShopRow): number | null => s.price ?? gearValue(s.item_id);
 
 /** Shop price of an item if Mara sells it. */
@@ -151,7 +151,7 @@ export function anyShopPrice(itemId: string): number | null {
  * Vendor buy-back price per npc_shop rules:
  * issue #237: anything a shop sells (any vendor) → 50% of its shop price, at every vendor. Otherwise:
  * misc sellable_only → 100% sell_price; consumables → 50% of shop price (or 50% sell_price);
- * v0.5.93: gear → 50% of its buy value (shop price, else the gear-level value), shop-bought or dropped;
+ * v0.5.94: gear → 50% of its buy value (shop price, else the gear-level value), shop-bought or dropped;
  * materials/currency → not bought.
  * Per piece: + an upgrade bonus per step, and a Unique or magic premium, all scaled by gear level.
  */

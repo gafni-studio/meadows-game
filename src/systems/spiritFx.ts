@@ -24,7 +24,6 @@ export function spiritBurst(scene: Phaser.Scene, x: number, y: number, kind: Kin
     scene.tweens.add({ targets: ring, scale: Math.max(2, reach / 10), alpha: 0, duration: 340, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
     const slam = scene.add.rectangle(x, y - 40, 10, 70, 0xe6d8ff, 0.9).setDepth(12).setBlendMode(add);
     scene.tweens.add({ targets: slam, y: y + 12, scaleX: 3, alpha: 0, duration: 160, ease: 'Quad.easeIn', onComplete: () => slam.destroy() });
-    scene.cameras.main.shake(120, 0.0016);
   } else {
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2;

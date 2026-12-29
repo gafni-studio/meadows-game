@@ -44,7 +44,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/systems/combatFeel.ts` | v0.5.18 combat feel numbers and pure rules (chain, aim, buffer, dash), `?combat=classic` switch |
 | `src/systems/Player.ts`, `Skills.ts`, `Bar.ts`, `Passives.ts` | stats/inventory, skills and Paths, hotbar slots, passive trees; v0.5.84 attribute gates (`P.gateFor`), branch damage % (`Sk.skillDamagePct`), real cooldowns (`Sk.cooldownFor`), melee bonus (`Pa.meleeAttack`); v0.5.89 Hunter tree shape (`Pa.HUNTER_PREV`, `HUNTER_PATHS`) |
 | `src/systems/Upgrade.ts`, `ui/panels/upgrade.ts` | gear upgrades (+1..+5), family synergies; data in `gear_upgrades` / `gear_synergies` |
-| `src/systems/upgradeRecipe.ts`, `src/data/gearValue.ts` | v0.5.93 gear level (`gear.level`, internal): generated upgrade recipes (pool, hash pick, kill budget); gear buy / sell value and premiums |
+| `src/systems/upgradeRecipe.ts`, `src/data/gearValue.ts` | v0.5.94 gear level (`gear.level`, internal): generated upgrade recipes (pool, hash pick, kill budget); gear buy / sell value and premiums |
 | `src/systems/Loot.ts`, `Combat.ts`, `Gear.ts`, `CombatFx.ts` | drops, damage/affinity, gear rolls, attack visuals (`onImpact`) |
 | `src/systems/spiritFx.ts` | v0.5.34 code-drawn FX for Soul Drain / Soul Crush / Spirit Flow |
 | `src/scenes/world/searingSlash.ts`, `searingSheet.ts`, `searingTarget.ts` | v0.5.90 Searing Slash (id `flame_cleave`): target rule (`pickSearingTarget`), the code-painted fire slash sheet, centred on the hit mob's mid-body |
@@ -55,7 +55,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/scenes/world/chapel.ts` | v0.5.78 Alder Chapel (area id `shrine_camp`): chapel, lantern, votive shelf, flagstones, offering table, candle/bell overlays; numbers mirror `public/art/chapel/layout.json`; loads only there |
 | `src/scenes/world/chains.ts` | v0.5.81 code-drawn iron chain textures (`chain.mid`, `chain.top`) for shrine / ruin climbs; `kitClimbs` in `kit.ts` picks rope / vine / chain |
 | `src/scenes/world/lockedGate.ts` | v0.5.53 Solhaven's barred gate below Lv 10 (bars, padlock, "Gate is locked", no portal ring) |
-| `src/scenes/world/talkFrame.ts` | #211: while talking, the view eases up so the speaker stays above the dialogue box (kit fills ground `FILL_BELOW` under the world) |
+| `src/scenes/world/talkFrame.ts` | #211 / v0.5.93 #263: the dialogue box opens high (`.dlg-high`) when at the bottom it would cover the speaker or the Hero; the camera never moves for a talk |
 | `src/scenes/world/hitText.ts`, `entities/mobBars.ts` | v0.5.60 bitmap-font hit numbers (no texture upload per hit); one shared Graphics for all mob HP bars |
 | `src/scenes/world/` | `bossShrine.ts` (v0.5.34 signpost captions + boss respawn countdown), `terrain.ts`, `kit.ts` (the painted tile kit, every area; `banks.ts` / `wood.ts` hold the Dirt Banks and Whisperwood pieces; `kitProps.ts` places the chibi props, Pasture layout table with per-prop height), `puppets.ts` (Hero/NPC clip choice; v0.5.81: climbing plays `HERO_CLIMB` on the main rig), `npcs.ts`, `player.ts` (input, climbing), `ambient.ts`, `projectiles.ts` |
 | `src/renderScale.ts`, `src/phaserPatches.ts` | v0.5.77 adaptive WebGL back buffer (no depth/stencil, `?res=full`); linear display-list depth sort; v0.5.86 lean TileSprites (shared fill patterns, no sprite-size canvas), no CanvasTexture readback for Text / TileSprite, finished fade-in reset |

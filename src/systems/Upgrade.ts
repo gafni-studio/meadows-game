@@ -1,6 +1,6 @@
 /**
  * v0.5.13: gear upgrades (+1..+5, Calden) and gear-family synergies. Gains live in data/gear_upgrades.json, synergies in
- * gear_synergies.json; Gear.ts owns the instance. v0.5.93: each piece's costs are generated from its gear level (upgradeRecipe.ts).
+ * gear_synergies.json; Gear.ts owns the instance. v0.5.94: each piece's costs are generated from its gear level (upgradeRecipe.ts).
  * Upgrades never roll: they add a capped flat bonus on top of the rolled stats (affixes, Unique bonuses
  * and the stat multiplier are untouched).
  */
@@ -48,7 +48,7 @@ export function cannotUpgrade(g: GearInstance): string | null {
 export interface CostLine { id: string; name: string; have: number; need: number; ok: boolean }
 export interface Plan { to: number; copper: number; copperOk: boolean; lines: CostLine[]; take: Record<string, number>; ok: boolean }
 
-/** v0.5.93: what the next step costs: the piece's generated recipe (Copper, two commons, an uncommon from +3 on Lv 4+ gear,
+/** v0.5.94: what the next step costs: the piece's generated recipe (Copper, two commons, an uncommon from +3 on Lv 4+ gear,
  *  and Essence: family Essence for Nature / Elemental / Spiritual pieces and Uniques, Monster Essence otherwise).
  *  Silver in the wallet counts, as in shops. */
 export function planFor(p: PlayerData, g: GearInstance): Plan | null {

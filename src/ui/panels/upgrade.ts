@@ -1,5 +1,5 @@
 /** v0.5.13: Calden's Gear Upgrade window (opened from his training window; v0.5.34: Wren's too). Lists owned gear, next cost, have / need.
- *  v0.5.93: show, don't tell: every cost row has its icon, currency is coins only (wallet and cost), no filler lines. */
+ *  v0.5.94: show, don't tell: every cost row has its icon, currency is coins only (wallet and cost), no filler lines. */
 import { DB } from '../../data/db';
 import { Game } from '../../systems/GameState';
 import { displayName } from '../../systems/Gear';
