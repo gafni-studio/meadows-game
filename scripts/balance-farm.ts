@@ -22,7 +22,8 @@
  * Ignored: stagger / stun / knockback (they would favour fast and stunning hits), hit-stop, the walk into reach.
  * Regen: MP always (mpRegenPerSec, x Spirit Flow while it is up); HP only out of combat, REGEN.delayMs after the last
  * fight, at hpRegenPerSec. Between pulls the Hero rests (downtime) when HP < REST.hpBelow (to REST.hpTo) or, if the
- * rotation or buffs cost MP, MP < REST.mpBelow (to REST.mpTo). Dews only in fights, the boss rule, DEWS per zone run.
+ * rotation or buffs cost MP, MP < REST.mpBelow (to REST.mpTo); under those thresholds it first drinks Dews (PR #244), and
+ * rests only if they run out. In fights Dews follow the boss rule. DEWS per zone run.
  * Buffs: recast at a pull's start once expired and off cooldown (real duration_s, Sk.cooldownFor, MP cost, no recovery);
  * Mana Shield then refills its layer. They hold for the whole pull. A death costs the respawn beat + the walk back from the
  * zone entrance; the Hero returns full and the pull's mobs keep their HP. A pull longer than PULL_CAP_S fails the zone.
@@ -184,6 +185,17 @@ export function makeFarm(c: FarmCtx) {
         };
         const tr = travelMs(x, y, pull.x, pull.y);
         pass(tr); z.travelS += tr / 1000; x = pull.x; y = pull.y;
+        // PR #244 review: a farming Hero drinks before it rests. Under the rest thresholds, a Meadow Dew (HP first) or a
+        // Clear Dew, same Dew pool and potion cooldown as in fights (a cooldown wait counts as downtime); rest only for what is left.
+        for (;;) {
+          const dewHp = hpDews > 0 && hp < REST.hpBelow * maxHp;
+          const dewMp = usesMp && mpDews > 0 && mp < REST.mpBelow * maxMp;
+          if (!dewHp && !dewMp) break;
+          if (potReady > t) { const w = potReady - t; pass(w); z.restS += w / 1000; continue; }
+          if (dewHp) { hp = Math.min(maxHp, hp + c.DEW.hp); hpDews--; z.hpDews++; }
+          else { mp = Math.min(maxMp, mp + c.DEW.mp); mpDews--; z.mpDews++; }
+          potReady = t + ASSUME.potionCooldownMs;
+        }
         const needHp = hp < REST.hpBelow * maxHp, needMp = usesMp && mp < REST.mpBelow * maxMp;
         if (needHp || needMp) {
           const hpWait = needHp ? Math.max(0, lastCombat + REGEN.delayMs - t) + Math.max(0, REST.hpTo * maxHp - hp) / Math.max(1e-9, hpRate) : 0;
@@ -304,7 +316,7 @@ export function makeFarm(c: FarmCtx) {
     const mobsSeen = [...new Set(zoneIds.flatMap((id) => layoutOf(DB, id).pulls.flatMap((q) => q.mobs.map((m) => m.id))))];
     lines.push(`  mob swing cycles (expected, Monster.ts AI): ${mobsSeen.map((m) => `${m} ${num(swingCycleMs(m, DB.monsters[m].attack_type === 'ranged') / 1000, 2)} s`).join(', ')}`);
     lines.push(`  travel ${ASSUME.playerSpeed} px/s, climbs ${CLIMB_SPEED} px/s; pulls = up to ${PULL_MAX} mobs within ${PULL_TILES} tiles on one tier; AoE = ${AOE.join(', ')} hit the whole pull, Chain Spark jumps, Thorn Volley thorns pass on`);
-    lines.push(`  rest between pulls when HP < ${REST.hpBelow * 100}% (to ${REST.hpTo * 100}%, HP regen ${REGEN.delayMs} ms after combat) or MP < ${REST.mpBelow * 100}% (to ${REST.mpTo * 100}%, only if the rotation / buffs cost MP); near-death = a pull under ${NEAR_DEATH * 100}% HP`);
+    lines.push(`  between pulls, under HP ${REST.hpBelow * 100}% / MP ${REST.mpBelow * 100}% drink Dews first, then rest when HP < ${REST.hpBelow * 100}% (to ${REST.hpTo * 100}%, HP regen ${REGEN.delayMs} ms after combat) or MP < ${REST.mpBelow * 100}% (to ${REST.mpTo * 100}%, only if the rotation / buffs cost MP); near-death = a pull under ${NEAR_DEATH * 100}% HP`);
     return lines.join('\n');
   };
   return { farm, describe, zoneIds, BUFF_IDS };
