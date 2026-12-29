@@ -20,7 +20,7 @@ export const QUEST_DROPS: QuestDrop[] = [
   { item: 'canopy_tendril', line: 'ql_branches', steps: [2, 2], need: 4, mobs: { moss_lurker: 35, thornling: 30 }, qty: [1, 2] },
   { item: 'bog_reed', line: 'ql_hollow', steps: [2, 4], need: 3, mobs: { mire_toad: 40 }, qty: [1, 2] },
   { item: 'wisp_glimmer', line: 'ql_secret_shrine', steps: [1, 1], need: 3, mobs: { wisp: 40, lantern_wisp: 40 }, qty: [1, 2] },
-  // v0.5.91: Solhaven's gathers all come from its own Crag Rams (wool, hide and the burrs caught in their fleece; nothing from hawks).
+  // v0.5.92: Solhaven's gathers all come from its own Crag Rams (wool, hide and the burrs caught in their fleece; nothing from hawks).
   // Rates aim at about 8-14 kills per gather.
   { item: 'tough_hide', line: 'ql_sol_forge', steps: [2, 2], need: 6, mobs: { sun_ram: 55 }, qty: [1, 1] },
   { item: 'burr_sprig', line: 'ql_sol_reagent', steps: [2, 2], need: 6, mobs: { sun_ram: 55 }, qty: [1, 1] },
@@ -39,7 +39,7 @@ export const QUEST_DROPS: QuestDrop[] = [
  */
 export const GATHER_AREA: Record<string, Array<[item: string, area: string]>> = {
   'ql_cold_shrine:4': [['shrine_wax_seal', 'forest_shrine'], ['prayer_candle_stub', 'veil_glade']],
-  // v0.5.91: the Solhaven gathers point at the area each was planned for
+  // v0.5.92: the Solhaven gathers point at the area each was planned for
   'ql_sol_forge:2': [['tough_hide', 'pilgrims_road']],
   'ql_sol_reagent:2': [['burr_sprig', 'pilgrims_road']],
   'ql_sol_cloaks:2': [['clean_wool', 'pilgrims_road']],
@@ -52,7 +52,7 @@ export function gatherArea(p: P.PlayerData, key: string, need: Record<string, nu
   return undefined;
 }
 
-/** v0.5.91: quest items no quest drops any more (old Solhaven turn-ins); old saves may still hold them, so they stay quest items. */
+/** v0.5.92: quest items no quest drops any more (old Solhaven turn-ins); old saves may still hold them, so they stay quest items. */
 const RETIRED = ['rough_scrap', 'forge_stone', 'spirit_mote', 'bottled_spirit', 'boar_pelt', 'lamp_flint'];
 export const QUEST_ITEM_IDS = new Set(QUEST_DROPS.map((d) => d.item).concat(RETIRED, ['stag_tine', 'cave_bug_husk', 'glowing_cave_crystal', 'cracked_bank_stone', 'smoldering_scale', 'live_ember', 'cracked_lantern']));
 export const isQuestItem = (id: string): boolean => QUEST_ITEM_IDS.has(id);

@@ -123,7 +123,7 @@ describe('quests and dialogue', () => {
 
 describe('art exists for what the data references', () => {
   it('v0.4.3: every item has a chibi icon, every mob shot its picture', () => {
-    const ALIAS: Record<string, string> = { burr_sprig: 'clinging_seed_pods', supple_ramhide: 'boar_pelt' }; // v0.5.91: as ICON_ALIAS in sprites.ts
+    const ALIAS: Record<string, string> = { burr_sprig: 'clinging_seed_pods', supple_ramhide: 'boar_pelt' }; // v0.5.92: as ICON_ALIAS in sprites.ts
     expect(Object.keys(DB.items).filter((id) => id !== 'ember_wand' /* v0.5.27: aliased to oak_wand in sprites.ts */ && !DB.gear[id]?.unique && !existsSync(`src/art/icons-chibi/${ALIAS[id] ?? id}.png`))).toEqual([]);
     for (const m of Object.keys(SHOT_KIND)) expect(existsSync(`public/art/fx-chibi/${m}_shot.png`), m).toBe(true);
   });

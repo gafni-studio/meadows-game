@@ -1,5 +1,5 @@
 /**
- * Casual chat: a few lore lines per NPC when they have no quest to advance (moved out of Quests.ts in v0.5.91).
+ * Casual chat: a few lore lines per NPC when they have no quest to advance (moved out of Quests.ts in v0.5.92).
  * The dialogue window rotates through them two pages at a time (`ui/dialogue.ts`). Reveal rules: one small fact per line.
  */
 export const GREETINGS: Record<string, string[]> = {
@@ -22,9 +22,9 @@ export const GREETINGS: Record<string, string[]> = {
     'Stay off the moss that breathes. Watch the lights. Come back before dark.',
     'East of the Veil Glade there is a little chapel in the alders, and a keeper who has been asking about a cold altar. Worth a look.', // v0.5.78: the chapel (was a camp)
   ],
-  // v0.5.91 (#256): the Keeper and Kestrel no longer share one travel line
+  // v0.5.92 (#256): the Keeper and Kestrel no longer share one travel line
   shrine_keeper: ['The chapel keeps its own counsel. I keep the path.', 'Any road you have walked once, I can set your feet on again. The chapel asks nothing for it.'],
-  // v0.5.37: Solhaven. v0.5.91: Orion knows the east arch is open; Lyra keeps the northern-embers hint as one chat line.
+  // v0.5.37: Solhaven. v0.5.92: Orion knows the east arch is open; Lyra keeps the northern-embers hint as one chat line.
   orion: ['Solhaven was built in terraces so that every lantern could see the next.', 'Four old arches ring the city. The east one stands open again; the roads behind the other three stay sealed, for now.'],
   torin: ['Gear tells the truth about its owner. Bring me what you carry and I will make it stronger.'],
   lyra: ['Draughts for the road, scrolls for the way home. Have a look, have a sniff.', 'Embers still drift down from the northern ruins now and then. I keep a wet cloth on the top shelf.'],

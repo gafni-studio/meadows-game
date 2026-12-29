@@ -96,7 +96,7 @@ describe('v0.5.43 quests', () => {
     talk(p, 'orion');
     expect(Q.isDone(p, 'ql_warning_east')).toBe(true);
   });
-  it('the three Solhaven side quests open at their area levels and finish (v0.5.91: local rams and hawks)', () => {
+  it('the three Solhaven side quests open at their area levels and finish (v0.5.92: local rams and hawks)', () => {
     const { p } = freshHero();
     p.level = 10;
     p.questLog = { ql_sol_welcome: { step: 4, done: true } };

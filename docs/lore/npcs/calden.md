@@ -14,7 +14,7 @@ Blunt, few words, dry kindness. "A swing is a conversation. The post doesn't lie
 - The Banks and the cave: the cracked stone, Bank-Cracker, the Ember Beetles' fire. "Fire teaches well when you let it."
 
 ## Role in the story
-The Hero's first teacher. His skill lines (Warrior, Rage, Earthbreaker, Flame Cleave) pull the Hero into the Banks and the Dirt Cave.
+The Hero's first teacher. His skill lines (Warrior, Rage, Earthbreaker, Searing Slash) pull the Hero into the Banks and the Dirt Cave.
 
 ## Player learns vs. hidden truth
 | Player learns | Hidden truth |

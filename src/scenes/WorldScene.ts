@@ -49,6 +49,7 @@ import { isTwoHanded } from '../systems/weaponClass';
 /** v0.5.33: item id of the wielded weapon, if any. */
 const wornWeaponId = () => { const p = Game.player; return p.equipment.weapon ? P.inst(p, p.equipment.weapon)?.itemId : undefined; };
 import { hasSkillSheet, hitMs, playSkillSheet, reachMs } from './world/skillSheets';
+import { pickSearingTarget, playSearingSlash, SEARING_HIT_MS, SEARING_REACH } from './world/searingSlash';
 import * as Fx from '../systems/CombatFx';
 
 /** v0.4.4: where a cast spell appears, relative to the Hero's feet (world units): the sword tip while the cast clip's staff-raise is held. */
@@ -71,7 +72,7 @@ interface Bolt { kind: Fx.BoltKind; head: Phaser.GameObjects.Container; vx: numb
 /** Areas left to right: the order background loading follows. */
 /** v0.5.34: `spirit` = damage from Spirit Attack (Soul Drain / Soul Crush); `drain` = heal 15% of it and restore MP for 6%. */
 /** `magic`: v0.5.83, the strike scales off Magic Attack (Root Lash). */
-interface StrikeOpt { aoe?: number; wide?: number; burnS?: number; stun?: boolean; tint?: number; kbIf?: (m: Monster) => boolean; spirit?: boolean; drain?: boolean; magic?: boolean }
+interface StrikeOpt { aoe?: number; wide?: number; single?: boolean; burnS?: number; stun?: boolean; tint?: number; kbIf?: (m: Monster) => boolean; spirit?: boolean; drain?: boolean; magic?: boolean }
 
 export class WorldScene extends Phaser.Scene {
   areaId = 'meadow_town';
@@ -377,7 +378,7 @@ export class WorldScene extends Phaser.Scene {
     perfFrame(delta, () => ({
       area: this.areaId, moving: Math.abs((this.player?.body as Phaser.Physics.Arcade.Body | undefined)?.velocity.x ?? 0) > 8,
       climbing: !!this.climbing, combat: time - this.lastCombatAt < 3000, mobs: this.monsters.filter((m) => m.alive).length,
-    }));
+    }), this.areaId); // v0.5.91: per-zone fps / worst frame
     updateTalkFrame(this, delta); // #211: keep the speaking NPC above the dialogue box
     const p = Game.player;
     const menu = Game.menuOpen || Game.consoleOpen || Game.debugOpen || time < this.entryHoldUntil;
@@ -695,7 +696,7 @@ export class WorldScene extends Phaser.Scene {
     } else if (id === 'earthbreaker') {
       ok = this.castStrike(mul, s.mp_cost, 'earthbreaker', { aoe: 90, stun: true });
     } else if (id === 'flame_cleave') {
-      ok = this.castStrike(mul, s.mp_cost, 'flame_cleave', { wide: 110, burnS: s.duration_s ?? 3 });
+      ok = this.castStrike(mul, s.mp_cost, 'flame_cleave', { wide: SEARING_REACH, single: true, burnS: s.duration_s ?? 3 }); // v0.5.90: Searing Slash, one target
     } else if (id === 'root_lash') {
       ok = this.castStrike(mul, s.mp_cost, 'root_lash', { wide: 110, tint: 0x5a8a3a, magic: true, kbIf: (m) => !m.def.is_boss });
     } else if (id === 'soul_drain') {
@@ -867,7 +868,7 @@ export class WorldScene extends Phaser.Scene {
     return { landed: true, crit };
   }
 
-  /** Multi-target skill strike (Earthbreaker AoE, Flame Cleave wide swing). */
+  /** Skill strike: Earthbreaker AoE, Root Lash / Soul Drain wide, Soul Crush burst; Searing Slash (`single`) one target. */
   private castStrike(mul: number, mpCost: number, kind: keyof typeof ATTACK_FEEL, opt: StrikeOpt): boolean {
     const p = Game.player;
     const now = Game.now;
@@ -879,36 +880,35 @@ export class WorldScene extends Phaser.Scene {
     const facing = this.facing;
     this.swingFx(kind);
     // v0.5.2: the painted sheets (feet pivot, belt height); the code-drawn effects stay as the fallback without the art
-    const sheet = (kind === 'earthbreaker' || kind === 'flame_cleave' || kind === 'root_lash') && hasSkillSheet(this, kind);
+    if (opt.single) {
+      // v0.5.90 (issue #251): Searing Slash picks its one target now and the fiery slash lands on it; the burn stays on it
+      const target = pickSearingTarget(this.monsters, this.player.x, this.player.y, facing, opt.wide);
+      // PR #252: centred on the hit mob's drawn mid-body (y is its feet, visH its drawn height); no target: weapon height in front
+      if (target) playSearingSlash(this, target.x, target.y - target.visH * 0.5, facing, target.visH);
+      else playSearingSlash(this, this.player.x + facing * 40, this.feetY() - 22, facing);
+      this.time.delayedCall(SEARING_HIT_MS, () => this.resolveStrike(mul, kind, facing, opt, { targets: target ? [target] : [], post: true }));
+      return true; // spent MP even if nobody was in range
+    }
+    const sheet = (kind === 'earthbreaker' || kind === 'root_lash') && hasSkillSheet(this, kind);
     if (sheet) {
-      playSkillSheet(this, kind as 'earthbreaker' | 'flame_cleave' | 'root_lash', this.player.x, this.feetY(), facing);
+      playSkillSheet(this, kind, this.player.x, this.feetY(), facing);
       if (kind === 'earthbreaker') Fx.earthShock(this, this.player.x, this.groundY, facing, opt.aoe ?? 90); // v0.5.33: crisp ground cracks + ring with the sheet
     }
     else {
       if (kind === 'soul_drain' || kind === 'soul_crush') spiritBurst(this, this.player.x + (kind === 'soul_drain' ? facing * 30 : 0), this.player.y - 24, kind === 'soul_drain' ? 'drain' : 'crush', facing, opt.wide ?? opt.aoe);
       if (kind === 'earthbreaker') Fx.earthShock(this, this.player.x, this.groundY, facing, opt.aoe ?? 90);
-      if (kind === 'flame_cleave') Fx.flameFan(this, this.player.x, this.player.y - 24, facing, opt.wide ?? 110, this.groundY + 4);
       if (kind === 'root_lash') Fx.rootWhip(this, this.player.x, this.groundY, facing, opt.wide ?? 110);
     }
-    if (kind === 'flame_cleave' || (kind === 'earthbreaker' && sheet)) {
+    if (kind === 'earthbreaker' && sheet) {
       // v0.2.6: damage is timed to the effect reaching each target, not to the key press (v0.5.2: on the sheet's frames).
       const ox = this.player.x;
       for (const m of this.monsters) {
         if (!m.alive) continue;
         const dx = m.x - ox;
-        const dy = Math.abs(m.y - this.player.y);
-        let ms: number;
-        if (kind === 'flame_cleave') {
-          const range = opt.wide ?? 110;
-          if (!(dx * facing > -20 && Math.abs(dx) <= range + m.halfW && dy < 70)) continue;
-          ms = sheet ? reachMs('flame_cleave', Math.abs(dx)) : Fx.flameArrivalMs(Math.abs(dx), range + m.halfW);
-        } else {
-          if (Math.hypot(dx, m.y - this.player.y) > (opt.aoe ?? 90) + m.halfW) continue;
-          ms = reachMs('earthbreaker', Math.abs(dx));
-        }
-        this.time.delayedCall(ms, () => this.resolveStrike(mul, kind, facing, opt, { targets: [m], post: false }));
+        if (Math.hypot(dx, m.y - this.player.y) > (opt.aoe ?? 90) + m.halfW) continue;
+        this.time.delayedCall(reachMs('earthbreaker', Math.abs(dx)), () => this.resolveStrike(mul, kind, facing, opt, { targets: [m], post: false }));
       }
-      this.time.delayedCall(kind === 'flame_cleave' ? (sheet ? reachMs('flame_cleave', 360) : Fx.FX.flameMs) : hitMs('earthbreaker'), () => this.resolveStrike(mul, kind, facing, opt, { targets: [], post: true }));
+      this.time.delayedCall(hitMs('earthbreaker'), () => this.resolveStrike(mul, kind, facing, opt, { targets: [], post: true }));
       return true;
     }
     const impactMs = kind === 'earthbreaker' ? Fx.FX.earthImpactMs : sheet ? hitMs('root_lash') : Fx.FX.rootImpactMs;
@@ -946,8 +946,7 @@ export class WorldScene extends Phaser.Scene {
       dmg = Math.round(dmg * (1 + Sk.skillDamagePct(p, kind, this.buffActive('spirit_flow')) / 100)); // v0.5.12 Unique gear; v0.5.84 path passives, Spirit Flow
       this.floatText(...this.hitXY(m), `${dmg}`, crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : opt.spirit ? '#d6b8ff' : '#ffb070', crit ? 15 : aff === 'weak' ? 14 : 12);
       if (opt.drain) this.siphon(dmg, m);
-      const painted = (kind === 'flame_cleave' || kind === 'earthbreaker') && hasSkillSheet(this, kind); // v0.5.2: the sheet is the effect
-      if (kind === 'flame_cleave' && !painted) Fx.fireBloom(this, hitX, hitY);
+      const painted = kind === 'earthbreaker' && hasSkillSheet(this, kind); // v0.5.2: the sheet is the effect (v0.5.90: Searing Slash draws its own slash)
       const stun = feel.hitstunMs;
       const kb = opt.kbIf && !opt.kbIf(m) ? 0 : feel.kb;
       if (m.hurt(dmg, this.player.x, kb, stun)) this.onKill(m);

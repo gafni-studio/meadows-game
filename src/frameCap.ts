@@ -10,7 +10,12 @@
  *
  * Idle (tab hidden, or the window / itch.io frame unfocused with no pointer or key input over the game for 2 s) runs at 20 fps
  * and pauses CSS animations. Any focus, pointer or key event wakes it on the very next display frame.
+ *
+ * v0.5.91 (issue #266): the wrapper is always installed: it feeds the perf collector (raw rAF times, JS ms per step) and the
+ * cap can be switched off at runtime (Settings > Performance > Frame cap; `?fps=0` starts it off). A held key or mouse button
+ * keeps the loop awake even with no key repeat, so the idle throttle can never engage while playing.
  */
+import { perfRaf, perfBegin, perfEnd } from './systems/Perf';
 
 /** Displays faster than this (period below 1000/105 ms) are capped to CAP_FPS. */
 const CAP_ABOVE_MS = 1000 / 105;
@@ -45,20 +50,48 @@ export function makeGate(): (t: number, idle: boolean) => boolean {
 
 interface Loop { raf: { start: (cb: (t: number) => void, forceSetTimeOut: boolean, delay: number) => void; callback: (t: number) => void; isRunning: boolean } }
 
-/** Wrap Phaser's rAF callback with the gate (call right after `new Phaser.Game`, before the loop starts). `?fps=0` turns it off. */
+let capOn = typeof location === 'undefined' || new URLSearchParams(location.search).get('fps') !== '0';
+export const frameCapOn = (): boolean => capOn;
+/** v0.5.91: A/B switch. Off = no 60 fps cap and no idle throttle (as `?fps=0`). */
+export function setFrameCap(v: boolean): void {
+  capOn = v;
+  if (!v && typeof document !== 'undefined') document.documentElement.classList.remove('idle');
+}
+
+/** Wrap Phaser's rAF callback with the gate and the perf hooks (call right after `new Phaser.Game`, before the loop starts). */
 export function installFrameCap(game: { loop: Loop }): void {
-  if (typeof window === 'undefined' || new URLSearchParams(location.search).get('fps') === '0') return;
+  if (typeof window === 'undefined') return;
   const gate = makeGate();
   let lastInput = performance.now(), idleNow = false;
+  const held = new Set<string>();
   const wake = () => { lastInput = performance.now(); };
   for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'focus']) window.addEventListener(ev, wake, { capture: true, passive: true });
+  window.addEventListener('keydown', (e) => { held.add(e.code || e.key); }, { capture: true, passive: true });
+  window.addEventListener('keyup', (e) => { held.delete(e.code || e.key); }, { capture: true, passive: true });
+  window.addEventListener('pointerdown', () => { held.add('pointer'); }, { capture: true, passive: true });
+  window.addEventListener('pointerup', () => { held.delete('pointer'); }, { capture: true, passive: true });
+  window.addEventListener('blur', () => { held.clear(); }); // keyup never comes once focus is gone
+  let unfocused = false;
   const isIdle = (): boolean => {
     let idle = document.hidden;
-    if (!idle) { try { idle = !document.hasFocus() && performance.now() - lastInput > AWAKE_MS; } catch { idle = false; } }
+    unfocused = idle;
+    if (!idle) {
+      try { unfocused = !document.hasFocus(); } catch { unfocused = false; }
+      if (held.size) lastInput = performance.now();
+      idle = capOn && unfocused && performance.now() - lastInput > AWAKE_MS;
+    }
+    idle = idle && capOn;
     if (idle !== idleNow) { idleNow = idle; document.documentElement.classList.toggle('idle', idle); } // cozy.css pauses CSS animations
     return idle;
   };
-  const wrap = (cb: (t: number) => void) => (t: number) => { if (gate(t, isIdle())) cb(t); };
+  const wrap = (cb: (t: number) => void) => (t: number) => {
+    const idle = isIdle();
+    perfRaf(t, idle, unfocused);
+    if (capOn && !gate(t, idle)) return;
+    perfBegin(t);
+    cb(t);
+    perfEnd();
+  };
   const raf = game.loop.raf;
   const start = raf.start.bind(raf);
   raf.start = (cb, forceSetTimeOut, delay) => start(wrap(cb), forceSetTimeOut, delay);

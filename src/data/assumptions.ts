@@ -21,7 +21,7 @@ export const ASSUME = {
   // Power Strike kills a Field Mouse in ~4 hits (sheet target: 3-5 hits).
   starterWeapon: 'club',
   // Not in sheet: skill cooldowns. The worked example assumes a 1s Power Strike cooldown.
-  cooldownMs: { power_strike: 800, rage: 60000, earthbreaker: 2400, flame_cleave: 2600, soul_guard: 30000, root_lash: 1600, dig_in: 4000, magic_bolt: 700, mana_shield: 20000, fire_bolt: 1600, thorn_volley: 2000, chain_spark: 2400, soul_drain: 1800, soul_crush: 3200, spirit_flow: 8000 } as Record<string, number>,
+  cooldownMs: { power_strike: 800, rage: 60000, earthbreaker: 2400, flame_cleave: 2600, soul_guard: 30000, root_lash: 1600, dig_in: 4000, magic_bolt: 700, mana_shield: 20000, fire_bolt: 1600, thorn_volley: 2000, chain_spark: 2400, soul_drain: 1800, soul_crush: 2880, spirit_flow: 8000 } as Record<string, number>,
   potionCooldownMs: 400,
   // Not in sheet: hurt invulnerability after taking a hit, monster swing interval and speeds.
   hurtInvulnMs: 1000, // v0.3.1: was 700, so a touching mob never lands two hits back to back

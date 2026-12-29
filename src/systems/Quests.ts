@@ -484,7 +484,7 @@ const TALK: Record<string, string[]> = Object.fromEntries(tab<{ key: string; lin
 function linesFor(line: string, step: number, p?: P.PlayerData): string[] {
   const key = `${line}:${step}`;
   const last = step === lastStep(line);
-  const v = p ? PAGE_VARIANT[key]?.(p) : undefined; // v0.5.91: e.g. Orion already knows the Hero
+  const v = p ? PAGE_VARIANT[key]?.(p) : undefined; // v0.5.92: e.g. Orion already knows the Hero
   const pick = (kind: string) => (v ? TALK[`${key}:${kind}:${v}`] : undefined) ?? TALK[`${key}:${kind}`];
   return (last ? pick('done') : undefined) ?? pick('ok') ?? pick('done') ?? [row(line, step)?.objective ?? '…'];
 }
@@ -830,7 +830,7 @@ export function migrateQuests(p: P.PlayerData): void {
     if (log.ql_cold_shrine && !log.ql_cold_shrine.done) delete log.ql_cold_shrine;
     p.questFlags.cold_altar_v0574 = true;
   }
-  // v0.5.91: the Solhaven quests now hunt Solhaven's own rams and hawks at new levels. A changed line still in progress goes back
+  // v0.5.92: the Solhaven quests now hunt Solhaven's own rams and hawks at new levels. A changed line still in progress goes back
   // to being offered (the nook back to undiscovered); finished lines stay finished. Clear the Pilgrim's Road and Hawks over the
   // Ridge kept their hunts, so their progress stays.
   if (!p.questFlags.solhaven_v0591) {
@@ -886,7 +886,7 @@ export function onInspect(p: P.PlayerData, id: string): void {
   const need = COLLECT[`${line}:1`];
   if (isDone(p, line)) { Game.toast('The lantern glows, steady and warm.', 'info'); return; }
   if (state(p, line).step === 0) {
-    if (p.level < (INSPECT_LEVEL[line] ?? 0)) { Game.toast(line === 'ql_pa_relic' ? 'The water shimmers, but it does not answer you yet.' : 'The little lantern flickers, but it does not answer you yet.', 'info'); return; } // v0.5.38; v0.5.91: + the nook
+    if (p.level < (INSPECT_LEVEL[line] ?? 0)) { Game.toast(line === 'ql_pa_relic' ? 'The water shimmers, but it does not answer you yet.' : 'The little lantern flickers, but it does not answer you yet.', 'info'); return; } // v0.5.38; v0.5.92: + the nook
     start(p, line);
     Game.toast(`The shrine is dark. It wants ${collectLabel(p, need)}.`, 'rare');
     return;

@@ -21,7 +21,8 @@ import * as Ex from '../systems/Exchange';
 import * as U from '../systems/Upgrade';
 import { renderUpgrade, renderUpgradePreview } from './panels/upgrade';
 import * as F from '../systems/Forge';
-import { playSfx, getAudio, setAudio } from '../systems/Sfx';
+import { playSfx } from '../systems/Sfx';
+import { settingsHtml, audioClick, perfClick } from './panels/settings';
 import { routeNpc } from './panels/npc';
 import { renderSkills, renderSkillPreview } from './panels/skills';
 import { dollHtml, coreStatsHtml, derivedHtml } from './panels/charSheet';
@@ -56,6 +57,20 @@ import { initStreakBadge } from './streakBadge';
  */
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 export const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+/**
+ * v0.5.91 (issue #266): the HUD bars' .15 s ease used to be a CSS `width` transition, i.e. a style + layout pass on every frame
+ * of it (HP regen kept one running most of the time). The width is now set once and the same ease runs as a compositor-only
+ * `scaleX` from the old length to the new one. At rest the bar is drawn exactly as before.
+ */
+const barPx = new WeakMap<HTMLElement, number>();
+let barW = 0;
+function easeBar(fill: HTMLElement, bar: HTMLElement, frac: number): void {
+  if (!barW) barW = bar.clientWidth; // the bar's size is fixed (contain: size); measured once
+  const px = Math.max(16, frac * barW), old = barPx.get(fill);
+  barPx.set(fill, px);
+  if (!old || frac <= 0 || Math.abs(old - px) < 0.5 || typeof fill.animate !== 'function') return;
+  fill.animate([{ transform: `scaleX(${old / px})` }, { transform: 'none' }], { duration: 150, easing: 'ease' });
+}
 /** The rewards screen: a quest's name, one flavor line and the rows. `final` = the quest is complete (banner first). */
 interface RewardPayload { line?: string; name: string; flavor: string; rows: string[]; cards?: Q.RewardIcon[]; title?: string; final?: boolean }
 type Panel = 'inventory' | 'stats' | 'shop' | 'storage' | 'skills' | 'journal' | 'exchange' | 'upgrade' | 'dialog' | 'rewards' | 'pause' | 'keys' | 'confirm' | 'drop' | 'welcome';
@@ -417,6 +432,7 @@ export class Hud {
       const fill = el.firstElementChild as HTMLElement;
       fill.style.width = `${frac * 100}%`;
       fill.style.visibility = frac > 0 ? '' : 'hidden'; // v0.4.6: the skinned fill has a 16 px minimum (rounded ends)
+      easeBar(fill, el, frac);
       (el.lastElementChild as HTMLElement).textContent = label;
     };
     const mh = P.maxHp(p), mm = P.maxMp(p), nx = xpToNext(p.level);
@@ -952,22 +968,7 @@ export class Hud {
         <p>You start with <b class="pts-inline">${n} attribute point${n === 1 ? '' : 's'}</b> to spend. Press <b>C</b> to open your Hero sheet and choose.</p>
         <div class="btns"><button data-nav data-key="ok" data-close="welcome">Let's go</button></div>`;
     }
-    if (this.stack.includes('pause')) {
-      const saved = p.savedAt ? new Date(p.savedAt).toLocaleTimeString() : 'never';
-      const au = getAudio();
-      // v0.5.42: Settings tab of the unified menu: audio, keybind quick-reference, save / export / reset.
-      const quick = BIND_ROWS.slice(0, 6).map((r) => `<span class="kq"><kbd>${keyLabel(bindOf(r.action))}</kbd><span>${esc(r.label)}</span></span>`).join('');
-      $('#p-pause').innerHTML = `<div class="frame-title">Settings<button class="x" data-close="pause">×</button></div>${menuTabsHtml('pause')}
-        <div class="set-grid"><section><h4>Audio</h4>
-        <div class="set-row"><span class="sr-l">Sound</span><button data-nav data-key="mute" data-aud="mute" class="sr-wide">${au.muted ? 'Off' : 'On'}</button></div>
-        <div class="set-row"><span class="sr-l">Music</span><button class="step" data-nav data-key="mdn" data-aud="music" data-step="-0.05">−</button><span class="sr-v">${Math.round(au.music * 100)}%</span><button class="step" data-nav data-key="mup" data-aud="music" data-step="0.05">+</button></div>
-        <div class="set-row"><span class="sr-l">Effects</span><button class="step" data-nav data-key="sdn" data-aud="sfx" data-step="-0.05">−</button><span class="sr-v">${Math.round(au.sfx * 100)}%</span><button class="step" data-nav data-key="sup" data-aud="sfx" data-step="0.05">+</button></div></section>
-        <section><h4>Keys</h4><div class="kquick">${quick}</div><div class="set-row"><button data-nav data-key="keys" data-act="openkeys" class="sr-wide">Rebind keys</button></div></section>
-        <section><h4>Save</h4><p class="muted">Last saved: ${saved}${p.cheated ? ' · <span class="warn">test console used</span>' : ''}</p>
-        <div class="aud-row"><button data-nav data-key="save" data-act="save">Save now</button><button data-nav data-key="export" data-act="export">Export save</button><button data-nav data-key="import" data-act="import">Import save</button></div>
-        <div class="aud-row"><button data-nav data-key="reset" data-act="reset" class="danger">New game (erase save)</button></div></section></div>
-        <div class="btns"><button data-nav data-key="resume" data-close="pause">Resume</button></div>`;
-    }
+    if (this.stack.includes('pause')) $('#p-pause').innerHTML = settingsHtml(); // v0.5.91: moved to panels/settings.ts
     if (this.stack.includes('keys')) {
       const rows = BIND_ROWS.map((r) => `<div class="aud-row">${r.label}: <button data-nav data-key="bind:${r.action}" data-act="rebind" data-bind="${r.action}">${this.rebinding === r.action ? 'press a key…' : keyLabel(bindOf(r.action))}</button></div>`).join('');
       $('#p-keys').innerHTML = `<h3>Keybindings</h3><p>Move and aim: arrow keys. Pick a row, press Enter, then the new key (letters, 0–9, Shift, Space).</p>
@@ -1420,12 +1421,18 @@ export class Hud {
     const panel = t.closest('.panel')?.id.replace('p-', '') as Panel | undefined;
     // v0.5.20: audio settings in the Menu (buttons keep the window open)
     if (d.aud) {
-      const a = getAudio();
-      if (d.aud === 'mute') setAudio({ muted: !a.muted });
-      else if (d.aud === 'music') setAudio({ music: Math.round((a.music + Number(d.step)) * 20) / 20 });
-      else if (d.aud === 'sfx') setAudio({ sfx: Math.round((a.sfx + Number(d.step)) * 20) / 20 });
+      audioClick(d.aud, d.step);
       playSfx('ui_click');
       this.renderPanels();
+      return;
+    }
+    if (d.perf) { // v0.5.91: Settings > Performance (issue #266)
+      const msg = perfClick(d.perf);
+      if (msg) this.toast(msg, 'info');
+      playSfx('ui_click');
+      if (d.perf === 'copy') return; // the fallback text box keeps focus
+      this.renderPanels();
+      t.blur();
       return;
     }
     // a plain click sound; buttons with their own sound (close, buy, sell, train, upgrade, +stat) skip it

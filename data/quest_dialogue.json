@@ -1,6 +1,6 @@
 {
   "tab": "quest_dialogue",
-  "note": "v0.5.91: Solhaven pages rewritten for local Crag Rams and Ridge Hawks; Orion's first meeting is whichever of Carry the Warning East / Welcome to Solhaven comes first (`:met` pages when he already knows the Hero); repeated stock lines varied. Issue #234: A Quiet Nod pages tell of the choking Briar Trail, no counts. v0.5.78: The Cold Altar pages carry the Alder Chapel lore (woodcutters, ring and wax, wisp candles, warm floor, records that never name the guardian). NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.  v0.5.43: pages for Silk in the Veil, The Cold Shrine, Carry the Warning East and the four Solhaven side quests.  v0.5.76: no key prompts in dialogue (Cold Shrine altar pages, Hunter Path turn-in); pages stay story-only.",
+  "note": "v0.5.92: Solhaven pages rewritten for local Crag Rams and Ridge Hawks; Orion's first meeting is whichever of Carry the Warning East / Welcome to Solhaven comes first (`:met` pages when he already knows the Hero); repeated stock lines varied. Issue #234: A Quiet Nod pages tell of the choking Briar Trail, no counts. v0.5.78: The Cold Altar pages carry the Alder Chapel lore (woodcutters, ring and wax, wisp candles, warm floor, records that never name the guardian). NOTE: v0.2.9+. Every quest conversation, one row per key \"line:step:kind\". kind: ok (the step's talk), wait (not yet), done (the turn-in that completes the line), need / gate (talk-started quests' item step), start (step 0: Calden offers the quest). lines = one page each, one thought per page. Voices: Pell warm and folksy; Mara practical and dry; Calden gruff and patient; Ila talks in growing things; Tamsin dreamy, exact, counting.  v0.3.0: place names follow the split halves; Whisperwood chain pages (Pell starts, Wren gives the rest).  v0.3.1: west-first copy; intro chest pages removed, Mara’s slap pages. v0.5.36: secret quest pages.  v0.5.37: Solhaven pages.  v0.5.43: pages for Silk in the Veil, The Cold Shrine, Carry the Warning East and the four Solhaven side quests.  v0.5.76: no key prompts in dialogue (Cold Shrine altar pages, Hunter Path turn-in); pages stay story-only.",
   "columns": [
     "key",
     "lines"
@@ -139,7 +139,7 @@
       "key": "ql_dirt_path:4:wait",
       "lines": [
         "Moles and sprites, Hero. The Banks don’t hurry, and neither should you.",
-        "Moles and earth sprites, down on the Banks. Then I want to hear what you saw."
+        "Take your time down there. When you come back, I want to hear what you saw."
       ]
     },
     {
@@ -627,7 +627,7 @@
     {
       "key": "ql_sol_welcome:1:ok",
       "lines": [
-        "A new face at the Council Hall. Come in, the steps are steep.",
+        "A new face at the Council Hall. Welcome to Solhaven. Come in, the steps are steep.",
         "I am Orion. I keep this hall and the city's old stories.",
         "Lyra keeps the Apothecary, just up the terrace. Captain Kestrel keeps the west gate. Go and say hello."
       ]
@@ -690,7 +690,7 @@
       "key": "ql_sol_reagent:1:ok",
       "lines": [
         "Oh, good, a pair of hands.",
-        "The rams out on the east road come home with their fleece full of burrs. Little green sprigs, best thing there is for a cough draught.",
+        "The wild rams out on the east road push through every burr patch, and their fleece ends up full of them. Prickly little things, best thing there is for a cough draught.",
         "Pick me a good handful? Mind the horns."
       ]
     },

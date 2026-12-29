@@ -84,7 +84,8 @@ export function newPlayer(): PlayerData {
     stats: { STR: 0, INT: 0, AGI: 0, SPI: 0 }, hp: 1, mp: 1, coins: 0, silver: 0,
     inventory: {}, bagSlots: [], storage: {}, storageSlots: [], gearItems: {}, equipment: {}, area: 'meadow_town', x: 200,
     skillRanks: {}, skillBar: [null, null, null, null, null, null, null],
-    questFlags: { hunt_gate: true }, questLog: {}, // v0.5.29: a new game earns Hunting from Wren's hunt
+    // v0.5.29: a new game earns Hunting from Wren's hunt. v0.5.92: a new game is past the Solhaven quest reset (`migrateQuests`)
+    questFlags: { hunt_gate: true, solhaven_v0591: true }, questLog: {},
     passiveRanks: {}, passiveFrac: {},
     cheats: { atk: 0, def: 0, maxHp: 0, dropMul: 1, god: false },
     cheated: false, welcomed: false,
@@ -166,10 +167,10 @@ export function attack(p: PlayerData): number {
   const mult = w ? w.statMultiplier : ASSUME.unarmedMultiplier;
   return Math.floor(dmg * mult) + Math.floor(mainStat(p) / 2) + (p.cheats?.atk ?? 0);
 }
-/** v0.5.34: Spirit Attack (Soul Drain, Soul Crush, Holy Light): 60% of Weapon Attack plus floor(SPI / 2),
- *  the same rate STR and INT give their attacks (was SPI x2 before issue #240). */
+/** v0.5.34: Spirit Attack (Soul Drain, Soul Crush, Holy Light): 60% of Weapon Attack plus SPI.
+ *  v0.5.90 (issue #251): 1.0 per point of SPI (was floor(SPI / 2) after issue #240, SPI x2 before). */
 export function spiritAttack(p: PlayerData): number {
-  return Math.floor(attack(p) * 0.6) + Math.floor(statOf(p, 'SPI') / 2);
+  return Math.floor(attack(p) * 0.6) + statOf(p, 'SPI');
 }
 /** v0.5.27: Magic Attack (spell damage) is split from Weapon Attack. It comes only from the weapon's own `magic_attack`
  *  (wands and staffs; physical weapons give 0) + floor(INT / 2); bare hands count as unarmed so spells never fall below that. */

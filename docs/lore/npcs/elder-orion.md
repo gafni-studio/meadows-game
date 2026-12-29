@@ -3,7 +3,7 @@
 [Solhaven](../zones/solhaven.md), the Council Hall. See [world.md](../world.md).
 
 ## Who he is
-Council Elder and keeper of Solhaven's old stories. He welcomes newcomers. He has never met the Hero before they reach Solhaven: whichever of the Keeper's warning or the city welcome comes first is their first meeting, and after that he speaks to someone he knows (v0.5.91). He holds copies of old records, including the Alder Chapel's, which concern the Forest Shrine's guardian but never name it.
+Council Elder and keeper of Solhaven's old stories. He welcomes newcomers. He has never met the Hero before they reach Solhaven: whichever of the Keeper's warning or the city welcome comes first is their first meeting, and after that he speaks to someone he knows. He holds copies of old records, including the Alder Chapel's, which concern the Forest Shrine's guardian but never name it.
 
 ## Voice
 Unhurried, warm, a little grave. "Solhaven's walls are old, and so are its stories. Sit a while."

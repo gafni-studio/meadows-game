@@ -17,11 +17,12 @@ export const SHEETS = {
   power_strike_v2: { key: 'fx.power_strike_v2', frames: 6, w: 320, h: 240, px: 90, py: 228, frameMs: 50, depth: 14 },
   earthbreaker_v2: { key: 'fx.earthbreaker_v2', frames: 8, w: 448, h: 220, px: 70, py: 200, frameMs: 55, depth: 15 }, // v0.5.33: in front of the Hero (was 7.5, behind mobs and hidden by the grass)
   root_lash_v2: { key: 'fx.root_lash_v2', frames: 7, w: 448, h: 200, px: 70, py: 190, frameMs: 55, depth: 14 },
-  flame_cleave_v2: { key: 'fx.flame_cleave_v2', frames: 7, w: 448, h: 260, px: 90, py: 245, frameMs: 50, depth: 14 },
+  // v0.5.90 (issue #251): Searing Slash's fire slash, painted in code at load (world/searingSheet.ts); pivot = frame centre = the target's mid-body
+  searing_slash: { key: 'fx.searing_slash', frames: 6, w: 256, h: 256, px: 128, py: 128, frameMs: 45, depth: 15 },
 } as const satisfies Record<string, Sheet>;
 export type SheetId = keyof typeof SHEETS;
 /** The frame on which the effect "lands" (0-based): the arcs' fullest swing / the blade meeting the ground. */
-export const LAND_FRAME: Partial<Record<SheetId, number>> = { slash_arc: 2, smash_arc: 3 };
+export const LAND_FRAME: Partial<Record<SheetId, number>> = { slash_arc: 2, smash_arc: 3, searing_slash: 2 };
 
 export const hasSheet = (scene: Phaser.Scene, id: SheetId): boolean => scene.textures.exists(SHEETS[id].key) && scene.textures.get(SHEETS[id].key).frameTotal > SHEETS[id].frames;
 

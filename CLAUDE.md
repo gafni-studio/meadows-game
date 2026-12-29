@@ -35,8 +35,8 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `data/*.json` | all tabulated design: items, monsters, drops, skills, costs, gear, quests (`skill_quests`), dialogue (`quest_dialogue`), NPCs, map spawns, formulas |
 | `src/data/db.ts` | typed access to the JSON |
 | `src/data/assumptions.ts` | numbers the sheet never had: cooldowns, mob speed/AI, contact, projectiles, knockback |
-| `src/systems/Quests.ts`, `quests/maps.ts`, `quests/state.ts` | quest engine: start/advance/complete, step mechanics (`TALKSTEP`, `HUNT`, `COLLECT`, `REACH`, ...), quest state (`setState`); v0.5.91: `talk` puts accepted steps before offers, `PAGE_VARIANT` (e.g. Orion's `:met` pages), `HUNT_AREA` / `GATHER_AREA` tracker areas |
-| `src/systems/quests/greetings.ts` | v0.5.91 NPC chat lines (`GREETINGS`, moved out of `Quests.ts`) |
+| `src/systems/Quests.ts`, `quests/maps.ts`, `quests/state.ts` | quest engine: start/advance/complete, step mechanics (`TALKSTEP`, `HUNT`, `COLLECT`, `REACH`, ...), quest state (`setState`); v0.5.92: `talk` puts accepted steps before offers, `PAGE_VARIANT` (e.g. Orion's `:met` pages), `HUNT_AREA` / `GATHER_AREA` tracker areas |
+| `src/systems/quests/greetings.ts` | v0.5.92 NPC chat lines (`GREETINGS`, moved out of `Quests.ts`) |
 | `src/systems/solhaven.ts` | v0.5.37 Solhaven rules: Lv 10 gate (`gateOpen`), the four sealed spoke arches (`SPOKES`); geometry is `AREAS.solhaven` (`terraces()` builds the stair blocks), `ql_sol_*` quests |
 | `src/systems/Forge.ts` | v0.5.44 Torin's forge: Pilgrim's gear recipes (`data/forge_recipes.json`), opens after `ql_pa_hides`; window is `ui/panels/upgrade.ts` |
 | `src/systems/shop.ts`, `ui/panels/shopActions.ts` | v0.5.76 shop rules: one-time stock (`stock: "once"`, `p.shopOnce` per vendor), quest-starter sell rules; the shop's Buy / Sell clicks |
@@ -46,6 +46,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/systems/Upgrade.ts`, `ui/panels/upgrade.ts` | gear upgrades (+1..+5), family synergies; data in `gear_upgrades` / `gear_materials` / `gear_synergies` |
 | `src/systems/Loot.ts`, `Combat.ts`, `Gear.ts`, `CombatFx.ts` | drops, damage/affinity, gear rolls, attack visuals (`onImpact`) |
 | `src/systems/spiritFx.ts` | v0.5.34 code-drawn FX for Soul Drain / Soul Crush / Spirit Flow |
+| `src/scenes/world/searingSlash.ts`, `searingSheet.ts`, `searingTarget.ts` | v0.5.90 Searing Slash (id `flame_cleave`): target rule (`pickSearingTarget`), the code-painted fire slash sheet, centred on the hit mob's mid-body |
 | `src/systems/fxChibi.ts` | painted FX sheets (arcs, hit spark, level-up burst): frame table + `playSheet` |
 | `src/scenes/WorldScene.ts` | scene shell, combat resolution, drops |
 | `src/scenes/world/secrets.ts` | v0.5.36 hidden landmarks (`AreaGeometry.secrets`: Hollow Oak, Ruined Arch, Lantern Shrine): shimmer, `E` / Up prompt; secret-quest data lives in `quests/maps.ts` (`INSPECT`, `ALT_GIVER`, `SECRET_TALK`) |
@@ -57,7 +58,8 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/scenes/world/hitText.ts`, `entities/mobBars.ts` | v0.5.60 bitmap-font hit numbers (no texture upload per hit); one shared Graphics for all mob HP bars |
 | `src/scenes/world/` | `bossShrine.ts` (v0.5.34 signpost captions + boss respawn countdown), `terrain.ts`, `kit.ts` (the painted tile kit, every area; `banks.ts` / `wood.ts` hold the Dirt Banks and Whisperwood pieces; `kitProps.ts` places the chibi props, Pasture layout table with per-prop height), `puppets.ts` (Hero/NPC clip choice; v0.5.81: climbing plays `HERO_CLIMB` on the main rig), `npcs.ts`, `player.ts` (input, climbing), `ambient.ts`, `projectiles.ts` |
 | `src/renderScale.ts`, `src/phaserPatches.ts` | v0.5.77 adaptive WebGL back buffer (no depth/stencil, `?res=full`); linear display-list depth sort; v0.5.86 lean TileSprites (shared fill patterns, no sprite-size canvas), no CanvasTexture readback for Text / TileSprite, finished fade-in reset |
-| `src/frameCap.ts` | v0.5.86 frame cap (60 fps on >105 Hz displays, even cadence) and idle throttle (20 fps + paused CSS animations when unfocused / hidden); `?fps=0` turns it off |
+| `src/frameCap.ts` | v0.5.86 frame cap (60 fps on >105 Hz displays, even cadence) and idle throttle (20 fps + paused CSS animations when unfocused / hidden); `?fps=0` turns it off; v0.5.91 the loop wrapper also feeds the perf collector |
+| `src/systems/Perf.ts`, `src/perfSwitches.ts`, `src/ui/perfReadout.ts`, `ui/panels/settings.ts` | v0.5.91 perf collector + report (`perfSummary`, `setPerfEnv`), Settings > Performance (readout toggle, Copy report, A/B switches: frame cap, half resolution, single-texture batching); the Settings tab itself |
 | `src/scenes/world/warmup.ts`, `world/neighbors.ts` | v0.5.86 background warm-up of the zones behind this area's portals (`portalNeighbors`): mob labels, then backdrops decoded off-thread while the Hero stands still |
 | `src/scenes/world/veilWash.ts` | v0.5.86 Veil Glade's MULTIPLY wash folded into the vertex tints of everything drawn below it (WebGL; `?canvas` keeps its veil) |
 | `src/scenes/world/textCache.ts` | v0.5.77 static in-world text (mob names, `!`) as shared textures; never `add.text` per mob or per frame |

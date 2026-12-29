@@ -112,7 +112,7 @@ The sheet is the source of truth. `desc` is shown in game (tooltips and NPC/ques
 - `rage` — Channel fury to hit harder for a short time.
 - `power_strike` — A heavy blow that hits harder than a normal swing.
 - `earthbreaker` — Slam the ground and stagger nearby foes.
-- `flame_cleave` — A wide flaming swing that leaves enemies burning.
+- `flame_cleave` (Searing Slash, v0.5.90) — A fiery slash that leaves the target burning.
 - `soul_guard` — A shield of spirit that takes the next hits for you.
 - `energy_shield` — Wrap yourself in a ward that dulls and reflects blows.
 - `energy_blast` — A bolt of raw energy thrown from a distance.

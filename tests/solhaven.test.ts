@@ -113,7 +113,7 @@ describe('v0.5.37 Solhaven quests', () => {
     expect(Q.isDone(p, 'ql_sol_welcome')).toBe(true);
     Q.offerAll(p, true);
     for (const l of ['ql_sol_forge', 'ql_sol_reagent', 'ql_sol_bounty']) expect(Q.state(p, l).step, l).toBe(1);
-    talk(p, 'torin'); P.addItem(p, 'tough_hide', 6); // v0.5.91: ram hide
+    talk(p, 'torin'); P.addItem(p, 'tough_hide', 6); // v0.5.92: ram hide
     expect(Q.markerFor(p, 'torin')).toBe('?');
     talk(p, 'torin');
     expect(Q.isDone(p, 'ql_sol_forge')).toBe(true);
@@ -132,13 +132,13 @@ describe('v0.5.37 Solhaven quests', () => {
     expect(Q.journal(p).some((j) => j.line === 'ql_sol_nook')).toBe(false);
     Q.onInspect(p, 'solhaven_nook');
     expect(Q.state(p, 'ql_sol_nook').step).toBe(1);
-    P.addItem(p, 'burr_sprig', 3); // v0.5.91: burrs from the Pilgrim's Road rams
+    P.addItem(p, 'burr_sprig', 3); // v0.5.92: burrs from the Pilgrim's Road rams
     Q.onInspect(p, 'solhaven_nook');
     expect(Q.isDone(p, 'ql_sol_nook')).toBe(true);
   });
 });
 
-describe('v0.5.91 Solhaven quests are local', () => {
+describe('v0.5.92 Solhaven quests are local', () => {
   const SOL = ['ql_sol_bounty:2', 'ql_sol_forge:2', 'ql_sol_reagent:2', 'ql_sol_cloaks:2', 'ql_pa_road:2', 'ql_pa_hides:2', 'ql_pa_hawks:2', 'ql_sol_lamps:2', 'ql_sol_embers:2', 'ql_sol_nook:1'];
   it('every Solhaven target lives in the area the tracker points at, and every gather item drops there', () => {
     for (const key of SOL) {
@@ -170,6 +170,7 @@ describe('v0.5.91 Solhaven quests are local', () => {
   it('old saves: a changed quest in progress is offered again (the nook undiscovered); finished ones stay finished', () => {
     const { p } = freshHero();
     p.level = 10;
+    delete p.questFlags.solhaven_v0591; // an old save never had the flag
     p.questLog = { ...p.questLog, ql_sol_welcome: { step: 4, done: true }, ql_sol_bounty: { step: 2, done: false, kills: { briar_boar: 3 } }, ql_sol_forge: { step: 2, done: true }, ql_sol_embers: { step: 2, done: false }, ql_sol_nook: { step: 1, done: false } };
     Q.migrateQuests(p);
     expect(Q.state(p, 'ql_sol_bounty')).toMatchObject({ step: 1, done: false, pending: true }); // offered again, no old kills
@@ -177,5 +178,12 @@ describe('v0.5.91 Solhaven quests are local', () => {
     expect(Q.isDone(p, 'ql_sol_forge')).toBe(true);
     expect(Q.state(p, 'ql_sol_embers').step).toBe(0); // now Lv 11, after Hawks over the Ridge
     expect(Q.state(p, 'ql_sol_nook').step).toBe(0);
+  });
+  it('a new character keeps its Solhaven progress on reload', () => {
+    const { p } = freshHero();
+    p.level = 10;
+    p.questLog = { ...p.questLog, ql_sol_welcome: { step: 4, done: true }, ql_sol_bounty: { step: 2, done: false, kills: { sun_ram: 3 } } };
+    Q.migrateQuests(p);
+    expect(Q.state(p, 'ql_sol_bounty')).toMatchObject({ step: 2, kills: { sun_ram: 3 } });
   });
 });

@@ -24,14 +24,14 @@ export const COLLECT: Record<string, Record<string, number>> = {
   'ql_secret_lantern:2': { prayer_candle_stub: 5 }, // v0.5.65: A Light Worth Mending, extra step
   'ql_secret_shrine:1': { wisp_glimmer: 3 }, // v0.5.36: offered at the Lantern Shrine (INSPECT), no NPC
   // v0.5.37: Solhaven
-  // v0.5.91: every Solhaven gather is a quest item from the Crag Rams of Solhaven's own roads
+  // v0.5.92: every Solhaven gather is a quest item from the Crag Rams of Solhaven's own roads
   'ql_sol_forge:2': { tough_hide: 6 },
   'ql_sol_reagent:2': { burr_sprig: 6 },
   'ql_sol_nook:1': { burr_sprig: 3 }, // the rooftop nook shrine (INSPECT), no NPC
   // v0.5.43: Whisperwood and Solhaven side quests
   'ql_silk_veil:2': { wrapped_silk_parcel: 2 },
   'ql_sol_cloaks:2': { clean_wool: 8 },
-  'ql_sol_lamps:2': { supple_ramhide: 4 }, // v0.5.91: Straps for the Bellows
+  'ql_sol_lamps:2': { supple_ramhide: 4 }, // v0.5.92: Straps for the Bellows
   // v0.5.44: Pilgrim's Ascent
   'ql_pa_hides:2': { clean_wool: 10, tanning_scrap: 6 },
   'ql_dirt_cave:3': { cave_bug_husk: 3, glowing_cave_crystal: 3 }, // v0.5.53: quest-only items, not materials
@@ -77,11 +77,11 @@ export const HUNT: Record<string, Record<string, number>> = {
   'ql_hunt_3:2': { moss_lurker: 10 },
   'ql_shrine_hunt:2': { shrine_wisp: 8, moss_wolf: 6 },
   'ql_secret_nod:1': { soul_silk_widow: 15, briar_boar: 20 }, // v0.5.36; issue #234: the Briar Trail
-  'ql_sol_bounty:2': { sun_ram: 6 }, // v0.5.37; v0.5.91: Pilgrim's Road
+  'ql_sol_bounty:2': { sun_ram: 6 }, // v0.5.37; v0.5.92: Pilgrim's Road
   // v0.5.43
   'ql_silk_veil:2': { soul_silk_widow: 6 },
   'ql_cold_shrine:6': { wraith: 3 }, // v0.5.74: the ambush at the relit altar
-  'ql_sol_embers:2': { sun_ram: 6, ridge_hawk: 8 }, // v0.5.91: The Herb Ledges, Cairn Ridge
+  'ql_sol_embers:2': { sun_ram: 6, ridge_hawk: 8 }, // v0.5.92: The Herb Ledges, Cairn Ridge
   'ql_pa_road:2': { sun_ram: 8 }, // v0.5.44: Pilgrim's Ascent
   'ql_pa_hawks:2': { ridge_hawk: 8 },
   'ql_dirt_cave:3': { ember_beetle: 5, spark_bug: 4 }, // v0.5.53: Into the Dirt Cave (Lv 5)
@@ -91,7 +91,7 @@ export const HUNT_AREA: Record<string, string> = {
   'ql_silk_veil:2': 'briar_trail',
   'ql_cold_shrine:6': 'forest_shrine',
   'ql_secret_nod:1': 'briar_trail', // issue #234
-  // v0.5.91: the Solhaven hunts point at the area they were planned for (kills anywhere still count)
+  // v0.5.92: the Solhaven hunts point at the area they were planned for (kills anywhere still count)
   'ql_sol_bounty:2': 'pilgrims_road',
   'ql_pa_road:2': 'pilgrims_road',
   'ql_pa_hawks:2': 'sunlit_ridge',
@@ -142,11 +142,11 @@ export const GIFT: Record<string, Gift> = {
   'ql_intro:7': { items: { strawberry: 2 }, flavor: 'Calden is waiting for you again. He doesn’t like waiting.' },
 };
 
-/** v0.5.91: Cairn Ridge's level range starts here (Pilgrim's Road starts at SOLHAVEN_LEVEL). */
+/** v0.5.92: Cairn Ridge's level range starts here (Pilgrim's Road starts at SOLHAVEN_LEVEL). */
 export const RIDGE_LEVEL = 11;
 
 /**
- * v0.5.91: a page set chosen by what the Hero has already done (`<line>:<step>:<kind>:<variant>`; falls back to the plain key).
+ * v0.5.92: a page set chosen by what the Hero has already done (`<line>:<step>:<kind>:<variant>`; falls back to the plain key).
  * Elder Orion's first meeting is whichever of Carry the Warning East and Welcome to Solhaven comes first.
  */
 export const PAGE_VARIANT: Record<string, (p: P.PlayerData) => string | undefined> = {
@@ -177,7 +177,7 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   ql_hunt_3: (p) => isDone(p, 'ql_hunt_2'),
   ql_shrine_hunt: (p) => p.level >= 7 && isDone(p, 'ql_lanterns'),
   ql_shrine_word: (p) => isDone(p, 'ql_shrine_hunt'),
-  // v0.5.37: Solhaven: the welcome starts on arrival (Lv 10+); the NPC quests follow it. v0.5.91: each opens at the bottom of
+  // v0.5.37: Solhaven: the welcome starts on arrival (Lv 10+); the NPC quests follow it. v0.5.92: each opens at the bottom of
   // its area's range (Pilgrim's Road Lv 10, Cairn Ridge Lv 11); the levels match `gate_level` in skill_quests.
   ql_sol_welcome: (p) => p.level >= SOLHAVEN_LEVEL && !!p.questFlags?.visited_solhaven,
   ql_sol_forge: (p) => p.level >= SOLHAVEN_LEVEL && isDone(p, 'ql_sol_welcome'),
@@ -188,8 +188,8 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   ql_cold_shrine: (p) => p.level >= 7 && !!p.questFlags?.visited_shrine_camp, // v0.5.74: alive the moment the Hero walks into the Shrine Camp (no Lanterns gate)
   ql_warning_east: (p) => p.level >= SOLHAVEN_LEVEL && isDone(p, 'ql_cold_shrine'),
   ql_sol_cloaks: (p) => p.level >= SOLHAVEN_LEVEL && isDone(p, 'ql_sol_welcome'),
-  ql_sol_lamps: (p) => p.level >= RIDGE_LEVEL && isDone(p, 'ql_pa_hides'), // v0.5.91: Straps for the Bellows, Cairn Ridge
-  ql_sol_embers: (p) => p.level >= RIDGE_LEVEL && isDone(p, 'ql_pa_hawks'), // v0.5.91: The Herb Ledges, Cairn Ridge
+  ql_sol_lamps: (p) => p.level >= RIDGE_LEVEL && isDone(p, 'ql_pa_hides'), // v0.5.92: Straps for the Bellows, Cairn Ridge
+  ql_sol_embers: (p) => p.level >= RIDGE_LEVEL && isDone(p, 'ql_pa_hawks'), // v0.5.92: The Herb Ledges, Cairn Ridge
   // v0.5.44: Pilgrim's Ascent: Kestrel first (after Gate-Ready), then Torin and Lyra (Lv 11)
   ql_pa_road: (p) => p.level >= SOLHAVEN_LEVEL && isDone(p, 'ql_sol_bounty'),
   ql_pa_hides: (p) => p.level >= RIDGE_LEVEL && isDone(p, 'ql_pa_road'),
@@ -218,7 +218,7 @@ export const PATH_REVEAL: Record<string, string> = { ql_warrior: 'Warrior Path r
 /** Inspecting a hidden landmark (secret id) starts / finishes this line. */
 export const INSPECT: Record<string, string> = { lantern_shrine: 'ql_secret_shrine', solhaven_nook: 'ql_sol_nook', grotto_pool: 'ql_pa_relic' }; // v0.5.37: + the Solhaven rooftop nook; v0.5.44: + the Weeping Grotto pool
 /** v0.5.44: an inspect that only answers at a level (the pool wakes for a Lv 11+ Hero). */
-export const INSPECT_LEVEL: Record<string, number> = { ql_pa_relic: RIDGE_LEVEL, ql_sol_nook: SOLHAVEN_LEVEL }; // v0.5.91: + the nook (Pilgrim's Road burrs)
+export const INSPECT_LEVEL: Record<string, number> = { ql_pa_relic: RIDGE_LEVEL, ql_sol_nook: SOLHAVEN_LEVEL }; // v0.5.92: + the nook (Pilgrim's Road burrs)
 /** A second NPC who takes a step (the step's `giver` is the first). */
 export const ALT_GIVER: Record<string, string[]> = { 'ql_secret_lantern:1': ['tamsin'], 'ql_secret_lantern:2': ['tamsin'], 'ql_secret_nod:1': ['ila'] };
 /** Hunter passives (Wren); the secret nod wants any at rank 2+. v0.5.53: Meditation is gone. */

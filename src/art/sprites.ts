@@ -118,7 +118,7 @@ export const SPRITES: Record<string, SpriteSlot> = {
   'fx.power_strike_v2': { w: 320, h: 240, color: 0xffd34a, shape: 'roundrect', file: `${A}fx-chibi/power_strike_v2.png`, frameW: 320, frameH: 240 },
   'fx.earthbreaker_v2': { w: 448, h: 220, color: 0xc9a060, shape: 'roundrect', file: `${A}fx-chibi/earthbreaker_v2.png`, frameW: 448, frameH: 220 },
   'fx.root_lash_v2': { w: 448, h: 200, color: 0x5a8a3a, shape: 'roundrect', file: `${A}fx-chibi/root_lash_v2.png`, frameW: 448, frameH: 200 },
-  'fx.flame_cleave_v2': { w: 448, h: 260, color: 0xff8020, shape: 'roundrect', file: `${A}fx-chibi/flame_cleave_v2.png`, frameW: 448, frameH: 260 },
+  // v0.5.90 (issue #251): flame_cleave_v2.png (the wide ground-fire wave) is no longer loaded; Searing Slash draws its own sheet in code (world/searingSheet.ts)
   'fx.hit_spark': { w: 96, h: 96, color: 0xfff2c0, shape: 'circle', file: `${A}fx-chibi/hit_spark.png`, frameW: 96, frameH: 96 },
   'fx.levelup_burst': { w: 256, h: 320, color: 0xffe066, shape: 'circle', file: `${A}fx-chibi/levelup_burst.png`, frameW: 256, frameH: 320 },
   // v0.4.3: chibi mob shots (art faces right; sized to the old shot slots)
@@ -137,7 +137,7 @@ export const DROP_SIZE = 26;
 // v0.4.9: Leather and Hide gear use the leather2_* / hide2_* icons
 // v0.5.12: Unique gear reuses existing chibi icons (no new art)
 // v0.5.28: the 11 unique-item icons now ship in icons-chibi, so only short_sword still borrows one
-// v0.5.91: the two new Solhaven quest items borrow existing art (burrs from the seed pods; ramhide from the retired Boar Pelt)
+// v0.5.92: the two new Solhaven quest items borrow existing art (burrs from the seed pods; ramhide from the retired Boar Pelt)
 const ICON_ALIAS: Record<string, string> = { short_sword: 'wooden_sword', briar_staff: 'briar_staff_v2', town_scroll: 'town_scroll_v2', burr_sprig: 'clinging_seed_pods', supple_ramhide: 'boar_pelt' }; // v0.5.34: v2 icons
 const iconName = (id: string) => ICON_ALIAS[id] ?? (DB.gear[id] ? id.replace(/^(leather|hide)_/, (_, s) => `${s}2_`) : id);
 for (const id of Object.keys(DB.items)) {
