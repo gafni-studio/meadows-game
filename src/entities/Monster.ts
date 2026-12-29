@@ -218,6 +218,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (this.puppet) {
       // v0.4.0: play the death clip, hold the last pose a moment, then fade (the host's alpha drives the fade)
       const clip = MOB_RIGS[this.def.id]?.clips.death;
+      Looks.rigDeath(this); // v0.5.76: no overlay left behind where it fell
       this.puppet.play(clip, { restart: true, once: true });
       this.scene.tweens.add({ targets: this, alpha: 0, delay: this.puppet.lengthOf(clip ?? '') + 250, duration: 350, onComplete: () => this.setVisible(false) });
     } else if (!Looks.death(this)) this.scene.tweens.add({ targets: this, alpha: 0, y: this.y - 10, duration: 300, onComplete: () => this.setVisible(false) });
@@ -233,6 +234,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.hp = 0;
     this.body2.enable = false;
     this.setVisible(false).setAlpha(0);
+    Looks.rigDeath(this);
     setMobBar(this.scene, this, null);
     this.label.setVisible(false);
     this.respawnAt = this.scene.time.now + remainMs;

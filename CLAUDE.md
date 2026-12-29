@@ -37,6 +37,7 @@ A Phaser 3 + TypeScript + Vite browser MMORPG. Oded decides the design; the desi
 | `src/systems/Quests.ts`, `quests/maps.ts`, `quests/state.ts` | quest engine: start/advance/complete, step mechanics (`TALKSTEP`, `HUNT`, `COLLECT`, `REACH`, ...), quest state (`setState`) |
 | `src/systems/solhaven.ts` | v0.5.37 Solhaven rules: Lv 10 gate (`gateOpen`), the four sealed spoke arches (`SPOKES`); geometry is `AREAS.solhaven` (`terraces()` builds the stair blocks), `ql_sol_*` quests |
 | `src/systems/Forge.ts` | v0.5.44 Torin's forge: Pilgrim's gear recipes (`data/forge_recipes.json`), opens after `ql_pa_hides`; window is `ui/panels/upgrade.ts` |
+| `src/systems/shop.ts`, `ui/panels/shopActions.ts` | v0.5.76 shop rules: one-time stock (`stock: "once"`, `p.shopOnce` per vendor), quest-starter sell rules; the shop's Buy / Sell clicks |
 | `src/systems/travel.ts` | v0.5.29 fast travel: stops (town, Whisperwood Camp, Shrine Camp), `visited_<area>` flags, `destinations()` |
 | `src/systems/combatFeel.ts` | v0.5.18 combat feel numbers and pure rules (chain, aim, buffer, dash), `?combat=classic` switch |
 | `src/systems/Player.ts`, `Skills.ts`, `Bar.ts`, `Passives.ts` | stats/inventory, skills and Paths, hotbar slots, passive trees |

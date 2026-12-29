@@ -22,6 +22,8 @@ export interface PlayerData {
   coins: number;
   /** v0.5.59: Silver wallet (1 Silver = 1,000 Copper); missing on old saves = 0. */
   silver?: number;
+  /** v0.5.76: one-time shop stock already bought, `"<vendor>:<item>"` (e.g. the Book of a Hero at Bramble). Missing on old saves = none. */
+  shopOnce?: Record<string, boolean>;
   /** v0.5.73: Hunting Bag contents (up to 10 material stacks); only used while the bag item is carried. */
   huntingBag?: Record<string, number>;
   inventory: Record<string, number>; // stackable item_id → qty (materials, consumables, junk; NOT gear)

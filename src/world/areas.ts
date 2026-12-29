@@ -511,11 +511,11 @@ export const AREAS: Record<string, AreaGeometry> = {
     safe: true,
     spawnX: 4 * 32,
     chest: 29, // v0.5.34: the camp Stash
-    signs: [{ x: 32, text: "Briar Trail\nStag's Hollow beyond" }],
+    // v0.5.76: the "Briar Trail / Stag's Hollow beyond" signpost at x 32 is gone (caption and post)
     platforms: [],
     decor: [
       { slot: 'deco.sign', x: 3.5 }, { slot: 'deco.old_tree', x: 6 }, { slot: 'deco.tent', x: 9 }, { slot: 'deco.fern', x: 13 }, { slot: 'deco.campfire', x: 16.5 },
-      { slot: 'deco.mushroom', x: 19 }, { slot: 'deco.market', x: 26.5 }, { slot: 'deco.sign', x: 32 }, { slot: 'deco.old_tree', x: 37 }, { slot: 'deco.mushroom', x: 39 }, { slot: 'deco.sign', x: 41 },
+      { slot: 'deco.mushroom', x: 19 }, { slot: 'deco.market', x: 26.5 }, { slot: 'deco.old_tree', x: 37 }, { slot: 'deco.mushroom', x: 39 }, { slot: 'deco.sign', x: 41 },
     ],
     npcs: [
       { id: 'wren', name: 'Wren (Woodwarden)', x: 12, role: 'hint' },
