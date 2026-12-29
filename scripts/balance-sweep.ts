@@ -7,8 +7,10 @@
  * of the sim's armor (hide / linen / Sunstone Vest) it can equip. Skills, buffs and passives only where `usable` (own
  * gate + every prerequisite's gate), all at RANK; every passive it qualifies for is on.
  * Rotation search over both paths: up to 3 attacks (priority order matters) + up to 2 buffs, the real hotbar.
- * Pruning: spam each attack under the damage buffs, keep the TOP_ATTACKS best, try every ordered rotation of them,
- * keep the TOP_ROTATIONS fastest, then run those under every buff pair (kill + three survival runs each).
+ * Pruning: spam each attack under the damage buffs, keep the TOP_ATTACKS best, try every ordered rotation of them (plus
+ * Soul Drain rotations when Soul Drain is usable but not among them), drop skills a rotation never casts, keep the fastest
+ * rotation of each of the TOP_ROTATIONS fastest distinct skill sets plus the fastest one with Soul Drain, then run those
+ * under every buff set (kill + three survival runs each). A reported rotation lists only skills that fight casts.
  * Exposure is the mixed rule for every build: a bolt puts the Hero at range (RANGED_HIT_FRACTION), anything else in melee.
  * Score = sqrt((DPS / best DPS) x (equal-exposure survival with Dews / best such survival)); survival is capped at
  * SURVIVE_CAP_S (alive at the cap = the cap). Writes balance-out/sweep.csv (gitignored).
@@ -17,8 +19,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 type Stat = 'STR' | 'INT' | 'AGI' | 'SPI';
 type PlayerData = import('../src/systems/Player').PlayerData;
-interface Fight { ttk: number; deathS: number; hpPots: number; mpPots: number; exposure: number }
-interface Ctx {
+interface Fight { ttk: number; deathS: number; hpPots: number; mpPots: number; exposure: number; casts: Record<string, number> }
+/** `I` is the sim's incoming-damage record; the sweep only passes it back to `fight`. */
+interface Ctx<I> {
   P: typeof import('../src/systems/Player');
   Sk: typeof import('../src/systems/Skills');
   Pa: typeof import('../src/systems/Passives');
@@ -29,8 +32,8 @@ interface Ctx {
   usable: (p: PlayerData, id: string) => boolean;
   equipPlayer: (stats: Partial<Record<Stat, number>>, gear: string[], rank?: number) => PlayerData;
   passivesOf: (p: PlayerData) => string[];
-  incoming: (p: PlayerData, buffs: string[]) => never;
-  fight: (p: PlayerData, key: string, buffs: string[], order: string[], bossHp: number, inc: never, opt: { stance: 'mixed'; dews?: { hp: number; mp: number }; fraction?: number }) => Fight;
+  incoming: (p: PlayerData, buffs: string[]) => I;
+  fight: (p: PlayerData, key: string, buffs: string[], order: string[], bossHp: number, inc: I, opt: { stance: 'mixed'; dews?: { hp: number; mp: number }; fraction?: number }) => Fight;
   T0: number;
 }
 
@@ -44,19 +47,21 @@ const FALLBACK_WEAPONS = ['oak_wand', 'wooden_sword']; // only for a split that 
 const ARMOR = ['hide_cap', 'linen_cap', 'sunstone_vest', 'linen_vest', 'hide_pants', 'linen_pants', 'hide_gloves', 'linen_gloves', 'hide_boots', 'linen_boots'];
 const MAX_ATTACKS = 3, MAX_BUFFS = 2;
 const TOP_ATTACKS = 4; // strongest single attacks kept per build
-const TOP_ROTATIONS = 3; // fastest rotations kept for the buff search
+const TOP_ROTATIONS = 3; // fastest distinct skill sets kept for the buff search (+ the fastest Soul Drain rotation)
+const SOUL_DRAIN = 'soul_drain';
 const RUNNERS_UP = 3; // extra rotations per build in the CSV
 const TOP_PRINT = 25;
 const TOP_FOR_USAGE = 50; // "how often the top builds use it"
+const GAIN_QUARTER = 0.25; // passive gains: the strongest quarter (by DPS) of qualifying builds
 const CSV_PATH = 'balance-out/sweep.csv';
 
 interface Cand {
   split: string; stats: Record<Stat, number>; weapon: string; order: string[]; buffs: string[];
   dps: number; ttk: number; hpPots: number; mpPots: number; exposure: number;
-  surv: number; survEq: number; survEqNoDew: number; score: number; passives: string[]; contrib: string[];
+  surv: number; survEq: number; survEqNoDew: number; score: number; passives: string[]; contrib: string[]; gains: Record<string, number>;
 }
 
-export function runSweep(c: Ctx): void {
+export function runSweep<I>(c: Ctx<I>): void {
   const { P, Sk, Pa, DB, usable, fight, incoming } = c;
   const t0 = Date.now();
   const cap = (x: number) => (Number.isFinite(x) ? x : c.SURVIVE_CAP_S);
@@ -128,20 +133,41 @@ export function runSweep(c: Ctx): void {
       const dmgBuffs = buffs.filter((id) => id === 'rage' || id === 'spirit_flow');
       const incD = incoming(p, dmgBuffs);
       const kill = (order: string[], bs: string[], inc = incD) => { kills++; return fight(p, key, bs, order, c.stagHp, inc, { stance: 'mixed' }); };
+      // A rotation as it plays: skills the fight never casts are dropped (and the fight rerun if that changes anything).
+      const trimmed = (order: string[], bs: string[], inc = incD) => {
+        let k = kill(order, bs, inc);
+        const cast = order.filter((id) => (k.casts[id] ?? 0) > 0);
+        if (cast.length < order.length) { order = cast; k = kill(order, bs, inc); }
+        return { order, k };
+      };
       // 1. strongest single attacks under the damage buffs
       const solo = attacks.map((id) => ({ id, ttk: kill([id], dmgBuffs).ttk })).sort((a, z) => a.ttk - z.ttk).slice(0, TOP_ATTACKS).map((x) => x.id);
-      // 2. every ordered rotation of them (+ basic only), fastest kept
-      const rots = [[], ...perms(solo, MAX_ATTACKS)].map((order) => ({ order, ttk: kill(order, dmgBuffs).ttk })).sort((a, z) => a.ttk - z.ttk).slice(0, TOP_ROTATIONS);
+      // 2. every ordered rotation of them (+ basic only; + Soul Drain rotations if it is usable but not in the top attacks),
+      //    trimmed to what it casts; keep the fastest rotation of each of the TOP_ROTATIONS fastest distinct skill sets,
+      //    plus the fastest rotation with Soul Drain (it trades speed for MP and HP back, so it can survive longer).
+      const pool = attacks.includes(SOUL_DRAIN) && !solo.includes(SOUL_DRAIN) ? [...solo.slice(0, MAX_ATTACKS - 1), SOUL_DRAIN] : solo;
+      const tried = [[], ...perms(solo, MAX_ATTACKS), ...(pool === solo ? [] : perms(pool, MAX_ATTACKS).filter((o) => o.includes(SOUL_DRAIN)))];
+      const runs = tried.map((o) => { const { order, k } = trimmed(o, dmgBuffs); return { order, ttk: k.ttk }; }).sort((a, z) => a.ttk - z.ttk);
+      const setKey = (o: string[]) => [...o].sort().join('+');
+      const rots: { order: string[]; ttk: number }[] = [];
+      const sets = new Set<string>();
+      for (const r of runs) { const sk = setKey(r.order); if (sets.has(sk)) continue; sets.add(sk); rots.push(r); if (rots.length === TOP_ROTATIONS) break; }
+      const sd = runs.find((r) => r.order.includes(SOUL_DRAIN));
+      if (sd && !rots.some((r) => r.order.includes(SOUL_DRAIN))) rots.push(sd);
       // 3. those rotations under every buff set (up to 2): kill + survival (normal, equal exposure, equal without Dews)
       const own: Cand[] = [];
+      const done = new Set<string>();
       for (const r of rots) for (const bs of subsets(buffs, MAX_BUFFS)) {
         const inc = incoming(p, bs);
-        const k = kill(r.order, bs, inc);
-        const sv = (fraction?: number, dews?: { hp: number; mp: number }) => { survs++; return fight(p, key, bs, r.order, Infinity, inc, { stance: 'mixed', fraction, dews }).deathS; };
+        const { order, k } = trimmed(r.order, bs, inc);
+        const dk = `${order.join('>')}|${bs.join('+')}`;
+        if (done.has(dk)) continue; // trimming made it the same candidate as one already run
+        done.add(dk);
+        const sv = (fraction?: number, dews?: { hp: number; mp: number }) => { survs++; return fight(p, key, bs, order, Infinity, inc, { stance: 'mixed', fraction, dews }).deathS; };
         const ttk = k.ttk;
-        own.push({ split: splitName(s), stats: s, weapon: w, order: r.order, buffs: bs, dps: Number.isFinite(ttk) ? c.stagHp / ttk : 0, ttk,
+        own.push({ split: splitName(s), stats: s, weapon: w, order, buffs: bs, dps: Number.isFinite(ttk) ? c.stagHp / ttk : 0, ttk,
           hpPots: k.hpPots, mpPots: k.mpPots, exposure: k.exposure, surv: sv(), survEq: sv(1), survEqNoDew: sv(1, { hp: 0, mp: 0 }), score: 0,
-          passives: c.passivesOf(p), contrib: [] });
+          passives: c.passivesOf(p), contrib: [], gains: {} });
       }
       perBuild.set(key, own);
       all.push(...own);
@@ -182,8 +208,14 @@ export function runSweep(c: Ctx): void {
       seen.add(k); same.add(n); csvRows.push(x);
       if (seen.size > RUNNERS_UP) break;
     }
+    const fastest = [...cs].sort((a, z) => z.dps - a.dps || byScore(a, z))[0];
+    if (fastest && !csvRows.includes(fastest)) csvRows.push(fastest); // the build's highest-DPS candidate, always in the CSV
   }
-  for (const x of csvRows) x.contrib = x.passives.filter((id) => Math.abs(gain(x, id)) > 0.01);
+  const gainsOf = (x: Cand) => {
+    if (!Object.keys(x.gains).length) for (const id of [...x.passives, ...(x.buffs.includes('spirit_flow') ? ['spirit_flow'] : [])]) x.gains[id] = gain(x, id);
+    return x.gains;
+  };
+  for (const x of csvRows) { const g = gainsOf(x); x.contrib = x.passives.filter((id) => Math.abs(g[id]) > 0.01); }
 
   // ── self-check: nothing gated out anywhere ──
   for (const x of all) {
@@ -201,7 +233,7 @@ export function runSweep(c: Ctx): void {
   const median = (xs: number[]) => { const s = xs.filter(Number.isFinite).sort((a, b) => a - b); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : NaN; };
   console.log(`Build sweep: Lv ${c.LEVEL}, ${c.pts} points, rank ${c.RANK} (skills + passives), ${splits.size} splits, ${builds} split x weapon builds, ${all.length} candidates`);
   console.log(`  ${c.DEWS.hp} Meadow + ${c.DEWS.mp} Clear Dews, ${c.DODGE_PCT}% dodge, ranged exposure ${c.RANGED_HIT_FRACTION} (mixed rule for every build); up to ${MAX_ATTACKS} attacks + ${MAX_BUFFS} buffs`);
-  console.log(`  pruning: top ${TOP_ATTACKS} single attacks per build -> every ordered rotation -> top ${TOP_ROTATIONS} rotations x every buff set`);
+  console.log(`  pruning: top ${TOP_ATTACKS} single attacks per build -> every ordered rotation (never-cast skills dropped) -> fastest of the top ${TOP_ROTATIONS} distinct skill sets + fastest Soul Drain rotation x every buff set`);
   console.log(`  score = sqrt(DPS / ${num(bestDps, 1)} x eq. survival with Dews / ${num(bestSurv, 0)} s); survival capped at ${c.SURVIVE_CAP_S} s\n`);
   const head = `${pad('#', 4)} ${pad('split', 30)} ${pad('weapon', 15)} ${pad('rotation', 38)} ${pad('buffs', 22)} ${pad('dps', 6)} ${pad('kill s', 7)} ${pad('Dews H/M', 9)} ${pad('die s', 6)} ${pad('eq die', 7)} ${pad('eq no-dew', 10)} ${pad('score', 6)} passives that contribute`;
   const line = (x: Cand, i: number) => `${pad(i + 1, 4)} ${pad(x.split, 30)} ${pad(x.weapon, 15)} ${pad(rot(x), 38)} ${pad(x.buffs.join('+') || 'none', 22)} ${pad(num(x.dps, 1), 6)} ${pad(num(x.ttk, 1), 7)} ${pad(`${x.hpPots}/${x.mpPots}`, 9)} ${pad(surv(x.surv), 6)} ${pad(surv(x.survEq), 7)} ${pad(surv(x.survEqNoDew), 10)} ${pad(num(x.score, 3), 6)} ${x.contrib.join(', ') || '-'}`;
@@ -218,8 +250,8 @@ export function runSweep(c: Ctx): void {
   console.log(`\nBest per weapon: ${wBest.map((v) => `${v.w} ${num(v.x!.score, 3)} (${v.x!.split}, ${num(v.x!.dps, 0)} dps)`).join('; ')}`);
 
   // ── passives and Spirit Flow: usage in the top builds, DPS gain on builds that can take them ──
-  console.log(`\n=== Passives and Spirit Flow (rank ${c.RANK}): use in the top ${TOP_FOR_USAGE} builds, DPS gain on every build that qualifies ===`);
-  console.log(`${pad('passive', 18)} ${pad('gate', 16)} ${pad(`top ${TOP_FOR_USAGE}: used`, 13)} ${pad('qualify', 9)} ${pad('best gain', 10)} ${pad('median gain', 12)} ${pad(`top ${TOP_FOR_USAGE} best/med`, 18)} best on (its dps with the passive)`);
+  console.log(`\n=== Passives and Spirit Flow (rank ${c.RANK}): use in the top ${TOP_FOR_USAGE} builds, DPS gain on the strongest quarter (by DPS) of builds that qualify ===`);
+  console.log(`${pad('passive', 18)} ${pad('gate', 16)} ${pad(`top ${TOP_FOR_USAGE}: used`, 13)} ${pad('qualify', 13)} ${pad('best gain', 10)} ${pad('median gain', 12)} ${pad(`top ${TOP_FOR_USAGE} best/med`, 18)} best on (its dps with the passive)`);
   const top = bests.slice(0, TOP_FOR_USAGE);
   const fails: string[] = [];
   for (const id of [...c.NEW_PASSIVES, 'spirit_flow']) {
@@ -228,30 +260,32 @@ export function runSweep(c: Ctx): void {
     const used = top.filter((x) => (id === 'spirit_flow' ? x.buffs.includes(id) : x.contrib.includes(id))).length;
     // Builds that qualify: each split x weapon at its fastest candidate (with Spirit Flow up, for Spirit Flow).
     const rows = [...perBuild.values()].map((cs) => [...cs].filter((x) => (id === 'spirit_flow' ? x.buffs.includes(id) : x.passives.includes(id))).sort((a, z) => z.dps - a.dps)[0]).filter((x): x is Cand => !!x);
-    const gains = rows.map((x) => ({ x, g: gain(x, id) }));
+    // Only the strongest quarter by DPS: MP-starved builds sit on a cliff where any change looks huge.
+    const strong = [...rows].sort((a, z) => z.dps - a.dps).slice(0, Math.ceil(rows.length * GAIN_QUARTER));
+    const gains = strong.map((x) => ({ x, g: gainsOf(x)[id] }));
     const bestG = gains.reduce((a, z) => (z.g > a.g ? z : a), { x: undefined as Cand | undefined, g: -Infinity });
     // the same gain on the top builds that qualify (their own best-score candidate), so a weak build's cliff does not hide it
-    const topG = top.filter((x) => (id === 'spirit_flow' ? x.buffs.includes(id) : x.passives.includes(id))).map((x) => gain(x, id));
+    const topG = top.filter((x) => (id === 'spirit_flow' ? x.buffs.includes(id) : x.passives.includes(id))).map((x) => gainsOf(x)[id]);
     const topTxt = topG.length ? `+${num(Math.max(...topG), 1)}% / +${num(median(topG), 1)}%` : '-';
-    console.log(`${pad(id, 18)} ${pad(gateTxt, 16)} ${pad(`${used}/${top.length}`, 13)} ${pad(rows.length, 9)} ${pad(`+${num(bestG.g, 1)}%`, 10)} ${pad(`+${num(median(gains.map((v) => v.g)), 1)}%`, 12)} ${pad(topTxt, 18)} ${bestG.x ? `${bestG.x.split}, ${bestG.x.weapon}, ${rot(bestG.x)}, ${bestG.x.buffs.join('+') || 'none'} (${num(bestG.x.dps, 0)} dps)` : '-'}`);
+    console.log(`${pad(id, 18)} ${pad(gateTxt, 16)} ${pad(`${used}/${top.length}`, 13)} ${pad(`${strong.length} of ${rows.length}`, 13)} ${pad(`+${num(bestG.g, 1)}%`, 10)} ${pad(`+${num(median(gains.map((v) => v.g)), 1)}%`, 12)} ${pad(topTxt, 18)} ${bestG.x ? `${bestG.x.split}, ${bestG.x.weapon}, ${rot(bestG.x)}, ${bestG.x.buffs.join('+') || 'none'} (${num(bestG.x.dps, 0)} dps)` : '-'}`);
     if (!(bestG.g > 0)) fails.push(id);
   }
   console.log(`'used' = the passive changes that build's numbers (Spirit Flow: on its bar); gain = the build's fastest rotation with it vs the same without it.`);
-  console.log(`Very large gains sit on weak, MP-starved builds: a small cooldown or damage change moves the fight past the point where the Clear Dews run out.`);
+  console.log(`'qualify' = builds measured (the strongest ${GAIN_QUARTER * 100}% by DPS) of builds that qualify; weaker, MP-starved builds are left out because a small change there moves the fight past the point where the Clear Dews run out.`);
   console.log(`Self-check: no swept candidate uses a gated-out skill, buff or passive (${all.length} checked); ${fails.length ? `passives with NO effect anywhere: ${fails.join(', ')}` : 'every passive and Spirit Flow changes DPS on at least one build'}.`);
 
   // ── CSV ──
   const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
   const fin = (v: number) => (Number.isFinite(v) ? num(v, 1) : '');
-  const csvHead = 'rank_in_build,score,STR,INT,AGI,SPI,weapon,rotation,buffs,passives_contributing,passives_learned,dps,kill_s,hp_dews,mp_dews,exposure,survive_dews_s,survive_eq_dews_s,survive_eq_nodew_s';
+  const csvHead = 'rank_in_build,score,STR,INT,AGI,SPI,weapon,rotation,buffs,passives_contributing,passive_gains,passives_learned,dps,kill_s,hp_dews,mp_dews,exposure,survive_dews_s,survive_eq_dews_s,survive_eq_nodew_s';
   const lines: string[] = [];
   const rankIn = new Map<Cand, number>();
   for (const cs of perBuild.values()) [...cs].sort(byScore).forEach((x, i) => rankIn.set(x, i + 1));
   const ordered = [...csvRows].sort((a, z) => byScore(bests.find((b) => b.split === a.split && b.weapon === a.weapon)!, bests.find((b) => b.split === z.split && b.weapon === z.weapon)!) || byScore(a, z));
   for (const x of ordered) lines.push([rankIn.get(x), num(x.score, 4), x.stats.STR, x.stats.INT, x.stats.AGI, x.stats.SPI, x.weapon, q(rot(x)), x.buffs.join('+') || 'none',
-    q(x.contrib.join('+')), q(x.passives.join('+')), num(x.dps, 2), fin(x.ttk), x.hpPots, x.mpPots, num(x.exposure, 3), fin(x.surv), fin(x.survEq), fin(x.survEqNoDew)].join(','));
+    q(x.contrib.join('+')), q(Object.entries(x.gains).map(([id, g]) => `${id} ${Number.isFinite(g) ? `${g >= 0 ? '+' : ''}${g.toFixed(1)}%` : '-'}`).join('; ')), q(x.passives.join('+')), num(x.dps, 2), fin(x.ttk), x.hpPots, x.mpPots, num(x.exposure, 3), fin(x.surv), fin(x.survEq), fin(x.survEqNoDew)].join(','));
   mkdirSync('balance-out', { recursive: true });
   writeFileSync(CSV_PATH, [csvHead, ...lines].join('\n') + '\n');
-  console.log(`\nWrote ${lines.length} rows (${perBuild.size} builds: best + up to ${RUNNERS_UP} runner-up rotations) to ${CSV_PATH}`);
+  console.log(`\nWrote ${lines.length} rows (${perBuild.size} builds: best + up to ${RUNNERS_UP} runner-up rotations + the highest-DPS candidate) to ${CSV_PATH}`);
   console.log(`Sweep: ${kills} kill fights + ${survs} survival runs in ${((Date.now() - t0) / 1000).toFixed(1)} s (total ${((Date.now() - c.T0) / 1000).toFixed(1)} s)`);
 }

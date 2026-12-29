@@ -304,7 +304,8 @@ function actions(p: PlayerData, rage: boolean, flow: boolean, key: string) {
     const dmg = per(atk, Sk.damageMul(id, rk), id) * n;
     const rageDmg = rage ? dmg - per(atk, Sk.damageMul(id, rk), id, false) * n : 0;
     const kind: Kind = id === 'power_strike' ? 'swing' : BOLTS.includes(id) ? 'bolt' : 'strike';
-    acts.push({ id, kind, mp: s.mp_cost, cdMs: Sk.cooldownFor(p, id), dmg, rageDmg, // v0.5.84: two-hander and Light Footed burnS: BURNS.includes(id) ? (s.duration_s ?? 3) : 0,
+    acts.push({ id, kind, mp: s.mp_cost, cdMs: Sk.cooldownFor(p, id), // v0.5.84: two-hander and Light Footed
+      dmg, rageDmg, burnS: BURNS.includes(id) ? (s.duration_s ?? 3) : 0,
       mpBack: id === 'soul_drain' ? dmg * 0.06 : 0, hpBack: id === 'soul_drain' ? dmg * 0.15 : 0 });
   }
   const out = { acts, intervalMs: P.attackIntervalMs(p) };
