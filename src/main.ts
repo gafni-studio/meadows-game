@@ -18,9 +18,11 @@ import { installCtrlGuard } from './systems/Controls';
 import { Game } from './systems/GameState';
 import { isWiping } from './systems/Save';
 import { SCREEN_W, SCREEN_H, ZOOM } from './view';
-import { makeContext, installRenderScale } from './renderScale';
+import { makeContext, installRenderScale, halfRes } from './renderScale';
 import { installPhaserPatches, dropPatternsWith } from './phaserPatches';
-import { installFrameCap } from './frameCap';
+import { installFrameCap, frameCapOn } from './frameCap';
+import { perfSettings, effectiveSwitches } from './perfSwitches';
+import { installPerfReadout } from './ui/perfReadout';
 
 /** In-world text (names, damage numbers) is drawn at this share of its 960x540-era size: the zoomed world made it too big. */
 const TEXT_K = 1.4;
@@ -28,7 +30,7 @@ const TEXT_K = 1.4;
 const TEXT_FONT = '"Trebuchet MS", "Segoe UI", "Hiragino Maru Gothic ProN", system-ui, sans-serif';
 const TEXT_EDGE = '#603818';
 import { fitUi } from './ui/fit';
-import { perfEvent } from './systems/Perf';
+import { perfEvent, setPerfEnv } from './systems/Perf';
 import { DebugMenu } from './ui/debugMenu';
 
 installCtrlGuard();
@@ -62,6 +64,8 @@ TextProto.renderWebGL = function (this: Phaser.GameObjects.Text, ...a: unknown[]
 // v0.5.77: our own canvas + WebGL context (no depth / stencil buffer; see renderScale.ts). Falls back to Phaser's own choice.
 const glCanvas = document.createElement('canvas');
 const gl = makeContext(glCanvas, { alpha: false, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+// v0.5.91: Settings > Performance's single-texture batching switch is read here, at boot (it needs a reload).
+const singleTexture = effectiveSwitches(perfSettings()).single;
 const game = new Phaser.Game({
   type: gl ? Phaser.WEBGL : new URLSearchParams(location.search).has('canvas') ? Phaser.CANVAS : Phaser.AUTO,
   ...(gl ? { canvas: glCanvas, context: gl as unknown as CanvasRenderingContext2D } : {}),
@@ -74,7 +78,9 @@ const game = new Phaser.Game({
   // v0.5.50: Phaser's `antialiasGL` defaults to true, i.e. a 4x MSAA 1920x1080 back buffer that is resolved every frame: ~33 MB of
   // extra bandwidth per frame, which hurts on integrated GPUs, and the art is textured quads with linear filtering, so MSAA adds
   // nothing visible. `high-performance` asks dual-GPU laptops for the discrete GPU instead of the integrated one.
-  render: { antialiasGL: false, powerPreference: 'high-performance' },
+  render: { antialiasGL: false, powerPreference: 'high-performance', ...(singleTexture ? { maxTextures: 1 } : {}) },
+  // v0.5.91: all sound goes through Sfx.ts (its own AudioContext + <audio>); Phaser's unused sound manager made a second AudioContext.
+  audio: { noAudio: true },
   // v0.5.86: no Pre/Post FX is used anywhere, but Phaser's FX pipeline preallocates ~100 render targets (~180 MB of GPU memory).
   disablePreFX: true,
   disablePostFX: true,
@@ -100,6 +106,31 @@ game.loop.smoothDelta = (delta: number) => Math.min(delta, 100);
 // v0.5.86: a removed tile picture takes its shared TileSprite fill pattern with it (phaserPatches.ts).
 game.textures.on('removetexture', (key: string) => { if (game.renderer?.type === Phaser.WEBGL) dropPatternsWith(key, game.renderer as unknown as { deleteTexture: (t: unknown) => void }); });
 game.textures.on('addtexture', (key: string) => perfEvent(`tex:${/^[0-9a-f]{8}-/.test(key) ? 'canvas' : key}`));
+
+// v0.5.91 (issue #266): Settings > Performance readout and report facts.
+installPerfReadout();
+let battery: string | undefined;
+(navigator as unknown as { getBattery?: () => Promise<{ charging: boolean; level: number }> }).getBattery?.()
+  .then((b) => { battery = `${b.charging ? 'charging' : 'on battery'} ${Math.round(b.level * 100)}%`; }).catch(() => undefined);
+const gpu = (() => {
+  if (!gl) return 'none (canvas renderer)';
+  try {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  } catch { return 'unknown'; }
+})();
+setPerfEnv(() => {
+  const r = game.canvas?.getBoundingClientRect();
+  const embedded = (() => { try { return window.self !== window.top; } catch { return true; } })();
+  return {
+    gpu, renderer: game.renderer?.type === Phaser.WEBGL ? 'webgl' : 'canvas',
+    buffer: `${game.canvas?.width}x${game.canvas?.height}`, css: r ? `${Math.round(r.width)}x${Math.round(r.height)}` : '',
+    dpr: window.devicePixelRatio || 1, embedded, battery: battery ?? 'unknown',
+    // what is running now (single-texture is fixed at boot), plus any URL switches
+    switches: [...(frameCapOn() ? [] : ['no-cap']), ...(halfRes() ? ['half-res'] : []), ...(singleTexture ? ['single-texture'] : []), ...(location.search ? [location.search] : [])],
+    cores: navigator.hardwareConcurrency, userAgent: navigator.userAgent,
+  };
+});
 
 const hud = new Hud();
 game.events.on(Phaser.Core.Events.POST_STEP, (time: number) => hud.tick(time)); // v0.5.77: the HUD's 20 Hz repaint rides the game loop

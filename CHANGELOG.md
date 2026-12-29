@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.91
+- Performance tools (issue #266): Settings > Performance > Show performance (remembered; also `?perf=1` / `perf on`) shows a corner readout of fps, frame ms p50/p95 and JS ms p50/p95. Copy report adds version, GPU, buffer/CSS size, DPR, embedded, display rAF rate, unclamped max, JS ms, idle/unfocused time, battery, switches and per-zone fps. A/B switches while the readout is on: frame cap, half resolution, single-texture batching (reload). Cleanups: Solhaven/pilgrim decor warmed with the neighbour zones, evicted backdrops free their ImageBitmap, HUD bars ease by transform instead of relayout, held keys keep the idle throttle off, no Phaser AudioContext. See docs/v0.5.91.md.
+
 ## v0.5.90
 - Balance (issue #251): Flame Cleave is now **Searing Slash**, a single-target fiery slash on the nearest enemy in front (same 180-220%, 18 MP, 2.6 s, 3 s burn; id `flame_cleave` kept so saves keep ranks, slots and quests), drawn as a bold fire slash across the target's body. Soul Crush 221/229.5/238/246.5/255% and 2.88 s cooldown. Spirit Attack = attack x0.6 + SPI (1.0 per point). Balance sim treats Searing Slash as single-target. See docs/v0.5.90.md.
 ## v0.5.89

@@ -127,14 +127,17 @@ export function preloadProps(scene: Phaser.Scene): void {
 }
 
 /** v0.5.37: Solhaven's painted buildings and props (1.9 MB): only the areas that show them load them (Solhaven and the Dirt Banks East gate). */
-export function preloadSolhaven(scene: Phaser.Scene, areaId: string): void {
+export function solhavenDecor(areaId: string): [key: string, file: string][] {
   if (PILGRIM_AREAS.has(areaId)) { // v0.5.38
-    for (const n of ['lamp', 'bench', 'banner']) scene.load.image(`decor.solhaven_${n}`, `art/solhaven/solhaven_${n}.png`);
-    for (const n of PILGRIM_ART) scene.load.image(`decor.${n}`, `art/pilgrims/${n}.png`);
-    return;
+    return [...['lamp', 'bench', 'banner'].map((n): [string, string] => [`decor.solhaven_${n}`, `art/solhaven/solhaven_${n}.png`]),
+      ...PILGRIM_ART.map((n): [string, string] => [`decor.${n}`, `art/pilgrims/${n}.png`])];
   }
-  if (areaId !== 'solhaven' && areaId !== 'dirt_banks_east') return;
-  for (const n of SOLHAVEN_ART) scene.load.image(`decor.solhaven_${n}`, `art/solhaven/solhaven_${n}${SOL_V2.has(n) ? '_v2' : ''}.png`);
+  if (areaId !== 'solhaven' && areaId !== 'dirt_banks_east') return [];
+  return SOLHAVEN_ART.map((n): [string, string] => [`decor.solhaven_${n}`, `art/solhaven/solhaven_${n}${SOL_V2.has(n) ? '_v2' : ''}.png`]);
+}
+/** Queue the area's Solhaven / pilgrim decor (v0.5.91: the neighbour warm-up usually has it ready already). */
+export function preloadSolhaven(scene: Phaser.Scene, areaId: string): void {
+  for (const [k, f] of solhavenDecor(areaId)) if (!scene.textures.exists(k)) scene.load.image(k, f);
 }
 
 /** World-unit x of a layout px value. */

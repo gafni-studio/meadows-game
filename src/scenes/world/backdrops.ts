@@ -22,7 +22,12 @@ export function queueBackdrops(scene: Phaser.Scene, keys: Iterable<string>): voi
  */
 export async function warmBackdrop(scene: Phaser.Scene, key: string): Promise<boolean> {
   const file = FILES.get(key);
-  if (!file || scene.textures.exists(key)) return !!file;
+  return file ? warmImage(scene, key, file) : false;
+}
+
+/** v0.5.91: the same off-thread load for any picture (Solhaven / pilgrim decor of the next zone, issue #266). */
+export async function warmImage(scene: Phaser.Scene, key: string, file: string): Promise<boolean> {
+  if (scene.textures.exists(key)) return true;
   if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function') return false;
   try {
     const res = await fetch(file);
@@ -38,7 +43,13 @@ export async function warmBackdrop(scene: Phaser.Scene, key: string): Promise<bo
 /** Free backdrops outside `keep` from the GPU (call while the scene is not drawing them, i.e. in `preload`). */
 export function evictBackdrops(scene: Phaser.Scene, keep: Iterable<string>): void {
   const k = new Set(keep);
-  for (const key of FILES.keys()) if (!k.has(key) && scene.textures.exists(key)) scene.textures.remove(key);
+  for (const key of FILES.keys()) {
+    if (k.has(key) || !scene.textures.exists(key)) continue;
+    const src = scene.textures.get(key).getSourceImage() as unknown;
+    scene.textures.remove(key);
+    // v0.5.91: a warmed backdrop is an ImageBitmap; Phaser drops the GL texture but not the decoded copy, which close() frees now
+    if (typeof ImageBitmap !== 'undefined' && src instanceof ImageBitmap) src.close();
+  }
 }
 
 /**
