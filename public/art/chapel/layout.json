@@ -1,0 +1,90 @@
+{
+  "units": "x is in world tiles (same as src/world/areas.ts decor x); each sprite is bottom-center anchored. yOffset is screen pixels, positive downward, relative to the standard decor base (walking line + 4 world units).",
+  "fernX": 5.5,
+  "placements": [
+    {
+      "id": "lantern",
+      "file": "alder_lantern_post.png",
+      "x": 7.1,
+      "depth": 1.6,
+      "flipX": true
+    },
+    {
+      "id": "votive",
+      "file": "alder_votive_shelf.png",
+      "x": 8.75,
+      "depth": 1.65
+    },
+    {
+      "id": "chapel",
+      "file": "alder_chapel.png",
+      "x": 12.2,
+      "depth": 1.6,
+      "shadow": true
+    },
+    {
+      "id": "offering",
+      "file": "alder_offering_table.png",
+      "x": 15.85,
+      "depth": 1.65,
+      "shadow": true
+    },
+    {
+      "id": "path",
+      "file": "alder_flagstones.png",
+      "x": 11.7,
+      "depth": 1.7,
+      "yOffset": -11
+    }
+  ],
+  "overlays": [
+    {
+      "parent": "chapel",
+      "file": "alder_chapel_candles_strip.png",
+      "preview": "work/alder_chapel_candles_frame0.png",
+      "x": 156,
+      "y": 288,
+      "frameWidth": 184,
+      "frameHeight": 80,
+      "frames": 4,
+      "durationsMs": [
+        150,
+        130,
+        170,
+        140
+      ]
+    },
+    {
+      "parent": "votive",
+      "file": "alder_votive_shelf_candles_strip.png",
+      "preview": "work/alder_votive_shelf_candles_frame0.png",
+      "x": 0,
+      "y": 0,
+      "frameWidth": 111,
+      "frameHeight": 44,
+      "frames": 4,
+      "durationsMs": [
+        150,
+        130,
+        170,
+        140
+      ]
+    },
+    {
+      "parent": "chapel",
+      "file": "alder_chapel_bell_strip.png",
+      "preview": "work/alder_chapel_bell_frame0.png",
+      "x": 212,
+      "y": 105,
+      "frameWidth": 46,
+      "frameHeight": 55,
+      "frames": 4,
+      "durationsMs": [
+        700,
+        900,
+        700,
+        900
+      ]
+    }
+  ]
+}
