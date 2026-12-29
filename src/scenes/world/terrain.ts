@@ -26,7 +26,8 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
   kitParallax(scene, kitId, W, H);
 
   // Ground: one static body.
-  scene.ground = scene.add.rectangle(W / 2, scene.groundY + GROUND_H / 2 + 4, W, GROUND_H, 0, 0);
+  // v0.5.86: collision only. A fill of alpha 0 is still drawn (0.2-0.3 screens of blending per frame); hidden, it is not.
+  scene.ground = scene.add.rectangle(W / 2, scene.groundY + GROUND_H / 2 + 4, W, GROUND_H, 0, 0).setVisible(false);
   scene.physics.add.existing(scene.ground, true);
   const groundY = scene.groundY + 4; // feet stand slightly into the grass row
   const yOf = (tiles: number) => groundY - tiles * TILE;
@@ -35,7 +36,7 @@ export function buildTerrain(scene: WorldScene, W: number, area: AreaDef | undef
   const blocks = scene.physics.add.staticGroup();
   for (const b of geo.blocks ?? []) {
     const x = b.x * TILE, w = b.w * TILE, h = b.h * TILE, y = groundY - h;
-    blocks.add(scene.add.rectangle(x + w / 2, y + h / 2, w, h, 0, 0));
+    blocks.add(scene.add.rectangle(x + w / 2, y + h / 2, w, h, 0, 0).setVisible(false));
   }
   scene.blockGroup = blocks;
 

@@ -35,6 +35,12 @@ export interface Target { x: number; y: number; halfW: number; targetable: boole
 export interface MobOpts { ledge?: boolean; fly?: number; arena?: [number, number]; camp?: [number, number]; terrain?: { geo: AreaGeometry; groundY: number } }
 
 /** v0.5.54: bosses / named mobs with a long respawn (Old Stump, Golden Sheep, Hollow Stag) keep their timer in the save. */
+/** v0.5.86: a mob's name label text and style (shared texture; `warmText` draws it ahead of a zone entry). */
+const NAMED_LABEL = new Set(['wool_shoulder', 'golden_sheep', 'bank_cracker', 'cinderback']);
+export const mobLabel = (def: MonsterDef): [string, Phaser.Types.GameObjects.Text.TextStyle] => [`Lv${def.level} ${def.name}`,
+  { fontFamily: 'monospace', fontSize: '11px', color: NAMED_LABEL.has(def.id) ? '#ffe08a' : def.aggression === 'aggressive' ? '#ffd2d2' : '#ffffff', stroke: '#000', strokeThickness: 3 }];
+export const ALERT_STYLE: Phaser.Types.GameObjects.Text.TextStyle = { fontFamily: 'monospace', fontSize: '12px', color: '#ff4040', stroke: '#000', strokeThickness: 3, fontStyle: 'bold' };
+
 export const isSlowRespawn = (def: MonsterDef): boolean => (Number(def.respawn_s) || 0) >= 240;
 
 export class Monster extends Phaser.Physics.Arcade.Sprite {
@@ -125,11 +131,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.setTint(this.namedTint);
     }
     (this.body as Phaser.Physics.Arcade.Body).setCollideWorldBounds(true);
-    const color = NAMED[def.id] ? '#ffe08a' : def.aggression === 'aggressive' ? '#ffd2d2' : '#ffffff';
     // v0.5.77: one shared texture per distinct name / '!' (was a Text, canvas and GPU texture per mob)
-    this.label = cachedText(scene, x, groundY, `Lv${def.level} ${def.name}`, { fontFamily: 'monospace', fontSize: '11px', color, stroke: '#000', strokeThickness: 3 }, 0.5, 1)
+    this.label = cachedText(scene, x, groundY, ...mobLabel(def), 0.5, 1)
       .setScale(NAME_K / ZOOM).setDepth(20);
-    this.alert = cachedText(scene, x, groundY, '!', { fontFamily: 'monospace', fontSize: '12px', color: '#ff4040', stroke: '#000', strokeThickness: 3, fontStyle: 'bold' }, 0.5, 1)
+    this.alert = cachedText(scene, x, groundY, '!', ALERT_STYLE, 0.5, 1)
       .setDepth(21).setVisible(false);
     if (this.kind.fly) (this.body as Phaser.Physics.Arcade.Body).setAllowGravity(false);
     Looks.init(this);

@@ -550,8 +550,8 @@ describe('v0.5.34', () => {
     expect(DB.skills.soul_ritual).toBeUndefined();
     const p = P.newPlayer();
     const base = P.spiritAttack(p);
-    p.stats.SPI += 5;
-    expect(P.spiritAttack(p)).toBe(base + 10);
+    p.stats.SPI += 6;
+    expect(P.spiritAttack(p)).toBe(base + 3); // issue #240: floor(SPI / 2), was SPI x2
     expect(Sk.spiritFlow(1)).toEqual({ regenMul: 1.5, dmgPct: 15 }); // v0.5.84: no MP per kill
     expect(Sk.spiritFlow(5)).toEqual({ regenMul: 1.9, dmgPct: 20 });
   });

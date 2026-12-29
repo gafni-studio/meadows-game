@@ -197,7 +197,7 @@ export function effectScale(id: string, rank: number): number {
   return 1 + ((RANK_PCT[s.branch] ?? 5) / 100) * scalingRanks(s, rank);
 }
 
-/** v0.5.75: Rage = +% attack by rank, and a fixed -10% defense at every rank (a share of defense, not flat). v0.5.83: 10-18% (was 15-30%). */
+/** v0.5.75: Rage = +% attack by rank (issue #240: melee hits only — basic attacks, Power Strike, Earthbreaker, Flame Cleave), and a fixed -10% defense at every rank (a share of defense, not flat). v0.5.83: 10-18% (was 15-30%). */
 export const RAGE_ATK_PCT = [10, 12, 14, 16, 18];
 export const RAGE_DEF_PCT = 10;
 /** v0.5.75: Dig In = +% defense by rank, and % less knockback while active. v0.5.83: 25-50% (was 15-30%). */
@@ -257,7 +257,7 @@ export function rankPreview(id: string, rank: number): string {
   }
   if (id === 'rage') {
     const a = at(RAGE_ATK_PCT, Math.max(1, rank)), b = at(RAGE_ATK_PCT, next);
-    return rank >= 5 ? `+${a}% attack / -${RAGE_DEF_PCT}% defense (max)` : `+${a}% → +${b}% attack · -${RAGE_DEF_PCT}% defense`;
+    return rank >= 5 ? `+${a}% melee attack / -${RAGE_DEF_PCT}% defense (max)` : `+${a}% → +${b}% melee attack · -${RAGE_DEF_PCT}% defense`;
   }
   if (id === 'soul_guard') {
     const k = (hp: number) => Math.round(18 * effectScale('soul_guard', hp));
@@ -295,7 +295,7 @@ export function spiritFlow(rank: number): { regenMul: number; dmgPct: number } {
 
 /** v0.5.84 path passives: always on, +% damage to every skill of their branch (any build). */
 export const PATH_PASSIVES: { id: string; branch: string }[] = [{ id: 'elementalist', branch: 'elemental' }, { id: 'natures_blessing', branch: 'nature' }];
-export const PATH_PASSIVE_PCT = [4, 6, 8, 9, 10];
+export const PATH_PASSIVE_PCT = [8, 10, 12, 14, 16]; // issue #240: was 4/6/8/9/10
 export function pathPassivePct(p: P.PlayerData, branch: string): number {
   let n = 0;
   for (const x of PATH_PASSIVES) if (x.branch === branch) { const r = activeRank(p, x.id); if (r > 0) n += at(PATH_PASSIVE_PCT, r); }

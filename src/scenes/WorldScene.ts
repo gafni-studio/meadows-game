@@ -10,9 +10,9 @@ import { preloadChapel } from './world/chapel';
 import { gateOpen, GATE_CLOSED_MSG } from '../systems/solhaven';
 import { buildHero, updatePuppets, heroAttack, heroCast, heroSwordTip, heroHurt, newHeroState, type HeroState } from './world/puppets';
 import { queueRigs, ensureRigs } from '../anim/assets';
-import { queueBackdrops, ensureBackdrops, evictBackdrops } from './world/backdrops';
-import { kitBackdropKeys } from './world/kit';
-import { rigsForArea, rigsForMob, backgroundRigs } from '../anim/areaRigs';
+import { queueBackdrops, evictBackdrops } from './world/backdrops';
+import { warmNeighbors, keepBackdrops, areaBackdrops } from './world/warmup';
+import { rigsForArea, rigsForMob } from '../anim/areaRigs';
 import { DB, f, consumableEffect } from '../data/db';
 import { ASSUME, TILE, ATTACK_FEEL, PLAYER_HIT_KB, HIT_MONSTER, CONTACT, SKILL_SCHOOL, BOLT, STAGGER, SWING_LOCK_MS } from '../data/assumptions';
 import { COMBAT, classicCombat, nextChainStep, chainRecoveryMs, aimDeg, bufferable } from '../systems/combatFeel';
@@ -71,11 +71,6 @@ interface Bolt { kind: Fx.BoltKind; head: Phaser.GameObjects.Container; vx: numb
 /** v0.5.34: `spirit` = damage from Spirit Attack (Soul Drain / Soul Crush); `drain` = heal 15% of it and restore MP for 6%. */
 /** `magic`: v0.5.83, the strike scales off Magic Attack (Root Lash). */
 interface StrikeOpt { aoe?: number; wide?: number; burnS?: number; stun?: boolean; tint?: number; kbIf?: (m: Monster) => boolean; spirit?: boolean; drain?: boolean; magic?: boolean }
-
-/** v0.5.45: backdrop picture keys of an area's kit. */
-const areaBackdrops = (id: string): string[] => (AREAS[id] ? kitBackdropKeys(AREAS[id].kit, AREAS[id].ambient === 'cave') : []);
-const neighborAreas = (id: string): string[] => AREA_ORDER.map((a, i) => [Math.abs(i - AREA_ORDER.indexOf(id)), a] as const).filter(([, a]) => a !== id && AREAS[a]).sort((x, y) => x[0] - y[0]).slice(0, 2).map(([, a]) => a);
-const AREA_ORDER = ['sunny_pasture', 'meadow_west', 'sunlit_hollow', 'meadow_town', 'meadow_east', 'dirt_banks_west', 'dirt_banks_east', 'solhaven', 'pilgrims_road', 'sunlit_ridge', 'weeping_grotto', 'whisperwood', 'whisperwood_camp', 'briar_trail', 'canopy_sanctum', 'shrine_camp', 'veil_glade', 'forest_shrine', 'stag_hollow'];
 
 export class WorldScene extends Phaser.Scene {
   areaId = 'meadow_town';
@@ -184,9 +179,9 @@ export class WorldScene extends Phaser.Scene {
   /** v0.4.3: only this area's rigs load before play; the other areas' load in the background (see `create`). */
   preload() {
     queueRigs(this, rigsForArea(this.areaId)); preloadSolhaven(this, this.areaId); preloadChapel(this, this.areaId);
-    // v0.5.45: the big sky/hill pictures load per area, not all at boot; ones outside this area and its two neighbours are freed
-    const near = neighborAreas(this.areaId);
-    evictBackdrops(this, [this.areaId, ...near].flatMap(areaBackdrops));
+    // v0.5.45: the big sky/hill pictures load per area, not all at boot; ones outside this area and its neighbours are freed
+    // (v0.5.86: the neighbours behind its portals, warmup.ts)
+    evictBackdrops(this, keepBackdrops(this.areaId));
     queueBackdrops(this, areaBackdrops(this.areaId));
   }
 
@@ -195,7 +190,11 @@ export class WorldScene extends Phaser.Scene {
     // v0.3.0: tall areas (vertical levels) scroll up; the base ground is always at the bottom.
     const H = Math.ceil(Math.max(VIEW_H, (this.geo.heightTiles ?? 0) * TILE));
     this.groundY = H - GROUND_H;
-    this.cameras.main.setBackgroundColor(this.geo.sky);
+    // v0.5.86: the camera's background was a full-screen quad drawn under an opaque sky picture every frame. The canvas clear
+    // (free on the GPU) takes the area's sky colour instead, so anything uncovered still shows exactly that colour.
+    this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
+    const sky = Phaser.Display.Color.IntegerToRGB(this.geo.sky);
+    (this.game.config.backgroundColor as Phaser.Display.Color).setTo(sky.r, sky.g, sky.b, 255);
     this.physics.world.setBounds(0, 0, W, H);
     this.physics.world.gravity.y = ASSUME.gravity;
     this.cameras.main.setBounds(0, 0, W, H);
@@ -312,14 +311,13 @@ export class WorldScene extends Phaser.Scene {
     const entryAt = this.time.now;
     this.entryHoldUntil = entryAt + ENTRY_CAP_MS;
     this.cameras.main.fadeOut(1, 0, 0, 0);
-    let smooth = 0, revealed = false, lastActiveAt = entryAt;
+    let smooth = 0, revealed = false;
     const reveal = () => {
       if (revealed || !this.sys?.isActive()) return;
       revealed = true;
       this.events.off('update', warmFrames);
       this.entryHoldUntil = this.time.now + 240;
       this.cameras.main.fadeIn(220, 0, 0, 0);
-      lastActiveAt = this.time.now;
     };
     const warmFrames = (_t: number, dt: number) => {
       // the stall frames (> 80 ms) reset the count: only a run of quick frames means the uploads are done
@@ -328,21 +326,8 @@ export class WorldScene extends Phaser.Scene {
     };
     this.events.on('update', warmFrames);
     this.time.delayedCall(ENTRY_CAP_MS, reveal);
-    // v0.5.28: neighbouring areas' rigs load only after the player has stood idle a good while after entry, one rig at a time.
-    const neighborRigs = [...new Set(backgroundRigs(this.areaId, AREA_ORDER).slice(0, 2).flat())];
-    // v0.5.45: and the neighbours' backdrops, so a portal step does not wait on the network
-    const near = neighborAreas(this.areaId);
-    const warmNext = (idx: number) => {
-      if (!this.sys?.isActive() || idx >= neighborRigs.length) return;
-      const moving = Math.abs((this.player?.body as Phaser.Physics.Arcade.Body | undefined)?.velocity.x ?? 0) > 8;
-      const inCombat = this.time.now - this.lastCombatAt < 4000;
-      if (!revealed || moving || inCombat || Game.menuOpen) { lastActiveAt = this.time.now; this.time.delayedCall(1000, () => warmNext(idx)); return; }
-      if (this.time.now - lastActiveAt < 6000) { this.time.delayedCall(1000, () => warmNext(idx)); return; }
-      void ensureRigs(this, [neighborRigs[idx]]).then(() => ensureBackdrops(this, near[idx] ? areaBackdrops(near[idx]) : [])).then(() => {
-        if (this.sys?.isActive()) this.time.delayedCall(1200, () => warmNext(idx + 1));
-      });
-    };
-    this.time.delayedCall(8000, () => warmNext(0));
+    // v0.5.86: the zones behind this area's portals warm up in the background once it is shown (warmup.ts; rigs are all loaded at boot)
+    warmNeighbors(this, () => revealed);
 
     Game.areaId = this.areaId;
     playMusic(this.areaId); // v0.5.20
@@ -684,7 +669,7 @@ export class WorldScene extends Phaser.Scene {
       this.lastCombatAt = Game.now;
       Game.buffs.rage = now + (s.duration_s ?? 60) * 1000;
       const rg = Sk.rageNumbers(p);
-      Game.toast(`Rage! +${rg.atkPct}% attack, -${rg.defPct}% defense for ${s.duration_s}s`, 'info');
+      Game.toast(`Rage! +${rg.atkPct}% melee attack, -${rg.defPct}% defense for ${s.duration_s}s`, 'info');
       Fx.rageBurst(this, this.player.x, this.player.y - 22);
       ok = true;
     } else if (id === 'soul_guard') {
@@ -866,8 +851,8 @@ export class WorldScene extends Phaser.Scene {
     if (!rollHit(P.accuracy(p), m.feel.eva, p.level, m.def.level)) { this.floatText(...this.hitXY(m), 'MISS', '#c8c8c8', 11); return { landed: false, crit: false }; }
     const aff = affinityOf(m.def.id, SKILL_SCHOOL[kind]);
     if (aff === 'immune') { this.floatText(...this.hitXY(m), 'Immune', '#9fd8ff', 11); m.provoke(); return { landed: false, crit: false }; }
-    const rageAtk = this.rageAtkBonus(p, P.magicAttack(p)); // v0.5.75: % of attack
-    let { dmg, crit } = computeHit(P.magicAttack(p) + rageAtk, mul, m.def.defense, P.critChance(p), 0, p.level, m.def.level);
+    // issue #240: Rage is melee only, so projectile spells (Magic Bolt, Fire Bolt, Thorn Volley, Chain Spark) get none.
+    let { dmg, crit } = computeHit(P.magicAttack(p), mul, m.def.defense, P.critChance(p), 0, p.level, m.def.level);
     if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 9); }
     dmg = Math.round(dmg * (1 + Sk.skillDamagePct(p, kind, this.buffActive('spirit_flow')) / 100)); // v0.5.12 Unique gear; v0.5.84 path passives, Spirit Flow
     const color = crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : ({ magic_bolt: '#cfe6ff', fire_bolt: '#ffb070', thorn_volley: '#b6ee86', chain_spark: '#a6ecff' } as Record<string, string>)[kind] ?? '#ffffff';
@@ -934,7 +919,7 @@ export class WorldScene extends Phaser.Scene {
     const p = Game.player;
     const feel = ATTACK_FEEL[kind] ?? ATTACK_FEEL.basic;
     const baseAtk = opt.spirit ? P.spiritAttack(p) : opt.magic ? P.magicAttack(p) : Pa.meleeAttack(p); // v0.5.83: Root Lash on Magic Attack; v0.5.84: melee bonus
-    const rageAtk = this.rageAtkBonus(p, baseAtk); // v0.5.75: % of attack
+    const rageAtk = opt.spirit || opt.magic ? 0 : this.rageAtkBonus(p, baseAtk); // v0.5.75: % of attack; issue #240: melee only (not Root Lash / Spirit skills)
     let any = false;
     let anyCrit = false;
     for (const m of only ? only.targets : this.monsters) {
@@ -1008,7 +993,7 @@ export class WorldScene extends Phaser.Scene {
     return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
   }
 
-  /** v0.5.75: Rage adds a % of the base attack. */
+  /** v0.5.75: Rage adds a % of the base attack. Issue #240: callers pass only melee hits (basic attack, melee skills). */
   rageAtkBonus(p: P.PlayerData, base: number): number {
     return this.buffActive('rage') ? Math.round((base * Sk.rageNumbers(p).atkPct) / 100) : 0;
   }

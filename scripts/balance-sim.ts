@@ -19,6 +19,9 @@
  * Exposure (issue #216): melee takes every Stag swing, ranged only RANGED_HIT_FRACTION of them (kiting / distance).
  * Warrior = melee, Magician = ranged, Hybrid = by its last action: a bolt puts it at range, anything else (basics,
  * Power Strike, strikes such as Earthbreaker / Root Lash) puts it in melee, so its exposure is its ranged-action share.
+ * Issue #240: a mixed build whose weapon is a wand or staff counts as a ranged caster: basics (wand shots) and Root Lash
+ * keep it at range too; only Power Strike / Earthbreaker / Flame Cleave / Soul Drain / Soul Crush put it in melee.
+ * Rage (issue #240) adds its attack % to basics and melee skills only (Power Strike, Earthbreaker, Flame Cleave).
  * Simplifications: the Stag trades blows in melee at one swing per STAG_SWING_MS and never leaves reach; incoming
  * damage is the expected value per swing (hit chance x (1 - dodge) x avg hit); no stagger, knockback or gear affixes; buffs are cast at t=0 and last the whole fight (Mana Shield is still a finite layer); Thorn Volley counts all
  * 3 thorns; burns are 35% of the hit over the burn time in 0.5 s ticks, a new burn replaces the old one (applyBurn);
@@ -301,8 +304,9 @@ function actions(p: PlayerData, rage: boolean, flow: boolean, key: string) {
     const atk = SPIRIT_SKILLS.includes(id) ? P.spiritAttack(p) : MAGIC_SKILLS.includes(id) ? P.magicAttack(p) : MELEE_SKILLS.includes(id) ? melee : P.attack(p);
     const n = id === 'thorn_volley' ? 3 : 1;
     const rk = Sk.activeRank(p, id);
-    const dmg = per(atk, Sk.damageMul(id, rk), id) * n;
-    const rageDmg = rage ? dmg - per(atk, Sk.damageMul(id, rk), id, false) * n : 0;
+    const withRage = rage && MELEE_SKILLS.includes(id); // issue #240: Rage boosts basics + melee skills only, not spells / Spirit skills
+    const dmg = per(atk, Sk.damageMul(id, rk), id, withRage) * n;
+    const rageDmg = withRage ? dmg - per(atk, Sk.damageMul(id, rk), id, false) * n : 0;
     const kind: Kind = id === 'power_strike' ? 'swing' : BOLTS.includes(id) ? 'bolt' : 'strike';
     acts.push({ id, kind, mp: s.mp_cost, cdMs: Sk.cooldownFor(p, id), // v0.5.84: two-hander and Light Footed
       dmg, rageDmg, burnS: BURNS.includes(id) ? (s.duration_s ?? 3) : 0,
@@ -339,7 +343,11 @@ function fight(p: PlayerData, key: string, buffs: string[], order: string[], bos
   let hp = maxHp, shield = inc.shield, left = bossHp;
   let hpDews = (opt.dews ?? DEWS).hp, mpDews = (opt.dews ?? DEWS).mp;
   // Mixed: the Hybrid opens in melee (buffs are cast in reach); each action then sets where it stands.
-  let ranged = opt.stance === 'ranged';
+  // issue #240: a mixed build holding a wand or staff is a ranged caster: it opens at range and its basics (wand shots)
+  // and Root Lash (a ranged nature cast) keep it there; only melee skills / Spirit strikes pull it into reach.
+  const wc = weaponClassOf(p.equipment.weapon ? P.inst(p, p.equipment.weapon)?.itemId : undefined);
+  const caster = opt.stance === 'mixed' && (wc === 'wand' || wc === 'staff');
+  let ranged = opt.stance === 'ranged' || caster;
   let swings = 0, exposed = 0;
   let t = 0, nextAct = 0, nextStag = STAG_SWING_MS, potReady = 0, chainStep = -1, lastBasic = -1e9;
   let burn: { id: string; perTick: number; ragePerTick: number; next: number; until: number } | null = null;
@@ -381,7 +389,7 @@ function fight(p: PlayerData, key: string, buffs: string[], order: string[], bos
       mp -= a.mp;
       add(a.id, a.dmg, a.rageDmg);
       res.casts[a.id] = (res.casts[a.id] ?? 0) + 1;
-      if (opt.stance === 'mixed') ranged = a.kind === 'bolt';
+      if (opt.stance === 'mixed') ranged = a.kind === 'bolt' || (caster && (a.kind === 'basic' || a.id === 'root_lash'));
       if (a.burnS) {
         const ticks = Math.max(1, Math.round(a.burnS / 0.5));
         burn = { id: a.id, perTick: (a.dmg * 0.35) / ticks, ragePerTick: (a.rageDmg * 0.35) / ticks, next: t + 500, until: t + a.burnS * 1000 };
@@ -484,7 +492,7 @@ console.log(`  dodge     ${DODGE_PCT}% of the Stag's landed hits are dodged; Sta
 console.log(`  recovery  Power Strike = attack interval, bolts ${BOLT_RECOVERY_MS} ms, strikes ${STRIKE_RECOVERY_MS} ms, basics = 3-hit chain (chainRecoveryMs); buffs 0 ms`);
 // v0.5.83: the rebalanced numbers at the sim's rank, and which attack stat each damage skill reads
 const pctAt = (id: string) => Math.round(Sk.damageMul(id, RANK_CAP) * 100);
-console.log(`  skills    rank ${RANK_CAP}: Rage +${Sk.RAGE_ATK_PCT[RANK_CAP - 1]}% attack / -${Sk.RAGE_DEF_PCT}% defense; Dig In +${Sk.DIG_DEF_PCT[RANK_CAP - 1]}% defense; Root Lash ${pctAt('root_lash')}% (base ${Math.round((Sk.skill('root_lash')?.damage_multiplier ?? 0) * 100)}%)`);
+console.log(`  skills    rank ${RANK_CAP}: Rage +${Sk.RAGE_ATK_PCT[RANK_CAP - 1]}% melee attack / -${Sk.RAGE_DEF_PCT}% defense; Dig In +${Sk.DIG_DEF_PCT[RANK_CAP - 1]}% defense; Root Lash ${pctAt('root_lash')}% (base ${Math.round((Sk.skill('root_lash')?.damage_multiplier ?? 0) * 100)}%)`);
 console.log(`            Magic Attack: ${MAGIC_SKILLS.join(', ')}; Spirit Attack: ${SPIRIT_SKILLS.join(', ')}; Attack: the rest`);
 console.log(`  passives  v0.5.84, rank ${RANK_CAP}, Hunter tree open: every passive whose gate (and prerequisites' gates) the spread meets; gated-out skills / buffs skipped (section 1h)`);
 console.log(`  cooldowns Sk.cooldownFor: x ${TWO_HAND_CD_MUL} on a two-hander, minus Light Footed; affinity ${JSON.stringify(AFFINITY[BOSS_ID] ?? 'none')}; buffs cast at t=0, last the fight`);
@@ -587,7 +595,7 @@ for (const name of ['Warrior', 'Magician', 'Hybrid']) {
     const note = (BURNS.includes(x.id) ? 'incl. burn ticks; ' : '') + (x.rage ? `Rage adds another ${num((x.rage / tot) * 100, 1)}% on top` : '');
     console.log(`${pad(x.id, 16)} ${pad(num((x.base / tot) * 100, 1) + '%', 7)} ${pad(num(x.base / r.ttkNormal, 0), 6)} ${pad(n, 6)} ${note}`);
   }
-  if (r.buffs.includes('rage')) console.log(`${pad('rage (buff)', 16)} ${pad(num((rageTot / tot) * 100, 1) + '%', 7)} ${pad(num(rageTot / r.ttkNormal, 0), 6)} ${pad('-', 6)} +${Sk.rageNumbers(p).atkPct}% of base attack on every hit; also -${Sk.rageNumbers(p).defPct}% defense`);
+  if (r.buffs.includes('rage')) console.log(`${pad('rage (buff)', 16)} ${pad(num((rageTot / tot) * 100, 1) + '%', 7)} ${pad(num(rageTot / r.ttkNormal, 0), 6)} ${pad('-', 6)} +${Sk.rageNumbers(p).atkPct}% of base attack on melee hits; also -${Sk.rageNumbers(p).defPct}% defense`);
   else console.log(`${pad('rage (buff)', 16)} not in this rotation's best buff set`);
   if (r.buffs.includes('dig_in')) console.log(`${pad('dig_in (buff)', 16)} ${pad('0%', 7)} ${pad('0', 6)} ${pad('-', 6)} defensive only: +${Sk.digInNumbers(p).defPct}% defense`);
   console.log(`Shares are of the ${num(tot, 0)} total damage dealt; skill rows exclude Rage's part, the rage row is Rage's part of every hit.`);

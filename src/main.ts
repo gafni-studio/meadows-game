@@ -19,7 +19,8 @@ import { Game } from './systems/GameState';
 import { isWiping } from './systems/Save';
 import { SCREEN_W, SCREEN_H, ZOOM } from './view';
 import { makeContext, installRenderScale } from './renderScale';
-import { installPhaserPatches } from './phaserPatches';
+import { installPhaserPatches, dropPatternsWith } from './phaserPatches';
+import { installFrameCap } from './frameCap';
 
 /** In-world text (names, damage numbers) is drawn at this share of its 960x540-era size: the zoomed world made it too big. */
 const TEXT_K = 1.4;
@@ -74,6 +75,9 @@ const game = new Phaser.Game({
   // extra bandwidth per frame, which hurts on integrated GPUs, and the art is textured quads with linear filtering, so MSAA adds
   // nothing visible. `high-performance` asks dual-GPU laptops for the discrete GPU instead of the integrated one.
   render: { antialiasGL: false, powerPreference: 'high-performance' },
+  // v0.5.86: no Pre/Post FX is used anywhere, but Phaser's FX pipeline preallocates ~100 render targets (~180 MB of GPU memory).
+  disablePreFX: true,
+  disablePostFX: true,
   backgroundColor: '#1d2a1f',
   // v0.5.22: Arcade's default fixed 60 Hz step moved bodies only every other frame on a 120 Hz display (move, freeze, move...),
   // which read as stutter while running and jumping. Step with the real frame delta instead, so motion is smooth at any refresh rate.
@@ -81,6 +85,8 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [BootScene, WorldScene],
 });
+
+installFrameCap(game as unknown as Parameters<typeof installFrameCap>[0]); // v0.5.86: 60 fps on 120 Hz displays, 20 fps when idle
 
 // v0.5.18: Phaser's delta smoothing averaged 10 frames and, for ~120 frames after load or a focus change (and on frames over 200 ms),
 // pinned the delta to the target, so the world ran slow while our timers (Date.now) ran in real time. Use the raw delta, capped at
@@ -91,6 +97,8 @@ if (gl) game.events.once(Phaser.Core.Events.READY, () => installRenderScale(glCa
 game.loop.smoothDelta = (delta: number) => Math.min(delta, 100);
 
 // v0.5.22: note new textures (first-use uploads) in the perf report's long frames.
+// v0.5.86: a removed tile picture takes its shared TileSprite fill pattern with it (phaserPatches.ts).
+game.textures.on('removetexture', (key: string) => { if (game.renderer?.type === Phaser.WEBGL) dropPatternsWith(key, game.renderer as unknown as { deleteTexture: (t: unknown) => void }); });
 game.textures.on('addtexture', (key: string) => perfEvent(`tex:${/^[0-9a-f]{8}-/.test(key) ? 'canvas' : key}`));
 
 const hud = new Hud();

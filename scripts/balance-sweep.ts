@@ -11,7 +11,8 @@
  * Soul Drain rotations when Soul Drain is usable but not among them), drop skills a rotation never casts, keep the fastest
  * rotation of each of the TOP_ROTATIONS fastest distinct skill sets plus the fastest one with Soul Drain, then run those
  * under every buff set (kill + three survival runs each). A reported rotation lists only skills that fight casts.
- * Exposure is the mixed rule for every build: a bolt puts the Hero at range (RANGED_HIT_FRACTION), anything else in melee.
+ * Exposure is the mixed rule for every build: a bolt puts the Hero at range (RANGED_HIT_FRACTION), anything else in melee;
+ * issue #240: with a wand or staff, basics (wand shots) and Root Lash keep it at range too (balance-sim `fight`).
  * Score = sqrt((DPS / best DPS) x (equal-exposure survival with Dews / best such survival)); survival is capped at
  * SURVIVE_CAP_S (alive at the cap = the cap). Writes balance-out/sweep.csv (gitignored).
  */
