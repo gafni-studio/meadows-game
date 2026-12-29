@@ -23,7 +23,7 @@ Frame 1 is the slam: a warm flash at his feet, and cracks begin with an amber gl
 Three bark-brown roots with green leaves break out of the ground just in front of him, at 25–80 px. They whip forward and reach full length at frame 3, ending at about 270–300 px in front at belt height. A small green-white snap marks each tip at frames 3–4, and that's the hit. In frames 5–7 the roots sink back and loose leaves fall. The upper root arcs up to head height on its way out and then comes down onto the target.
 
 ## Flame Cleave (retired in v0.5.90)
-v0.5.90 (issue #251): the skill is now Searing Slash, a single-target hit. This sheet is no longer loaded; the game plays `slash_arc.png` recoloured to fire (`searing_slash` in `src/systems/fxChibi.ts`), tilted into a diagonal cut over the one target.
+v0.5.90 (issue #251): the skill is now Searing Slash, a single-target hit. This sheet is no longer loaded; the game paints its own single fire slash in code (`src/scenes/world/searingSheet.ts`, sheet `searing_slash`) and centres it on the one target.
 
 A wide fire arc swings from behind his head, down through the front, to belt height. It has a white-hot edge, an orange body, soft flame licks on its rim and an orange glow. The fullest arc is frame 3. A low fire wash runs along the ground about 60 px further each frame, from 60 px up to about 360 px in front, so a target farther away burns a frame or two later. Embers drift up and out over frames 2–7.
 

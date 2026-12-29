@@ -883,8 +883,9 @@ export class WorldScene extends Phaser.Scene {
     if (opt.single) {
       // v0.5.90 (issue #251): Searing Slash picks its one target now and the fiery slash lands on it; the burn stays on it
       const target = pickSearingTarget(this.monsters, this.player.x, this.player.y, facing, opt.wide);
-      const at = target ? [target.x, target.y - target.displayHeight * 0.45] : [this.player.x + facing * 34, this.player.y - 20];
-      playSearingSlash(this, at[0], at[1], facing);
+      // PR #252: centred on the hit mob's drawn mid-body (y is its feet, visH its drawn height); no target: weapon height in front
+      if (target) playSearingSlash(this, target.x, target.y - target.visH * 0.5, facing, target.visH);
+      else playSearingSlash(this, this.player.x + facing * 40, this.feetY() - 22, facing);
       this.time.delayedCall(SEARING_HIT_MS, () => this.resolveStrike(mul, kind, facing, opt, { targets: target ? [target] : [], post: true }));
       return true; // spent MP even if nobody was in range
     }

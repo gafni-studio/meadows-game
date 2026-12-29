@@ -3,7 +3,7 @@
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
 ## v0.5.90
-- Balance (issue #251): Flame Cleave is now **Searing Slash**, a single-target fiery slash on the nearest enemy in front (same 180-220%, 18 MP, 2.6 s, 3 s burn; id `flame_cleave` kept so saves keep ranks, slots and quests), drawn with the slash arc recoloured to fire. Soul Crush 221/229.5/238/246.5/255% and 2.88 s cooldown. Spirit Attack = attack x0.6 + SPI (1.0 per point). Balance sim treats Searing Slash as single-target. See docs/v0.5.90.md.
+- Balance (issue #251): Flame Cleave is now **Searing Slash**, a single-target fiery slash on the nearest enemy in front (same 180-220%, 18 MP, 2.6 s, 3 s burn; id `flame_cleave` kept so saves keep ranks, slots and quests), drawn as a bold fire slash across the target's body. Soul Crush 221/229.5/238/246.5/255% and 2.88 s cooldown. Spirit Attack = attack x0.6 + SPI (1.0 per point). Balance sim treats Searing Slash as single-target. See docs/v0.5.90.md.
 
 ## v0.5.88
 - UI fixes (issues #232, #235, #236, #227, #211): a Mana Shield hit floats the whole hit plus a small blue "N absorbed" (never "-0"; no shield chunk on the HP bar). Set gear shows "Nature Set ●○○" with numbered tier lines, grey until active. Stat rolls no longer tint item names; only Magic and Unique keep a colour. Skills window: Hunter connectors only on the Tracking chain, locked previews at the gate stat, no repeated gate text, inactive skills cannot be equipped. While talking, the camera lifts so the NPC stands above the dialogue box. See docs/v0.5.88.md.
