@@ -4,7 +4,7 @@ import { perfEvent } from '../../systems/Perf';
 /**
  * v0.5.45: the 1920x1080 sky / far / near pictures (about 55 of the 91 Mpx the game kept on the GPU, ~200 MB) used to load for
  * every area at boot. Now they register here and load per area: the current area's three in `WorldScene.preload`, its
- * neighbours' in the background once the Hero stands idle (`ensureBackdrops`). Small tile pieces still load at boot.
+ * neighbours' in the background after entry (`warmBackdrop`, v0.5.86: the areas behind this one's portals). Small tile pieces still load at boot.
  */
 const FILES = new Map<string, string>();
 /** Boot: remember a backdrop picture instead of loading it. */
@@ -15,22 +15,24 @@ export function queueBackdrops(scene: Phaser.Scene, keys: Iterable<string>): voi
   for (const k of keys) { const f = FILES.get(k); if (f && !scene.textures.exists(k)) scene.load.image(k, f); }
 }
 
-let chain: Promise<void> = Promise.resolve();
-/** Load backdrops while the scene runs, one batch at a time; resolves when done (or the scene shut down). */
-export function ensureBackdrops(scene: Phaser.Scene, keys: Iterable<string>): Promise<void> {
-  const want = [...new Set(keys)].filter((k) => FILES.has(k) && !scene.textures.exists(k));
-  if (!want.length) return Promise.resolve();
-  chain = chain.then(() => new Promise<void>((done) => {
-    const todo = want.filter((k) => !scene.textures.exists(k));
-    if (!scene.sys?.isActive() || !todo.length) { done(); return; }
-    perfEvent(`backdrop-load:${todo.join(',')}`);
-    for (const k of todo) scene.load.image(k, FILES.get(k)!);
-    const fin = () => { scene.load.off('complete', fin); scene.events.off('shutdown', fin); done(); };
-    scene.load.once('complete', fin);
-    scene.events.once('shutdown', fin);
-    scene.load.start();
-  }));
-  return chain;
+/**
+ * v0.5.86: load one backdrop picture in the background without a hitch: fetched and decoded off the main thread
+ * (`createImageBitmap`), so the only work left on it is the GPU upload of an already decoded picture. Phaser's loader decoded
+ * the PNG synchronously at upload time, a 40-100 ms stall in the middle of play. Resolves true once the texture exists.
+ */
+export async function warmBackdrop(scene: Phaser.Scene, key: string): Promise<boolean> {
+  const file = FILES.get(key);
+  if (!file || scene.textures.exists(key)) return !!file;
+  if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function') return false;
+  try {
+    const res = await fetch(file);
+    if (!res.ok) return false;
+    const bmp = await createImageBitmap(await res.blob(), { premultiplyAlpha: 'premultiply' }); // as Phaser uploads images
+    if (scene.textures.exists(key)) { bmp.close(); return true; }
+    perfEvent(`backdrop-warm:${key}`);
+    scene.textures.addImage(key, bmp as unknown as HTMLImageElement);
+    return true;
+  } catch { return false; }
 }
 
 /** Free backdrops outside `keep` from the GPU (call while the scene is not drawing them, i.e. in `preload`). */
