@@ -6,6 +6,9 @@ import { ZOOM } from '../view';
 import { outfitFrame, type Worn } from './outfit';
 import { heldWeaponArt } from './weapons';
 
+/** v0.5.82: see `Puppet.pin`. */
+export interface PartPin { part: string; bone: string; at: [number, number]; deg: number }
+
 export interface PlayOpts {
   speed?: number;
   /** restart even if this clip is already playing */
@@ -63,6 +66,11 @@ export class Puppet {
   /** held weapon: equipped weapon item id; undefined = the rig's own weapon art (everyone but the Hero) */
   weapon: string | undefined;
   heldWeapon = false;
+  /**
+   * v0.5.82: re-parent a part's bone onto another bone for as long as this is set (the Hero's weapon slung on his back while he
+   * climbs): its joint sits at `at` rig px in `bone`'s space and it turns `deg` relative to that bone. The bone must have no children.
+   */
+  pin: PartPin | null = null;
 
   constructor(private scene: Phaser.Scene, readonly id: string, screenHeight: number, private depth: number) {
     this.rig = rigDef(id);
@@ -90,6 +98,9 @@ export class Puppet {
     this.onEvent = o.onEvent;
     this.onDone = o.onDone;
   }
+
+  /** v0.5.82: change the playback rate of the running clip (negative plays a loop backwards); `play()` keeps it for the same clip. */
+  setSpeed(speed: number): void { this.speed = speed; }
 
   /** True while a once-clip is still running. */
   get busy(): boolean { return !!this.clip && !this.loop && !this.done; }
@@ -134,6 +145,11 @@ export class Puppet {
     // v0.5.54: two per-puppet scratch maps (springs read the first; `drawn.w` keeps the second until the next frame)
     const extra = this.rig.springs ? this.springs.step(solve(this.rig, pose, undefined, this.wSpring), Math.min(dtMs, 50) / 1000) : undefined;
     const w = solve(this.rig, pose, extra, this.wDraw);
+    const pin = this.pin, pb = pin && this.boneOf.get(pin.part), to = pin && w[pin.bone];
+    if (pin && pb && to && w[pb]) {
+      const c = Math.cos(to.r), sn = Math.sin(to.r), [ax, ay] = pin.at, o = w[pb];
+      o.x = to.x + ax * c - ay * sn; o.y = to.y + ax * sn + ay * c; o.r = to.r + pin.deg * Math.PI / 180;
+    }
     const order = drawOrderCached(this.rig, pose);
     const f = this.flip ? -1 : 1;
     const sx = this.s * this.mulX, sy = this.s * this.mulY;

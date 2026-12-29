@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.82
+- Hand-posed hero climb (issue #214, refs #202, #124): `climb_2` / `climb_still_2` play on every rope, vine and chain, with the hands on the climb axis in both facings. The loop follows climb speed (1x at 120 units/s) and runs backwards going down. The hang pose shows when he stops. While climbing, the weapon is slung on his back, pinned to the torso. See docs/v0.5.82.md.
+
 ## v0.5.81
 - Hero climbs on the main rig in side profile (issue #202), so worn gear and the weapon show. New `climb_1` / `climb_still_1` clips: body centred on the rope, vine or chain; hands swap between head height and belly; one knee up with the boot on the climbable, the other leg pushing down. The climber draws in front of vines. Veil Glade's multiply haze is a plain translucent veil under `?canvas`, where it hid the climber. Shrine and ruin climbs draw iron links. No ladder or root-ladder pieces are loaded or drawn. See docs/v0.5.81.md.
 

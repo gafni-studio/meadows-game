@@ -43,12 +43,17 @@ export const HERO_MORE = {
 };
 /**
  * v0.5.81: climbing plays on the main hero rig in side profile (worn gear and the weapon show). `move` while he climbs up or down,
- * `still` while he holds on. The hands grip the rope / vine / chain alternately and the knees brace against it. The old back-view
- * rig `hero_climb` (clips `climb_*_v3`) stays in the repo but is no longer loaded or played.
+ * `still` while he holds on. The old back-view rig `hero_climb` (clips `climb_*_v3`) stays in the repo but is no longer loaded or played.
+ * v0.5.82: Oded's hand-posed clips. Authored with the climb axis at rig x = 0 (hands on the rope / vine / chain, torso a little behind
+ * it on purpose), so the puppet is drawn at the climb's x with no offset. `move` plays at 1x at `speed` units/s, backwards going down.
+ * `weaponPin`: while either clip plays the `sword` part rides the `torso` bone (grip at `at` rig px in torso space, turned `deg`
+ * relative to the torso), slung on the back; it is first in the clips' draw order, so it stays behind the body.
  */
 export const HERO_CLIMB = {
-  move: 'climb_1',
-  still: 'climb_still_1',
+  move: 'climb_2',
+  still: 'climb_still_2',
+  speed: 120,
+  weaponPin: { part: 'sword', bone: 'torso', at: [-14, -34] as [number, number], deg: -30 },
 };
 /** Hero display height (screen px). */
 export const HERO_HEIGHT = 160;

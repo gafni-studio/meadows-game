@@ -16,13 +16,17 @@ describe('clip map', () => {
     const have = clipsOf('hero');
     for (const n of [...named(HERO_CLIPS), ...HERO_MORE.attacks, ...Object.values(HERO_MORE.air), HERO_MORE.sit, HERO_MORE.cheer]) expect(have, n).toContain(n);
   });
-  it('v0.5.81: the climber is centred on the climb axis and his hands swap high / low', () => {
+  it('v0.5.82: the hands grip the climb axis and swap high / low between key 0 and key 3', () => {
     const rig = JSON.parse(readFileSync('rigs/hero/rig.json', 'utf8')) as RigDef;
-    const keys = (JSON.parse(readFileSync('animations/hero.json', 'utf8')).clips[HERO_CLIMB.move] as Clip).keys;
+    const clips = JSON.parse(readFileSync('animations/hero.json', 'utf8')).clips as Record<string, Clip>;
     const hand = (w: Record<string, Xform>, b: string) => carry(rig, w, b, rig.bones[b].tip!);
-    const [a, b] = [solve(rig, keys[0].pose), solve(rig, keys[2].pose)];
-    // torso joint and neck within ~1.5 world units (of a 50-unit Hero) of the axis (root x)
-    for (const w of [a, b]) for (const p of [w.torso, w.head]) expect(Math.abs(p.x), 'body off the axis').toBeLessThan(12);
+    // every key of both clips: both hands within ~1.7 world units (of a 50-unit Hero) of the axis (root x), in either facing
+    for (const n of [HERO_CLIMB.move, HERO_CLIMB.still]) for (const k of clips[n].keys) {
+      const w = solve(rig, k.pose);
+      for (const b of ['elbow_f', 'elbow_b']) expect(Math.abs(hand(w, b)[0]), `${n} ${b} off the axis`).toBeLessThan(12);
+    }
+    const keys = clips[HERO_CLIMB.move].keys;
+    const [a, b] = [solve(rig, keys[0].pose), solve(rig, keys[3].pose)];
     // one hand at least ~10 world units above the other, and the other way round half a cycle later
     expect(hand(a, 'elbow_b')[1] - hand(a, 'elbow_f')[1]).toBeGreaterThan(70);
     expect(hand(b, 'elbow_f')[1] - hand(b, 'elbow_b')[1]).toBeGreaterThan(70);
