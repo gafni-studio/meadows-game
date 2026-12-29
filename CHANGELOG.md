@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.103
+- Map polish (issue #277): Pilgrim's Road 120 -> 104 tiles with 12 rams (some on the big mound), a tree and a planter. Sunny Pasture 124 -> 116, Meadow East 140 -> 128, both with a few more sheep and crows. Dirt Banks gets 3 more mobs and rock dressing on the shelves, and the Dirt Cave gets rocks and a beetle in the pit. The head-high slabs in Meadow West / Pasture are low mounds. Trees are out from under ledges, and the waystones, benches, lamps, banners and signposts in Solhaven, Cairn Ridge and Pilgrim's Road sit on flat steps clear of climbs and arches. The Sunlit Hollow nook is thinned. Arrivals and the Blood Meadow reach point follow the new widths. See docs/v0.5.103.md.
+
 ## v0.5.102
 - Map polish (issue #276): stepped ground now reads as one solid mass in every kit. Fill and fill caps share one world phase, and caps sit only on exposed sides (per side, so a block at x 0 keeps its right cap and Dirt Cave's cliff has its edge), running the full exposed height with no notch. Raised steps stop their fill on the step below (less overdraw). On the meadow, Pasture, Dirt Banks and Whisperwood kits a raised step has no join under its grass: its strip and caps are drawn without their painted dirt, so the shared fill runs right up to the grass edge (no sliced pebbles, no faded band). The ground fades into the Dirt Banks river and Veil Glade bog beds, and the water's end caps fade in. Cairn Ridge draws with the Solhaven kit, exactly like Pilgrim's Road (limestone ledges kept). The unused `sunlit_ridge_kit` files stay in the repo but are no longer loaded. See docs/v0.5.102.md.
 

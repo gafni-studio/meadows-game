@@ -99,7 +99,7 @@ export const LANDMARK_STEP: Record<string, { secret: string; area: string; label
 /** Place to reach: area and optional x-range in tiles. */
 export const REACH: Record<string, { area: string; xMin?: number; xMax?: number }> = {
   // v0.3.0: the far ground of Meadow East; the Banks start at Dirt Banks.
-  'ql_blood:2': { area: 'meadow_east', xMin: 118 },
+  'ql_blood:2': { area: 'meadow_east', xMin: 116 }, // v0.5.98: Meadow East is 128 tiles; the far flat starts past the last hill (116)
   'ql_crack:2': { area: 'dirt_banks_west' },
   'ql_dirt_path:3': { area: 'dirt_banks_west' },
   'ql_dirt_cave:2': { area: 'dirt_banks_east' }, // v0.5.53

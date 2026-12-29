@@ -28,57 +28,64 @@ type Prop = [name: string, x: number, h?: number];
 const PASTURE: Prop[] = [
   ['rock_large', 2.6, 0], ['fence', 4.3, 0], ['farm_gate_v2', 6.1, 0], ['fence', 7.9, 0], ['haystack', 10.5, 0], ['bush_round', 12.4, 0], ['flowers_pink', 16.5, 0.5],
   ['scarecrow', 21.5, 1], ['tree_tall', 24, 1], ['hay_bale', 27.3, 1], ['flowers_white', 31.5, 0.5], ['bush_berries', 36, 0], ['flowers_white', 38.2, 0],
+  ['rocks_small', 43, 0.5], // v0.5.98: on the new mound (was the slab)
   ['fence', 48.3, 0], ['fence', 50.1, 0], ['water_trough', 52.6, 0], ['flowers_pink', 57.8, 0.5], ['hay_bale', 62.5, 1], ['oak_old', 66, 1], ['haystack', 71, 1],
-  ['flowers_pink', 76, 0.5], ['bush_round', 80, 0], ['rocks_small', 90, 0], ['tree_round', 100, 0.5], ['hay_bale', 104.5, 0.5], ['flowers_white', 108, 0.5],
-  ['fence', 112.2, 0], ['fence', 114, 0], ['flowers_pink', 116.2, 0], ['signpost', 118, 0],
+  // v0.5.98 (#277): x >= 89 moved west by 8 with the shorter pasture (116 tiles)
+  ['flowers_pink', 76, 0.5], ['bush_round', 80, 0], ['rocks_small', 82, 0], ['tree_round', 92, 0.5], ['hay_bale', 96.5, 0.5], ['flowers_white', 100, 0.5],
+  ['fence', 104.2, 0], ['fence', 106, 0], ['flowers_pink', 108.2, 0], ['signpost', 110, 0],
 ];
 
 /** v0.5.33: Meadow East layout (x in tiles, h = ledge height; none = the ground or block under x). Ladders at 24/32/60/74/97/104, ropes 72/95.5. */
+/** v0.5.98 (#277): 128 tiles; no trees under the ledges (17, 56, 100.5 are bushes now, trees moved to the open flats), no lone fences, the Hollow Oak at 121.5. */
 const EAST: Prop[] = [
-  ['signpost', 4], ['bush_round', 8.5], ['flowers_pink', 11], ['tree_round', 17], ['flowers_white', 21], ['rocks_small', 27.5],
-  ['bush_berries', 40], ['tree_tall', 44], ['flowers_pink', 47], ['rock_large', 49], ['tree_round', 56], ['bush_round', 63], ['flowers_white', 65.5], ['rocks_small', 77.5],
-  ['fence', 84], ['tree_round', 88], ['bush_berries', 90], ['tree_tall', 100.5], ['flowers_pink', 108], ['rock_large', 112], ['bush_round', 121], ['fence', 130], ['signpost', 136],
+  ['signpost', 4], ['bush_round', 8.5], ['flowers_pink', 11], ['bush_round', 16.5], ['flowers_white', 21], ['rocks_small', 27.5],
+  ['tree_round', 38.5], ['bush_berries', 41.2], ['tree_tall', 44], ['flowers_pink', 47], ['rock_large', 49], ['bush_round', 55], ['bush_round', 63], ['flowers_white', 65.5], ['rocks_small', 76.5],
+  ['rock_large', 82], ['tree_round', 87], ['bush_berries', 90], ['bush_round', 100.5], ['flowers_pink', 108], ['rock_large', 112], ['signpost', 118],
   ['tree_tall', 28, 6], ['bush_round', 62, 6], ['tree_round', 100, 6],
   ['tree_tall', 69, 11], ['tree_round', 79, 11], ['tree_tall', 86, 11], ['signpost', 89, 11],
 ];
 
 /** v0.5.36: Meadow West on its terraced hills (x in tiles, h = ledge height; none = the ground or hill under x). Clear of ladders 24/29/54/62/75, rope 59 and the Hollow Oak (39). */
+/** v0.5.98 (#277): the slab at 6 is a low mound; the tree under the west ledge moved to the open flat (38.5); tree, rock and flowers by the town gate spaced out (no fence). */
 const WEST: Prop[] = [
-  ['flowers_pink', 2.2], ['signpost', 4.7], ['bush_round', 9], ['flowers_white', 12], ['tree_tall', 19], ['bush_berries', 32.5], ['flowers_pink', 35],
-  ['bush_round', 42.5], ['rocks_small', 45.5], ['tree_tall', 49], ['flowers_white', 64.5], ['bush_berries', 68], ['flowers_pink', 71.5], ['tree_tall', 83],
+  ['flowers_pink', 3], ['signpost', 4.7], ['bush_round', 9], ['flowers_white', 13], ['bush_berries', 32.5], ['flowers_pink', 35], ['tree_tall', 38.5],
+  ['bush_round', 42.5], ['rocks_small', 45.5], ['tree_tall', 48.5], ['flowers_white', 64.5], ['bush_berries', 68], ['flowers_pink', 71.5], ['tree_tall', 82.5],
   ['tree_round', 19, 6], ['bush_round', 26, 6], ['bush_round', 57, 6], ['tree_round', 72, 6], ['tree_round', 56, 11],
-  ['fence', 86.5], ['rock_large', 84.5],
+  ['rock_large', 86.2], ['flowers_white', 87.6],
 ];
 
 /** v0.5.36: Sunlit Hollow props. Clear of ladders 21/25/43 and the oak (4). */
+/** v0.5.98 (#277): the high nook keeps three props; the tree stands on the flat before the nook (was over a step at 31). */
 const HOLLOW: Prop[] = [
-  ['flowers_pink', 8], ['bush_round', 11.5], ['flowers_white', 14.5], ['tree_round', 30.5], ['bush_berries', 35.5], ['flowers_pink', 38.5], ['bush_round', 40],
-  ['flowers_white', 19, 6], ['bush_round', 23, 6], ['flowers_pink', 27, 6], ['flowers_white', 46, 4], ['mushrooms', 45, 4],
-  ['fern', 44.3, 4], ['bush_berries', 47.3, 4], ['rocks_small', 47.9, 4], ['flowers_pink', 45.6, 4], // high nook
+  ['flowers_pink', 8], ['bush_round', 11.5], ['flowers_white', 14.5], ['bush_berries', 35.5], ['tree_round', 39.7],
+  ['flowers_white', 19, 6], ['bush_round', 23, 6], ['flowers_pink', 27, 6],
+  ['fern', 44.8, 4], ['flowers_pink', 46, 4], ['bush_berries', 47.4, 4], // high nook
   ['bush_round', 50], ['flowers_white', 52], ['rocks_small', 54],
 ];
 
 /** v0.5.37: Solhaven's layout (x in tiles, h = the terrace the prop stands on). Clear of the NPCs (8, 32.5, 87, 96), the chest (21.5), the ladder (100.5) and the arches (40, 69.5, 105, 126). */
+/** v0.5.98 (#277): the Plaza is tree, lamp, fountain, bench (no banners or signpost over the fountain); no lamp or signpost squeezed against the Catacombs arch (40). */
 const SOLHAVEN: Prop[] = [
   ['solhaven_lamp', 10.5, 0], ['solhaven_planter', 11.6, 0], ['solhaven_house_a', 14.5, 0], ['solhaven_planter', 17.6, 0], ['solhaven_lamp', 18.5, 0],
-  ['solhaven_banner', 19.9, 0], ['solhaven_banner', 23.1, 0], ['solhaven_house_b', 25.5, 0], ['solhaven_planter', 28.4, 0], ['solhaven_forge', 32.5, 0], ['solhaven_lamp', 36.5, 0],
-  ['signpost', 37.6, 0],
-  ['solhaven_tree', 54.6, 3], ['solhaven_lamp', 57.9, 3], ['solhaven_banner', 58.6, 3], ['solhaven_fountain', 61, 3], ['solhaven_banner', 63.4, 3], ['solhaven_bench', 65, 3], ['solhaven_lamp', 64.2, 3], ['signpost', 66.8, 3],
+  ['solhaven_banner', 19.9, 0], ['solhaven_banner', 23.1, 0], ['solhaven_house_b', 25.5, 0], ['solhaven_planter', 28.4, 0], ['solhaven_forge', 32.5, 0],
+  ['solhaven_tree', 55, 3], ['solhaven_lamp', 58.4, 3], ['solhaven_fountain', 61.6, 3], ['solhaven_bench', 65.6, 3],
   ['solhaven_banner', 82.9, 6], ['solhaven_hall', 87, 6], ['solhaven_banner', 90.5, 6], ['solhaven_planter', 91.5, 6], ['solhaven_apothecary', 96, 6], ['solhaven_lamp', 99.4, 6], ['signpost', 102.3, 6],
   ['solhaven_lamp', 121, 0], ['signpost', 123.3, 0],
 ];
 /** v0.5.38: Pilgrim's Ascent (x in tiles, h = ledge height; none = the ground or mound under x). Clear of the ladders, portals and the arch / pool. */
+/** v0.5.98 (#277): re-laid for the 104-tile road: every base on one flat step, a Solhaven tree in the gap before the last mound, a planter on the big mound. */
 const PILGRIMS_ROAD: Prop[] = [
-  ['signpost', 4.5], ['solhaven_lamp', 8.5], ['pilgrim_waystone', 12.5], ['solhaven_bench', 20.5], ['solhaven_lamp', 33], ['pilgrim_waystone', 42], ['solhaven_banner', 47],
-  ['solhaven_lamp', 53.5], ['pilgrim_waystone', 82], ['solhaven_lamp', 90], ['pilgrim_waystone', 95], ['solhaven_lamp', 113], ['signpost', 116],
-  ['solhaven_lamp', 18.5, 5], ['pilgrim_waystone', 24.5, 5], ['solhaven_lamp', 60, 6], ['solhaven_bench', 74, 6], ['pilgrim_waystone', 68, 10], ['solhaven_lamp', 71, 10],
-  ['solhaven_lamp', 105, 5],
+  ['signpost', 4.5], ['solhaven_lamp', 7.5], ['pilgrim_waystone', 10.2], ['solhaven_bench', 21], ['solhaven_lamp', 33], ['pilgrim_waystone', 40],
+  ['solhaven_lamp', 43.5], ['solhaven_planter', 59], ['pilgrim_waystone', 71], ['solhaven_tree', 79], ['pilgrim_waystone', 93.5], ['solhaven_lamp', 97], ['signpost', 99.5],
+  ['solhaven_lamp', 18.5, 5], ['pilgrim_waystone', 24.5, 5], ['solhaven_lamp', 50, 6], ['pilgrim_waystone', 58, 10], ['solhaven_lamp', 61, 10],
+  ['solhaven_lamp', 89, 5],
 ];
+/** v0.5.98 (#277): props only (geometry and spawns kept): waystones and the bench reseated on flat steps, the overlook holds just the arch and a lamp, no banner under the east ledge. */
 const SUNLIT_RIDGE: Prop[] = [
-  ['signpost', 4.5], ['pilgrim_waystone', 8.5], ['solhaven_lamp', 12], ['solhaven_bench', 18.5], ['pilgrim_waystone', 34], ['solhaven_lamp', 44], ['pilgrim_waystone', 52],
-  ['solhaven_lamp', 56.5], ['solhaven_bench', 74], ['pilgrim_waystone', 84], ['solhaven_lamp', 92], ['pilgrim_waystone', 100], ['solhaven_banner', 112], ['solhaven_lamp', 124],
+  ['signpost', 4.5], ['pilgrim_waystone', 8.5], ['solhaven_lamp', 12], ['solhaven_bench', 25], ['pilgrim_waystone', 35], ['solhaven_lamp', 44], ['pilgrim_waystone', 52],
+  ['solhaven_lamp', 56.5], ['solhaven_bench', 74], ['pilgrim_waystone', 83], ['solhaven_lamp', 92], ['pilgrim_waystone', 100], ['solhaven_lamp', 124],
   ['solhaven_lamp', 17, 6], ['pilgrim_waystone', 25, 6], ['pilgrim_waystone', 26, 11], ['solhaven_lamp', 29.5, 11],
-  ['solhaven_lamp', 64, 6], ['solhaven_bench', 77, 6], ['pilgrim_waystone', 71, 11], ['solhaven_lamp', 77.5, 11], ['pilgrim_waystone', 70.9, 15], ['solhaven_lamp', 78.2, 15],
+  ['solhaven_lamp', 64, 6], ['solhaven_bench', 77, 6], ['pilgrim_waystone', 74.8, 11], ['solhaven_lamp', 78.6, 11], ['solhaven_lamp', 77.6, 15],
   ['solhaven_lamp', 111, 6], ['pilgrim_waystone', 116, 6],
 ];
 const GROTTO: Prop[] = [
@@ -132,7 +139,8 @@ export function preloadProps(scene: Phaser.Scene): void {
 /** v0.5.37: Solhaven's painted buildings and props (1.9 MB): only the areas that show them load them (Solhaven and the Dirt Banks East gate). */
 export function solhavenDecor(areaId: string): [key: string, file: string][] {
   if (PILGRIM_AREAS.has(areaId)) { // v0.5.38
-    return [...['lamp', 'bench', 'banner'].map((n): [string, string] => [`decor.solhaven_${n}`, `art/solhaven/solhaven_${n}.png`]),
+    const sol = areaId === 'pilgrims_road' ? ['lamp', 'bench', 'banner', 'planter', 'tree'] : ['lamp', 'bench', 'banner']; // v0.5.98: the road borrows the tree and planter too
+    return [...sol.map((n): [string, string] => [`decor.solhaven_${n}`, `art/solhaven/solhaven_${n}${SOL_V2.has(n) ? '_v2' : ''}.png`]),
       ...PILGRIM_ART.map((n): [string, string] => [`decor.${n}`, `art/pilgrims/${n}.png`])];
   }
   if (areaId !== 'solhaven' && areaId !== 'dirt_banks_east') return [];
