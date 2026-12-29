@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 
 /**
- * v0.5.79: iron chains for the shrine and ruin climbs. There is no painted chain piece, and a grey tint over the tan rope
+ * v0.5.81: iron chains for the shrine and ruin climbs. There is no painted chain piece, and a grey tint over the tan rope
  * (v0.5.54) still read as a rope, so the links are drawn here once per game into two small textures, in kit px like the
  * painted pieces (the caller scales them by S): `chain.mid` tiles straight down, `chain.top` is the anchor ring on the lip.
  */

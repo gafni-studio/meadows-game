@@ -8,7 +8,7 @@ import { outfitWorn } from '../../anim/outfit';
 import { classicCombat } from '../../systems/combatFeel';
 import type { WorldScene } from '../WorldScene';
 
-/** v0.5.79: the Hero's usual depth, and while he climbs (above DEPTH.front 10.5, so the front grass never covers the climber). */
+/** v0.5.81: the Hero's usual depth, and while he climbs (above DEPTH.front 10.5, so the front grass never covers the climber). */
 const HERO_DEPTH = 10, CLIMB_DEPTH = 10.7;
 
 /** v0.4.3: what the Hero is doing for the animation choice (reset with every scene). */
@@ -127,7 +127,7 @@ export function updatePuppets(scene: WorldScene, delta: number): void {
     mirror(h, scene.player, scene.playerBaseScale);
     const grounded = body.blocked.down, vx = Math.abs(body.velocity.x), vy = body.velocity.y;
     const climbing = !!scene.climbing;
-    // v0.5.79: the climber stays on the main rig in side profile (gear and weapon show), drawn above the front grass (10.5) as the old
+    // v0.5.81: the climber stays on the main rig in side profile (gear and weapon show), drawn above the front grass (10.5) as the old
     // back-view rig was (v0.5.21); back to the usual depth once he lets go
     h.setDepth(climbing ? CLIMB_DEPTH : HERO_DEPTH);
     if (Game.dead) { st.sitting = false; h.play(HERO_CLIPS.death, { once: true }); }

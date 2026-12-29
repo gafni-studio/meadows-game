@@ -3,40 +3,129 @@
  "name": "Master Torin",
  "atlas": "atlas.png",
  "frames": "atlas.json",
- "height": 232,
+ "height": 239.1,
  "bones": {
   "root": {
    "at": [
-    55.5,
-    232.0
+    56.0,
+    239.1
    ]
   },
   "body": {
    "parent": "root",
    "at": [
-    55.5,
-    127.6
+    56.0,
+    239.1
+   ]
+  },
+  "head": {
+   "parent": "body",
+   "at": [
+    56.0,
+    101.5
    ],
    "tip": [
-    55.5,
-    8.0
+    56.0,
+    1.5
+   ]
+  },
+  "shoulder_n": {
+   "parent": "body",
+   "at": [
+    19.4,
+    97.7
    ],
-   "kind": "move"
+   "tip": [
+    18.7,
+    138.8
+   ]
+  },
+  "elbow_n": {
+   "parent": "shoulder_n",
+   "at": [
+    18.7,
+    138.8
+   ],
+   "tip": [
+    18.7,
+    153.7
+   ]
+  },
+  "shoulder_f": {
+   "parent": "body",
+   "at": [
+    97.7,
+    97.7
+   ],
+   "tip": [
+    100.7,
+    138.8
+   ]
+  },
+  "elbow_f": {
+   "parent": "shoulder_f",
+   "at": [
+    100.7,
+    138.8
+   ],
+   "tip": [
+    100.7,
+    153.7
+   ]
   }
  },
  "parts": [
   {
+   "name": "hand_f",
+   "bone": "elbow_f"
+  },
+  {
+   "name": "upperarm_f",
+   "bone": "shoulder_f"
+  },
+  {
    "name": "body",
    "bone": "body"
+  },
+  {
+   "name": "hand_n",
+   "bone": "elbow_n"
+  },
+  {
+   "name": "upperarm_n",
+   "bone": "shoulder_n"
+  },
+  {
+   "name": "head",
+   "bone": "head"
   }
  ],
+ "ik": [
+  {
+   "upper": "shoulder_n",
+   "lower": "elbow_n",
+   "bend": -1
+  },
+  {
+   "upper": "shoulder_f",
+   "lower": "elbow_f",
+   "bend": -1
+  }
+ ],
+ "mirror": [
+  [
+   "shoulder_n",
+   "shoulder_f"
+  ],
+  [
+   "elbow_n",
+   "elbow_f"
+  ]
+ ],
  "swaps": {
-  "body": [
-   "body_blink",
-   "body_hips",
-   "body_talk",
-   "body_wave",
-   "body_think"
+  "head": [
+   "head_blink",
+   "head_talk"
   ]
  }
 }

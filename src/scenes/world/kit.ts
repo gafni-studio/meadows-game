@@ -26,7 +26,7 @@ const OWN_PRELOAD = new Set<KitId>(['dirt_banks', 'sunny_pasture', 'whisperwood'
 const FLAT = new Set(['platform_mid', 'platform_left', 'platform_right', 'platform_under_mid', 'platform_under_left', 'platform_under_right', 'rope_top', 'rope_mid', 'rope_bottom']);
 const TILES = ['ground_top', 'ground_top_256', 'ground_fill', 'ground_fill_256', 'ground_cap_left', 'ground_cap_right', 'ground_fill_cap_left', 'ground_fill_cap_right',
   'platform_mid', 'platform_left', 'platform_right', 'platform_under_mid', 'platform_under_left', 'platform_under_right',
-  'grass_front', 'rope_top', 'rope_mid', 'rope_bottom', 'portal']; // v0.5.79: the runged ladder pieces are no longer loaded (no climb draws one)
+  'grass_front', 'rope_top', 'rope_mid', 'rope_bottom', 'portal']; // v0.5.81: the runged ladder pieces are no longer loaded (no climb draws one)
 
 /** v0.5.37b: Solhaven's own kit pieces (public/art/solhaven_kit). */
 const SOL_TILES = TILES.filter((n) => !/^(grass_front|rope_|portal)/.test(n)).concat(['sky', 'far', 'near']);
@@ -191,7 +191,7 @@ export function kitClimbs(scene: WorldScene, kit: KitId): void {
     }
     const bot = c.bottom + 6;
     if (style === 'chain') {
-      // v0.5.79: drawn iron links (chains.ts) instead of the grey-tinted rope, which still read as tan rope: an anchor plate and
+      // v0.5.81: drawn iron links (chains.ts) instead of the grey-tinted rope, which still read as tan rope: an anchor plate and
       // ring on the lip, links down to the floor
       ensureChainTextures(scene);
       const plate = c.top - FEET - 8 * S;

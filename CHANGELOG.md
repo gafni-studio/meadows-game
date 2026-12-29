@@ -2,8 +2,11 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
-## v0.5.79
-- Hero climbs on the main rig in side profile (issue #202), so worn gear and the weapon show. New `climb_1` / `climb_still_1` clips: body centred on the rope, vine or chain; hands swap between head height and belly; one knee up with the boot on the climbable, the other leg pushing down. The climber draws in front of vines. Veil Glade's multiply haze is a plain translucent veil under `?canvas`, where it hid the climber. Shrine and ruin climbs draw iron links. No ladder or root-ladder pieces are loaded or drawn. See docs/v0.5.79.md.
+## v0.5.81
+- Hero climbs on the main rig in side profile (issue #202), so worn gear and the weapon show. New `climb_1` / `climb_still_1` clips: body centred on the rope, vine or chain; hands swap between head height and belly; one knee up with the boot on the climbable, the other leg pushing down. The climber draws in front of vines. Veil Glade's multiply haze is a plain translucent veil under `?canvas`, where it hid the climber. Shrine and ruin climbs draw iron links. No ladder or root-ladder pieces are loaded or drawn. See docs/v0.5.81.md.
+
+## v0.5.80
+- Redrawn Solhaven NPCs (issue #208): Elder Orion, Lyra, Master Torin and Captain Kestrel are chibi cutout rigs (from `art/solhaven-npcs`) with new portraits; 150 px, shared feet line, they turn to the Hero while talking. Ids, names and dialogue unchanged. See docs/v0.5.80.md.
 
 ## v0.5.78
 - Alder Chapel (issue #203): Shrine Camp shows as the Alder Chapel (id `shrine_camp` kept). Chapel, lantern post, votive shelf, flagstones and offering table replace the tent and campfire, with flickering candles and a swaying bell. The art loads only in this area. Redrawn Shrine Keeper rig and portraits; she stands by the chapel door facing west. The Cold Altar pages tell the chapel's lore with no key prompts. Lore docs added. See docs/v0.5.78.md.

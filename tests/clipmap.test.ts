@@ -16,7 +16,7 @@ describe('clip map', () => {
     const have = clipsOf('hero');
     for (const n of [...named(HERO_CLIPS), ...HERO_MORE.attacks, ...Object.values(HERO_MORE.air), HERO_MORE.sit, HERO_MORE.cheer]) expect(have, n).toContain(n);
   });
-  it('v0.5.79: the climber is centred on the climb axis and his hands swap high / low', () => {
+  it('v0.5.81: the climber is centred on the climb axis and his hands swap high / low', () => {
     const rig = JSON.parse(readFileSync('rigs/hero/rig.json', 'utf8')) as RigDef;
     const keys = (JSON.parse(readFileSync('animations/hero.json', 'utf8')).clips[HERO_CLIMB.move] as Clip).keys;
     const hand = (w: Record<string, Xform>, b: string) => carry(rig, w, b, rig.bones[b].tip!);
@@ -27,7 +27,7 @@ describe('clip map', () => {
     expect(hand(a, 'elbow_b')[1] - hand(a, 'elbow_f')[1]).toBeGreaterThan(70);
     expect(hand(b, 'elbow_f')[1] - hand(b, 'elbow_b')[1]).toBeGreaterThan(70);
   });
-  it('v0.5.79: the main hero rig has the climb clips; every monster has a rig; attacks have one hit event', () => {
+  it('v0.5.81: the main hero rig has the climb clips; every monster has a rig; attacks have one hit event', () => {
     const have = clipsOf('hero');
     for (const n of [HERO_CLIMB.move, HERO_CLIMB.still]) expect(have, n).toContain(n);
     for (const id of Object.keys(DB.monsters)) expect(MOB_RIGS[id], id).toBeTruthy(); // v0.5.34: no static sprite mobs left

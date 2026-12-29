@@ -42,7 +42,7 @@ export const HERO_MORE = {
   castEvent: 'cast',
 };
 /**
- * v0.5.79: climbing plays on the main hero rig in side profile (worn gear and the weapon show). `move` while he climbs up or down,
+ * v0.5.81: climbing plays on the main hero rig in side profile (worn gear and the weapon show). `move` while he climbs up or down,
  * `still` while he holds on. The hands grip the rope / vine / chain alternately and the knees brace against it. The old back-view
  * rig `hero_climb` (clips `climb_*_v3`) stays in the repo but is no longer loaded or played.
  */
@@ -64,6 +64,7 @@ export const NPC_RIGS: Record<string, { clips: ClipSet; height: number }> = {
   bramble: { clips: NPC, height: 150 }, // v0.5.34: the camp trader, rigged (was a static sprite)
   // v0.5.37: the Shrine Keeper is rigged too (no static NPC sprites remain), plus Solhaven's four
   shrine_keeper: { clips: NPC, height: 150 }, orion: { clips: NPC, height: 150 }, torin: { clips: NPC, height: 150 },
+  // v0.5.80: Solhaven's four are chibi cutout rigs now (head/arm bones, head_blink + head_talk); same ids, clips and height
   lyra: { clips: NPC, height: 150 }, kestrel: { clips: NPC, height: 150 },
 };
 
