@@ -68,7 +68,8 @@ interface Bolt { kind: Fx.BoltKind; head: Phaser.GameObjects.Container; vx: numb
 
 /** Areas left to right: the order background loading follows. */
 /** v0.5.34: `spirit` = damage from Spirit Attack (Soul Drain / Soul Crush); `drain` = heal 15% of it and restore MP for 6%. */
-interface StrikeOpt { aoe?: number; wide?: number; burnS?: number; stun?: boolean; tint?: number; kbIf?: (m: Monster) => boolean; spirit?: boolean; drain?: boolean }
+/** `magic`: v0.5.83, the strike scales off Magic Attack (Root Lash). */
+interface StrikeOpt { aoe?: number; wide?: number; burnS?: number; stun?: boolean; tint?: number; kbIf?: (m: Monster) => boolean; spirit?: boolean; drain?: boolean; magic?: boolean }
 
 /** v0.5.45: backdrop picture keys of an area's kit. */
 const areaBackdrops = (id: string): string[] => (AREAS[id] ? kitBackdropKeys(AREAS[id].kit, AREAS[id].ambient === 'cave') : []);
@@ -706,7 +707,7 @@ export class WorldScene extends Phaser.Scene {
     } else if (id === 'flame_cleave') {
       ok = this.castStrike(mul, s.mp_cost, 'flame_cleave', { wide: 110, burnS: s.duration_s ?? 3 });
     } else if (id === 'root_lash') {
-      ok = this.castStrike(mul, s.mp_cost, 'root_lash', { wide: 110, tint: 0x5a8a3a, kbIf: (m) => !m.def.is_boss });
+      ok = this.castStrike(mul, s.mp_cost, 'root_lash', { wide: 110, tint: 0x5a8a3a, magic: true, kbIf: (m) => !m.def.is_boss });
     } else if (id === 'soul_drain') {
       ok = this.castStrike(mul, s.mp_cost, 'soul_drain', { wide: 95, spirit: true, drain: true });
     } else if (id === 'soul_crush') {
@@ -929,7 +930,8 @@ export class WorldScene extends Phaser.Scene {
     if (Game.dead || !this.player) return;
     const p = Game.player;
     const feel = ATTACK_FEEL[kind] ?? ATTACK_FEEL.basic;
-    const rageAtk = this.rageAtkBonus(p, (opt.spirit ? P.spiritAttack(p) : P.attack(p))); // v0.5.75: % of attack
+    const baseAtk = opt.spirit ? P.spiritAttack(p) : opt.magic ? P.magicAttack(p) : P.attack(p); // v0.5.83: Root Lash on Magic Attack
+    const rageAtk = this.rageAtkBonus(p, baseAtk); // v0.5.75: % of attack
     let any = false;
     let anyCrit = false;
     for (const m of only ? only.targets : this.monsters) {
@@ -949,7 +951,7 @@ export class WorldScene extends Phaser.Scene {
         if (kind === 'flame_cleave') Fx.impactFlash(this, hitX, hitY, 0x9fd8ff, 14);
         continue;
       }
-      let { dmg, crit } = computeHit((opt.spirit ? P.spiritAttack(p) : P.attack(p)) + rageAtk, mul, m.def.defense, P.critChance(p), 0, p.level, m.def.level);
+      let { dmg, crit } = computeHit(baseAtk + rageAtk, mul, m.def.defense, P.critChance(p), 0, p.level, m.def.level);
       if (aff === 'weak') { dmg = weakDamage(dmg); this.floatText(...this.hitXY(m, -20), 'Weak!', '#ff9a3a', 9); }
       dmg = Math.round(dmg * (1 + P.schoolDamagePct(p, SKILL_SCHOOL[kind]) / 100)); // v0.5.12 Unique gear
       this.floatText(...this.hitXY(m), `${dmg}`, crit ? '#ffcf33' : aff === 'weak' ? '#ff9a3a' : opt.spirit ? '#d6b8ff' : '#ffb070', crit ? 15 : aff === 'weak' ? 14 : 12);

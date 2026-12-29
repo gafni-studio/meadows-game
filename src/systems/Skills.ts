@@ -183,11 +183,11 @@ export function effectScale(id: string, rank: number): number {
   return 1 + ((RANK_PCT[s.branch] ?? 5) / 100) * scalingRanks(s, rank);
 }
 
-/** v0.5.75: Rage = +% attack by rank, and a fixed -10% defense at every rank (a share of defense, not flat). */
-export const RAGE_ATK_PCT = [15, 20, 24, 27, 30];
+/** v0.5.75: Rage = +% attack by rank, and a fixed -10% defense at every rank (a share of defense, not flat). v0.5.83: 10-18% (was 15-30%). */
+export const RAGE_ATK_PCT = [10, 12, 14, 16, 18];
 export const RAGE_DEF_PCT = 10;
-/** v0.5.75: Dig In = +% defense by rank, and % less knockback while active. */
-export const DIG_DEF_PCT = [15, 20, 24, 27, 30];
+/** v0.5.75: Dig In = +% defense by rank, and % less knockback while active. v0.5.83: 25-50% (was 15-30%). */
+export const DIG_DEF_PCT = [25, 35, 40, 45, 50];
 export const DIG_KB_RESIST_PCT = [30, 40, 50, 60, 70];
 /** v0.5.75: Mana Shield = a shield on top of HP, % of max MP by rank. */
 export const MANA_SHIELD_PCT = [25, 30, 35, 42, 50];

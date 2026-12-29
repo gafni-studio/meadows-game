@@ -432,7 +432,7 @@ describe('v0.5.21c economy', () => {
     expect(vendorBuyPrice('moss_woven_mantle', mk({}))).toBe(800);
   });
   it('v0.5.75: Rage is +15/20/24/27/30% attack and a fixed -10% defense', () => {
-    expect(Sk.RAGE_ATK_PCT).toEqual([15, 20, 24, 27, 30]);
+    expect(Sk.RAGE_ATK_PCT).toEqual([10, 12, 14, 16, 18]);
     expect(Sk.RAGE_DEF_PCT).toBe(10);
   });
 });
