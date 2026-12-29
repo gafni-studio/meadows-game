@@ -28,6 +28,8 @@ const MAX_PER_KILL = 3;
 const ARMOR_SHARE = 0.75;
 const COMMON_CAP = 50;
 const UNCOMMON_MAX = 4;
+/** v0.5.96 (#273): least expected drops per kill of the first common (the line the floors land on). */
+const MIN_A_RATE = 0.15;
 /** Rare spawns that are not regular farming targets. */
 const NOT_REGULAR = new Set(['golden_sheep']);
 const ESSENCE: Record<string, string> = { nature: 'nature_essence', elemental: 'elemental_essence', spiritual: 'spirit_essence' };
@@ -150,7 +152,13 @@ export function recipeFor(itemId: string): Recipe {
   const want = wants(itemId);
   const pool = materialPool().filter((m) => m.level <= level + 1);
   const commons = pool.filter((m) => m.tier === 'common').map((m) => m.id);
-  const commonA = pick(commons, want, `${itemId}:a`)!;
+  const rate0 = (id: string) => perKill(id, level + 1);
+  // v0.5.96 (#273): the first common carries the floors every step, so a slow pick (under MIN_A_RATE a kill) is re-picked
+  // among the faster commons. Only such pieces change; every other pick stays as it was (Hide Boots drew Leather Scrap
+  // at 0.145 a kill: ~90 kills to +3, about twice its level's norm).
+  const firstA = pick(commons, want, `${itemId}:a`)!;
+  const fastA = commons.filter((id) => rate0(id) >= MIN_A_RATE);
+  const commonA = rate0(firstA) < MIN_A_RATE && fastA.length ? pick(fastA, want, `${itemId}:a`)! : firstA;
   const commonB = pick(commons.filter((id) => id !== commonA), want, `${itemId}:b`); // undefined only with a one-common pool
   // the uncommon comes from near the gear level (a source within 3 levels below), else the highest one there is;
   // one must drop within the +3 budget, so a 1.5% shard never asks for 60+ kills

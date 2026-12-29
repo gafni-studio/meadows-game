@@ -13,6 +13,7 @@ const NW = 100, NH = 118, GX = 134, GY = 132, PAD = 10;
 /**
  * v0.5.89: a real tree. Hunter's Luck (the root) sits on the left between two rows; the Tracking line (Nature -> Elemental -> Spiritual)
  * runs along the top row, Light Footed -> Spot Weakness -> Hunter's Spirit and the dashed next-tree slot along the bottom one.
+ * v0.5.96 (#273): on the bottom row only Light Footed is linked; Spot Weakness and Hunter's Spirit stand alone.
  */
 export function hunterTreeHtml(): string {
   const p = Game.player;
@@ -49,13 +50,13 @@ export function hunterTreeHtml(): string {
     const label = r > 0 ? `${r}/${max}` : !open ? 'Locked' : afford ? 'Learn' : 'Need items';
     const st = r > 0 ? 'trained' : open ? 'available' : 'locked';
     const can = afford && r < max && open;
-    const isRoot = n.id === Pa.HUNTER_NODES[0];
+    const isRoot = n.id === Pa.HUNTER_NODES[0]; // v0.5.96 (#273): styled as the root, but no "Root" label
     out.push(`<button class="pnode st-${st} fam-nature${isRoot ? ' root' : ''}${!afford && r < max && open ? ' poor' : ''}${inactive ? ' gated' : ''}" style="left:${at.x}px;top:${at.y}px" data-nav data-key="pn:${n.id}" data-node="${n.id}" data-mode="passive"${can ? ` data-upgrade="${n.id}"` : ''}>
-      <span class="pn-ico"><img src="art/skills-chibi/${n.id}.png" alt=""></span><span class="pn-name${n.name.length >= 13 ? ' long' : ''}">${esc(n.name)}</span><span class="pn-state">${label}</span>${gate ? gateChips(gate, p) : `<span class="pn-fam">${isRoot ? 'Root' : 'Hunter'}</span>`}</button>`);
+      <span class="pn-ico"><img src="art/skills-chibi/${n.id}.png" alt=""></span><span class="pn-name${n.name.length >= 13 ? ' long' : ''}">${esc(n.name)}</span><span class="pn-state">${label}</span>${gate ? gateChips(gate, p) : '<span class="pn-fam">Hunter</span>'}</button>`);
   }
-  // room for the fourth passive tree, at the end of the bottom path
+  // room for the fourth passive tree, at the end of the bottom path; v0.5.96: no dashed line from a standalone node
   const tail = Pa.HUNTER_PATHS[lastRow][Pa.HUNTER_PATHS[lastRow].length - 1];
-  lines.push(link(pos[tail], future, 'ln future fam-nature'));
+  if (!Pa.HUNTER_STANDALONE.includes(tail)) lines.push(link(pos[tail], future, 'ln future fam-nature'));
   const rootLit = Pa.rankOf(p, Pa.HUNTER_NODES[0]) > 0;
   lines.push(`<circle class="fork${rootLit ? ' lit' : ''}" cx="${fork.x}" cy="${fork.y}" r="6"/>`);
   out.push(`<div class="pnode future fam-nature" style="left:${future.x}px;top:${future.y}px"><span class="pn-q">?</span><span class="pn-name">New tree · Lv ${Pa.NEXT_TREE_LEVEL}</span></div>`);
@@ -80,10 +81,11 @@ export function renderHunterPreview(box: HTMLElement, el: HTMLElement): void {
   // #227: a gate reason is already the "Requires" chips; say only Inactive (trained) or nothing (locked)
   const gateOnly = !!gate && why === P.gateReason(p, gate);
   const inactive = r > 0 && Pa.activeRank(p, n.id) === 0; // v0.5.89: a missing previous node never turns a learned rank off
-  const act = why ? (gateOnly ? (inactive ? '<span class="warn">Inactive</span>' : '') : `<span class="warn">${inactive ? 'Inactive · ' : ''}${esc(why)}</span>`) : r >= max ? 'Max rank' : rows.every((c) => c.ok) ? 'Enter: train' : 'Missing materials';
+  const prevWhy = !!prev && why === Pa.prevReason(p, n.id); // v0.5.96: the "Needs X" line says it; no second "Learn X first"
+  const act = why ? (prevWhy ? (inactive ? '<span class="warn">Inactive</span>' : '') : gateOnly ? (inactive ? '<span class="warn">Inactive</span>' : '') : `<span class="warn">${inactive ? 'Inactive · ' : ''}${esc(why)}</span>`) : r >= max ? 'Max rank' : rows.every((c) => c.ok) ? 'Enter: train' : 'Missing materials';
   box.innerHTML = `<div class="pv-name">${esc(n.name)}</div>
     <div class="pv-type">Hunter · passive · rank ${r}/${max}</div>
-    ${prev ? `<div class="pv-chain">Needs ${esc(prev.name)} ${Pa.rankOf(p, prev.id) > 0 ? '✓' : '(not learned)'}</div>` : '<div class="pv-chain">Root of the tree</div>'}
+    ${prev ? (Pa.rankOf(p, prev.id) > 0 ? `<div class="pv-chain">Needs ${esc(prev.name)} ✓</div>` : `<div class="pv-chain"><span class="warn">Needs ${esc(prev.name)}</span></div>`) : n.id === Pa.HUNTER_NODES[0] ? '<div class="pv-chain">Root of the tree</div>' : ''}
     ${gate ? `<div class="pv-gate">Requires ${gateChips(gate, p, 'pv-req')}</div>` : ''}
     <p>${esc(Pa.flavor(n))}</p>
     <div class="pv-eff">${esc(Pa.preview(p, n.id))}</div>${Pa.hybridNow(p, n.id) ? `<div class="pv-now">${esc(Pa.hybridNow(p, n.id))}</div>` : ''}
