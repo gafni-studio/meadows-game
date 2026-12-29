@@ -103,7 +103,7 @@ export const LANDMARK_STEP: Record<string, { secret: string; area: string; label
 /** Place to reach: area and optional x-range in tiles. */
 export const REACH: Record<string, { area: string; xMin?: number; xMax?: number }> = {
   // v0.3.0: the far ground of Meadow East; the Banks start at Dirt Banks.
-  'ql_blood:2': { area: 'meadow_east', xMin: 118 },
+  'ql_blood:2': { area: 'meadow_east', xMin: 116 }, // v0.5.98: Meadow East is 128 tiles; the far flat starts past the last hill (116)
   'ql_crack:2': { area: 'dirt_banks_west' },
   'ql_dirt_path:3': { area: 'dirt_banks_west' },
   'ql_dirt_cave:2': { area: 'dirt_banks_east' }, // v0.5.53
@@ -148,7 +148,7 @@ export const GIFT: Record<string, Gift> = {
 
 /** v0.5.92: Cairn Ridge's level range starts here (Pilgrim's Road starts at SOLHAVEN_LEVEL). */
 export const RIDGE_LEVEL = 11;
-/** v0.5.104: Windcrest Ruins' range starts here (The Elder Cairn one level later). */
+/** v0.5.104: Windcrest Ruins' range starts here; all three Windcrest quests (The Elder Cairn too) open at this level. */
 export const WINDCREST_LEVEL = 12;
 
 /**
@@ -198,7 +198,7 @@ export const AUTO_START: Record<string, (p: P.PlayerData) => boolean> = {
   // v0.5.104: Keeper Tomas's Windcrest arc (Lv 12-14); the levels match `gate_level` in skill_quests
   ql_wc_watch: (p) => p.level >= WINDCREST_LEVEL && isDone(p, 'ql_sol_welcome'),
   ql_wc_stones: (p) => p.level >= WINDCREST_LEVEL && isDone(p, 'ql_wc_watch'),
-  ql_wc_elder: (p) => p.level >= WINDCREST_LEVEL + 1 && isDone(p, 'ql_wc_stones'),
+  ql_wc_elder: (p) => p.level >= WINDCREST_LEVEL && isDone(p, 'ql_wc_stones'),
 };
 /** Quests Calden starts by talking (marker `!`), once the condition holds. */
 export const TALK_START: Record<string, (p: P.PlayerData) => boolean> = {
