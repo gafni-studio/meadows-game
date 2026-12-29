@@ -1,0 +1,132 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 164
+   },
+   "pivot": {
+    "x": 0.4993,
+    "y": 0.7927
+   }
+  },
+  "head": {
+   "frame": {
+    "x": 142,
+    "y": 0,
+    "w": 95,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 100
+   },
+   "pivot": {
+    "x": 0.4937,
+    "y": 0.864
+   }
+  },
+  "head_blink": {
+   "frame": {
+    "x": 239,
+    "y": 0,
+    "w": 95,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 100
+   },
+   "pivot": {
+    "x": 0.4937,
+    "y": 0.864
+   }
+  },
+  "head_talk": {
+   "frame": {
+    "x": 336,
+    "y": 0,
+    "w": 95,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 100
+   },
+   "pivot": {
+    "x": 0.4937,
+    "y": 0.864
+   }
+  },
+  "legs": {
+   "frame": {
+    "x": 0,
+    "y": 166,
+    "w": 85,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 85,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 85,
+    "h": 62
+   },
+   "pivot": {
+    "x": 0.4341,
+    "y": 1.0
+   }
+  }
+ },
+ "meta": {
+  "image": "atlas.png",
+  "size": {
+   "w": 512,
+   "h": 256
+  },
+  "scale": 1
+ }
+}
