@@ -20,10 +20,16 @@ export function hunterTreeHtml(): string {
   Pa.HUNTER_PATHS.forEach((row, r) => row.forEach((id, c) => { pos[id] = { x: PAD + (c + 1) * GX, y: PAD + r * GY }; }));
   const lastRow = Pa.HUNTER_PATHS.length - 1;
   const future = { x: PAD + (Pa.HUNTER_PATHS[lastRow].length + 1) * GX, y: PAD + lastRow * GY };
-  /** Right edge of a to left edge of b: straight along a row, an S-curve from the root out to each row. */
+  // #262 (v0.5.91): the root's links leave as one trunk that forks (a dot) into the two branches, so the split reads at a glance
+  const root = pos[Pa.HUNTER_NODES[0]];
+  const fork = { x: root.x + NW + 12, y: root.y + NH / 2 };
+  /** Right edge of a to left edge of b: straight along a row; from the root, trunk to the fork and an S-curve out to each row.
+   *  Each link is drawn twice: a dark casing under the coloured line, so it shows on the parchment. */
   const link = (a: { x: number; y: number }, b: { x: number; y: number }, cls: string) => {
-    const ax = a.x + NW, ay = a.y + NH / 2, bx = b.x, by = b.y + NH / 2, cx = (ax + bx) / 2;
-    return `<path class="${cls}" d="M ${ax} ${ay} C ${cx} ${ay}, ${cx} ${by}, ${bx} ${by}"/>`;
+    const fromRoot = a === root;
+    const ax = fromRoot ? fork.x : a.x + NW, ay = a.y + NH / 2, bx = b.x, by = b.y + NH / 2, cx = (ax + bx) / 2;
+    const d = `${fromRoot ? `M ${root.x + NW} ${ay} L ${ax} ${ay} ` : `M ${ax} ${ay} `}C ${cx} ${ay}, ${cx} ${by}, ${bx} ${by}`;
+    return `<path class="${cls} case" d="${d}"/><path class="${cls}" d="${d}"/>`;
   };
   const lines: string[] = [];
   const out: string[] = [];
@@ -43,15 +49,18 @@ export function hunterTreeHtml(): string {
     const label = r > 0 ? `${r}/${max}` : !open ? 'Locked' : afford ? 'Learn' : 'Need items';
     const st = r > 0 ? 'trained' : open ? 'available' : 'locked';
     const can = afford && r < max && open;
-    out.push(`<button class="pnode st-${st} fam-nature${!afford && r < max && open ? ' poor' : ''}${inactive ? ' gated' : ''}" style="left:${at.x}px;top:${at.y}px" data-nav data-key="pn:${n.id}" data-node="${n.id}" data-mode="passive"${can ? ` data-upgrade="${n.id}"` : ''}>
-      <span class="pn-ico"><img src="art/skills-chibi/${n.id}.png" alt=""></span><span class="pn-name${n.name.length >= 13 ? ' long' : ''}">${esc(n.name)}</span><span class="pn-state">${label}</span>${gate ? gateChips(gate, p) : '<span class="pn-fam">Hunter</span>'}</button>`);
+    const isRoot = n.id === Pa.HUNTER_NODES[0];
+    out.push(`<button class="pnode st-${st} fam-nature${isRoot ? ' root' : ''}${!afford && r < max && open ? ' poor' : ''}${inactive ? ' gated' : ''}" style="left:${at.x}px;top:${at.y}px" data-nav data-key="pn:${n.id}" data-node="${n.id}" data-mode="passive"${can ? ` data-upgrade="${n.id}"` : ''}>
+      <span class="pn-ico"><img src="art/skills-chibi/${n.id}.png" alt=""></span><span class="pn-name${n.name.length >= 13 ? ' long' : ''}">${esc(n.name)}</span><span class="pn-state">${label}</span>${gate ? gateChips(gate, p) : `<span class="pn-fam">${isRoot ? 'Root' : 'Hunter'}</span>`}</button>`);
   }
   // room for the fourth passive tree, at the end of the bottom path
   const tail = Pa.HUNTER_PATHS[lastRow][Pa.HUNTER_PATHS[lastRow].length - 1];
   lines.push(link(pos[tail], future, 'ln future fam-nature'));
+  const rootLit = Pa.rankOf(p, Pa.HUNTER_NODES[0]) > 0;
+  lines.push(`<circle class="fork${rootLit ? ' lit' : ''}" cx="${fork.x}" cy="${fork.y}" r="6"/>`);
   out.push(`<div class="pnode future fam-nature" style="left:${future.x}px;top:${future.y}px"><span class="pn-q">?</span><span class="pn-name">New tree · Lv ${Pa.NEXT_TREE_LEVEL}</span></div>`);
   const W = future.x + NW + PAD, H = PAD + lastRow * GY + NH + PAD;
-  return `<div class="pathtree" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${lines.join('')}</svg>${out.join('')}</div>`;
+  return `<div class="pathtree htree" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${lines.join('')}</svg>${out.join('')}</div>`;
 }
 
 
@@ -77,7 +86,7 @@ export function renderHunterPreview(box: HTMLElement, el: HTMLElement): void {
     ${prev ? `<div class="pv-chain">Needs ${esc(prev.name)} ${Pa.rankOf(p, prev.id) > 0 ? '✓' : '(not learned)'}</div>` : '<div class="pv-chain">Root of the tree</div>'}
     ${gate ? `<div class="pv-gate">Requires ${gateChips(gate, p, 'pv-req')}</div>` : ''}
     <p>${esc(Pa.flavor(n))}</p>
-    <div class="pv-eff">${esc(Pa.preview(p, n.id))}</div>
+    <div class="pv-eff">${esc(Pa.preview(p, n.id))}</div>${Pa.hybridNow(p, n.id) ? `<div class="pv-now">${esc(Pa.hybridNow(p, n.id))}</div>` : ''}
     ${r < max ? reqBox(`Cost for rank ${r + 1}`, rows) : ''}
     ${r < max && rows.every((c) => c.ok) && !why ? `<div class="pv-btns"><button data-upgrade="${n.id}">Train</button></div>` : ''}
     <div class="pv-act">${act}</div>`;

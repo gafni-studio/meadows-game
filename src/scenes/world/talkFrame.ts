@@ -3,37 +3,41 @@ import { SCREEN_H, ZOOM } from '../../view';
 import type { WorldScene } from '../WorldScene';
 
 /**
- * #211: the bottom dialogue box covered the lower body of NPCs on the base ground (Kestrel and Torin in Solhaven).
- * While a conversation is open the view eases up just far enough that the speaker's feet clear the box's top edge;
- * it settles back when the talk ends. The camera may then look below the world's bottom, so the kit's base ground
- * fill is drawn FILL_BELOW units deeper (kit.ts) and never shows sky.
+ * #263 (v0.5.91): the camera never moves for a conversation (the #211 lift pushed the map down and showed ground below it).
+ * Instead the dialogue box moves: it sits at the bottom of the screen unless it would cover the speaker or the Hero
+ * (Kestrel and Torin on Solhaven's base ground, #211), and then it opens high on the screen (`#p-dialog.dlg-high`).
+ * The choice is made when a conversation opens and kept until it closes, so the box never jumps between pages.
  */
-export const MAX_LIFT = 120; // world units
-export const FILL_BELOW = MAX_LIFT + 8;
-const FOLLOW_Y = 60; // WorldScene's startFollow offset
-const MARGIN = 10; // screen px between the feet and the box
-const SPEED = 0.25; // world units per ms
+const BOTTOM = 34; // stage px, #p-dialog's bottom in ui.css
+const TOP = 104; // stage px, top of .dlg-high (room for the portrait that pokes 78 px above the box)
+const MARGIN = 10; // stage px between the feet and the box
+const TALL = 56; // world units: a standing Hero / NPC, feet to head
 
-const lifts = new WeakMap<WorldScene, number>();
+let placed = false;
 
-/** feetAtRest: where an NPC's feet sit on screen when the camera rests on the base ground (NPCs stand at groundY + 4). */
-function wanted(feetAtRest: number): number {
-  if (!Game.talking) return 0;
-  const el = document.getElementById('p-dialog');
-  if (!el || !el.offsetHeight) return 0;
-  const top = el.offsetParent?.id === 'ui' ? el.offsetTop : SCREEN_H - 34 - el.offsetHeight; // stage px (#ui is 1920x1080, scaled as a whole)
-  return Math.max(0, Math.min(MAX_LIFT, (feetAtRest + MARGIN - top) / ZOOM));
+/** World y to stage px (the camera zooms about the screen centre; #ui is the same 1920x1080 stage). */
+function toScreen(scene: WorldScene, y: number): number {
+  const cam = scene.cameras.main;
+  return (y - cam.worldView.y) * ZOOM;
 }
 
-export function updateTalkFrame(scene: WorldScene, delta: number): void {
-  const cur = lifts.get(scene) ?? 0;
-  const b = scene.physics.world.bounds;
-  const target = wanted(SCREEN_H - (b.height - scene.groundY - 4) * ZOOM);
-  if (Math.abs(target - cur) < 0.05) return;
-  const step = SPEED * delta;
-  const lift = target > cur ? Math.min(target, cur + step) : Math.max(target, cur - step);
-  lifts.set(scene, lift);
-  const cam = scene.cameras.main;
-  cam.setBounds(0, 0, b.width, b.height + lift);
-  cam.followOffset.y = FOLLOW_Y - lift;
+/** How many stage px of the speaker / Hero span [feet - TALL, feet] a box from `top` to `bottom` would cover. */
+function overlap(spans: [number, number][], top: number, bottom: number): number {
+  return spans.reduce((s, [a, b]) => s + Math.max(0, Math.min(b, bottom) - Math.max(a, top)), 0);
+}
+
+export function updateTalkFrame(scene: WorldScene): void {
+  if (!Game.talking) { if (placed) { placed = false; document.getElementById('p-dialog')?.classList.remove('dlg-high'); } return; }
+  if (placed) return;
+  const el = document.getElementById('p-dialog');
+  if (!el || !el.offsetHeight) return;
+  placed = true;
+  const h = el.offsetHeight;
+  const feet = [scene.player.y];
+  const npc = scene.npcs.find((n) => Math.abs(n.x - scene.player.x) < 40); // the one the Hero is talking to (WorldScene.nearNpc)
+  if (npc) feet.push(scene.groundY + 4 - npc.lift);
+  const spans = feet.map((f): [number, number] => [toScreen(scene, f - TALL), toScreen(scene, f) + MARGIN]);
+  const low = overlap(spans, SCREEN_H - BOTTOM - h, SCREEN_H - BOTTOM);
+  const high = overlap(spans, TOP, TOP + h);
+  el.classList.toggle('dlg-high', low > 0 && high < low);
 }

@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.91
+- UI and skills batch (issues #259-#264): Soul Crush no longer shakes the screen. The Skills tab reads "Hunter Path". Spot Weakness / Hunter's Spirit say "Adds 30% → 40% of your INT / SPI modifier to melee attack", with the current bonus in small text. The Hunter tree has a gold root and solid, cased links that fork into the two branches. Conversations no longer move the camera; the dialogue box opens high on the screen when it would cover the speaker or the Hero. The Cold Altar tracker shows "Relight the altar in the Forest Shrine." once the seals and candle are in hand, and no objective names a key any more. No skill numbers changed. See docs/v0.5.91.md.
+
 ## v0.5.89
 - Skill trees and FX (issues #247, #248): Elementalist follows Chain Spark (Fire Bolt -> Chain Spark -> Elementalist). The Hunter tree is rooted at Hunter's Luck and splits into the Tracking line and Light Footed -> Spot Weakness -> Hunter's Spirit -> next tree; each node needs the previous one to train, learned ranks keep working. Earthbreaker no longer shakes the screen. Soul Drain's arc faces and stays in front of a left-facing Hero. No skill numbers changed. See docs/v0.5.89.md.
 

@@ -58,7 +58,7 @@ import { buildTerrain, GROUND_H } from './world/terrain';
 import { playerInput, regen, die, letGo } from './world/player';
 import { fireShot, updateShots } from './world/projectiles';
 import { buildNpcs, updateMarkers, ensureNamed } from './world/npcs';
-import { updateTalkFrame } from './world/talkFrame'; // #211
+import { updateTalkFrame } from './world/talkFrame'; // #211, #263
 import { spiritBurst } from '../systems/spiritFx'; // v0.5.34
 import { buildSigns, buildBossShrine, updateBossShrine } from './world/bossShrine'; // v0.5.34
 
@@ -378,7 +378,7 @@ export class WorldScene extends Phaser.Scene {
       area: this.areaId, moving: Math.abs((this.player?.body as Phaser.Physics.Arcade.Body | undefined)?.velocity.x ?? 0) > 8,
       climbing: !!this.climbing, combat: time - this.lastCombatAt < 3000, mobs: this.monsters.filter((m) => m.alive).length,
     }));
-    updateTalkFrame(this, delta); // #211: keep the speaking NPC above the dialogue box
+    updateTalkFrame(this); // #263: place the dialogue box so the speaker stays visible (the camera never moves)
     const p = Game.player;
     const menu = Game.menuOpen || Game.consoleOpen || Game.debugOpen || time < this.entryHoldUntil;
     // v0.2.7: a key that closed a window (E) must not also act in the world on the next frame.
