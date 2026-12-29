@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.83
+- Warrior / Root Lash rebalance (issue #222): Rage +10/12/14/16/18% attack (was 15-30%; -10% defense kept); Dig In +25/35/40/45/50% defense (was 15-30%; knockback resistance unchanged); Root Lash scales off Magic Attack at 110% (was 145% of Attack), +12% per rank from rank 2. Hide armor and Greatsword untouched. See docs/v0.5.83.md.
+
 ## v0.5.82
 - Hand-posed hero climb (issue #214, refs #202, #124): `climb_2` / `climb_still_2` play on every rope, vine and chain, with the hands on the climb axis in both facings. The loop follows climb speed (1x at 120 units/s) and runs backwards going down. The hang pose shows when he stops. While climbing, the weapon is slung on his back, pinned to the torso. See docs/v0.5.82.md.
 

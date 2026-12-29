@@ -3,6 +3,7 @@
 Read this first, then `CLAUDE.md`. **End every session by updating this file** (live version, what is in flight, open issues, next step).
 
 ## Live
+- **v0.5.83** (branch `claude/issue-222-20261229-1145`, issue #222): Rage 10-18% ATK, Dig In 25-50% DEF, Root Lash on Magic Attack at 110%. `npm run verify` + `npm run balance`; not playtested. See `docs/v0.5.83.md`.
 - **v0.5.82** (branch `claude/issue-214-20261229-0936`, issue #214, refs #202, #124): Oded's hand-posed `climb_2` / `climb_still_2` wired in. Hands on the axis in both facings, playback tied to climb speed (reversed going down), weapon pinned to the torso while climbing. `npm run verify` + one cropped headless rope screenshot (`docs/shots-v0.5.82/`). See `docs/v0.5.82.md`.
 - **v0.5.81** (branch `claude/issue-202-20261229-0019`, issue #202, PR #207): climbing on the main hero rig in side profile (gear and weapon show), centred on the climbable, alternating grip and pushing legs, canvas-safe Veil Glade haze, iron chain links, no ladder pieces. `npm run verify` and screenshots **not run** in this session (npm/node blocked); poses checked in a static rig preview only. See `docs/v0.5.81.md`.
 - **v0.5.80** (branch `claude/issue-208-20261229-0102`, issue #208): redrawn Solhaven NPC rigs + portraits (Orion, Lyra, Torin, Kestrel) wired in. `npm run verify` + one headless Solhaven screenshot (`docs/shots-v0.5.80/`). See `docs/v0.5.80.md`. Merged with main (v0.5.78 Alder Chapel); v0.5.79 is taken by PR #207.

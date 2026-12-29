@@ -58,9 +58,10 @@ const CSV_PATH = 'balance-out/scenarios.csv'; // gitignored
 const WARRIOR_SKILLS = ['power_strike', 'earthbreaker', 'flame_cleave', 'soul_drain', 'soul_crush', 'rage', 'dig_in'];
 const MAGE_SKILLS = ['magic_bolt', 'fire_bolt', 'thorn_volley', 'chain_spark', 'root_lash', 'mana_shield', 'spirit_flow'];
 const ALL_SKILLS = [...WARRIOR_SKILLS, ...MAGE_SKILLS];
-const MAGIC_SKILLS = ['magic_bolt', 'fire_bolt', 'thorn_volley', 'chain_spark'];
+const BOLTS = ['magic_bolt', 'fire_bolt', 'thorn_volley', 'chain_spark']; // castBolt
+/** Skills that scale off Magic Attack. v0.5.83: Root Lash too (a strike, not a bolt). */
+const MAGIC_SKILLS = [...BOLTS, 'root_lash'];
 const SPIRIT_SKILLS = ['soul_drain', 'soul_crush'];
-const BOLTS = MAGIC_SKILLS; // castBolt
 const BURNS = ['fire_bolt', 'flame_cleave'];
 
 /** Damage skills to spam one at a time (any build may use any of them; basic attack fills when it is not ready). */
@@ -434,6 +435,10 @@ console.log(`            ${BUILDS.map((b) => `${b.name} ${b.stance}`).join(', ')
 console.log(`  weapons   ${BUILDS.map((b) => `${b.name} ${b.weapon}`).join(', ')} (current tier, every summary); knife Warriors in 1g; basic weapons ${BASIC_WEAPONS ? 'in 1e' : 'off (BASIC_WEAPONS=1 npm run balance)'}`);
 console.log(`  dodge     ${DODGE_PCT}% of the Stag's landed hits are dodged; Stag swings every ${STAG_SWING_MS} ms (expected damage per swing)`);
 console.log(`  recovery  Power Strike = attack interval, bolts ${BOLT_RECOVERY_MS} ms, strikes ${STRIKE_RECOVERY_MS} ms, basics = 3-hit chain (chainRecoveryMs); buffs 0 ms`);
+// v0.5.83: the rebalanced numbers at the sim's rank, and which attack stat each damage skill reads
+const pctAt = (id: string) => Math.round(Sk.damageMul(id, RANK_CAP) * 100);
+console.log(`  skills    rank ${RANK_CAP}: Rage +${Sk.RAGE_ATK_PCT[RANK_CAP - 1]}% attack / -${Sk.RAGE_DEF_PCT}% defense; Dig In +${Sk.DIG_DEF_PCT[RANK_CAP - 1]}% defense; Root Lash ${pctAt('root_lash')}% (base ${Math.round((Sk.skill('root_lash')?.damage_multiplier ?? 0) * 100)}%)`);
+console.log(`            Magic Attack: ${MAGIC_SKILLS.join(', ')}; Spirit Attack: ${SPIRIT_SKILLS.join(', ')}; Attack: the rest`);
 console.log(`  cooldowns Sk.cooldownOf x ${TWO_HAND_CD_MUL} on a two-hander; affinity ${JSON.stringify(AFFINITY[BOSS_ID] ?? 'none')}; buffs cast at t=0, last the fight`);
 console.log(`  survival  'die s' = time to die vs a Stag that never dies, with the Dews (>${SURVIVE_CAP_S} = still alive at the cap); 'no-dew s' = same with none;`);
 console.log(`            'eq' = the same at equal exposure (every build takes every swing, fraction 1.0)`);
