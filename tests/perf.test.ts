@@ -31,3 +31,27 @@ describe('Perf collector (v0.5.21a)', () => {
     expect(perfSummary().frames).toBe(0);
   });
 });
+
+describe('v0.5.77 render perf rules', async () => {
+  const { bufferScale } = await import('../src/renderScale');
+  const { sortNearlySorted } = await import('../src/phaserPatches');
+
+  it('back buffer matches the shown size, never above 1080p, 720p when embedded', () => {
+    expect(bufferScale(1920, 1, false)).toBe(1);
+    expect(bufferScale(1280, 2, false)).toBe(1);          // 2560 device px -> capped at 1920
+    expect(bufferScale(1280, 1, false)).toBeCloseTo(2 / 3, 1);
+    expect(bufferScale(960, 2, true)).toBeCloseTo(0.7, 5); // itch.io embed: 2/3 snapped up to 0.70
+    expect(bufferScale(300, 1, false)).toBe(0.4);           // floor
+    expect(bufferScale(960, 2, true, true)).toBe(1);        // ?res=full
+  });
+
+  it('nearly-sorted display lists are fixed stably; a shuffle is left to the full sort', () => {
+    const l = [0, 1, 2, 5, 3, 3, 4].map((d, i) => ({ _depth: d, i }));
+    expect(sortNearlySorted(l)).toBe(true);
+    expect(l.map((o) => o._depth)).toEqual([0, 1, 2, 3, 3, 4, 5]);
+    expect(l.filter((o) => o._depth === 3).map((o) => o.i)).toEqual([4, 5]); // stable
+    const r = Array.from({ length: 100 }, (_, i) => ({ _depth: 100 - i }));
+    expect(sortNearlySorted(r)).toBe(false);
+    expect(r[0]._depth).toBe(100); // untouched
+  });
+});

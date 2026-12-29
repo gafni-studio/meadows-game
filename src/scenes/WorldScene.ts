@@ -226,7 +226,7 @@ export class WorldScene extends Phaser.Scene {
     this.physics.add.collider(this.player, platforms, undefined, (pl, plat) => {
       if (this.climbing || Game.now < this.dropUntil) return false;
       const b = (pl as Phaser.Physics.Arcade.Sprite).body as Phaser.Physics.Arcade.Body;
-      const pb = (plat as Phaser.GameObjects.TileSprite).body as Phaser.Physics.Arcade.StaticBody;
+      const pb = (plat as Phaser.GameObjects.Rectangle).body as Phaser.Physics.Arcade.StaticBody;
       return b.velocity.y >= 0 && (b.bottom <= pb.top + 12 || b.prev.y + b.height <= pb.top + 6);
     });
     // v0.5.17: roundPixels false. `true` floored the scroll to whole world units (3.2 screen px) while the Hero is drawn
@@ -364,7 +364,7 @@ export class WorldScene extends Phaser.Scene {
     // v0.2.6: mobs can stand on (and jump up to) the same one-way ledges as the player.
     this.physics.add.collider(m, this.platformGroup, undefined, (mob, plat) => {
       const b = (mob as Phaser.Physics.Arcade.Sprite).body as Phaser.Physics.Arcade.Body;
-      const pb = (plat as Phaser.GameObjects.TileSprite).body as Phaser.Physics.Arcade.StaticBody;
+      const pb = (plat as Phaser.GameObjects.Rectangle).body as Phaser.Physics.Arcade.StaticBody;
       return b.velocity.y >= 0 && (b.bottom <= pb.top + 16 || b.prev.y + b.height <= pb.top + 6);
     });
     this.monsters.push(m);
@@ -1460,9 +1460,17 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** v0.5.23: defer localStorage writes during active combat so saves never hitch a swing frame. */
+  private saveIdle = false;
   saveLater() {
-    if (this.time.now - this.lastCombatAt >= 2500) { this.savePending = false; Game.save(); return; }
     this.savePending = true;
+    if (this.time.now - this.lastCombatAt >= 2500) {
+      // v0.5.77: out of combat too, write when the browser is idle (after this frame), several requests in one go
+      if (this.saveIdle) return;
+      this.saveIdle = true;
+      const run = () => { this.saveIdle = false; if (this.savePending) { this.savePending = false; Game.save(); } };
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 1000 }); else setTimeout(run, 0);
+      return;
+    }
     this.saveTimer?.remove(false);
     this.saveTimer = this.time.delayedCall(2500, () => {
       this.saveTimer = undefined;

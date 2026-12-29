@@ -3,7 +3,7 @@ import { TILE } from '../../data/assumptions';
 import { ART, OFFX, OFFY, VIEW_W, restScrollY } from '../../view';
 import type { WorldScene } from '../WorldScene';
 import { caveTint, preloadBanks, riverSpans, riverBed, riverFront } from './banks';
-import { deferBackdrop } from './backdrops';
+import { deferBackdrop, trimmedFrame } from './backdrops';
 import { preloadWood, bogSpans, bogLifts, bogBed, bogFront, vineClimb } from './wood';
 
 /**
@@ -100,7 +100,8 @@ export function kitParallax(scene: WorldScene, kit: KitId, W: number, H: number)
   for (const [key, sf, depth] of [[farKey, 0.2, DEPTH.far], [nearKey, 0.45, DEPTH.near]] as const) {
     const y = restScrollY(H) * sf + OFFY; // at rest on the base ground the layer's top is the screen's top
     const n = Math.ceil((W * sf + OFFX * 2 + VIEW_W) / iw) + 1;
-    for (let i = 0; i < n; i++) scene.add.image(i * iw, y, key).setOrigin(0, 0).setScale(S).setScrollFactor(sf, sf).setDepth(depth);
+    const { frame, top } = trimmedFrame(scene, key); // v0.5.77: skip the picture's empty rows (overdraw)
+    for (let i = 0; i < n; i++) scene.add.image(i * iw, y + top * S, key, frame).setOrigin(0, 0).setScale(S).setScrollFactor(sf, sf).setDepth(depth);
   }
 }
 
