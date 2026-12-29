@@ -28,38 +28,33 @@ type Prop = [name: string, x: number, h?: number];
 const PASTURE: Prop[] = [
   ['rock_large', 2.6, 0], ['fence', 4.3, 0], ['farm_gate_v2', 6.1, 0], ['fence', 7.9, 0], ['haystack', 10.5, 0], ['bush_round', 12.4, 0], ['flowers_pink', 16.5, 0.5],
   ['scarecrow', 21.5, 1], ['tree_tall', 24, 1], ['hay_bale', 27.3, 1], ['flowers_white', 31.5, 0.5], ['bush_berries', 36, 0], ['flowers_white', 38.2, 0],
-  ['rocks_small', 43, 0.5], // v0.5.98: on the new mound (was the slab)
   ['fence', 48.3, 0], ['fence', 50.1, 0], ['water_trough', 52.6, 0], ['flowers_pink', 57.8, 0.5], ['hay_bale', 62.5, 1], ['oak_old', 66, 1], ['haystack', 71, 1],
-  // v0.5.98 (#277): x >= 89 moved west by 8 with the shorter pasture (116 tiles)
-  ['flowers_pink', 76, 0.5], ['bush_round', 80, 0], ['rocks_small', 82, 0], ['tree_round', 92, 0.5], ['hay_bale', 96.5, 0.5], ['flowers_white', 100, 0.5],
-  ['fence', 104.2, 0], ['fence', 106, 0], ['flowers_pink', 108.2, 0], ['signpost', 110, 0],
+  ['flowers_pink', 76, 0.5], ['bush_round', 80, 0], ['rocks_small', 90, 0], ['tree_round', 100, 0.5], ['hay_bale', 104.5, 0.5], ['flowers_white', 108, 0.5],
+  ['fence', 112.2, 0], ['fence', 114, 0], ['flowers_pink', 116.2, 0], ['signpost', 118, 0],
 ];
 
 /** v0.5.33: Meadow East layout (x in tiles, h = ledge height; none = the ground or block under x). Ladders at 24/32/60/74/97/104, ropes 72/95.5. */
-/** v0.5.98 (#277): 128 tiles; no trees under the ledges (17, 56, 100.5 are bushes now, trees moved to the open flats), no lone fences, the Hollow Oak at 121.5. */
 const EAST: Prop[] = [
-  ['signpost', 4], ['bush_round', 8.5], ['flowers_pink', 11], ['bush_round', 16.5], ['flowers_white', 21], ['rocks_small', 27.5],
-  ['tree_round', 38.5], ['bush_berries', 41.2], ['tree_tall', 44], ['flowers_pink', 47], ['rock_large', 49], ['bush_round', 55], ['bush_round', 63], ['flowers_white', 65.5], ['rocks_small', 76.5],
-  ['rock_large', 82], ['tree_round', 87], ['bush_berries', 90], ['bush_round', 100.5], ['flowers_pink', 108], ['rock_large', 112], ['signpost', 118],
+  ['signpost', 4], ['bush_round', 8.5], ['flowers_pink', 11], ['tree_round', 17], ['flowers_white', 21], ['rocks_small', 27.5],
+  ['bush_berries', 40], ['tree_tall', 44], ['flowers_pink', 47], ['rock_large', 49], ['tree_round', 56], ['bush_round', 63], ['flowers_white', 65.5], ['rocks_small', 77.5],
+  ['fence', 84], ['tree_round', 88], ['bush_berries', 90], ['tree_tall', 100.5], ['flowers_pink', 108], ['rock_large', 112], ['bush_round', 121], ['fence', 130], ['signpost', 136],
   ['tree_tall', 28, 6], ['bush_round', 62, 6], ['tree_round', 100, 6],
   ['tree_tall', 69, 11], ['tree_round', 79, 11], ['tree_tall', 86, 11], ['signpost', 89, 11],
 ];
 
 /** v0.5.36: Meadow West on its terraced hills (x in tiles, h = ledge height; none = the ground or hill under x). Clear of ladders 24/29/54/62/75, rope 59 and the Hollow Oak (39). */
-/** v0.5.98 (#277): the slab at 6 is a low mound; the tree under the west ledge moved to the open flat (38.5); tree, rock and flowers by the town gate spaced out (no fence). */
 const WEST: Prop[] = [
-  ['flowers_pink', 3], ['signpost', 4.7], ['bush_round', 9], ['flowers_white', 13], ['bush_berries', 32.5], ['flowers_pink', 35], ['tree_tall', 38.5],
-  ['bush_round', 42.5], ['rocks_small', 45.5], ['tree_tall', 48.5], ['flowers_white', 64.5], ['bush_berries', 68], ['flowers_pink', 71.5], ['tree_tall', 82.5],
+  ['flowers_pink', 2.2], ['signpost', 4.7], ['bush_round', 9], ['flowers_white', 12], ['tree_tall', 19], ['bush_berries', 32.5], ['flowers_pink', 35],
+  ['bush_round', 42.5], ['rocks_small', 45.5], ['tree_tall', 49], ['flowers_white', 64.5], ['bush_berries', 68], ['flowers_pink', 71.5], ['tree_tall', 83],
   ['tree_round', 19, 6], ['bush_round', 26, 6], ['bush_round', 57, 6], ['tree_round', 72, 6], ['tree_round', 56, 11],
-  ['rock_large', 86.2], ['flowers_white', 87.6],
+  ['fence', 86.5], ['rock_large', 84.5],
 ];
 
 /** v0.5.36: Sunlit Hollow props. Clear of ladders 21/25/43 and the oak (4). */
-/** v0.5.98 (#277): the high nook keeps three props; the tree stands on the flat before the nook (was over a step at 31). */
 const HOLLOW: Prop[] = [
-  ['flowers_pink', 8], ['bush_round', 11.5], ['flowers_white', 14.5], ['bush_berries', 35.5], ['tree_round', 39.7],
-  ['flowers_white', 19, 6], ['bush_round', 23, 6], ['flowers_pink', 27, 6],
-  ['fern', 44.8, 4], ['flowers_pink', 46, 4], ['bush_berries', 47.4, 4], // high nook
+  ['flowers_pink', 8], ['bush_round', 11.5], ['flowers_white', 14.5], ['tree_round', 30.5], ['bush_berries', 35.5], ['flowers_pink', 38.5], ['bush_round', 40],
+  ['flowers_white', 19, 6], ['bush_round', 23, 6], ['flowers_pink', 27, 6], ['flowers_white', 46, 4], ['mushrooms', 45, 4],
+  ['fern', 44.3, 4], ['bush_berries', 47.3, 4], ['rocks_small', 47.9, 4], ['flowers_pink', 45.6, 4], // high nook
   ['bush_round', 50], ['flowers_white', 52], ['rocks_small', 54],
 ];
 
