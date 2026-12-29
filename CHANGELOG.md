@@ -2,6 +2,9 @@
 
 One section per release, newest first. The full write-up of each release is `docs/vX.Y.Z.md`; the spec it came from is `planning/vX.Y.Z.md`.
 
+## v0.5.78
+- Redrawn Solhaven NPCs (issue #208): Elder Orion, Lyra, Master Torin and Captain Kestrel are chibi cutout rigs (from `art/solhaven-npcs`) with new portraits; 150 px, shared feet line, they turn to the Hero while talking. Ids, names and dialogue unchanged. See docs/v0.5.78.md.
+
 ## v0.5.77
 - Lag root causes (issue #199): adaptive back buffer (shown size, max 1080p, 720p embedded; no depth/stencil), trimmed hill backdrops, lighter Veil Glade wash/motes, linear depth sort, shared mob-name textures, no hidden TileSprite colliders, lighter impact FX, idle-time saves, HUD on the game loop with contained bars and no drop-shadow filters. See docs/v0.5.77.md.
 
