@@ -1,0 +1,12 @@
+{
+  "name": "meadows-online-poc",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway combat test. Never merge to main.",
+  "scripts": { "start": "node start.mjs" },
+  "dependencies": {
+    "@colyseus/core": "0.18.33",
+    "@colyseus/sdk": "0.18.11",
+    "@colyseus/ws-transport": "0.18.7"
+  }
+}

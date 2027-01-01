@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>Meadows combat test</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d2a1f; overflow: hidden; font: 600 11px system-ui, sans-serif; color: #fff6dc; }
+  #game { position: fixed; inset: 0; }
+  .box { position: fixed; background: #2b2118b8; border-radius: 8px; padding: 5px 8px; line-height: 1.4; user-select: none; }
+  #net { top: 8px; right: 8px; text-align: right; }
+  #me { top: 8px; left: 8px; min-width: 150px; }
+  #keys { bottom: 8px; left: 8px; font-weight: 500; opacity: .85; white-space: nowrap; }
+  #bar { height: 7px; background: #0006; border-radius: 5px; margin: 3px 0; } #bar i { display: block; height: 100%; background: #d9534a; border-radius: 5px; }
+  button { font: inherit; color: inherit; background: #ffffff1f; border: 0; border-radius: 5px; padding: 1px 6px; margin: 1px 0 1px 3px; cursor: pointer; }
+  button.on { background: #d99a2b; color: #1d140a; }
+  #stats { font: 500 10px ui-monospace, monospace; white-space: pre; margin-top: 4px; }
+  #log { font-weight: 500; min-height: 0; }
+  #over { inset: 0; margin: auto; width: 320px; height: 60px; text-align: center; display: none; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="me" class="box"><div id="lv"></div><div id="bar"><i></i></div><div id="log"></div></div>
+<div id="net" class="box"><div id="delay">Delay (N)</div><div id="loss">Lost messages (L)</div><div id="stats"></div></div>
+<div id="keys" class="box">Arrows move &middot; Space jump &middot; F attack (Up + F, or Down + F in the air) &middot; Shift dash &middot; N delay &middot; L lost messages</div>
+<div id="over" class="box"></div>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>
